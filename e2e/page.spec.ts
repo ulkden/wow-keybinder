@@ -23,7 +23,13 @@ test('loads only its own files, without errors', async ({ page, baseURL }) => {
 
 test('stores nothing in the browser', async ({ page, context }) => {
   await page.goto('./', { waitUntil: 'networkidle' });
-  expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0);
+  const stored = await page.evaluate(async () => ({
+    local: Object.keys(localStorage),
+    session: Object.keys(sessionStorage),
+    databases: (await indexedDB.databases()).map((database) => database.name),
+    caches: await caches.keys(),
+  }));
+  expect(stored).toEqual({ local: [], session: [], databases: [], caches: [] });
   expect(await context.cookies()).toEqual([]);
 });
 

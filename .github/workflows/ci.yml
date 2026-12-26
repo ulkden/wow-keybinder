@@ -2,7 +2,6 @@ name: ci
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
   workflow_dispatch:
@@ -31,19 +30,26 @@ jobs:
       - run: npm ci
       - name: Gate
         run: ./scripts/gate.sh
-      # The one build of this commit: e2e tests it, deploy publishes it, and on a PR it is the preview.
+      # The one build of this commit: e2e tests it, and on a PR it is the preview.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist
           path: dist/
           retention-days: 7
           if-no-files-found: error
+      # The same build, packed for deploy. Uploaded here and not in deploy, because deploy-pages sometimes
+      # misses an artifact made moments before (actions/deploy-pages#451), and so that a failed deploy can
+      # be run again on its own.
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          path: dist/
+          retention-days: 7
 
-  # Skipped on draft PRs, and GitHub reports a skipped job as successful. After marking a PR ready,
-  # wait for the new run's e2e job before merging.
+  # Runs on every PR, drafts too. GitHub counts a skipped required job as passed, so this job must never
+  # get a condition that can skip it. When check fails it is skipped, but then check blocks the merge.
   e2e:
     needs: check
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -80,12 +86,5 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: dist
-          path: dist/
-      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
-        with:
-          path: dist/
       - id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

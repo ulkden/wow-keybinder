@@ -1,0 +1,19 @@
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+*.log
+
+# Raw game tables and extracted art stay local (ADR 0003)
+tools/raw/
+
+# Secrets
+.env
+.env.*
+
+.DS_Store
+
+# Claude Code: per-user settings and the orchestrator's hand-off
+.claude/settings.local.json
+.claude/state/

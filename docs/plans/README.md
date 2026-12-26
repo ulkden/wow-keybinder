@@ -1,0 +1,57 @@
+# Task ledger
+
+One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
+
+**Resume here:** T-01. The main session does T-01 and T-02 directly, without the supervisor, because the gate and CI don't exist yet. The supervisor takes over at T-03.
+
+| ID | Task | Tier | Needs | Status | PR |
+|---|---|---|---|---|---|
+| T-01 | App scaffold and `scripts/gate.sh` | C | – | todo | |
+| T-02 | CI, branch protection, live placeholder page (guardrail) | C | T-01 | todo | |
+| T-03 | Spike: data source, icon source, modifier limits, longest link | C | T-02 | todo | |
+| T-04 | Core model: keys, modifiers, bindables, assign, swap, clear, undo | B | T-02 | todo | |
+| T-05 | Link format | A | T-04 | todo | |
+| T-06a | Data script and validation | A | T-03, T-04 | todo | |
+| T-06b | Data: classes, pets, racials, ranks | B | T-06a | todo | |
+| T-06c | Data: consumables and gear | B | T-06a | todo | |
+| T-06d | Data: craftables/utility, game functions, raid markers | B | T-06a | todo | |
+| T-07a | Theme tokens and contrast tests | B | T-02 | todo | |
+| T-07b | Slot, button, panel and dialog styles | B | T-07a | todo | |
+| T-08 | Class page and non-affiliation notice | B | T-06b, T-07b | todo | |
+| T-09a | Keyboard | B | T-04, T-07b | todo | |
+| T-09b | Modifier buttons and layers | B | T-03, T-09a | todo | |
+| T-09c | Mouse button row | B | T-09b | todo | |
+| T-10a | Bindables menu and lower-ranks toggle | B | T-06d, T-07b | todo | |
+| T-10b | Fuzzy search | B | T-10a | todo | |
+| T-11a | Assign by click and keyboard | B | T-09c, T-10a | todo | |
+| T-11b | Drag and drop | B | T-11a | todo | |
+| T-11c | Macro/Generic name dialog | B | T-11a | todo | |
+| T-12a | Layout in the page address | A | T-05, T-11a | todo | |
+| T-12b | Copy link button, reminder and length warning | B | T-12a | todo | |
+| T-13a | Icon sheets | B | T-03, T-06d | todo | |
+| T-13b | Neutral icon set and its switch | B | T-13a | todo | |
+| T-14a | Phone view | B | T-12a | todo | |
+| T-14b | Accessibility and performance pass, manual tests, first release | B | all | todo | |
+
+## Done when
+
+Each spec turns these into numbered criteria.
+
+- **T-01:** a placeholder page builds with relative paths. Types, lint, format, one unit test and the bundle budget run from `scripts/gate.sh`, beside the guard and orchestrator tests. A deliberate failure in each makes the gate fail.
+- **T-02:** `docs/ci.md` is true. A PR with a failing check can't merge, and the placeholder is live.
+- **T-03:** a short report in `docs/` answers: may we use wago.tools, or do we read the installed client; how to get icon images; which modifier combinations WoW, Windows and macOS block; whether a 1,900-character link stays clickable in Discord. The last two are manual-test issues for the owner. Updates ADR 0003.
+- **T-04:** all edits are pure functions with undo, and property tests show that no sequence of edits loses or duplicates an assignment. Lowering the mouse count and raising it again restores what was hidden. Key geometry is separate from key identity.
+- **T-05:** round trips hold for random layouts. Random and hostile input never throws or hangs. The format is documented well enough to write a Lua reader. Real lengths replace the estimates in ADR 0004.
+- **T-06a–d:** the script gives the same output for the same input. Validation catches duplicate ids, missing icons, unknown categories and items with two homes. Unclear categories have the owner's answer first.
+- **T-07a–b:** every token pair passes its contrast test, and each component has default, hover, focus, selected and disabled states.
+- **T-08:** a class is chosen by click or keyboard, and the notice is visible.
+- **T-09a–c:** each key is a named button; arrow keys move between keys; the eight layers and the mouse count behave as the brief says.
+- **T-10a–b:** categories fold, ranks toggle, and search answers within 50 ms on the full data.
+- **T-11a–c:** all three ways of assigning give the same result, a cancelled drag changes nothing, and a drag redraws only the keys involved.
+- **T-12a–b:** a refresh restores the layout, two tabs never affect each other, Back returns to a replaced layout, and no browser storage is used. The warning appears above 1,900 characters.
+- **T-13a–b:** only the chosen class's icons load at first. With the switch on, the build holds no Blizzard art and every entry still has an icon.
+- **T-14a–b:** axe is clean, a screen reader pass is done, the budgets hold, and every manual-test issue is closed or accepted by the owner.
+
+## Open nits
+
+None yet.

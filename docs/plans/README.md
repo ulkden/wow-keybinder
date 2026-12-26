@@ -6,7 +6,7 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
-| T-01 | App scaffold and `scripts/gate.sh` (guardrail) | C | – | in review | |
+| T-01 | App scaffold and `scripts/gate.sh` (guardrail) | C | – | in review | [#1](https://github.com/ulkden/wow-keybinder/pull/1) |
 | T-02 | CI, branch protection, live placeholder page (guardrail) | C | T-01 | todo | |
 | T-03 | Spike: data source, icon source, modifier limits, longest link | C | T-02 | todo | |
 | T-04 | Core model: keys, modifiers, bindables, assign, swap, clear, undo | B | T-02 | todo | |

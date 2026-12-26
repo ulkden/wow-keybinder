@@ -41,6 +41,7 @@ npm run check                        # svelte-check (types)
 npm run lint
 npm test                             # Vitest
 npm run build && npm run preview     # the page as it ships
+npm run e2e                          # Playwright and axe on dist/, in three browsers; build first
 ./scripts/gate.sh                    # everything CI's `check` job runs; run before every push
 ./scripts/orchestrate.sh [--once]    # one fresh orchestrator session per task
 ```

@@ -1,34 +1,34 @@
 # CI/CD
 
-The requirements for T-02, which builds this. Afterwards this file describes what exists.
+What `.github/workflows/ci.yml` and the repository settings do, and why.
 
 ## Jobs
 
 | Job | When | What |
 |---|---|---|
-| `check` | every PR, push to `main` | `scripts/gate.sh`: guard and orchestrator tests, format, lint, types, unit tests, build, bundle budget. Theme contrast and data validation join as tests with T-07 and T-06 |
-| `e2e` | non-draft PRs, push to `main`, manual | Playwright and axe against the built page, in Chromium, Firefox and WebKit |
-| `deploy` | push to `main`, after `check` and `e2e` pass; manual | Publishes the build that `check` made to GitHub Pages |
+| `check` | every PR, push to `main`, manual | `scripts/gate.sh`: guard and orchestrator tests, format, lint, types, unit tests, build, bundle budget. Theme contrast and data validation join as tests with T-07a and T-06a |
+| `e2e` | every PR, push to `main`, manual | Playwright and axe against the built page, in Chromium, Firefox and WebKit |
+| `deploy` | push to `main` or a manual run on it, after `check` and `e2e` pass | Publishes the build that `check` made to GitHub Pages |
 
 `scripts/gate.sh` is the only definition of `check`, so a local run and CI can't drift apart.
 
-## Requirements
+## Rules
 
-1. **What was tested is what ships.** `check` uploads `dist/` once. `e2e` and `deploy` use that artifact and don't build again.
+1. **What was tested is what ships.** `check` builds `dist/` once. `e2e` and `deploy` use that build and don't build again.
 2. **Previews.** Pages has no PR previews, so each PR keeps `dist/` as a download for 7 days.
-3. **Rollback.** Run the workflow by hand on an earlier commit.
+3. **Rollback.** Re-run all jobs of an earlier run on `main` (`gh run rerun <id>`), which GitHub allows for 30 days. It builds, tests and publishes that commit again. The next merge replaces it, so revert the bad change in a PR as well.
 4. **Least privilege.** `contents: read` by default. Only `deploy` gets `pages: write` and `id-token: write`, in the `github-pages` environment, which accepts `main` only.
 5. **Pinned actions**, by full commit hash with the version in a comment. Checkouts don't keep credentials.
-6. **Concurrency.** A newer push to a PR cancels the older run. Deploys never cancel each other half-way.
+6. **Concurrency.** A newer push to a PR cancels the older run. Runs on `main` wait for each other, so deploys stay in order and are never cut off.
 7. **No game data downloads and no secrets** in any job.
 8. **Relative asset paths**, so the same build works under `/wow-keybinder/` and at the root of a later domain.
 9. **Renovate** for npm and actions, weekly, grouped. Its PRs go through the same CI and need no agent review, except major versions of Svelte, Vite and TypeScript, which are tier C.
 
 ## Repository settings
 
-These change the GitHub repo, so T-02 asks the owner before applying them:
+Applied on 2026-12-26 with the owner's agreement. Ask before changing them.
 
-- `main` protected: PRs only, `check` and `e2e` required and up to date, no force pushes, no deletion.
+- Ruleset `main`, with no bypass: PRs only, `check` and `e2e` required and up to date, no force pushes, no deletion. GitHub counts a skipped required job as passed, so neither job may have a condition that skips it.
 - Squash merges only; branches deleted after merge.
-- Pages source: GitHub Actions.
+- Pages source: GitHub Actions. The `github-pages` environment accepts `main` only.
 - Labels: `manual-test`.

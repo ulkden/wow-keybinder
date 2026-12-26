@@ -22,10 +22,10 @@ The reviewers and the tester have no edit tools, but they do have Bash. After ea
 1. **Plan.** The planner writes `docs/plans/T-NN-<slug>.md`: goal, tier, files, design notes, numbered acceptance criteria, tests, what's out of scope, and what needs a person. The orchestrator creates the branch and commits the spec as its first commit. An ADR-level decision stops here for the owner.
 2. **Implement.** The implementer works on the branch, updates the ledger, runs `scripts/gate.sh` until it passes, and opens a **draft** PR linking the spec. If the spec is wrong, it goes back to the planner.
 3. **Test.** A fresh tester runs the gate and checks each criterion, in a browser where it's visible. Failures go to the implementer, then to a fresh tester.
-4. **Review 1.** Mark the PR ready, which starts the CI `e2e` job, and run `reviewer-correctness`. Blockers and should-fixes go to the implementer. Run the gate again.
+4. **Review 1.** Mark the PR ready and run `reviewer-correctness`. Blockers and should-fixes go to the implementer. Run the gate again.
 5. **Review 2** (tiers A and B). Run `reviewer-design` without mentioning review 1, and handle its findings the same way. If those fixes exceed about 50 lines or touch tier-A code, a fresh `reviewer-correctness` run (Sonnet high) checks only the fix diff.
 6. **Manual tests.** Whatever only a person can check becomes an issue from the `manual-test` template, linked from the PR. It doesn't hold up the merge unless the spec says so.
-7. **Merge.** When `check` **and `e2e` have both run and passed on the PR's head commit** and no blocker or should-fix is open, squash-merge and delete the branch. GitHub counts a skipped job as successful, so a draft's green result proves nothing: check that `e2e` concluded `success`, not `skipped`. Guardrail PRs wait for the owner.
+7. **Merge.** When `check` **and `e2e` have both run and passed on the PR's head commit** and no blocker or should-fix is open, squash-merge and delete the branch. GitHub counts a skipped job as successful, so check that both concluded `success`, not `skipped`. Guardrail PRs wait for the owner.
 
 Nits go in the ledger and aren't fixed in the PR. After three fix rounds with a blocker still open, stop and ask.
 

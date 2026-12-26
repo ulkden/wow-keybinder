@@ -16,10 +16,13 @@
     "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
+    "e2e": "playwright test",
     "budget": "node scripts/check-budget.ts"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.1",
     "@sveltejs/vite-plugin-svelte": "7.4.0",
     "@types/node": "24.19.5",
     "eslint": "10.17.0",

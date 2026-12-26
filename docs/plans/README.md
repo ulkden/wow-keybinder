@@ -2,13 +2,13 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-03. It needs answers from the owner along the way, so it runs in an ordinary session with `/next-feature`. The supervisor (`scripts/orchestrate.sh`) takes over at T-04.
+**Resume here:** T-04. The supervisor (`scripts/orchestrate.sh`) takes over from here. T-03 needs the owner, so it is finished in an ordinary session: its trial ([#6](https://github.com/ulkden/wow-keybinder/issues/6)) and issues [#4](https://github.com/ulkden/wow-keybinder/issues/4) and [#5](https://github.com/ulkden/wow-keybinder/issues/5) are pending, and T-06a waits for it.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
 | T-01 | App scaffold and `scripts/gate.sh` (guardrail) | C | – | merged | [#1](https://github.com/ulkden/wow-keybinder/pull/1) |
 | T-02 | CI, branch protection, live placeholder page (guardrail) | C | T-01 | merged | [#2](https://github.com/ulkden/wow-keybinder/pull/2) |
-| T-03 | Spike: data source, icon source, modifier limits, longest link | C | T-02 | todo | |
+| T-03 | Spike: data source, icon source, modifier limits, longest link | C | T-02 | in review | |
 | T-04 | Core model: keys, modifiers, bindables, assign, swap, clear, undo | B | T-02 | todo | |
 | T-05 | Link format | A | T-04 | todo | |
 | T-06a | Data script and validation | A | T-03, T-04 | todo | |

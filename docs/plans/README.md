@@ -54,4 +54,4 @@ Each spec turns these into numbered criteria.
 
 ## Open nits
 
-None yet.
+- From T-01: the bundle budget doesn't count a dynamic `import()` that runs at startup. Settle it with the first one, at the latest in T-14b.

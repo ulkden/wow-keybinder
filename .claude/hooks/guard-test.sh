@@ -65,8 +65,25 @@ check block 'git push' '' main
 check block 'git push origin' '' main
 check block 'git push -u origin HEAD' '' main
 check block 'git push 2>&1' '' main
+check block 'git push origin HEAD:heads/main'
 check block 'git push --all origin'
 check block 'git push --mirror'
+
+# The branch can change inside the command, or belong to another folder.
+check block 'git checkout main && git push'
+check block 'git switch main; git push origin HEAD'
+check block $'git checkout main\ngit push'
+check block "cd $repos/main && git push"
+check block "git -C $repos/main push"
+check block 'git -C ../main push'
+check block "git -C $repos/main push origin HEAD"
+check block "git -C $repos/none push"
+check allow "git -C $repos/feat push" '' main
+check allow "git -C $repos push origin feat/x" '' main
+check allow "cd $repos/feat && git push -u origin feat/x"
+check allow 'git switch -c feat/y && git push -u origin feat/y'
+check allow 'git push && git switch other'
+check allow 'git push && git checkout main'
 
 # No force pushes.
 check block 'git push --force'
@@ -96,8 +113,10 @@ check allow 'gh api repos/o/r/pulls/3/merge_status' agent-1
 # Input the guard can't read must block.
 for bad in '' 'not json' '{}' '{"tool_input":{"command":null}}'; do
   count=$((count + 1))
-  if printf '%s' "$bad" | "$guard" 2>/dev/null; then
-    echo "FAIL want block for input: '$bad'" >&2
+  rc=0
+  printf '%s' "$bad" | "$guard" 2>/dev/null || rc=$?
+  if [ "$rc" -ne 2 ]; then # only exit 2 blocks a call
+    echo "FAIL want exit 2, got $rc for input: '$bad'" >&2
     fails=$((fails + 1))
   fi
 done

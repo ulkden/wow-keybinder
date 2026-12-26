@@ -20,7 +20,10 @@ export function initialScripts(html: string): string[] {
   return [...new Set(paths)];
 }
 
-/** Static imports are followed, because the browser fetches those before the page starts. */
+/**
+ * Static imports are followed, because the browser fetches those before the page starts.
+ * Dynamic imports aren't counted, not even one that runs at startup.
+ */
 export function initialBytes(html: string, read: (path: string) => string): number {
   const queue = initialScripts(html);
   const seen = new Set<string>();

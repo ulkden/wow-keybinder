@@ -22,6 +22,12 @@ A short report, `docs/data-sources.md`, that answers four questions:
 
 No code, script, dependency or game data is added.
 
+### Decided by the owner, 2026-12-26
+
+- **D1: S2.** The tables come from the installed client, through wow.export. wago.tools' terms were not read, and it isn't used.
+- **D2: I1.** wow.export 0.2.21, portable macOS arm64 build, outside the repo, auto-update off.
+- **D3:** the merge waits for M1 (macOS, issue #4) and M2 (desktop and phone, issue #5).
+
 ### Hard limits
 
 - **wago.tools:** no automated reads of its pages, and no way around the refusal. The owner reads the terms and pastes them. Until the owner has chosen a source, download nothing more from it, and commit nothing made from tables already downloaded: no counts, ids or names either.
@@ -136,7 +142,7 @@ If M2 fails, stop and ask: a lower limit changes ADR 0004 and the brief. Find th
 ## 3. Acceptance criteria
 
 1. `docs/data-sources.md` exists, is at most about 120 lines, and opens with a one-line answer to each of the four questions.
-2. It names the chosen table source and the reason. It sums up wago.tools' terms as the owner supplied them, with the date read, or says that none were found.
+2. It names the chosen table source and the reason. It says that wago.tools isn't used and that its terms were not read.
 3. It names the chosen icon route with the tool, version, licence, settings and steps, so that someone else can repeat it for T-13a.
 4. It records the trial: ten icons asked for, how many came out as readable images, their size, and any that failed. With S2, it also says whether two CSV exports were identical.
 5. It says what the client gives without a tool, and which build was used.

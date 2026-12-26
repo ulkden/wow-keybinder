@@ -66,7 +66,7 @@ Every row is **documented only** until [#4] has results. A documented system sho
 | **Whole layers** | | | | | |
 | Shift, Ctrl or Alt alone | `SHIFT-T`, `ALT-G` shown | – | – | documented only: [wiki], [wiki2] | available |
 | Ctrl+Alt | `ALT-CTRL-F` shown | – | – | documented only: [wiki] | available |
-| Shift+Ctrl, Shift+Alt | no example | – | – | documented only: [#4] | available |
+| Shift+Ctrl, Shift+Alt | no example | – | Ctrl+Shift alone can switch keyboard layout | documented only: [Apple], [Microsoft] | available |
 | Shift+Ctrl+Alt | `ALT-CTRL-SHIFT-F1` shown | – | – | documented only: [wiki2] | available |
 | **Single keys** | | | | | |
 | Ctrl+Up, Ctrl+Down | not stated | Mission Control, app windows | – | documented only: [Apple] | warn |

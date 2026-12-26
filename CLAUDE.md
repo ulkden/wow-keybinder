@@ -15,6 +15,7 @@ A static web page where players of **World of Warcraft: Forever** assign abiliti
 | `src/theme/` | Colour, spacing and type tokens, and their contrast tests. Components use tokens, never raw colours. |
 | `src/ui/` | Svelte 5 components (runes). They call `core` for every change to a layout. |
 | `tools/` | The local data and icon scripts. CI and the page never run them. |
+| `scripts/` | The gate, the bundle budget and the orchestrator. |
 | `e2e/` | Playwright and axe tests. |
 
 Folders appear with the task that needs them.

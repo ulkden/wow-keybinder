@@ -6,7 +6,7 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
-| T-01 | App scaffold and `scripts/gate.sh` | C | – | todo | |
+| T-01 | App scaffold and `scripts/gate.sh` (guardrail) | C | – | in review | |
 | T-02 | CI, branch protection, live placeholder page (guardrail) | C | T-01 | todo | |
 | T-03 | Spike: data source, icon source, modifier limits, longest link | C | T-02 | todo | |
 | T-04 | Core model: keys, modifiers, bindables, assign, swap, clear, undo | B | T-02 | todo | |
@@ -38,7 +38,7 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 Each spec turns these into numbered criteria.
 
 - **T-01:** a placeholder page builds with relative paths. Types, lint, format, one unit test and the bundle budget run from `scripts/gate.sh`, beside the guard and orchestrator tests. A deliberate failure in each makes the gate fail.
-- **T-02:** `docs/ci.md` is true. A PR with a failing check can't merge, and the placeholder is live.
+- **T-02:** `docs/ci.md` is true. A PR with a failing check can't merge, and the placeholder is live, with a content security policy tag (ADR 0002) that the browser tests run under.
 - **T-03:** a short report in `docs/` answers: may we use wago.tools, or do we read the installed client; how to get icon images; which modifier combinations WoW, Windows and macOS block; whether a 1,900-character link stays clickable in Discord. The last two are manual-test issues for the owner. Updates ADR 0003.
 - **T-04:** all edits are pure functions with undo, and property tests show that no sequence of edits loses or duplicates an assignment. Lowering the mouse count and raising it again restores what was hidden. Key geometry is separate from key identity.
 - **T-05:** round trips hold for random layouts. Random and hostile input never throws or hangs. The format is documented well enough to write a Lua reader. Real lengths replace the estimates in ADR 0004.

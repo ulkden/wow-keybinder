@@ -2,12 +2,12 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-01. The main session does T-01 and T-02 directly, without the supervisor, because the gate and CI don't exist yet. The supervisor takes over at T-03.
+**Resume here:** T-02. The main session does T-01 and T-02 directly, without the supervisor, because the gate and CI don't exist yet. The supervisor takes over at T-03.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
-| T-01 | App scaffold and `scripts/gate.sh` (guardrail) | C | – | in review | [#1](https://github.com/ulkden/wow-keybinder/pull/1) |
-| T-02 | CI, branch protection, live placeholder page (guardrail) | C | T-01 | todo | |
+| T-01 | App scaffold and `scripts/gate.sh` (guardrail) | C | – | merged | [#1](https://github.com/ulkden/wow-keybinder/pull/1) |
+| T-02 | CI, branch protection, live placeholder page (guardrail) | C | T-01 | in review | |
 | T-03 | Spike: data source, icon source, modifier limits, longest link | C | T-02 | todo | |
 | T-04 | Core model: keys, modifiers, bindables, assign, swap, clear, undo | B | T-02 | todo | |
 | T-05 | Link format | A | T-04 | todo | |

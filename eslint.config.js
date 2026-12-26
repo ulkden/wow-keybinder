@@ -96,7 +96,7 @@ export default defineConfig(
     },
   },
   {
-    files: ['scripts/**', '*.config.{js,ts}'],
+    files: ['scripts/**', 'e2e/**', '*.config.{js,ts}'],
     languageOptions: { globals: globals.node },
   },
 );

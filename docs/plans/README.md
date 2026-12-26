@@ -8,7 +8,7 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 |---|---|---|---|---|---|
 | T-01 | App scaffold and `scripts/gate.sh` (guardrail) | C | – | merged | [#1](https://github.com/ulkden/wow-keybinder/pull/1) |
 | T-02 | CI, branch protection, live placeholder page (guardrail) | C | T-01 | merged | [#2](https://github.com/ulkden/wow-keybinder/pull/2) |
-| T-03 | Spike: data source, icon source, modifier limits, longest link | C | T-02 | in review | |
+| T-03 | Spike: data source, icon source, modifier limits, longest link | C | T-02 | in review | [#7](https://github.com/ulkden/wow-keybinder/pull/7) |
 | T-04 | Core model: keys, modifiers, bindables, assign, swap, clear, undo | B | T-02 | todo | |
 | T-05 | Link format | A | T-04 | todo | |
 | T-06a | Data script and validation | A | T-03, T-04 | todo | |

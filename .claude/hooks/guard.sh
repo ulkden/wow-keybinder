@@ -25,8 +25,27 @@ start='(^|[;&|(`{[:space:]/])'
 # Any flags between a command and its subcommand, each with an optional value.
 opts='([[:space:]]+-[^[:space:]]+([[:space:]]+[^-[:space:]][^[:space:]]*)?)*'
 
-# The branch that a push without a refspec, or of HEAD, would go to.
-on_main() { [ "$(git -C "${cwd:-.}" symbolic-ref --short -q HEAD 2>/dev/null)" = main ]; }
+# A push without a refspec, or of HEAD, goes to the current branch. The hook sees the folder and branch from
+# before the command runs, so a command that changes either first has to name the branch it pushes.
+moves=0
+one_line=$(tr '\n' ';' <<<"$flat")
+grep -Eq -- "${start}(cd|pushd|popd|git$opts[[:space:]]+(checkout|switch|symbolic-ref|worktree))([[:space:]].*)?[[:space:]]push([[:space:];&|)]|\$)" <<<"$one_line" && moves=1
+
+check_current_branch() { # the push call
+  local dir=${cwd:-.} path branch
+  [ "$moves" -eq 0 ] || block "name the branch: git push origin <branch>"
+  while IFS= read -r path; do
+    [ -n "$path" ] || continue
+    case $path in
+      /*) dir=$path ;;
+      '~'*) dir=$HOME${path#'~'} ;;
+      *) dir=$dir/$path ;;
+    esac
+  done < <(sed -E 's/[[:space:]]push([[:space:]].*)?$//' <<<"$1" | grep -Eo '[[:space:]]-C[[:space:]]*[^[:space:]]+' | sed -E 's/^[[:space:]]-C[[:space:]]*//')
+  branch=$(git -C "$dir" symbolic-ref --short -q HEAD 2>/dev/null) ||
+    block "could not tell the current branch: git push origin <branch>"
+  [ "$branch" != main ] || block "you are on main: create a branch first"
+}
 
 # Every git push, one per line, from the word push to the end of that simple command.
 while IFS= read -r call; do
@@ -53,12 +72,13 @@ while IFS= read -r call; do
     refspecs=$((refspecs + 1))
     case $word in +*) block "force pushes aren't allowed" ;; esac
     target=${word##*:}
-    case ${target#refs/heads/} in
+    target=${target#refs/}
+    case ${target#heads/} in
       main) block "main changes only through pull requests" ;;
-      HEAD | @) on_main && block "you are on main: create a branch first" ;;
+      HEAD | @) check_current_branch "$call" ;;
     esac
   done
-  if [ "$refspecs" -eq 0 ] && on_main; then block "you are on main: create a branch first"; fi
+  [ "$refspecs" -gt 0 ] || check_current_branch "$call"
 done < <(grep -Eo "${start}git$opts[[:space:]]+push([[:space:]][^;&|]*|\$)" <<<"$flat")
 
 # Only the subcommand counts: `gh pr view --json mergeable` is fine.

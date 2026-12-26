@@ -49,8 +49,9 @@ A search box with fuzzy search on top, then foldable categories:
 
 1. Consumables wins over every other section.
 2. Within Consumables, the more specific group wins.
-3. Class items (healthstones, mana gems) go by their effect.
-4. If it's still unclear, it goes on a list for the owner, and isn't guessed.
+3. Healing potions go in Health Restoration and mana potions in Power Restoration. Potions holds the rest.
+4. Class items (healthstones, mana gems) go by their effect.
+5. If it's still unclear, it goes on a list for the owner, and isn't guessed.
 
 **Ranks:** the menu shows the highest rank by default. A "Show lower ranks" toggle shows the rest. Each rank is assigned separately, the key shows its number, and links keep the exact rank.
 
@@ -72,7 +73,3 @@ Stock WoW: action bar squares for keys, and matching panels, buttons and dialogs
 - Editing on small screens.
 - A companion addon for import and export.
 - Classic and Retail.
-
-## Open questions
-
-- Healing and mana potions: Health/Power Restoration, or Potions? Recommended: Restoration, because class items already go by effect, and Potions then holds the rest. Needed before T-06b.

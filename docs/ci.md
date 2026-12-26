@@ -22,7 +22,7 @@ What `.github/workflows/ci.yml` and the repository settings do, and why.
 6. **Concurrency.** A newer push to a PR cancels the older run. Runs on `main` wait for each other, so deploys stay in order and are never cut off.
 7. **No game data downloads and no secrets** in any job.
 8. **Relative asset paths**, so the same build works under `/wow-keybinder/` and at the root of a later domain.
-9. **Dependabot** (`.github/dependabot.yml`) for npm and actions, weekly, grouped. Its PRs go through the same CI and need no agent review, except major versions of Svelte, Vite and TypeScript, which are tier C.
+9. **Dependabot** (`.github/dependabot.yml`) for npm and actions, weekly, grouped. Its PRs go through the same CI and need no agent review, except major versions of Svelte, Vite and TypeScript, which are tier C. Updates to actions change `.github/workflows/`, so the owner approves those.
 10. **Stay inside GitHub.** Prefer what GitHub provides over outside apps and services for CI/CD.
 11. **No leftover branches.** GitHub deletes a branch when its PR merges. Delete the local copy too, and any merged branch that is still around.
 
@@ -34,3 +34,4 @@ Applied on 2026-12-26 with the owner's agreement. Ask before changing them.
 - Squash merges only; branches deleted after merge.
 - Pages source: GitHub Actions. The `github-pages` environment accepts `main` only.
 - Labels: `manual-test`.
+- Dependabot security alerts and automatic security fix PRs: on.

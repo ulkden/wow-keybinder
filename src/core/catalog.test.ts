@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import menu from '../data/menu.json';
-import { classesOf, classNameOf } from './catalog.ts';
+import { classesOf, classNameOf, rowsFor, sectionsFor, type Group } from './catalog.ts';
 import { EMPTY_LAYOUT } from './layout.ts';
 import { CLASS_IDS } from './link-numbers.ts';
 
@@ -25,4 +25,48 @@ it('names the nine classes, and no other number', () => {
 
 it('names no class of another game', () => {
   expect(namesIn(2)).toEqual([]);
+});
+
+const COMMON = ['racials', 'consumables', 'gear', 'utility', 'functions', 'markers'];
+
+it.each([
+  [8, ['mage', ...COMMON]],
+  [11, ['druid', ...COMMON]],
+  [63, COMMON],
+])('class %i sees its own section first, and no other class', (classId, ids) => {
+  expect(sectionsFor(menu, classId).map(({ id }) => id)).toEqual(ids);
+});
+
+const GROUP: Group = {
+  id: 'group',
+  name: 'Group',
+  entries: [
+    {
+      kind: 'spell',
+      name: 'Ranked',
+      ids: [1, 2, 3].map((rank) => ({ id: 10 + rank, icon: 1, rank })),
+    },
+    { kind: 'item', name: 'Plain', ids: [{ id: 11, icon: 2 }] },
+    { kind: 'spell', name: 'Both', class: 8, ids: [{ id: 20, icon: 3 }] },
+    { kind: 'spell', name: 'Both', class: 11, ids: [{ id: 21, icon: 3 }] },
+  ],
+};
+const shown = (classId: number, lowerRanks: boolean) =>
+  rowsFor(GROUP, classId, lowerRanks).map(({ kind, id, name, rank }) => [kind, id, name, rank]);
+
+it('shows the highest rank, or every rank from the highest down', () => {
+  const plain = ['item', 11, 'Plain', undefined];
+  const mage = ['spell', 20, 'Both', undefined];
+  expect(shown(8, false)).toEqual([['spell', 13, 'Ranked', 3], plain, mage]);
+  expect(shown(8, true)).toEqual([
+    ...[13, 12, 11].map((id) => ['spell', id, 'Ranked', id - 10]),
+    plain,
+    mage,
+  ]);
+});
+
+it("shows another class's entry to nobody else, nor to an unknown class", () => {
+  const names = (classId: number) =>
+    shown(classId, true).flatMap(([, id]) => (id === 20 || id === 21 ? [id] : []));
+  expect([8, 11, 1, 63].map(names)).toEqual([[20], [21], [], []]);
 });

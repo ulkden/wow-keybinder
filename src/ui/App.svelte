@@ -1,14 +1,14 @@
 <script lang="ts">
   import { flushSync, untrack } from 'svelte';
   import { classesOf, classNameOf } from '../core/catalog.ts';
-  import { NO_NAMES, type Names } from '../core/describe.ts';
+  import { NO_NAMES } from '../core/describe.ts';
   import { toggleModifier, type Layer } from '../core/layers.ts';
   import { EMPTY_LAYOUT, setClass, stepMouseButtons, type Layout } from '../core/layout.ts';
   import menu from '../data/menu.json';
   import ClassPage from './ClassPage.svelte';
   import Keyboard from './Keyboard.svelte';
   import Modifiers from './Modifiers.svelte';
-  import { loadNames } from './load-names.ts';
+  import { loadData, type GameData } from './load-data.ts';
 
   /** `start` is read once. */
   let { start = EMPTY_LAYOUT }: { start?: Layout } = $props();
@@ -23,16 +23,25 @@
   const gameKnown = $derived(layout.game === menu.game);
   const choosing = $derived(gameKnown && (layout.classId === 0 || changing));
 
-  let names = $state.raw<Names>();
-  $effect(() => {
-    if (choosing || names) return;
-    loadNames().then(
-      (loaded) => (names = loaded),
-      () => {}, // The keys say "name not loaded", and opening the editor again tries once more.
+  const inEditor = $derived(gameKnown && !choosing);
+
+  let data = $state.raw<GameData>();
+  let failed = $state(false);
+
+  function load() {
+    failed = false;
+    loadData().then(
+      (loaded) => (data = loaded),
+      () => (failed = true),
     );
+  }
+
+  // It doesn't read `failed`, so that opening the editor again tries once more.
+  $effect(() => {
+    if (inEditor && !data) load();
   });
 
-  /** The pressed button is gone after a change of screen, so the focus moves to the heading. */
+  /** The pressed button is gone after the change, so the focus moves to the heading. */
   function changeScreen(change: () => void) {
     change();
     flushSync();
@@ -50,14 +59,23 @@
 
 <main class={{ editor: !choosing }}>
   <h1>WoW Keybinder</h1>
-  <div>
+  <div class="bar">
     <h2 bind:this={heading} tabindex="-1">
       {choosing ? 'Choose your class' : (classNameOf(menu, layout) ?? 'Unknown class')}
     </h2>
-    {#if gameKnown && !choosing}
+    {#if inEditor}
       <button class="button" onclick={changeClass}>Change class</button>
     {/if}
   </div>
+  <!-- `!data`: of two loads that overlap, one can fail and the other work. -->
+  {#if inEditor && failed && !data}
+    <div class="bar panel" role="alert">
+      <span>
+        The abilities could not be loaded. If trying again does not help, reload the page.
+      </span>
+      <button class="button" onclick={() => changeScreen(load)}>Try again</button>
+    </div>
+  {/if}
   {#if choosing}
     <ClassPage
       classes={classesOf(menu)}
@@ -71,7 +89,7 @@
       bindings={layout.bindings}
       mouseButtons={layout.mouseButtons}
       {layer}
-      names={gameKnown ? names : NO_NAMES}
+      names={gameKnown ? data?.names : NO_NAMES}
       onstep={gameKnown ? (step) => (layout = stepMouseButtons(layout, step)) : undefined}
     />
     <p>The list of abilities is still being built, so nothing can be put on a key yet.</p>
@@ -98,7 +116,7 @@
     color: var(--color-text-muted);
   }
 
-  div {
+  .bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;

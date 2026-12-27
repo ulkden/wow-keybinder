@@ -4,9 +4,9 @@ import type { Names } from '../core/describe.ts';
 import type { Layer } from '../core/layers.ts';
 import { slotOf, type Bindable } from '../core/layout.ts';
 import Keyboard from './Keyboard.svelte';
-import { loadNames } from './load-names.ts';
+import { loadData } from './load-data.ts';
 
-const names = await loadNames();
+const { names } = await loadData();
 
 /** The markup of the Q key with something on it, on the base layer. */
 function keyQ(bindable: Bindable, known: Names | undefined): string {

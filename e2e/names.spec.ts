@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { watchForProblems } from './checks.ts';
 
@@ -42,9 +43,42 @@ test('the keyboard works when a file fails to load', async ({ page }) => {
   const failed = page.waitForEvent('requestfailed');
   await press(page, 'Mage');
   await failed;
+  await expect(page.getByRole('alert')).toContainText('could not be loaded');
   await press(page, 'Q');
   await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('button', { name: 'W', exact: true })).toBeFocused();
   await page.waitForTimeout(300); // for an error that shouldn't come
   expect(errors).toEqual([]);
+});
+
+test('loading can be tried again', async ({ page }) => {
+  let broken = true;
+  await page.route('**/druid-*.js', (route) => (broken ? route.abort() : route.continue()));
+  // Not `waitForResponse`: in Firefox none comes for a failed file.
+  const druidFile = () => page.waitForRequest('**/druid-*.js');
+  const message = page.getByRole('alert');
+  await page.goto('./');
+  await press(page, 'Mage');
+  await expect(message).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+  await press(page, 'Change class');
+  await expect(message).toHaveCount(0);
+  let again = druidFile();
+  await press(page, 'Cancel');
+  await again;
+  await expect(message).toBeVisible();
+
+  again = druidFile();
+  await press(page, 'Try again');
+  await expect(page.getByRole('heading', { level: 2 })).toBeFocused();
+  await again;
+  await expect(message).toBeVisible();
+
+  broken = false;
+  again = druidFile();
+  await press(page, 'Try again');
+  expect((await (await again).response())?.ok()).toBe(true);
+  await page.waitForTimeout(300); // for a message that shouldn't come
+  await expect(message).toHaveCount(0);
 });

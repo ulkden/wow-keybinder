@@ -1,0 +1,62 @@
+{"game":1,"build":"1.60.1.71619","groups":[
+{"id":"holy","name":"Holy","entries":[
+{"kind":"spell","name":"Blessing of Wisdom","ids":[{"id":19742,"icon":135970,"rank":1},{"id":19850,"icon":135970,"rank":2},{"id":19852,"icon":135970,"rank":3},{"id":19853,"icon":135970,"rank":4},{"id":19854,"icon":135970,"rank":5},{"id":25290,"icon":135970,"rank":6}]},
+{"kind":"spell","name":"Cleanse","ids":[{"id":4987,"icon":135953}]},
+{"kind":"spell","name":"Consecration","ids":[{"id":26573,"icon":135926,"rank":1},{"id":20116,"icon":135926,"rank":2},{"id":20922,"icon":135926,"rank":3},{"id":20923,"icon":135926,"rank":4},{"id":20924,"icon":135926,"rank":5}]},
+{"kind":"spell","name":"Divine Favor","ids":[{"id":20216,"icon":135915}]},
+{"kind":"spell","name":"Exorcism","ids":[{"id":879,"icon":135903,"rank":1},{"id":5614,"icon":135903,"rank":2},{"id":5615,"icon":135903,"rank":3},{"id":10312,"icon":135903,"rank":4},{"id":10313,"icon":135903,"rank":5},{"id":10314,"icon":135903,"rank":6}]},
+{"kind":"spell","name":"Flash of Light","ids":[{"id":19750,"icon":135907,"rank":1},{"id":19939,"icon":135907,"rank":2},{"id":19940,"icon":135907,"rank":3},{"id":19941,"icon":135907,"rank":4},{"id":19942,"icon":135907,"rank":5},{"id":19943,"icon":135907,"rank":6}]},
+{"kind":"spell","name":"Greater Blessing of Wisdom","ids":[{"id":25894,"icon":135912,"rank":1},{"id":25918,"icon":135912,"rank":2}]},
+{"kind":"spell","name":"Hammer of Wrath","ids":[{"id":24275,"icon":132326,"rank":1},{"id":24274,"icon":132326,"rank":2},{"id":24239,"icon":132326,"rank":3}]},
+{"kind":"spell","name":"Holy Light","ids":[{"id":635,"icon":135920,"rank":1},{"id":639,"icon":135920,"rank":2},{"id":647,"icon":135920,"rank":3},{"id":1026,"icon":135920,"rank":4},{"id":1042,"icon":135920,"rank":5},{"id":3472,"icon":135920,"rank":6},{"id":10328,"icon":135920,"rank":7},{"id":10329,"icon":135920,"rank":8},{"id":25292,"icon":135920,"rank":9}]},
+{"kind":"spell","name":"Holy Shock","ids":[{"id":1311606,"icon":135972,"rank":1},{"id":20473,"icon":135972,"rank":2},{"id":20929,"icon":135972,"rank":3},{"id":20930,"icon":135972,"rank":4}]},
+{"kind":"spell","name":"Holy Wrath","ids":[{"id":2812,"icon":135902,"rank":1},{"id":10318,"icon":135902,"rank":2}]},
+{"kind":"spell","name":"Lay on Hands","ids":[{"id":633,"icon":135928,"rank":1},{"id":2800,"icon":135928,"rank":2},{"id":10310,"icon":135928,"rank":3}]},
+{"kind":"spell","name":"Light's Vigil","ids":[{"id":1310911,"icon":236256,"rank":1},{"id":1311590,"icon":236256,"rank":2},{"id":1311595,"icon":236256,"rank":3}]},
+{"kind":"spell","name":"Oath of Light","ids":[{"id":1328548,"icon":135909}]},
+{"kind":"spell","name":"Purify","ids":[{"id":1152,"icon":135949}]},
+{"kind":"spell","name":"Redemption","ids":[{"id":7328,"icon":135955,"rank":1},{"id":10322,"icon":135955,"rank":2},{"id":10324,"icon":135955,"rank":3},{"id":20772,"icon":135955,"rank":4},{"id":20773,"icon":135955,"rank":5}]},
+{"kind":"spell","name":"Seal of Light","ids":[{"id":20165,"icon":135917,"rank":1},{"id":20347,"icon":135917,"rank":2},{"id":20348,"icon":135917,"rank":3},{"id":20349,"icon":135917,"rank":4}]},
+{"kind":"spell","name":"Seal of Wisdom","ids":[{"id":20166,"icon":135960,"rank":1},{"id":20356,"icon":135960,"rank":2},{"id":20357,"icon":135960,"rank":3}]},
+{"kind":"spell","name":"Sense Undead","ids":[{"id":5502,"icon":135974}]},
+{"kind":"spell","name":"Turn Undead","ids":[{"id":2878,"icon":135983,"rank":1},{"id":5627,"icon":135983,"rank":2},{"id":10326,"icon":135983,"rank":3}]}
+]},
+{"id":"protection","name":"Protection","entries":[
+{"kind":"spell","name":"Blessing of Freedom","ids":[{"id":1044,"icon":135968}]},
+{"kind":"spell","name":"Blessing of Kings","ids":[{"id":20217,"icon":135995}]},
+{"kind":"spell","name":"Blessing of Protection","ids":[{"id":1022,"icon":135964,"rank":1},{"id":5599,"icon":135964,"rank":2},{"id":10278,"icon":135964,"rank":3}]},
+{"kind":"spell","name":"Blessing of Sacrifice","ids":[{"id":6940,"icon":135966,"rank":1},{"id":20729,"icon":135966,"rank":2}]},
+{"kind":"spell","name":"Concentration Aura","ids":[{"id":19746,"icon":135933}]},
+{"kind":"spell","name":"Devotion Aura","ids":[{"id":465,"icon":135893,"rank":1},{"id":10290,"icon":135893,"rank":2},{"id":643,"icon":135893,"rank":3},{"id":10291,"icon":135893,"rank":4},{"id":1032,"icon":135893,"rank":5},{"id":10292,"icon":135893,"rank":6},{"id":10293,"icon":135893,"rank":7}]},
+{"kind":"spell","name":"Divine Intervention","ids":[{"id":19752,"icon":136106}]},
+{"kind":"spell","name":"Divine Protection","ids":[{"id":498,"icon":135954,"rank":1},{"id":5573,"icon":135954,"rank":2}]},
+{"kind":"spell","name":"Divine Shield","ids":[{"id":642,"icon":135896,"rank":1},{"id":1020,"icon":135896,"rank":2}]},
+{"kind":"spell","name":"Fire Resistance Aura","ids":[{"id":19891,"icon":135824,"rank":1},{"id":19899,"icon":135824,"rank":2},{"id":19900,"icon":135824,"rank":3}]},
+{"kind":"spell","name":"Frost Resistance Aura","ids":[{"id":19888,"icon":135865,"rank":1},{"id":19897,"icon":135865,"rank":2},{"id":19898,"icon":135865,"rank":3}]},
+{"kind":"spell","name":"Greater Blessing of Kings","ids":[{"id":25898,"icon":135993}]},
+{"kind":"spell","name":"Hammer of Justice","ids":[{"id":853,"icon":135963,"rank":1},{"id":5588,"icon":135963,"rank":2},{"id":5589,"icon":135963,"rank":3},{"id":10308,"icon":135963,"rank":4}]},
+{"kind":"spell","name":"Hammer of the Righteous","ids":[{"id":407632,"icon":236253}]},
+{"kind":"spell","name":"Holy Shield","ids":[{"id":20925,"icon":135880,"rank":1},{"id":20927,"icon":135880,"rank":2},{"id":20928,"icon":135880,"rank":3},{"id":1239570,"icon":135880,"rank":4}]},
+{"kind":"spell","name":"Righteous Fury","ids":[{"id":25780,"icon":135962}]},
+{"kind":"spell","name":"Seal of Fury","ids":[{"id":1311649,"icon":135957,"rank":1},{"id":1311656,"icon":135957,"rank":2},{"id":20163,"icon":135957,"rank":3},{"id":20419,"icon":135957,"rank":4},{"id":20421,"icon":135957,"rank":5},{"id":20422,"icon":135957,"rank":6},{"id":20423,"icon":135957,"rank":7}]},
+{"kind":"spell","name":"Seal of Justice","ids":[{"id":20164,"icon":135971}]},
+{"kind":"spell","name":"Shadow Resistance Aura","ids":[{"id":19876,"icon":136192,"rank":1},{"id":19895,"icon":136192,"rank":2},{"id":19896,"icon":136192,"rank":3}]},
+{"kind":"spell","name":"Swift Judgement","ids":[{"id":1310994,"icon":236258}]},
+{"kind":"spell","name":"Templar's Bulwark","ids":[{"id":1311015,"icon":236264}]}
+]},
+{"id":"retribution","name":"Retribution","entries":[
+{"kind":"spell","name":"Blessing of Might","ids":[{"id":19740,"icon":135906,"rank":1},{"id":19834,"icon":135906,"rank":2},{"id":19835,"icon":135906,"rank":3},{"id":19836,"icon":135906,"rank":4},{"id":19837,"icon":135906,"rank":5},{"id":19838,"icon":135906,"rank":6},{"id":25291,"icon":135906,"rank":7}]},
+{"kind":"spell","name":"Greater Blessing of Might","ids":[{"id":25782,"icon":135908,"rank":1},{"id":25916,"icon":135908,"rank":2}]},
+{"kind":"spell","name":"Holy Strike","ids":[{"id":679,"icon":626003,"rank":1},{"id":678,"icon":626003,"rank":2},{"id":1866,"icon":626003,"rank":3},{"id":680,"icon":626003,"rank":4},{"id":2495,"icon":626003,"rank":5},{"id":5569,"icon":626003,"rank":6},{"id":10332,"icon":626003,"rank":7},{"id":10333,"icon":626003,"rank":8}]},
+{"kind":"spell","name":"Judgement","ids":[{"id":20271,"icon":135959}]},
+{"kind":"spell","name":"Repentance","ids":[{"id":20066,"icon":135942}]},
+{"kind":"spell","name":"Retribution Aura","ids":[{"id":7294,"icon":135873,"rank":1},{"id":10298,"icon":135873,"rank":2},{"id":10299,"icon":135873,"rank":3},{"id":10300,"icon":135873,"rank":4},{"id":10301,"icon":135873,"rank":5}]},
+{"kind":"spell","name":"Sanctity Aura","ids":[{"id":20218,"icon":135934}]},
+{"kind":"spell","name":"Seal of Command","ids":[{"id":20375,"icon":132347,"rank":1},{"id":20915,"icon":132347,"rank":2},{"id":20918,"icon":132347,"rank":3},{"id":20919,"icon":132347,"rank":4},{"id":20920,"icon":132347,"rank":5}]},
+{"kind":"spell","name":"Seal of the Crusader","ids":[{"id":21082,"icon":135924,"rank":1},{"id":20162,"icon":135924,"rank":2},{"id":20305,"icon":135924,"rank":3},{"id":20306,"icon":135924,"rank":4},{"id":20307,"icon":135924,"rank":5},{"id":20308,"icon":135924,"rank":6}]}
+]},
+{"id":"general","name":"General","entries":[
+{"kind":"spell","name":"Summon Charger","ids":[{"id":23214,"icon":132226}]},
+{"kind":"spell","name":"Summon Forsaken Charger","ids":[{"id":1296534,"icon":132226}]}
+]}
+]}

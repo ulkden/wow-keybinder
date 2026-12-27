@@ -249,7 +249,7 @@ Tests: `tools/data.test.ts` already covers the committed files, so the data need
 
 ## 8. Questions for the owner
 
-The owner answered 1 to 4 on 2026-12-26. **5 and 6 are open;** each blocks only the entries it names.
+The owner answered 1 to 4 on 2026-12-26, and 6 in part on 2026-12-27. **5 and 6 are open;** each blocks only the entries it names.
 
 1. **Abilities that belong to no talent tab** (first needed in T-06b2). The brief has one group for each talent tab, and pets. Left over are: Shoot (wands) for Mage, Priest and Warlock; Throw, Shoot Bow, Shoot Gun and Shoot Crossbow for Warrior and Rogue, and Throw for the Hunter; the Mage's Study and Comprehend Scroll; the Rogue's Pick Lock and Poisons; the class mounts of Paladin and Warlock; the Warlock's Explorer Imp.
    - a) A last group "General" in each class that needs one. **Recommended:** the player looks for them under the class.
@@ -276,6 +276,8 @@ The owner answered 1 to 4 on 2026-12-26. **5 and 6 are open;** each blocks only 
    **Answer: a.** In the Priest's tabs, with the race as a tag.
 5. **Pet ability ids** (before T-06b7; needs the game). With a Hunter's pet out, type `/dump GetPetActionInfo(4)` for the slot with Growl, and tell us the spell id it shows. We expect 2649 or one of 14916 to 14921.
 6. **Which id the character has** (before T-06b5 and T-06b6; needs the game). Hover over Seal of Righteousness rank 1 in a Paladin's spellbook, and over the Druid's Feral Charge, with an addon that shows spell ids, or drag the spell to action slot 1 and type `/dump GetActionInfo(1)`. We expect 20154 or 21084, and 1238122 or 16979. The same goes for a Paladin's Summon Warhorse (13819 or 1279399), and for the Mage's Comprehend Scroll (we expect 1296017), which doesn't hold up T-06b2. Without an answer, that one entry stays out.
+
+   **Answer for T-06b5: leave out Seal of Righteousness, with all its ranks, and Summon Warhorse for now,** because the ids couldn't be checked in the game. The question stays open for both, and for Feral Charge and Comprehend Scroll. Both ids of each may be right: Summon Warhorse may depend on the race, and rank 1 of the seal on whether it was trained (21084 supersedes 20154, which comes automatically). So ask for the race, the level and the training too.
 
 ## 9. What only a person can check
 

@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-09a2. Two wait for the owner: T-06b7b (question 5 of the T-06b spec, 2026-12-28 at the earliest) and T-06d3 (question 1 of the T-06d spec). The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** T-09a3, then T-09b. Two wait for the owner: T-06b7b (question 5 of the T-06b spec, 2026-12-28 at the earliest) and T-06d3 (question 1 of the T-06d spec). The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -35,8 +35,8 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-07b1 | Token scan gaps, and button and slot styles | B | T-07a | merged | [#41](https://github.com/ulkden/wow-keybinder/pull/41) |
 | T-07b2 | Panel, dialog, menu row, input field and `h2` styles | B | T-07b1 | merged | [#42](https://github.com/ulkden/wow-keybinder/pull/42) |
 | T-08 | Class page and non-affiliation notice | B | T-06b7a, T-07b2 | merged | [#43](https://github.com/ulkden/wow-keybinder/pull/43) |
-| T-09a1 | Key names, and the next key in a direction | B | T-04b | in review | [#45](https://github.com/ulkden/wow-keybinder/pull/45) |
-| T-09a2 | Keyboard on the page | B | T-09a1, T-07b1 | todo | |
+| T-09a1 | Key names, and the next key in a direction | B | T-04b | merged | [#45](https://github.com/ulkden/wow-keybinder/pull/45) |
+| T-09a2 | Keyboard on the page | B | T-09a1, T-07b1 | in review | [#46](https://github.com/ulkden/wow-keybinder/pull/46) |
 | T-09a3 | Assigned keys: names, placeholder, loading the data | B | T-09a2, T-06d2 | todo | |
 | T-09b | Modifier buttons and layers | B | T-03, T-09a2 | todo | |
 | T-09c | Mouse button row | B | T-09b | todo | |
@@ -114,7 +114,6 @@ Each spec turns these into numbered criteria.
 - From T-06a3: any unrelated mistake in the curation also fails "an id listed twice in the committed data is reported" (`tools/data.test.ts`), without the hint about `npm run data`. `toContainEqual` closes it.
 - For the next change to `CLAUDE.md`: "Commands" lacks `npm run data`.
 - For the next change to `CLAUDE.md`: `src/theme/` also holds the component styles, which its row under "Layout" doesn't say.
-- For T-09a2: the content security policy blocks `style` attributes in markup. Set positions with Svelte's `style:` directives, and test them on the built page.
 - For the first task that disables a slot (T-11a or T-14a): a disabled slot with an icon looks like a default one, because only the text colour changes.
 - For T-13a: `.slot > img` would distort an icon on a wide key (`object-fit`).
 - From T-07b1: the token scan (`src/theme/tokens.test.ts`) misses an empty value (`--color-text:;`) and `VAR(--x)` in capitals.
@@ -168,10 +167,15 @@ Each spec turns these into numbered criteria.
 - From T-06b3a: `docs/data-sources.md` calls `class` an exception to "A player sees each id once", but it's one to "one name in a group", which the page doesn't state. "What CI can't see" doesn't say that CI now also checks `class` and the second group.
 - From T-06b3a: `new Set(inBlock)` at `tools/catalog.ts:127` is needless; `inBlock` would do. The one in the check for names is needed.
 - From T-06b3a: no test holds `entry.kind === 'spell'` at `tools/learned.ts:55`. Without it, an item with the number of a missing spell in the same group hides that spell. One row with an item closes it.
-- For T-09a2: the editor is a sentence in `App.svelte` until now. Replace it, widen `main`, and keep the `h2` with the focus, "Change class", and the notice in the footer. `<main>` keeps the only `h1` and the footer has no control, or `e2e/components.spec.ts` fails.
 - For T-11a: `App.svelte` holds a layout, not a history yet. Record the class change too, because undo covers every edit; undoing the first choice then shows the class page. Test in the browser that changing the class keeps assignments.
 - For T-12a: hand the decoded layout to `App` as `start`. It is read once, so an address changed later needs its own way in. Test with real links that class 63 (`BB_BIAAA_____-A`) and game 2 (`BCIFFOEBQ`) show "Unknown class", and that "Change class" and then "Cancel" keeps class 63. The message explains the placeholder.
 - For T-13a: the class page needs each class's icon on the left (the brief). The numbers are in `menu.json`; `classesOf` doesn't return them yet.
 - For T-14b: take out "This page is being built." on the class page.
-- For T-09a2: `e2e/class-page.spec.ts:102` lacks the error checks of `e2e/page.spec.ts`. Section 3 of [the T-09a spec](T-09a-keyboard.md) has the helper.
-- From T-08: "Change class" (`App.svelte:49`) and "Cancel" (`ClassPage.svelte:17`) sit in the same place, so a double click presses both and ends where it began. No work is lost.
+- From T-08: "Change class" (`App.svelte:50`) and "Cancel" (`ClassPage.svelte:17`) sit in the same place, so a double click presses both and ends where it began. No work is lost.
+- For T-09b: with a modifier on, a key's name starts with it, as in "Shift+Q". The base layer isn't said.
+- For T-10a: at 1280 px the menu has about 240 px beside the keyboard. Widen `.editor` in `App.svelte`.
+- For T-11a: remove the sentence below the keyboard. The tick of a selected key covers the end of a long label, such as Delete. Keep `focus()` on a click, for older Safari: current WebKit focuses a clicked button that has a `tabindex`, as every key has. Test that one edit changes one key.
+- For the task that imports a keyboard: `neighbour` (`src/core/geometry.ts`) compares positions exactly, so rounding can skip a touching key. With a repeated key, such as a split space bar, an arrow can return the same key and get stuck. `ANSI_104` has neither problem.
+- For T-09a3: when the button moves into `Key.svelte`, correct the comment at `Keyboard.svelte:44`. Only older Safari doesn't focus a key on a click.
+- For T-11a: a click in the 4 px gap between keys moves the focus to the toolbar (its `tabindex="-1"`). The arrows then move no key, and in a low window Down scrolls the page. Tab returns to the last key.
+- For the next change to `e2e/keyboard.spec.ts`: `RING = 6` doesn't say that it is three times `--size-ring`. The loop from F5 to F8 uses `toBeInViewport`; the stricter `room` would do for both checks.

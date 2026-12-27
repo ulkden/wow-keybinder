@@ -4,6 +4,7 @@
   import { EMPTY_LAYOUT, setClass, type Layout } from '../core/layout.ts';
   import menu from '../data/menu.json';
   import ClassPage from './ClassPage.svelte';
+  import Keyboard from './Keyboard.svelte';
 
   /** `start` is read once. */
   let { start = EMPTY_LAYOUT }: { start?: Layout } = $props();
@@ -32,7 +33,7 @@
   const changeClass = () => changeScreen(() => (changing = true));
 </script>
 
-<main>
+<main class={{ editor: !choosing }}>
   <h1>WoW Keybinder</h1>
   <h2 bind:this={heading} tabindex="-1">
     {choosing ? 'Choose your class' : (classNameOf(menu, layout) ?? 'Unknown class')}
@@ -48,10 +49,11 @@
     {#if gameKnown}
       <p><button class="button" onclick={changeClass}>Change class</button></p>
     {/if}
-    <p>The keyboard and the list of abilities are still being built.</p>
+    <Keyboard />
+    <p>The list of abilities is still being built, so nothing can be put on a key yet.</p>
   {/if}
 </main>
-<footer>
+<footer class={{ editor: !choosing }}>
   This is an independent project. It is not associated with or endorsed by Blizzard, Activision or
   Microsoft.
 </footer>
@@ -62,6 +64,10 @@
     max-width: 40rem;
     margin: 0 auto;
     padding: var(--space-4);
+  }
+
+  .editor {
+    max-width: 62rem; /* the keyboard */
   }
 
   footer {

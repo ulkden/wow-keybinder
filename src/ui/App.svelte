@@ -68,7 +68,9 @@
       <button class="button" onclick={changeClass}>Change class</button>
     {/if}
   </div>
-  {#if inEditor && failed}
+  <!-- `!data`: opening the editor again starts a second load. With its cache off, WebKit then asks for
+       the files again, so the first load can fail after the second has worked. -->
+  {#if inEditor && failed && !data}
     <div class="bar panel" role="alert">
       <span>
         The abilities could not be loaded. If trying again does not help, reload the page.

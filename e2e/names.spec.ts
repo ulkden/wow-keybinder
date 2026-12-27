@@ -84,3 +84,23 @@ test('loading can be tried again', async ({ page }) => {
   await expect(groups).toHaveText(['Arcane', 'Fire', 'Frost', 'General']);
   await expect(message).toHaveCount(0);
 });
+
+test('a load that fails late shows no message beside the menu', async ({ page, browserName }) => {
+  test.skip(browserName !== 'webkit', 'the others share the request, so both loads fail');
+  let failFirst: (() => Promise<void>) | undefined;
+  await page.route('**/druid-*.js', (route) => {
+    if (failFirst) return route.continue();
+    failFirst = () => route.abort();
+  });
+  await page.goto('./');
+  await press(page, 'Mage');
+  await expect.poll(() => failFirst).toBeDefined();
+  await press(page, 'Change class');
+  await press(page, 'Cancel');
+  await expect(page.getByRole('heading', { level: 4 })).toHaveCount(4);
+  const failed = page.waitForEvent('requestfailed');
+  await failFirst!();
+  await failed;
+  await page.waitForTimeout(300); // for a message that shouldn't come
+  await expect(page.getByRole('alert')).toHaveCount(0);
+});

@@ -24,13 +24,13 @@ describe('parseCsv', () => {
     expect(parseCsv('6" nail;1\n')).toEqual([['6" nail', '1']]);
   });
 
-  it('gives back any cells that were written as CSV', () => {
+  it('gives back any cells that were written as CSV', async () => {
     const special = fc.constantFrom(';', '"', '\r\n', '\n', '\r', ' ', ',', 'a');
     const cell = fc.oneof(fc.string({ unit: special }), fc.string({ unit: 'binary' }));
     const table = fc
       .integer({ min: 1, max: 5 })
       .chain((width) => fc.array(fc.array(cell, { minLength: width, maxLength: width })));
-    fc.assert(
+    await fc.assert(
       fc.property(table, fc.boolean(), fc.constantFrom('\n', '\r\n'), (rows, quoteAll, end) => {
         const write = (text: string) => (quoteAll || /[;"\r\n]/.test(text) ? quote(text) : text);
         const text = rows.map((row) => row.map(write).join(';') + end).join('');

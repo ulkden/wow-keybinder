@@ -100,7 +100,7 @@ describe('readTables', () => {
     expect(readTables((table) => textOf(table as Table))).toStrictEqual(EXPECTED);
   });
 
-  it('gives the same for any order of rows and columns', () => {
+  it('gives the same for any order of rows and columns', async () => {
     const shuffled = <T>(list: readonly T[]) =>
       fc.shuffledSubarray([...list], { minLength: list.length });
     const shuffledTable = (table: Table) => {
@@ -115,7 +115,7 @@ describe('readTables', () => {
         );
     };
     const tables = fc.tuple(...names.map(shuffledTable));
-    fc.assert(
+    await fc.assert(
       fc.property(tables, (texts) => {
         const read = (table: string) => texts[names.indexOf(table as Table)]!;
         expect(readTables(read)).toStrictEqual(EXPECTED);

@@ -52,6 +52,23 @@ For the data script (T-06a):
 - **The same name and rank can belong to several spells**, and many items share a name. Conjure Food rank 2 is 597 and 1250; Major Healing Potion is 13446 and 223913.
 - The files don't say which build they come from. Export all tables from the same one.
 
+## The data script
+
+`npm run data` reads the exported tables, applies the curation in `tools/curation/`, checks both, and writes `src/data/`. Those files are never edited by hand.
+
+```sh
+npm run data -- tools/raw/client/1.60.1.71619
+```
+
+- **The folder is named after the build**, because the exports don't say it. `tools/raw/` is gitignored. It needs `SpellName`, `Spell`, `SpellMisc`, `ItemSparse`, `Item`, `ItemModifiedAppearance` and `ItemAppearance`, each as `<table>.csv`.
+- **With a problem it lists them all, changes nothing and exits 1.** Otherwise it writes every file and removes any other `.json` from `src/data/`.
+
+**To add an entry:** put it in the file for its section in `tools/curation/`, with the game's name and every id by hand, each rank from 1 up. `icon`, `countRanks` and `tags` are explained in `tools/catalog.ts`. Add a new group together with its first entry, and a new file to `index.ts`. Then run the script, and commit the curation and `src/data/` together. An id that players may have in a link is not swapped for another.
+
+**After a patch:** export all seven tables again, into a folder with the new build's name, and run the script on it. The build changes in every file; any other change in the diff is the game's. A renamed or removed spell or item is reported as a problem.
+
+**What CI can't see:** it doesn't have the exports, so it checks `src/data/` against the curation only: the same entries, order, tags and format, no file too many or missing, one build. Whether names, ranks and icon ids are the game's shows only locally: after running the script on the same build, `git status` is clean. Whoever tests or reviews a data PR does that.
+
 ## Trial
 
 Run by the owner with cache collection off ([#6]).

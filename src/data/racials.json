@@ -1,0 +1,5 @@
+{"game":1,"build":"1.60.1.71619","groups":[
+{"id":"tauren","name":"Tauren","entries":[
+{"kind":"spell","name":"War Stomp","ids":[{"id":20549,"icon":132368}]}
+]}
+]}

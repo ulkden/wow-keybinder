@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
+import { expectNothingStored, watchForProblems } from './checks.ts';
 
 const CLASSES = [
   'Warrior',
@@ -99,27 +100,15 @@ test('no screen scrolls sideways at 320 px', async ({ page }) => {
   }
 });
 
-test('choosing a class stores nothing and loads only own files', async ({
+test('choosing a class stores nothing and loads only own files, without errors', async ({
   page,
-  context,
   baseURL,
 }) => {
-  const foreign: string[] = [];
-  page.on('request', (request) => {
-    const url = request.url();
-    if (!url.startsWith(baseURL ?? '') && !url.startsWith('data:')) foreign.push(url);
-  });
+  const problems = watchForProblems(page, baseURL);
   await page.goto('./');
   await button(page, 'Mage').click();
   await expect(heading(page)).toHaveText('Mage');
   await page.waitForLoadState('networkidle');
-  const stored = await page.evaluate(async () => ({
-    local: Object.keys(localStorage),
-    session: Object.keys(sessionStorage),
-    databases: (await indexedDB.databases()).map((database) => database.name),
-    caches: await caches.keys(),
-  }));
-  expect(stored).toEqual({ local: [], session: [], databases: [], caches: [] });
-  expect(await context.cookies()).toEqual([]);
-  expect(foreign).toEqual([]);
+  await expectNothingStored(page);
+  expect(problems).toEqual([]);
 });

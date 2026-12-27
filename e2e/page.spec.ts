@@ -1,36 +1,18 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { expectNothingStored, watchForProblems } from './checks.ts';
 
 test('loads only its own files, without errors', async ({ page, baseURL }) => {
-  const problems: string[] = [];
-  page.on('console', (message) => {
-    if (message.type() === 'error') problems.push(message.text());
-  });
-  page.on('pageerror', (error) => problems.push(error.message));
-  page.on('response', (response) => {
-    if (!response.ok()) problems.push(`${response.status()} ${response.url()}`);
-  });
-  page.on('request', (request) => {
-    const url = request.url();
-    if (!url.startsWith(baseURL ?? '') && !url.startsWith('data:')) problems.push(url);
-  });
-
+  const problems = watchForProblems(page, baseURL);
   await page.goto('./', { waitUntil: 'networkidle' });
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('WoW Keybinder');
   await expect(page.getByText('not associated with or endorsed by Blizzard')).toBeVisible();
   expect(problems).toEqual([]);
 });
 
-test('stores nothing in the browser', async ({ page, context }) => {
+test('stores nothing in the browser', async ({ page }) => {
   await page.goto('./', { waitUntil: 'networkidle' });
-  const stored = await page.evaluate(async () => ({
-    local: Object.keys(localStorage),
-    session: Object.keys(sessionStorage),
-    databases: (await indexedDB.databases()).map((database) => database.name),
-    caches: await caches.keys(),
-  }));
-  expect(stored).toEqual({ local: [], session: [], databases: [], caches: [] });
-  expect(await context.cookies()).toEqual([]);
+  await expectNothingStored(page);
 });
 
 test('the content security policy blocks injected code', async ({ page }) => {

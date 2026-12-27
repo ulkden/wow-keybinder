@@ -11,6 +11,7 @@
 {"id":"racials","name":"Racials"},
 {"id":"consumables","name":"Consumables"},
 {"id":"gear","name":"Gear"},
+{"id":"utility","name":"Craftables/Utility"},
 {"id":"functions","name":"Game Functions"},
 {"id":"markers","name":"Raid Markers"}
 ]}

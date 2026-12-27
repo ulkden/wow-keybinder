@@ -33,5 +33,6 @@ Applied on 2026-12-26 with the owner's agreement. Ask before changing them.
 - Ruleset `main`, with no bypass: PRs only, `check` and `e2e` required and up to date, no force pushes, no deletion. GitHub counts a skipped required job as passed, so neither job may have a condition that skips it.
 - Squash merges only; branches deleted after merge.
 - Pages source: GitHub Actions. The `github-pages` environment accepts `main` only.
+- Pages custom domain: `www.bindon.click`, with Enforce HTTPS. At the registrar, `www` is a CNAME to `ulkden.github.io`, and `bindon.click` has GitHub's four A records.
 - Labels: `manual-test`.
 - Dependabot security alerts and automatic security fix PRs: on.

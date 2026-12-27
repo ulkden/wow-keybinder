@@ -283,7 +283,7 @@ it('gives the lengths in ADR 0004', () => {
       i < 18 ? macro('Sixteen letters!') : spell(1337374),
     ]);
     const layout = layoutOf(Object.fromEntries(entries), { mouseButtons: 20 });
-    return `https://ulkden.github.io/wow-keybinder/#${encodeLink(layout)}`.length;
+    return `https://www.bindon.click/#${encodeLink(layout)}`.length;
   };
-  expect([120, 250, 266, 267].map(lengthOf)).toEqual([1099, 1805, 1896, 1902]);
+  expect([120, 250, 269, 270].map(lengthOf)).toEqual([1085, 1791, 1899, 1905]);
 });

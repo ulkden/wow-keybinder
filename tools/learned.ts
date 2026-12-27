@@ -56,9 +56,11 @@ export function checkLearned(
       const own = rows.filter(({ spell }) => ids.includes(spell));
       const ownSpells = new Set(own.map(({ spell }) => spell));
       const ownLines = new Set(own.map(({ line }) => line));
+      // No row leads to a talent's lines, so any line of the section may have the right id.
       const namesakes = new Set(
         rows
-          .filter(({ spell, line }) => ownLines.has(line) && !ids.includes(spell))
+          .filter(({ line }) => talentOnly || ownLines.has(line))
+          .filter(({ spell }) => !ids.includes(spell))
           .map(({ spell }) => spell)
           .filter((spell) => tables.spell.get(spell)?.name === name)
           .sort((a, b) => a - b),

@@ -88,7 +88,7 @@ For each entry of kind `spell`:
 | Problem | Rule |
 |---|---|
 | Not learned | each id has a row that counts |
-| Missing | take the skill lines in which the entry's ids have a row that counts. Every other spell there with the same name, in a row that counts, must be in `ids` or `leftOut`. This finds a missing top rank, a rank that a patch adds, and the right id when a wrong one was used |
+| Missing | take the skill lines in which the entry's ids have a row that counts. Every other spell there with the same name, in a row that counts, must be in `ids` or `leftOut`. This finds a missing top rank, a rank that a patch adds, and the right id when a wrong one was used. With `talentOnly`, take all rows that count, whatever their line: otherwise a wrong id of a spell that the class learns would pass |
 | `leftOut` not needed | each id in `leftOut` is one that would otherwise be reported as missing |
 | `talentOnly` not needed | the entry has no row that counts. With `talentOnly`, "Not learned" isn't reported |
 
@@ -108,13 +108,13 @@ For each entry of kind `spell`:
 - `SkillLineAbility` joins the tables that the script needs, and "all seven tables" becomes "all eight".
 - What the check does, and `leftOut`, `lines` and `talentOnly`, in two or three sentences. The meaning of `AcquireMethod` and `ClassMask` goes to "For the data script".
 - "What CI can't see" also names this check.
-- The sentence "An id that players may have in a link is not swapped for another" becomes "While the game still has an id, it isn't swapped for another."
+- The sentence "An id that players may have in a link is not swapped for another" becomes "While players can still learn or get what an id stands for, it isn't swapped for another."
 - "After a patch" becomes:
 
 > **After a patch:** export all eight tables again, into a folder with the new build's name, and run the script on it. The build changes in every file; any other change in the diff is the game's. The script reports a spell or item that was renamed or removed, a spell that nobody learns any more, and a new rank.
 >
 > - Only the name changed: change `name`.
-> - The id is gone, or means something else now, and the game has a new one for the same thing: put the new id in the old one's place. For one rank of several, that is the rank's place.
+> - The id is gone, nobody can learn or get it any more, or it means something else now, and the game has a new one for the same thing: put the new id in the old one's place. For one rank of several, that is the rank's place.
 > - There is no new id: take out the whole entry. If it is only one rank of several, ask the owner. Don't just remove it: the ranks after it would no longer fit their places, and with `countRanks` they would be renumbered without a report.
 >
 > Links that hold an old id keep it and show a placeholder (N1).

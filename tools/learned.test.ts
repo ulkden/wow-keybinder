@@ -27,6 +27,7 @@ const ROWS = [
   '15;65;43;129;0', // two classes
   '16;66;51;0;0',
   '17;61;99;128;0', // SpellName lacks it
+  '18;61;53;128;3',
 ];
 const NAMES: Record<string, readonly number[]> = {
   'Test Bolt': [11, 12, 13, 14, 15],
@@ -37,6 +38,7 @@ const NAMES: Record<string, readonly number[]> = {
   'Test Shout': [43],
   'Test Stomp': [51],
   'Test Aura': [52], // no row
+  'Test Charge': [53], // nobody learns it
 };
 const TABLES: Tables = {
   spell: new Map(
@@ -92,7 +94,7 @@ describe('checkLearned', () => {
     ["a pet's ability with its line", 'mage', spell('Test Bite', [32, 33]), [63]],
     ['namesakes in `leftOut`', 'mage', spell('Test Shape', [21], { leftOut: [23, 22] })],
     ['a talent without a row', 'mage', spell('Test Aura', [52], { talentOnly: true })],
-    ['a talent whose row nobody learns', 'mage', spell('Test Bolt', [14], { talentOnly: true })],
+    ['a talent whose row nobody learns', 'mage', spell('Test Charge', [53], { talentOnly: true })],
     ['a section without a class', 'racials', spell('Test Stomp', [51])],
     ['an item with the id of a spell', 'mage', { kind: 'item', name: 'Test Drum', ids: [14] }],
   ])('accepts %s', (_, home, entry, lines) => {
@@ -145,6 +147,12 @@ describe('checkLearned', () => {
       'mage',
       spell('Test Bolt', [11, 12, 13], { leftOut: [13, 14, 21] }),
       [`${LEFT_OUT} (spell 13, 14, 21)`],
+    ],
+    [
+      'the learned ids of a wrong one with `talentOnly`',
+      'mage',
+      spell('Test Bolt', [14], { talentOnly: true }),
+      [`${MISSING} (spell 11, 12, 13)`],
     ],
     [
       'a needless `talentOnly`',

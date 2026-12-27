@@ -45,7 +45,7 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-09b2 | Marks on combinations that a system takes | B | T-09b1, T-09c2 | merged | [#56](https://github.com/ulkden/wow-keybinder/pull/56) |
 | T-10a1 | Data for the menu, and a message when it doesn't load | B | T-06d2 | merged | [#59](https://github.com/ulkden/wow-keybinder/pull/59) |
 | T-10a2 | Bindables menu with folding and lower ranks | B | T-10a1, T-07b2 | merged | [#60](https://github.com/ulkden/wow-keybinder/pull/60) |
-| T-10b1 | Fuzzy search in core | B | T-10a2 | in review | |
+| T-10b1 | Fuzzy search in core | B | T-10a2 | in review | [#62](https://github.com/ulkden/wow-keybinder/pull/62) |
 | T-10b2 | Search field in the menu | B | T-10b1 | todo | |
 | T-11a | Assign by click and keyboard | B | T-09a3b, T-09c2, T-10a2 | todo | |
 | T-11b | Drag and drop | B | T-11a | todo | |

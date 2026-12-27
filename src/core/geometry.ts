@@ -86,3 +86,38 @@ export const ANSI_104: Geometry = {
     ),
   ],
 };
+
+export type Direction = 'left' | 'right' | 'up' | 'down';
+
+/** The nearest key in a direction, or undefined at the edge. */
+export function neighbour(
+  { keys }: Geometry,
+  from: KeyboardKey,
+  direction: Direction,
+): KeyboardKey | undefined {
+  const sideways = direction === 'left' || direction === 'right';
+  const forwards = direction === 'right' || direction === 'down';
+  /** `start` and `end` lie along the direction, `low` and `high` across it. */
+  const span = ({ x, y, width, height }: KeyBox) =>
+    sideways
+      ? { start: x, end: x + width, low: y, high: y + height }
+      : { start: y, end: y + height, low: x, high: x + width };
+
+  const origin = keys.find((box) => box.key === from);
+  if (!origin) return undefined;
+  const here = span(origin);
+  const candidates = keys.flatMap((box) => {
+    const there = span(box);
+    const gap = forwards ? there.start - here.end : here.start - there.end;
+    const shared = Math.min(here.high, there.high) - Math.max(here.low, there.low);
+    // Up and down, a column that only touches counts too: otherwise nothing is above the 1.
+    if (gap < 0 || shared < 0 || (sideways && shared === 0)) return [];
+    const offset = there.low + there.high - here.low - here.high;
+    // Of two equally near keys, the right one going down and the left one going up, so that both
+    // ways follow the fingers' columns, such as 2, W, S, X. Sideways, the upper one.
+    const tie = direction === 'down' ? -offset : offset;
+    return [{ key: box.key, gap, distance: Math.abs(offset), tie }];
+  });
+  candidates.sort((a, b) => a.gap - b.gap || a.distance - b.distance || a.tie - b.tie);
+  return candidates[0]?.key;
+}

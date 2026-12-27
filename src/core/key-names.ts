@@ -1,0 +1,75 @@
+// What each keyboard key is called. The words are the game's own ("Page Up", "Num Pad 1").
+import type { KeyboardKey } from './geometry.ts';
+
+export interface KeyName {
+  /** For screen readers: all names differ, and words stand in for signs. */
+  readonly name: string;
+  /** What stands on the key. Its words are all in the name, for people who speak what they see. */
+  readonly label: string;
+}
+
+/** Keys whose name follows from their id. */
+type Regular = `Key${string}` | `Digit${number}` | `F${number}` | `Numpad${number}`;
+
+/** The name, and the label where it differs. */
+const NAMES: Record<Exclude<KeyboardKey, Regular>, string | readonly [string, string]> = {
+  Escape: 'Esc',
+  PrintScreen: ['Print Screen', 'Print'],
+  ScrollLock: 'Scroll Lock',
+  Pause: 'Pause',
+
+  Backquote: ['Grave', '`'],
+  Minus: ['Minus', '-'],
+  Equal: ['Equals', '='],
+  Backspace: 'Backspace',
+  Tab: 'Tab',
+  BracketLeft: ['Left Bracket', '['],
+  BracketRight: ['Right Bracket', ']'],
+  Backslash: ['Backslash', '\\'],
+  CapsLock: 'Caps Lock',
+  Semicolon: ['Semicolon', ';'],
+  Quote: ['Apostrophe', "'"],
+  Enter: 'Enter',
+  ShiftLeft: ['Left Shift', 'Shift'],
+  ShiftRight: ['Right Shift', 'Shift'],
+  Comma: ['Comma', ','],
+  Period: ['Period', '.'],
+  Slash: ['Slash', '/'],
+
+  ControlLeft: ['Left Ctrl', 'Ctrl'],
+  ControlRight: ['Right Ctrl', 'Ctrl'],
+  MetaLeft: ['Left Win', 'Win'],
+  MetaRight: ['Right Win', 'Win'],
+  AltLeft: ['Left Alt', 'Alt'],
+  AltRight: ['Right Alt', 'Alt'],
+  Space: 'Spacebar',
+  ContextMenu: 'Menu',
+
+  Insert: 'Insert',
+  Home: 'Home',
+  PageUp: 'Page Up',
+  Delete: 'Delete',
+  End: 'End',
+  PageDown: 'Page Down',
+  ArrowUp: ['Up Arrow', '↑'],
+  ArrowLeft: ['Left Arrow', '←'],
+  ArrowDown: ['Down Arrow', '↓'],
+  ArrowRight: ['Right Arrow', '→'],
+
+  NumLock: 'Num Lock',
+  NumpadDivide: ['Num Pad Divide', '/'],
+  NumpadMultiply: ['Num Pad Multiply', '*'],
+  NumpadSubtract: ['Num Pad Minus', '-'],
+  NumpadAdd: ['Num Pad Plus', '+'],
+  NumpadEnter: ['Num Pad Enter', 'Enter'],
+  NumpadDecimal: ['Num Pad Period', '.'],
+};
+
+export function keyName(key: KeyboardKey): KeyName {
+  const names: Partial<Record<KeyboardKey, string | readonly [string, string]>> = NAMES;
+  const entry = names[key];
+  if (typeof entry === 'string') return { name: entry, label: entry };
+  if (entry) return { name: entry[0], label: entry[1] };
+  const label = key.replace(/^(Key|Digit|Numpad)/, '');
+  return { name: key.startsWith('Numpad') ? `Num Pad ${label}` : label, label };
+}

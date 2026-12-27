@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { ANSI_104, type KeyboardKey, type KeyBox } from './geometry.ts';
+import { ANSI_104, type KeyboardKey, type KeyBox, neighbour } from './geometry.ts';
 import { KEYBOARD_KEYS } from './keys.ts';
 
 const { keys } = ANSI_104;
@@ -81,4 +81,44 @@ it('has familiar keys where they belong', () => {
 
   const digits = keys.filter((box) => box.key.startsWith('Digit')).map((box) => box.key.slice(5));
   expect(digits.join('')).toBe('1234567890');
+});
+
+it.each([
+  ['KeyS', 'KeyA', 'KeyD', 'KeyW', 'KeyX'],
+  ['Escape', undefined, 'F1', undefined, 'Backquote'],
+  ['Digit1', 'Backquote', 'Digit2', 'Escape', 'KeyQ'],
+  ['Enter', 'Quote', 'Numpad4', 'Backslash', 'ShiftRight'],
+  ['Space', 'AltLeft', 'AltRight', 'KeyB', undefined],
+  ['Delete', 'Backslash', 'End', 'Insert', 'ArrowUp'],
+  ['ArrowUp', 'ShiftRight', 'Numpad1', 'End', 'ArrowDown'],
+  ['NumpadAdd', 'Numpad9', undefined, 'NumpadSubtract', 'NumpadEnter'],
+  ['NumpadEnter', 'Numpad3', undefined, 'NumpadAdd', undefined],
+] as const)('finds the keys next to %s', (key, ...expected) => {
+  const directions = ['left', 'right', 'up', 'down'] as const;
+  expect(directions.map((direction) => neighbour(ANSI_104, key, direction))).toEqual(expected);
+});
+
+it.each(['1QAZ', '2WSX', '3EDC', '4RFV', '5TGB', '6YHN', '7UJM'])(
+  'follows the column %s down and up',
+  (column) => {
+    const path = [...column].map((char, i) => (i ? `Key${char}` : `Digit${char}`) as KeyboardKey);
+    for (const [i, upper] of path.slice(0, -1).entries()) {
+      const lower = path[i + 1]!;
+      expect(neighbour(ANSI_104, upper, 'down')).toBe(lower);
+      expect(neighbour(ANSI_104, lower, 'up')).toBe(upper);
+    }
+  },
+);
+
+it('reaches every key from every key', () => {
+  for (const { key: start } of keys) {
+    const reached = new Set([start]);
+    for (const key of reached) {
+      for (const direction of ['left', 'right', 'up', 'down'] as const) {
+        const next = neighbour(ANSI_104, key, direction);
+        if (next) reached.add(next);
+      }
+    }
+    expect(reached.size, start).toBe(104);
+  }
 });

@@ -223,7 +223,7 @@ export const consumables: Curation = {
         { kind: 'item', name: 'Dark Rune', ids: [20520], tags: ['mana'] },
         { kind: 'item', name: 'Whipper Root Tuber', ids: [11951], tags: ['health'] },
         { kind: 'item', name: 'Windblossom Berries', ids: [11950], tags: ['health'] },
-        { kind: 'item', name: "Night Dragon's Breath", ids: [11952], tags: ['mana'] },
+        { kind: 'item', name: "Night Dragon's Breath", ids: [11952], tags: ['mana', 'health'] },
         { kind: 'item', name: 'Winterfall Firewater', ids: [12820] },
         { kind: 'item', name: 'Scroll of Agility', ids: [3012] },
         { kind: 'item', name: 'Scroll of Agility II', ids: [1477] },

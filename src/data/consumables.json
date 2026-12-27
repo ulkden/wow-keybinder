@@ -188,7 +188,7 @@
 {"kind":"item","name":"Dark Rune","tags":["mana"],"ids":[{"id":20520,"icon":136192}]},
 {"kind":"item","name":"Whipper Root Tuber","tags":["health"],"ids":[{"id":11951,"icon":134011}]},
 {"kind":"item","name":"Windblossom Berries","tags":["health"],"ids":[{"id":11950,"icon":134014}]},
-{"kind":"item","name":"Night Dragon's Breath","tags":["mana"],"ids":[{"id":11952,"icon":134001}]},
+{"kind":"item","name":"Night Dragon's Breath","tags":["mana","health"],"ids":[{"id":11952,"icon":134001}]},
 {"kind":"item","name":"Winterfall Firewater","ids":[{"id":12820,"icon":134872}]},
 {"kind":"item","name":"Scroll of Agility","ids":[{"id":3012,"icon":134938}]},
 {"kind":"item","name":"Scroll of Agility II","ids":[{"id":1477,"icon":134938}]},

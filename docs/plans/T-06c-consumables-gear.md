@@ -40,14 +40,14 @@ The menu gets every consumable group of the brief, the gear that is used by pres
 
 **Order in a group:** families together, and in each family from the lowest tier to the highest. In Gear by name.
 
-**Tags** only where an item also belongs under another group and its name doesn't say so: `mana` on the five that restore both and on Demonic Rune, Dark Rune and Night Dragon's Breath; `health` on Whipper Root Tuber and Windblossom Berries; `energy` on Thistle Tea.
+**Tags** only where an item also belongs under another group and its name doesn't say so: `mana` on the five that restore both and on Demonic Rune, Dark Rune and Night Dragon's Breath; `health` on Whipper Root Tuber, Windblossom Berries and Night Dragon's Breath; `energy` on Thistle Tea.
 
 ## 3. How items are chosen: both tasks
 
 The implementer and the tester each find the candidates with a throwaway script of their own, outside the repo, from the tables in `tools/raw/client/1.60.1.71619`.
 
 - **Usable:** `ItemXItemEffect` links the item to an `ItemEffect` with `TriggerType` 0. One link points to an effect that doesn't exist; skip it.
-- **Has a recipe:** a spell with exactly the item's name has a row in `SkillLineAbility` in the line of a profession or in "Poisons", with an `AcquireMethod` other than 3 (3 means that nobody learns it).
+- **Has a recipe:** a spell with exactly the item's name has a row in `SkillLineAbility` in the line of a profession or in "Poisons", with an `AcquireMethod` other than 3 (3 means that nobody learns it). Another value, such as 0, doesn't prove that the recipe is live. Alchemy's `TradeSkillCategoryID` 2592 holds 15 recipes with 0, and 13 of them make nothing that exists (section 6). Other professions have similar categories: 2593 and 2595 to 2598. **For T-06c2:** a candidate whose recipe is in one of these six goes in by the usual rules, and the PR lists it for the owner. By a first check there is none.
 - **Every tier is its own entry** (Minor, Lesser, Greater, II, III and so on), and all of them are listed: each has its own name and id, and a low-level player uses the low ones. "Show lower ranks" is for spells and doesn't hide them. The menu can hold an item name once, and one id for each entry.
 - **Shared name:** if several items have the name, the entry goes in only when the tables single one out (section 6). Otherwise it stays out.
 - **A clear id is enough.** The tables can't prove that a player can get an item. As in T-06b7a, an item that may be a leftover goes in if its rule holds, because an entry nobody has does no harm in a link. Doubts are listed for the owner.
@@ -73,6 +73,8 @@ The implementer and the tester each find the candidates with a throwaway script 
 | neither | Flasks, Elixirs or Potions, by subclass |
 
 So the Discolored Healing Potions are in Health Restoration. The Mender's Potions are in Potions: they raise spell healing and restore nothing. Potion of Demon Slaying (9224), Potion of Predatory Senses (250327), Gift of Arthas (9088), Distilled Firewater (246948) and the Draughts are elixirs by subclass.
+
+**Exception:** the nine elixirs that restore over time stay in Elixirs: four Mageblood, four Troll's Blood and Elixir of Wicked Regeneration. They are drunk ahead of a fight, like the other elixirs (section 10, question 12).
 
 ## 5. T-06c2: which gear and class items
 
@@ -109,7 +111,7 @@ Rune of Metamorphosis comes back from the last step, which makes 171. **Equip ef
 | Invisibility Potion | 9172 | 217693 | 1; the other is a quest item |
 | Minor, Lesser, plain, Greater, Major Healthstone | 5512, 5511, 5509, 5510, 9421 | 19004 to 19013 | 2 |
 | Rune of Metamorphosis | 19340 | 210980 | The Druid's trinket. The other is for Warlocks and teaches a spell |
-| Lesser Arcane Elixir | **out** | 217398, 250342 | Both have a recipe that is learned |
+| Lesser Arcane Elixir | **out** | 217398, 250342 | 3. Probably 250342, but not proven |
 | Insignia of the Alliance, of the Horde | **out** | 16 ids each | One per class, in two sets. An item can't have a `class` in the curation |
 | Talisman of Arathor, Defiler's Talisman | **out** | 20071, 21117 to 21119; 20072, 21115, 21116, 21120 | One per level range |
 | Atiesh, Greatstaff of the Guardian | **out** | 22589, 22630 to 22632 | Four with the same slot, level and use spell |
@@ -119,6 +121,10 @@ Rune of Metamorphosis comes back from the last step, which makes 171. **Equip ef
 
 1. **Potions.** The chosen id isn't bound, stacks to 5 and needs the level that fits its tier. The others are bound, or need level 1 and stack to 20, or have a use spell of their own. *What this doesn't show:* which id the recipe makes. The table `SpellEffect` would.
 2. **Healthstones.** The descriptions of the learned ranks of Create Healthstone refer to the use spells of the chosen ids (6262, 6263, 5720, 5723, 11732). Nothing learned refers to those of the others (23468 to 23477). There are two for each stone, and the talent Improved Healthstone has two ranks, so they are probably for Warlocks with that talent. *What this doesn't show:* that a Warlock with the talent gets another id. If so, the entry is right only without the talent.
+3. **Lesser Arcane Elixir.** Two learned recipes have the name, in different categories of Alchemy (`TradeSkillCategoryID`).
+   - Recipe 1250791 is in 2450, where all 62 recipes have an item of their name. It fits 250342: that id is in the new series (250327 to 250354) and needs level 25, like the other new Lesser elixirs.
+   - Recipe 439960 is in 2592, with 14 others. Only it and Elixir of Coalesced Regret (426607) have an item of their name; the rest, such as Flask of the Old Gods, have none. So 217398 and Elixir of Coalesced Regret are probably leftovers.
+   - *What this doesn't show:* which recipe makes which of the two ids. The match is by series and level, and `SpellEffect` would prove it. So Lesser Arcane Elixir waits for the owner, and Elixir of Coalesced Regret stays in provisionally.
 
 ## 7. Acceptance criteria
 
@@ -129,7 +135,7 @@ For each task:
 3. **Nothing is missing and nothing is extra:** the tester makes the candidate list again from section 3 and section 4 or 5, without looking at the implementer's script. Every candidate is in the curation or in the PR's list with a reason.
 4. Reviewer 1 checks every row of section 6 that belongs to the task against the tables.
 5. No entry has a name marked as in section 5, and none is a row marked **out** in section 6.
-6. Each entry is in the group that its use spell's description calls for (c1), or its slot (c2).
+6. Each entry is in the group that its use spell's description calls for, with the exception in section 4 (c1), or its slot (c2).
 7. Tags are exactly those of section 2.
 8. No raw table is in the PR. Its lists give names and ids only.
 9. Only files of section 2 change. `./scripts/gate.sh` passes.
@@ -188,8 +194,10 @@ T-06c2's PR:
 | 9 | Healthstones: the plain ids? | in, with a check in the game | Section 6 |
 | 10 | Insignias and other names with an id per class or level? | out | Needs a script change |
 | 11 | The Mage's own scrolls (Imbue, Familiar and others)? | out | A new kind that the brief doesn't name |
+| 12 | Elixirs that restore health or mana over time (nine)? | Elixirs | Section 4's exception. By the description alone they would be in Health or Power Restoration |
+| 13 | Elixir of Coalesced Regret, probably a leftover? | in | Section 6, evidence 3. The id is clear, and an entry nobody has does no harm in a link |
 
-**Ids to look up:** Lesser Arcane Elixir (217398 or 250342), the Insignia ids per class, one healthstone with and one without Improved Healthstone, Benediction and Anathema, Mirage Mirror, Infernal Lasso, Noggenfogger Elixir (8529 or 289081).
+**Ids to look up:** Lesser Arcane Elixir (probably 250342, otherwise 217398; section 6), whether Elixir of Coalesced Regret (210708) exists, the Insignia ids per class, one healthstone with and one without Improved Healthstone, Benediction and Anathema, Mirage Mirror, Infernal Lasso, Noggenfogger Elixir (8529 or 289081).
 
 **One export would settle more:** `SpellEffect` shows which item a recipe or a Create spell makes. It isn't needed for these tasks.
 

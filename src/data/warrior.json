@@ -1,0 +1,55 @@
+{"game":1,"build":"1.60.1.71619","groups":[
+{"id":"arms","name":"Arms","entries":[
+{"kind":"spell","name":"Battle Stance","ids":[{"id":2457,"icon":132349}]},
+{"kind":"spell","name":"Charge","ids":[{"id":100,"icon":132337,"rank":1},{"id":6178,"icon":132337,"rank":2},{"id":11578,"icon":132337,"rank":3}]},
+{"kind":"spell","name":"Hamstring","ids":[{"id":1715,"icon":132316,"rank":1},{"id":7372,"icon":132316,"rank":2},{"id":7373,"icon":132316,"rank":3}]},
+{"kind":"spell","name":"Heroic Strike","ids":[{"id":78,"icon":132282,"rank":1},{"id":284,"icon":132282,"rank":2},{"id":285,"icon":132282,"rank":3},{"id":1608,"icon":132282,"rank":4},{"id":11564,"icon":132282,"rank":5},{"id":11565,"icon":132282,"rank":6},{"id":11566,"icon":132282,"rank":7},{"id":11567,"icon":132282,"rank":8},{"id":25286,"icon":132282,"rank":9}]},
+{"kind":"spell","name":"Mocking Blow","ids":[{"id":694,"icon":132350,"rank":1},{"id":7400,"icon":132350,"rank":2},{"id":7402,"icon":132350,"rank":3},{"id":20559,"icon":132350,"rank":4},{"id":20560,"icon":132350,"rank":5}]},
+{"kind":"spell","name":"Mortal Strike","ids":[{"id":12294,"icon":132355,"rank":1},{"id":21551,"icon":132355,"rank":2},{"id":21552,"icon":132355,"rank":3},{"id":21553,"icon":132355,"rank":4}]},
+{"kind":"spell","name":"Overpower","ids":[{"id":7384,"icon":132223,"rank":1},{"id":7887,"icon":132223,"rank":2},{"id":11584,"icon":132223,"rank":3},{"id":11585,"icon":132223,"rank":4}]},
+{"kind":"spell","name":"Rend","ids":[{"id":772,"icon":132155,"rank":1},{"id":6546,"icon":132155,"rank":2},{"id":6547,"icon":132155,"rank":3},{"id":6548,"icon":132155,"rank":4},{"id":11572,"icon":132155,"rank":5},{"id":11573,"icon":132155,"rank":6},{"id":11574,"icon":132155,"rank":7}]},
+{"kind":"spell","name":"Retaliation","ids":[{"id":20230,"icon":132336}]},
+{"kind":"spell","name":"Spearing Strike","ids":[{"id":1310222,"icon":135124}]},
+{"kind":"spell","name":"Sweeping Strikes","ids":[{"id":12292,"icon":132306}]},
+{"kind":"spell","name":"Thunder Clap","ids":[{"id":6343,"icon":136105,"rank":1},{"id":8198,"icon":136105,"rank":2},{"id":8204,"icon":136105,"rank":3},{"id":8205,"icon":136105,"rank":4},{"id":11580,"icon":136105,"rank":5},{"id":11581,"icon":136105,"rank":6}]},
+{"kind":"spell","name":"Victory Rush","ids":[{"id":402927,"icon":132342}]}
+]},
+{"id":"fury","name":"Fury","entries":[
+{"kind":"spell","name":"Battle Shout","ids":[{"id":6673,"icon":132333,"rank":1},{"id":5242,"icon":132333,"rank":2},{"id":6192,"icon":132333,"rank":3},{"id":11549,"icon":132333,"rank":4},{"id":11550,"icon":132333,"rank":5},{"id":11551,"icon":132333,"rank":6},{"id":25289,"icon":132333,"rank":7}]},
+{"kind":"spell","name":"Berserker Rage","ids":[{"id":18499,"icon":136009}]},
+{"kind":"spell","name":"Berserker Stance","ids":[{"id":2458,"icon":132275}]},
+{"kind":"spell","name":"Bloodthirst","ids":[{"id":23881,"icon":136012,"rank":1},{"id":23892,"icon":136012,"rank":2},{"id":23893,"icon":136012,"rank":3},{"id":23894,"icon":136012,"rank":4}]},
+{"kind":"spell","name":"Challenging Shout","ids":[{"id":1161,"icon":132091}]},
+{"kind":"spell","name":"Cleave","ids":[{"id":845,"icon":132338,"rank":1},{"id":7369,"icon":132338,"rank":2},{"id":11608,"icon":132338,"rank":3},{"id":11609,"icon":132338,"rank":4},{"id":20569,"icon":132338,"rank":5}]},
+{"kind":"spell","name":"Death Wish","ids":[{"id":12328,"icon":136146}]},
+{"kind":"spell","name":"Demoralizing Shout","ids":[{"id":1160,"icon":132366,"rank":1},{"id":6190,"icon":132366,"rank":2},{"id":11554,"icon":132366,"rank":3},{"id":11555,"icon":132366,"rank":4},{"id":11556,"icon":132366,"rank":5}]},
+{"kind":"spell","name":"Execute","ids":[{"id":5308,"icon":135358,"rank":1},{"id":20658,"icon":135358,"rank":2},{"id":20660,"icon":135358,"rank":3},{"id":20661,"icon":135358,"rank":4},{"id":20662,"icon":135358,"rank":5}]},
+{"kind":"spell","name":"Intercept","ids":[{"id":20252,"icon":132307,"rank":1},{"id":20616,"icon":132307,"rank":2},{"id":20617,"icon":132307,"rank":3}]},
+{"kind":"spell","name":"Intimidating Shout","ids":[{"id":5246,"icon":132154}]},
+{"kind":"spell","name":"Piercing Howl","ids":[{"id":12323,"icon":136147}]},
+{"kind":"spell","name":"Pummel","ids":[{"id":6552,"icon":132938,"rank":1},{"id":6554,"icon":132938,"rank":2}]},
+{"kind":"spell","name":"Recklessness","ids":[{"id":1719,"icon":132109}]},
+{"kind":"spell","name":"Slam","ids":[{"id":1240193,"icon":132340,"rank":1},{"id":1464,"icon":132340,"rank":2},{"id":8820,"icon":132340,"rank":3},{"id":11604,"icon":132340,"rank":4},{"id":11605,"icon":132340,"rank":5}]},
+{"kind":"spell","name":"Whirlwind","ids":[{"id":1680,"icon":132369}]}
+]},
+{"id":"protection","name":"Protection","entries":[
+{"kind":"spell","name":"Bloodrage","ids":[{"id":2687,"icon":132277}]},
+{"kind":"spell","name":"Concussion Blow","ids":[{"id":12809,"icon":132325}]},
+{"kind":"spell","name":"Defensive Stance","ids":[{"id":71,"icon":132341}]},
+{"kind":"spell","name":"Disarm","ids":[{"id":676,"icon":132343}]},
+{"kind":"spell","name":"Last Stand","ids":[{"id":12975,"icon":135871}]},
+{"kind":"spell","name":"Revenge","ids":[{"id":6572,"icon":132353,"rank":1},{"id":6574,"icon":132353,"rank":2},{"id":7379,"icon":132353,"rank":3},{"id":11600,"icon":132353,"rank":4},{"id":11601,"icon":132353,"rank":5},{"id":25288,"icon":132353,"rank":6}]},
+{"kind":"spell","name":"Shield Bash","ids":[{"id":72,"icon":132357,"rank":1},{"id":1671,"icon":132357,"rank":2},{"id":1672,"icon":132357,"rank":3}]},
+{"kind":"spell","name":"Shield Block","ids":[{"id":2565,"icon":132110}]},
+{"kind":"spell","name":"Shield Slam","ids":[{"id":23922,"icon":134951,"rank":1},{"id":23923,"icon":134951,"rank":2},{"id":23924,"icon":134951,"rank":3},{"id":23925,"icon":134951,"rank":4}]},
+{"kind":"spell","name":"Shield Wall","ids":[{"id":871,"icon":132362}]},
+{"kind":"spell","name":"Sunder Armor","ids":[{"id":7386,"icon":132363,"rank":1},{"id":7405,"icon":132363,"rank":2},{"id":8380,"icon":132363,"rank":3},{"id":11596,"icon":132363,"rank":4},{"id":11597,"icon":132363,"rank":5}]},
+{"kind":"spell","name":"Taunt","ids":[{"id":355,"icon":136080}]}
+]},
+{"id":"general","name":"General","entries":[
+{"kind":"spell","name":"Shoot Bow","ids":[{"id":2480,"icon":132222}]},
+{"kind":"spell","name":"Shoot Crossbow","ids":[{"id":7919,"icon":132222}]},
+{"kind":"spell","name":"Shoot Gun","ids":[{"id":7918,"icon":132222}]},
+{"kind":"spell","name":"Throw","ids":[{"id":2764,"icon":132324}]}
+]}
+]}

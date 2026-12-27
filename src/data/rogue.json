@@ -1,0 +1,50 @@
+{"game":1,"build":"1.60.1.71619","groups":[
+{"id":"assassination","name":"Assassination","entries":[
+{"kind":"spell","name":"Ambush","ids":[{"id":8676,"icon":132282,"rank":1},{"id":8724,"icon":132282,"rank":2},{"id":8725,"icon":132282,"rank":3},{"id":11267,"icon":132282,"rank":4},{"id":11268,"icon":132282,"rank":5},{"id":11269,"icon":132282,"rank":6}]},
+{"kind":"spell","name":"Cheap Shot","ids":[{"id":1833,"icon":132092}]},
+{"kind":"spell","name":"Cold Blood","ids":[{"id":14177,"icon":135988}]},
+{"kind":"spell","name":"Eviscerate","ids":[{"id":2098,"icon":132292,"rank":1},{"id":6760,"icon":132292,"rank":2},{"id":6761,"icon":132292,"rank":3},{"id":6762,"icon":132292,"rank":4},{"id":8623,"icon":132292,"rank":5},{"id":8624,"icon":132292,"rank":6},{"id":11299,"icon":132292,"rank":7},{"id":11300,"icon":132292,"rank":8},{"id":31016,"icon":132292,"rank":9}]},
+{"kind":"spell","name":"Expose Armor","ids":[{"id":8647,"icon":132354,"rank":1},{"id":8649,"icon":132354,"rank":2},{"id":8650,"icon":132354,"rank":3},{"id":11197,"icon":132354,"rank":4},{"id":11198,"icon":132354,"rank":5}]},
+{"kind":"spell","name":"Garrote","ids":[{"id":703,"icon":132297,"rank":1},{"id":8631,"icon":132297,"rank":2},{"id":8632,"icon":132297,"rank":3},{"id":8633,"icon":132297,"rank":4},{"id":11289,"icon":132297,"rank":5},{"id":11290,"icon":132297,"rank":6}]},
+{"kind":"spell","name":"Kidney Shot","ids":[{"id":408,"icon":132298,"rank":1},{"id":8643,"icon":132298,"rank":2}]},
+{"kind":"spell","name":"Mutilate","ids":[{"id":399956,"icon":236270,"rank":1},{"id":1241582,"icon":236270,"rank":2},{"id":1241584,"icon":236270,"rank":3}]},
+{"kind":"spell","name":"Rupture","ids":[{"id":1943,"icon":132302,"rank":1},{"id":8639,"icon":132302,"rank":2},{"id":8640,"icon":132302,"rank":3},{"id":11273,"icon":132302,"rank":4},{"id":11274,"icon":132302,"rank":5},{"id":11275,"icon":132302,"rank":6}]},
+{"kind":"spell","name":"Slice and Dice","ids":[{"id":5171,"icon":132306,"rank":1},{"id":6774,"icon":132306,"rank":2}]}
+]},
+{"id":"combat","name":"Combat","entries":[
+{"kind":"spell","name":"Adrenaline Rush","ids":[{"id":13750,"icon":136206}]},
+{"kind":"spell","name":"Backstab","ids":[{"id":53,"icon":132090,"rank":1},{"id":2589,"icon":132090,"rank":2},{"id":2590,"icon":132090,"rank":3},{"id":2591,"icon":132090,"rank":4},{"id":8721,"icon":132090,"rank":5},{"id":11279,"icon":132090,"rank":6},{"id":11280,"icon":132090,"rank":7},{"id":11281,"icon":132090,"rank":8},{"id":25300,"icon":132090,"rank":9}]},
+{"kind":"spell","name":"Blade Flurry","ids":[{"id":13877,"icon":132350}]},
+{"kind":"spell","name":"Evasion","ids":[{"id":5277,"icon":136205}]},
+{"kind":"spell","name":"Feint","ids":[{"id":1966,"icon":132294,"rank":1},{"id":6768,"icon":132294,"rank":2},{"id":8637,"icon":132294,"rank":3},{"id":11303,"icon":132294,"rank":4},{"id":25302,"icon":132294,"rank":5}]},
+{"kind":"spell","name":"Gouge","ids":[{"id":1776,"icon":132155,"rank":1},{"id":1777,"icon":132155,"rank":2},{"id":8629,"icon":132155,"rank":3},{"id":11285,"icon":132155,"rank":4},{"id":11286,"icon":132155,"rank":5}]},
+{"kind":"spell","name":"Kick","ids":[{"id":1766,"icon":132219,"rank":1},{"id":1767,"icon":132219,"rank":2},{"id":1768,"icon":132219,"rank":3},{"id":1769,"icon":132219,"rank":4}]},
+{"kind":"spell","name":"Riposte","ids":[{"id":14251,"icon":132336}]},
+{"kind":"spell","name":"Shank","ids":[{"id":1329283,"icon":132323,"rank":1},{"id":1329549,"icon":132323,"rank":2}]},
+{"kind":"spell","name":"Sinister Strike","ids":[{"id":1752,"icon":136189,"rank":1},{"id":1757,"icon":136189,"rank":2},{"id":1758,"icon":136189,"rank":3},{"id":1759,"icon":136189,"rank":4},{"id":1760,"icon":136189,"rank":5},{"id":8621,"icon":136189,"rank":6},{"id":11293,"icon":136189,"rank":7},{"id":11294,"icon":136189,"rank":8}]},
+{"kind":"spell","name":"Sprint","ids":[{"id":2983,"icon":132307,"rank":1},{"id":8696,"icon":132307,"rank":2},{"id":11305,"icon":132307,"rank":3}]}
+]},
+{"id":"subtlety","name":"Subtlety","entries":[
+{"kind":"spell","name":"Blind","ids":[{"id":2094,"icon":136175}]},
+{"kind":"spell","name":"Death Mark","ids":[{"id":1316709,"icon":132094,"rank":1},{"id":1325756,"icon":132094,"rank":2},{"id":1325757,"icon":132094,"rank":3},{"id":1325758,"icon":132094,"rank":4}]},
+{"kind":"spell","name":"Disarm Trap","ids":[{"id":1842,"icon":136162}]},
+{"kind":"spell","name":"Distract","ids":[{"id":1725,"icon":132289}]},
+{"kind":"spell","name":"Ghostly Strike","ids":[{"id":14278,"icon":136136}]},
+{"kind":"spell","name":"Hemorrhage","ids":[{"id":16511,"icon":136168}]},
+{"kind":"spell","name":"Pick Pocket","ids":[{"id":921,"icon":133644}]},
+{"kind":"spell","name":"Premeditation","ids":[{"id":14183,"icon":136183}]},
+{"kind":"spell","name":"Preparation","ids":[{"id":14185,"icon":136121}]},
+{"kind":"spell","name":"Redirect","ids":[{"id":438040,"icon":135425}]},
+{"kind":"spell","name":"Sap","ids":[{"id":6770,"icon":132310,"rank":1},{"id":2070,"icon":132310,"rank":2},{"id":11297,"icon":132310,"rank":3}]},
+{"kind":"spell","name":"Stealth","ids":[{"id":1784,"icon":132320,"rank":1},{"id":1785,"icon":132320,"rank":2},{"id":1786,"icon":132320,"rank":3},{"id":1787,"icon":132320,"rank":4}]},
+{"kind":"spell","name":"Vanish","ids":[{"id":1856,"icon":132331,"rank":1},{"id":1857,"icon":132331,"rank":2}]}
+]},
+{"id":"general","name":"General","entries":[
+{"kind":"spell","name":"Pick Lock","ids":[{"id":1804,"icon":136058}]},
+{"kind":"spell","name":"Poisons","ids":[{"id":2842,"icon":136242}]},
+{"kind":"spell","name":"Shoot Bow","ids":[{"id":2480,"icon":132222}]},
+{"kind":"spell","name":"Shoot Crossbow","ids":[{"id":7919,"icon":132222}]},
+{"kind":"spell","name":"Shoot Gun","ids":[{"id":7918,"icon":132222}]},
+{"kind":"spell","name":"Throw","ids":[{"id":2764,"icon":132324}]}
+]}
+]}

@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-06a. The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** T-06a2. The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -13,11 +13,13 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-04b | Key geometry: where each key sits on the drawn keyboard | B | T-04a | merged | [#9](https://github.com/ulkden/wow-keybinder/pull/9) |
 | T-05a | Class in the layout, fixed numbers for links, and the nits from T-04a | A | T-04a | merged | [#10](https://github.com/ulkden/wow-keybinder/pull/10) |
 | T-05b | Link format: its description, fixtures and ADR, and a place in the layout for what the page doesn't know | A | T-05a | merged | [#12](https://github.com/ulkden/wow-keybinder/pull/12) |
-| T-05c | Link format: encode and decode | A | T-05b | in review | [#13](https://github.com/ulkden/wow-keybinder/pull/13) |
-| T-06a | Data script and validation | A | T-03, T-04a, T-05b | todo | |
-| T-06b | Data: classes, pets, racials, ranks | B | T-06a | todo | |
-| T-06c | Data: consumables and gear | B | T-06a | todo | |
-| T-06d | Data: craftables/utility, game functions, raid markers | B | T-06a | todo | |
+| T-05c | Link format: encode and decode | A | T-05b | merged | [#13](https://github.com/ulkden/wow-keybinder/pull/13) |
+| T-06a1 | Read the exported tables: name, rank and icon of every spell and item | A | T-03, T-05b | in review | [#14](https://github.com/ulkden/wow-keybinder/pull/14) |
+| T-06a2 | The curation's format, its validation, and the text of the data files | A | T-06a1 | todo | |
+| T-06a3 | The script, the first real entries, and the check in CI | A | T-06a2 | todo | |
+| T-06b | Data: classes, pets, racials, ranks | B | T-06a3 | todo | |
+| T-06c | Data: consumables and gear | B | T-06a3 | todo | |
+| T-06d | Data: craftables/utility, game functions, raid markers | B | T-06a3 | todo | |
 | T-07a | Theme tokens and contrast tests | B | T-02 | todo | |
 | T-07b | Slot, button, panel and dialog styles | B | T-07a | todo | |
 | T-08 | Class page and non-affiliation notice | B | T-06b, T-07b | todo | |
@@ -48,7 +50,10 @@ Each spec turns these into numbered criteria.
 - **T-05a:** the layout holds the class, and a test fails if a key, modifier, kind or class number changes.
 - **T-05b:** a Lua reader written from the description alone reads every fixture. The layout has a place for everything a link can hold, known or not. Real lengths replace the estimates in ADR 0004.
 - **T-05c:** round trips hold for random layouts, with unknown parts too. Random and hostile input never throws or hangs.
-- **T-06a–d:** the script gives the same output for the same input. Validation catches duplicate ids, missing icons, unknown categories and items with two homes. Unclear categories have the owner's answer first.
+- **T-06a1:** every spell and item in the exports has its name, rank and icon, or a clear "none".
+- **T-06a2:** validation catches duplicate ids, missing icons, unknown categories and items with two homes.
+- **T-06a3:** the script gives the same output for the same input, and CI fails when `src/data/` isn't what the curation gives.
+- **T-06b–d:** the script runs without a problem, and running it again changes nothing. Unclear categories have the owner's answer first. After T-06d the menu has every section and group of the brief.
 - **T-07a–b:** every token pair passes its contrast test, and each component has default, hover, focus, selected and disabled states.
 - **T-08:** a class is chosen by click or keyboard, and the notice is visible.
 - **T-09a–c:** each key is a named button; arrow keys move between keys; the 16 layers and the mouse count behave as the brief says.

@@ -41,7 +41,16 @@ For the data script (T-06a):
 
 - CSV files are **separated by semicolons**, not commas. A cell holding `;`, `"` or a newline is quoted, so use a real CSV parser.
 - **An array is one column**, its values joined by commas (`Attributes`, not `Attributes_0`, `Attributes_1`).
-- **`Item.IconFileDataID` is `0` for many items, mostly armour and weapons.** It means: look up the item's appearance, as wow.export does. Also export `ItemModifiedAppearance` (`ItemID` to `ItemAppearanceID`) and `ItemAppearance` (`DefaultIconFileDataID`). These two haven't been exported or tried.
+- **`Item.IconFileDataID` is `0` for many items, mostly armour and weapons.** It means: look up the item's appearance, as wow.export does. Also export `ItemModifiedAppearance` (`ItemID` to `ItemAppearanceID`) and `ItemAppearance` (`DefaultIconFileDataID`). Of the items with a name, all but nine then have an icon; those nine are nearly all test and placeholder items.
+- `ItemModifiedAppearance` also has items that `Item` lacks, and points to one appearance that doesn't exist. That is normal.
+- **Text is UTF-8 without a byte order mark.** Rows end in `\n`, the last one too, but cells in `Spell` and `ItemSparse` can hold `\r\n`. A quote inside a quoted cell is doubled.
+- **Rows aren't sorted by id.**
+- **`SpellMisc` has up to three rows for one spell**, one for each `DifficultyID`. Use the one with 0. Some spells have no row.
+- **Ranks are in `Spell`**, as `NameSubtext_lang`: `Rank 4`, or for pets `Gorilla - Rank 3`. Other values aren't ranks: `Racial`, `Passive`, `Apprentice`, also `Rank 0` and `Rank 1.5`.
+- **Icon 136235 stands for "no icon".** Thousands of spells have it, mostly internal ones, but also Attack (6603).
+- A few names and subtexts have a space at the start or end.
+- **The same name and rank can belong to several spells**, and many items share a name. Conjure Food rank 2 is 597 and 1250; Major Healing Potion is 13446 and 223913.
+- The files don't say which build they come from. Export all tables from the same one.
 
 ## Trial
 

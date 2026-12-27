@@ -63,7 +63,10 @@ const NUMBER = /^\p{N}/u;
 
 /** The first letters of the words, and numbers whole: "MotW", "AB1". One word: its start. */
 export function shortText(name: string, most = 4): string {
-  const words = name.replace(IGNORABLE, '').match(WORDS) ?? [name.replace(INVISIBLE, '')];
+  // Composed, so that a letter keeps its accent when it is cut.
+  const words = name.replace(IGNORABLE, '').normalize('NFC').match(WORDS) ?? [
+    name.replace(INVISIBLE, ''),
+  ];
   if (words.length === 1) return cut(words[0] ?? '', most);
 
   const numbers = words.filter((word) => NUMBER.test(word));

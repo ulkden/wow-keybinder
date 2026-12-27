@@ -13,7 +13,9 @@
 
   position: relative;
   box-sizing: border-box;
-  scroll-margin: var(--space-2); /* scrolled into view, it keeps room for the ring */
+  /* Reached by Tab in a scrolling panel, it keeps room for the ring. --space-2 would do, but Firefox
+     doesn't scroll when enough of the control is already in view. */
+  scroll-margin: var(--space-6);
   border: var(--size-border) solid var(--edge);
   border-radius: var(--size-radius);
   box-shadow: var(--ring), var(--glow), var(--rim);
@@ -53,6 +55,10 @@
   background: var(--color-panel);
   color: var(--color-text);
   text-align: start;
+}
+
+.row[hidden] {
+  display: none; /* the rule above would show it */
 }
 
 .row > img {

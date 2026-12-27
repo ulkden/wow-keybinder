@@ -220,6 +220,49 @@ test('a row scrolled to the edge of a panel keeps room for its ring', async ({ p
   expect(after).toBeGreaterThanOrEqual(8); // the panel's border and the ring
 });
 
+test('a row reached by Tab in a scrolling panel keeps room for its ring', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === 'webkit', "WebKit on macOS doesn't tab to buttons");
+  const COUNT = 14;
+  await show(page, `<div class="panel"><div>${control('row').repeat(COUNT)}</div></div>`);
+  const panel = page.locator('.panel');
+  const rows = page.locator('.row');
+  // Firefox cuts off the ring at these heights if the scroll margin is too small.
+  for (const height of [120, 134, 169, 190]) {
+    await panel.evaluate((element: HTMLElement, px) => {
+      element.style.cssText = `width: 20rem; height: ${px}px; overflow: auto`;
+      (element.firstElementChild as HTMLElement).style.cssText = 'display: grid; gap: 4px';
+    }, height);
+    await rows.first().focus();
+    for (const [key, end] of [
+      ['Tab', rows.last()],
+      ['Shift+Tab', rows.first()],
+    ] as const) {
+      for (let press = 1; press < COUNT; press++) {
+        await page.keyboard.press(key);
+        const room = await panel.evaluate(async (element) => {
+          const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+          await frame();
+          await frame();
+          const outer = element.getBoundingClientRect();
+          const row = document.activeElement!.getBoundingClientRect();
+          return Math.min(row.top - outer.top, outer.bottom - row.bottom);
+        });
+        // The panel's border and the ring.
+        expect(room, `${height} px high, ${key} ${press}`).toBeGreaterThanOrEqual(8);
+      }
+      await expect(end).toBeFocused();
+    }
+  }
+});
+
+test('a hidden row is not visible', async ({ page }) => {
+  await show(page, control('row', 'hidden'));
+  await expect(page.locator('.row')).toBeHidden();
+});
+
 test('field: the placeholder is muted, and a search field looks like a text field', async ({
   page,
 }) => {

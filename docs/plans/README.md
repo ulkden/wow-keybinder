@@ -116,6 +116,7 @@ Each spec turns these into numbered criteria.
 - From T-07b1: the token scan (`src/theme/tokens.test.ts`) misses an empty value (`--color-text:;`) and `VAR(--x)` in capitals.
 - For T-08, or the first task with a link: links have no rule yet. The T-07a spec gives them text-accent and an underline; the browser's blue isn't in the theme.
 - For T-10a: put `--space-1` between menu rows, or the next one covers the glow of a selected row. Firefox also makes a scrolling list a Tab stop of its own, so the list needs a role and a name, or `tabindex="-1"`.
+- For T-10a: in Firefox, Tab can leave a row higher than 44 px, such as one whose name wraps, partly outside a scrolling list. When a row gets the focus and matches `:focus-visible`, call `scrollIntoView({ block: 'nearest' })`. Not on every focus: a mouse click would then move the row under the pointer. Test it with Tab in Firefox.
 - For T-11c: a label directly above a `.field` needs `--space-2` below it, or the focus ring touches the label's text.
 - `playwright.config.ts:4`, `vite.config.ts:32` and `docs/ci.md:24` still speak of `/wow-keybinder/` as the current path. The page is at the root of `www.bindon.click` now. Testing under the old path stays useful, because it catches absolute asset paths; only the comments are out of date.
 - For T-09a and T-11a: all functions of a group share one icon, so a key needs more than the icon to tell Action Button 1 from Action Button 2.

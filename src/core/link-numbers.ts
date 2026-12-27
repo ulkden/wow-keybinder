@@ -2,8 +2,9 @@ import type { KeyId } from './keys.ts';
 import type { Bindable } from './layout.ts';
 
 // The numbers that links hold (ADR 0004). One is never changed or used again, or old links would
-// open wrongly (N1). New ones go at the end, here and in fixtures/link-numbers.json.
-// The numbers of the modifiers are in layers.ts. docs/link-format.md describes the whole format.
+// open wrongly (N1). New ones go at the end: here, in fixtures/link-numbers.json and in the tables of
+// docs/link-format.md, which describes the whole format. The numbers of the modifiers are in
+// layers.ts.
 
 /** World of Warcraft: Forever, the only game so far. */
 export const FOREVER = 1;

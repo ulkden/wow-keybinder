@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-06a3. The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** T-06b. The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -15,8 +15,8 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-05b | Link format: its description, fixtures and ADR, and a place in the layout for what the page doesn't know | A | T-05a | merged | [#12](https://github.com/ulkden/wow-keybinder/pull/12) |
 | T-05c | Link format: encode and decode | A | T-05b | merged | [#13](https://github.com/ulkden/wow-keybinder/pull/13) |
 | T-06a1 | Read the exported tables: name, rank and icon of every spell and item | A | T-03, T-05b | merged | [#14](https://github.com/ulkden/wow-keybinder/pull/14) |
-| T-06a2 | The curation's format, its validation, and the text of the data files | A | T-06a1 | in review | [#15](https://github.com/ulkden/wow-keybinder/pull/15) |
-| T-06a3 | The script, the first real entries, and the check in CI | A | T-06a2 | todo | |
+| T-06a2 | The curation's format, its validation, and the text of the data files | A | T-06a1 | merged | [#15](https://github.com/ulkden/wow-keybinder/pull/15) |
+| T-06a3 | The script, the first real entries, and the check in CI | A | T-06a2 | in review | [#16](https://github.com/ulkden/wow-keybinder/pull/16) |
 | T-06b | Data: classes, pets, racials, ranks | B | T-06a3 | todo | |
 | T-06c | Data: consumables and gear | B | T-06a3 | todo | |
 | T-06d | Data: craftables/utility, game functions, raid markers | B | T-06a3 | todo | |
@@ -85,3 +85,21 @@ Each spec turns these into numbered criteria.
 - From T-06a1: `numbers(...[table, ...columns]: Parameters<typeof column>)` at `tools/tables.ts:45` is hard to read.
 - From T-06a1: the shuffle test at `tools/tables.test.ts:110` splits CSV with its own pattern; `parseCsv` would do.
 - From T-06a1: no test fails when `\b` is removed from `RANK` (`tools/tables.ts:20`). A subtext like `Frank 2` would cover it.
+- For T-06b: name and rank don't tell the spell that players cast from another with the same ones (Conjure Food rank 2: 597 and 1250; Growl rank 1: 1853 and 2649). Choose ids with the owner's export of `SkillLineAbility`.
+- For T-06b: fill in `icon` for each class section; T-08 shows it.
+- For T-06b: a spell whose last ranks are missing gives no problem (1 and 2 of 3). Find the top rank another way.
+- For T-06c: an item name can be listed once. Where the game has several ids for it (Major Healing Potion, each healthstone), choose the one players have. If that's unclear, ask the owner.
+- For T-10a: load only `src/data/menu.json` at the start and the sections with a dynamic import. A static import counts towards the JavaScript budget.
+- For T-13a: the icons to export are the `icon` numbers in `src/data/`. 136235 stands for "no icon" in the game's tables.
+- From T-06a2: `countRanks` on anything but a spell is ignored without a problem, and no test covers it (`toEntry` in `tools/catalog.ts`).
+- From T-06a2: no test holds the kind in `nameKey` (`tools/catalog.ts`), or a spell in both an unknown and a known group.
+- From T-06a2: `tools/catalog.test.ts` could be shorter. "counts ranks by place if told to" repeats an accepted case, the `JSON.parse` line adds nothing, and the two properties build the same input. The cut-table tests stay.
+- From T-06a2: `buildCatalog` checks and writes in one function; the writing could be its own.
+- From T-06a3: `tools/build-data.ts:33-37` deletes first and then writes file by file, so a write that fails partway leaves files from two builds, and a stack trace. It exits 1, and git has the old files.
+- From T-06a3: a gitignored `.DS_Store` in `src/data/` makes all of `tools/data.test.ts` fail with a JSON error. Reading only `.json` files closes it.
+- From T-06a3: a `rank` added by hand to an item in `src/data/` passes CI (`toEntry` in `tools/catalog.ts`).
+- From T-06a3: `clashes.length === 0 ||` in `buildCatalog` (`tools/catalog.ts`) can go. It only adds a second line for an entry that is already reported as having no id.
+- From T-06a3: some rows in `tools/catalog.test.ts` repeat others: "an unknown category", "a wrong name", "no icon for a spell", and five of the six bad group ids.
+- From T-06a3: any unrelated mistake in the curation also fails "an id listed twice in the committed data is reported" (`tools/data.test.ts`), without the hint about `npm run data`. `toContainEqual` closes it.
+- For T-06b: "After a patch" in `docs/data-sources.md` doesn't say what to do with a reported id. If it is only renamed, change `name`. If it is gone or means something else now, take it out of the curation. Links that hold it keep it and show a placeholder (N1).
+- For the next change to `CLAUDE.md`: "Commands" lacks `npm run data`.

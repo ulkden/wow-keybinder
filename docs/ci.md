@@ -6,7 +6,7 @@ What `.github/workflows/ci.yml` and the repository settings do, and why.
 
 | Job | When | What |
 |---|---|---|
-| `check` | every PR, push to `main`, manual | `scripts/gate.sh`: guard and orchestrator tests, format, lint, types, unit tests, build, bundle budget. Theme contrast and data validation join as tests with T-07a and T-06a |
+| `check` | every PR, push to `main`, manual | `scripts/gate.sh`: guard and orchestrator tests, format, lint, types, unit tests, build, bundle budget. The unit tests also validate the committed `src/data/` ([what they can't see](data-sources.md#the-data-script)). Theme contrast joins as a test with T-07a |
 | `e2e` | every PR, push to `main`, manual | Playwright and axe against the built page, in Chromium, Firefox and WebKit |
 | `deploy` | push to `main` or a manual run on it, after `check` and `e2e` pass | Publishes the build that `check` made to GitHub Pages |
 

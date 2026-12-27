@@ -1,0 +1,7 @@
+{"game":1,"build":"1.60.1.71619","groups":[
+{"id":"world","name":"World","entries":[
+{"kind":"item","name":"Demonic Rune","tags":["mana"],"ids":[{"id":12662,"icon":134417}]},
+{"kind":"item","name":"Dark Rune","tags":["mana"],"ids":[{"id":20520,"icon":136192}]},
+{"kind":"item","name":"Whipper Root Tuber","tags":["health"],"ids":[{"id":11951,"icon":134011}]}
+]}
+]}

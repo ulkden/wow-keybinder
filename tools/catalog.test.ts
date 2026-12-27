@@ -26,6 +26,7 @@ const TABLES: Tables = {
     [17, { name: 'Test Trade', icon: 504 }],
     [18, { name: 'Test Blank', icon: 0 }],
     [19, { name: 'Test Roar', icon: 505 }],
+    [20, { name: 'Test Blank', icon: 0 }],
     [31, { name: 'Test Bite', icon: 506, rank: 1 }],
     [32, { name: 'Test Bite', icon: 506, rank: 2 }],
     [33, { name: 'Test Bite', icon: 506, rank: 3 }],
@@ -150,6 +151,8 @@ describe('buildCatalog reports', () => {
     blocks: [...BLOCKS, { group: `${section.id}/${section.groups[0]!.id}`, entries }],
   });
   const pets = [{ id: 'pets', name: 'Pets' }];
+  const hint =
+    ". Check the ids first. Only if the game doesn't number this spell's ranks, set `countRanks`";
   const ranksAre = (ranks: string) => `its ranks are ${ranks}, but must count up from 1`;
 
   it.each<[string, Curation, string]>([
@@ -173,31 +176,81 @@ describe('buildCatalog reports', () => {
       inMenu({ id: 'pet', name: 'Pet', groups: [...pets, ...pets] }, bite),
       'pet/pets: this group id is taken',
     ],
+    ...['Menu', '../x', 'a/b', '1st', 'x\n', ''].flatMap((id): [string, Curation, string][] => {
+      const problem = "an id has only a-z, 0-9 and '-', and starts with a letter";
+      const group = { id, name: 'Pets' };
+      return [
+        [
+          `the section id ${JSON.stringify(id)}`,
+          inMenu({ id, name: 'Pet', groups: pets }, bite),
+          `${id}: ${problem}`,
+        ],
+        [
+          `the group id ${JSON.stringify(id)}`,
+          inMenu({ id: 'pet', name: 'Pet', groups: [group] }, bite),
+          `pet/${id}: ${problem}`,
+        ],
+      ];
+    }),
+    ...[0, -1, 1.5].map((icon): [string, Curation, string] => [
+      `the section icon ${icon}`,
+      inMenu({ id: 'pet', name: 'Pet', icon, groups: pets }, bite),
+      `pet: its \`icon\` ${icon} can't be a file id`,
+    ]),
+    [
+      'a section without a group',
+      { menu: [...MENU, { id: 'pet', name: 'Pet', groups: [] }], blocks: BLOCKS },
+      'pet: the section has no group',
+    ],
+    [
+      'an unknown category once for all of its blocks',
+      {
+        menu: MENU,
+        blocks: [
+          ...BLOCKS,
+          { group: 'mage/arcane', entries: [bite] },
+          { group: 'mage/arcane', entries: [{ ...trade, countRanks: true }] },
+        ],
+      },
+      'mage/arcane: the menu has no such group',
+    ],
+    [
+      'an icon in one of three classes',
+      {
+        menu: [...MENU, { id: 'priest', name: 'Priest', class: 5, groups: pets }],
+        blocks: [
+          ...BLOCKS,
+          { group: 'warrior/arms', entries: [{ ...roar, icon: 703 }] },
+          { group: 'priest/pets', entries: [roar] },
+        ],
+      },
+      'warrior/arms, Test Roar: its icon or rank differs from mage/fire (spell 14)',
+    ],
     ['an unknown category', add('mage/arcane', bite), 'mage/arcane: the menu has no such group'],
     [
       'a spell in two sections of one class',
       inMenu({ id: 'pet', name: 'Pet', class: 8, groups: pets }, roar),
-      'pet/pets, Test Roar: spell 14 is already in mage/fire',
+      "pet/pets, Test Roar: already in mage/fire as 'Test Roar' (spell 14)",
     ],
     [
       'a spell in a class and then in a section without one',
       add('other/all', roar),
-      'other/all, Test Roar: spell 14 is already in mage/fire',
+      "other/all, Test Roar: already in mage/fire as 'Test Roar' (spell 14)",
     ],
     [
       'a spell in a section without a class and then in a class',
       { menu: MENU, blocks: [{ group: 'other/all', entries: [roar] }, ...BLOCKS] },
-      'mage/fire, Test Roar: spell 14 is already in other/all',
+      "mage/fire, Test Roar: already in other/all as 'Test Roar' (spell 14)",
     ],
     [
       'another icon in another class',
       add('warrior/arms', { ...roar, icon: 703 }),
-      'warrior/arms, Test Roar: spell 14 has another icon or rank in mage/fire',
+      'warrior/arms, Test Roar: its icon or rank differs from mage/fire (spell 14)',
     ],
     [
       'another rank in another class',
       add('warrior/arms', { ...roar, countRanks: true }),
-      'warrior/arms, Test Roar: spell 14 has another icon or rank in mage/fire',
+      'warrior/arms, Test Roar: its icon or rank differs from mage/fire (spell 14)',
     ],
   ])('%s', (_, curation, problem) => {
     expect(problemsOf(curation)).toEqual([problem]);
@@ -205,28 +258,40 @@ describe('buildCatalog reports', () => {
 
   // Each is added to the mage's fire group.
   it.each<[string, CuratedEntry, string]>([
-    ['a spell twice in one class', { ...bolt, ids: [11] }, 'spell 11 is already in mage/frost'],
+    [
+      'a spell twice in one class',
+      { ...bolt, ids: [11] },
+      "already in mage/frost as 'Test Bolt' (spell 11)",
+    ],
     [
       'a spell twice in one entry',
       { ...trade, ids: [15, 16, 15], countRanks: true },
-      'spell 15 is already in mage/fire',
+      'it lists an id twice (spell 15)',
     ],
-    ['a function used twice', { ...jump, name: 'Sit' }, 'function 1 is already in other/all'],
-    ['a marker used twice', { ...star, name: 'Moon' }, 'marker 1 is already in other/all'],
+    [
+      'a function used twice',
+      { ...jump, name: 'Sit' },
+      "already in other/all as 'Test Jump' (function 1)",
+    ],
+    [
+      'a marker used twice',
+      { ...star, name: 'Moon' },
+      "already in other/all as 'Test Star' (marker 1)",
+    ],
 
-    ['an unknown spell', { ...bite, ids: [21] }, 'the game has no spell 21'],
-    ['an unknown item', { ...drum, name: 'Horn', ids: [31] }, 'the game has no item 31'],
+    ['an unknown spell', { ...bite, ids: [21] }, 'the game has no such id (spell 21)'],
+    ['an unknown item', { ...drum, name: 'Horn', ids: [31] }, 'the game has no such id (item 31)'],
     [
       'a wrong name',
       { ...bite, name: 'Bit', ids: [31] },
-      "the game's name for spell 31 is 'Test Bite'",
+      "the game's name is 'Test Bite' (spell 31)",
     ],
 
     ['a gap in the ranks', { ...bite, ids: [31, 33] }, ranksAre('1, 3')],
     ['ranks in another order', { ...bite, ids: [32, 31] }, ranksAre('2, 1')],
     ['ranks without the first', { ...bite, ids: [32, 33] }, ranksAre('2, 3')],
     ['one id with a higher rank', { ...bite, ids: [32] }, ranksAre('2')],
-    ['ranks that the game gives in part', trade, ranksAre('none, 2, none')],
+    ['ranks that the game gives in part', trade, `${ranksAre('none, 2, none')}${hint}`],
     [
       'a counted rank that the game gives another number',
       { ...trade, ids: [16, 15], countRanks: true },
@@ -238,28 +303,66 @@ describe('buildCatalog reports', () => {
       { kind: 'item', name: 'Test Scroll', ids: [24, 25] },
       'only a spell can have several ids',
     ],
+
+    // One line for one mistake, whatever the number of ranks.
+    [
+      'a wrong name for each rank',
+      { ...bite, name: 'Bit' },
+      "the game's name is 'Test Bite' (spell 31, 32, 33)",
+    ],
+    ['an entry listed twice', bolt, "already in mage/frost as 'Test Bolt' (spell 11, 12, 13)"],
+    [
+      'the id of another spell',
+      { ...bite, ids: [31, 18, 33] },
+      "the game's name is 'Test Blank' (spell 18)",
+    ],
+    [
+      'an unknown id among ranks',
+      { ...bite, ids: [31, 32, 99] },
+      'the game has no such id (spell 99)',
+    ],
+    ['a rank listed twice', { ...bite, ids: [31, 31, 32, 33] }, 'it lists an id twice (spell 31)'],
+    ['an item listed twice', potion, "already in other/all as 'Test Potion' (item 21)"],
+    [
+      'no icon for each rank',
+      { ...bite, name: 'Test Blank', ids: [18, 20], countRanks: true },
+      'there is no valid icon, so set `icon` (spell 18, 20)',
+    ],
+
     ['an entry without an id', { ...bite, ids: [] }, 'it has no id'],
 
-    ['no icon for a spell', { ...bite, name: 'Test Blank', ids: [18] }, 'spell 18 has no icon'],
-    ['no icon for an item', { ...drum, name: 'Test Boots', ids: [23] }, 'item 23 has no icon'],
+    [
+      'no icon for a spell',
+      { ...bite, name: 'Test Blank', ids: [18] },
+      'there is no valid icon, so set `icon` (spell 18)',
+    ],
+    [
+      'no icon for an item',
+      { ...drum, name: 'Test Boots', ids: [23] },
+      'there is no valid icon, so set `icon` (item 23)',
+    ],
     [
       'no icon for a function',
       { kind: 'function', name: 'Sit', ids: [2] },
-      'function 2 has no icon',
+      'there is no valid icon, so set `icon` (function 2)',
     ],
-    ['icon 0', { ...star, name: 'Moon', ids: [2], icon: 0 }, 'marker 2 has no icon'],
+    ...[0, -1, 1.5].map((icon): [string, CuratedEntry, string] => [
+      `the icon ${icon}`,
+      { ...star, name: 'Moon', ids: [2], icon },
+      `its \`icon\` ${icon} can't be a file id`,
+    ]),
 
     ...[-1, 1.5, NaN, MAX_ID + 1].map((id): [string, CuratedEntry, string] => [
       `the id ${id}`,
       { ...bite, ids: [id] },
-      `${id} can't be the id of a spell`,
+      `this id is impossible (spell ${id})`,
     ]),
     [
       'a function above MAX_ID',
       { ...jump, name: 'Sit', ids: [2 ** 31] },
-      "2147483648 can't be the id of a function",
+      'this id is impossible (function 2147483648)',
     ],
-    ['a marker above 8', { ...star, name: 'Moon', ids: [9] }, "9 can't be the id of a marker"],
+    ['a marker above 8', { ...star, name: 'Moon', ids: [9] }, 'this id is impossible (marker 9)'],
 
     [
       'two items with one name',
@@ -286,18 +389,40 @@ describe('buildCatalog reports', () => {
     expect(problemsOf(add('mage/fire', entry))).toEqual(expected);
   });
 
-  it('an item in the sections of two classes, for its id and its name', () => {
+  it('an item in the sections of two classes', () => {
     const boots: CuratedEntry = { ...drum, name: 'Test Boots', ids: [23], icon: 703 };
     const { menu, blocks } = add('warrior/arms', boots);
     const twice = { menu, blocks: [...blocks, { group: 'mage/fire', entries: [boots] }] };
     expect(problemsOf(twice)).toEqual([
-      'mage/fire, Test Boots: another item in warrior/arms has this name',
-      'mage/fire, Test Boots: item 23 is already in warrior/arms',
+      "mage/fire, Test Boots: already in warrior/arms as 'Test Boots' (item 23)",
+    ]);
+  });
+
+  it('different mistakes in one entry, each on its own line', () => {
+    const bites = { ...bite, name: 'Test Bit', ids: [33, 31, 18, 99, 98] };
+    const again = { ...roar, ids: [14, 19] };
+    expect(problemsOf(add('mage/fire', bites, again))).toEqual([
+      "mage/fire, Test Bit: the game's name is 'Test Bite' (spell 33, 31)",
+      "mage/fire, Test Bit: the game's name is 'Test Blank' (spell 18)",
+      'mage/fire, Test Bit: there is no valid icon, so set `icon` (spell 18)',
+      'mage/fire, Test Bit: the game has no such id (spell 99, 98)',
+      `mage/fire, Test Bit: ${ranksAre('3, 1, none, ?, ?')}${hint}`,
+      `mage/fire, Test Roar: ${ranksAre('none, none')}${hint}`,
+      "mage/fire, Test Roar: already in mage/fire as 'Test Roar' (spell 14)",
+      'mage/fire, Test Roar: another spell in mage/fire has this name',
     ]);
   });
 
   it.each(['1.2.3', '1.2.3.4.5', 'v1.2.3.4', '1.2.3.4\n', ''])('the build %j', (build) => {
     expect(problemsOf(VALID, build)).toEqual([`the build '${build}' isn't four numbers with dots`]);
+  });
+
+  // In CI the tables are what src/data/ holds, so someone may have changed them by hand.
+  it.each([-1, 1.5, '503'])('the icon %j in the tables', (icon) => {
+    const spell = new Map(TABLES.spell).set(14, { name: 'Test Roar', icon: icon as number });
+    expect(buildCatalog(VALID, { ...TABLES, spell }, BUILD).problems).toEqual([
+      'mage/fire, Test Roar: there is no valid icon, so set `icon` (spell 14)',
+    ]);
   });
 
   it('several mistakes at once', () => {
@@ -313,13 +438,10 @@ describe('buildCatalog reports', () => {
       "the build 'live' isn't four numbers with dots",
       'menu: this section id is taken',
       'mage/arcane: the menu has no such group',
-      "mage/arcane, Test Bit: the game's name for spell 31 is 'Test Bite'",
-      "mage/arcane, Test Bit: the game's name for spell 33 is 'Test Bite'",
-      'mage/arcane, Test Bit: the game has no spell 99',
-      'mage/arcane, Test Bit: its ranks are 1, 3, none, but must count up from 1',
-      'mage/fire, Test Bolt: spell 11 is already in mage/frost',
-      'mage/fire, Test Bolt: spell 12 is already in mage/frost',
-      'mage/fire, Test Bolt: spell 13 is already in mage/frost',
+      "mage/arcane, Test Bit: the game's name is 'Test Bite' (spell 31, 33)",
+      'mage/arcane, Test Bit: the game has no such id (spell 99)',
+      'mage/arcane, Test Bit: its ranks are 1, 3, ?, but must count up from 1',
+      "mage/fire, Test Bolt: already in mage/frost as 'Test Bolt' (spell 11, 12, 13)",
       'menu/pets: the group has no entry',
     ]);
   });
@@ -356,10 +478,10 @@ describe('with exported tables', () => {
 
   // readTables can't notice a cut between two rows of these.
   it.each([
-    ['SpellMisc', 'Test Growl: spell 42 has no icon'],
-    ['ItemSparse', 'Test Shield: the game has no item 52'],
-    ['ItemModifiedAppearance', 'Test Shield: item 52 has no icon'],
-    ['ItemAppearance', 'Test Shield: item 52 has no icon'],
+    ['SpellMisc', 'Test Growl: there is no valid icon, so set `icon` (spell 42)'],
+    ['ItemSparse', 'Test Shield: the game has no such id (item 52)'],
+    ['ItemModifiedAppearance', 'Test Shield: there is no valid icon, so set `icon` (item 52)'],
+    ['ItemAppearance', 'Test Shield: there is no valid icon, so set `icon` (item 52)'],
   ])('reports what is lost when %s lacks its last row', (cut, problem) => {
     const tables = readTables((table) =>
       table === cut ? TEXTS[table]!.replace(/.*\n$/, '') : TEXTS[table]!,
@@ -436,7 +558,7 @@ describe('any valid curation', () => {
     const menu = SECTIONS.map((section): MenuSection => {
       const groups = groupIds.filter((id) => used.has(`${section.id}/${id}`));
       return { ...section, name: section.id, groups: groups.map((id) => ({ id, name: id })) };
-    });
+    }).filter(({ groups }) => groups.length > 0);
     return fc.record({
       curation: shuffled(blocks).map((blocks): Curation => ({ menu, blocks })),
       tables: fc.constant<Tables>({ spell, item }),

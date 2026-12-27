@@ -17,7 +17,8 @@
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
     "e2e": "playwright test",
-    "budget": "node scripts/check-budget.ts"
+    "budget": "node scripts/check-budget.ts",
+    "data": "node tools/build-data.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

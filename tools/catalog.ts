@@ -26,20 +26,31 @@ export interface CuratedEntry {
   readonly name: string;
   /** One, or each rank of a spell from 1 up. */
   readonly ids: readonly number[];
-  /** Counts the ranks by place, for a spell where the game doesn't number them all. */
+  /**
+   * Counts the ranks by place, for a spell where the game doesn't number them all. Check the ids
+   * first: with this set, another spell of the same name without a rank isn't noticed.
+   */
   readonly countRanks?: boolean;
   /** File id, instead of the table's. Functions and markers have no table, so they need one. */
   readonly icon?: number;
+  /** Extra words that the search finds the entry by, such as `mana` for a rune. */
   readonly tags?: readonly string[];
 }
 
 /** The raid markers are 1 to 8, and 0 clears. */
 const MAX_MARKER = 8;
 
+/** Section and group ids. A section's is also a file name, so upper case and `/` would do harm. */
+const MENU_ID = /^[a-z][a-z0-9-]*$/;
+
+/** Reports a problem of one entry, with the ids that have it. */
+type Report = (problem: string, ...ids: readonly number[]) => void;
+
 /** Where an id is in the menu. */
 interface Place {
   readonly group: string;
   readonly section: MenuSection | undefined;
+  readonly entry: Entry;
   readonly row: EntryId;
 }
 
@@ -58,7 +69,16 @@ export function buildCatalog(
   for (const id of repeated(['menu', ...menu.map((section) => section.id)])) {
     problems.push(`${id}: this section id is taken`);
   }
-  for (const { id, groups } of menu) {
+  const checkId = (id: string, path: string) => {
+    if (!MENU_ID.test(id)) {
+      problems.push(`${path}: an id has only a-z, 0-9 and '-', and starts with a letter`);
+    }
+  };
+  for (const { id, icon, groups } of menu) {
+    checkId(id, id);
+    for (const group of groups) checkId(group.id, `${id}/${group.id}`);
+    if (icon !== undefined && !isIcon(icon)) problems.push(`${id}: ${notAnIcon(icon)}`);
+    if (groups.length === 0) problems.push(`${id}: the section has no group`);
     for (const group of repeated(groups.map((group) => group.id))) {
       problems.push(`${id}/${group}: this group id is taken`);
     }
@@ -70,36 +90,51 @@ export function buildCatalog(
     ),
   );
   const places = new Map<string, Place[]>();
-  const names = new Map<string, string>();
+  const names = new Map<string, { group: string; entry: Entry }>();
+  const unknownGroups = new Set<string>();
   for (const { group, entries } of blocks) {
     const target = groups.get(group);
-    if (!target) problems.push(`${group}: the menu has no such group`);
+    if (!target && !unknownGroups.has(group)) {
+      unknownGroups.add(group);
+      problems.push(`${group}: the menu has no such group`);
+    }
 
     for (const curated of entries) {
       const { kind, name } = curated;
-      const report = (problem: string) => problems.push(`${group}, ${name}: ${problem}`);
+      // By problem, so that one mistake in a spell with many ranks gives one line.
+      const found = new Map<string, readonly number[]>();
+      const report: Report = (problem, ...ids) => {
+        found.set(problem, [...(found.get(problem) ?? []), ...ids]);
+      };
       const entry = toEntry(curated, tables, report);
       target?.entries.push(entry);
+
+      const clashes = entry.ids.map((row): Entry | undefined => {
+        const place: Place = { group, section: target?.section, entry, row };
+        const key = `${kind}/${row.id}`;
+        const others = places.get(key) ?? [];
+        places.set(key, [...others, place]);
+        const clash = others.find((other) => kind !== 'spell' || seenTogether(place, other));
+        if (clash) report(`already in ${clash.group} as '${clash.entry.name}'`, row.id);
+        // Only the first with another icon or rank, not each class after it.
+        else if (others[0] && others.every((other) => differs(other.row, row))) {
+          report(`its icon or rank differs from ${others[0].group}`, row.id);
+        }
+        return clash?.entry;
+      });
 
       // Two spells of one name can be told apart by their group, other entries can't.
       const nameKey = `${kind}/${kind === 'spell' ? group : ''}/${name}`;
       const namesake = names.get(nameKey);
-      if (namesake === undefined) names.set(nameKey, group);
-      else report(`another ${kind} in ${namesake} has this name`);
+      if (!namesake) names.set(nameKey, { group, entry });
+      // An entry listed twice is reported by its ids.
+      else if (clashes.length === 0 || clashes.some((clash) => clash !== namesake.entry)) {
+        report(`another ${kind} in ${namesake.group} has this name`);
+      }
 
-      for (const row of entry.ids) {
-        const place: Place = { group, section: target?.section, row };
-        const key = `${kind}/${row.id}`;
-        const others = places.get(key) ?? [];
-        const clash = others.find((other) => kind !== 'spell' || seenTogether(place, other));
-        const different = others.find(
-          (other) => other.row.icon !== row.icon || other.row.rank !== row.rank,
-        );
-        if (clash) report(`${kind} ${row.id} is already in ${clash.group}`);
-        else if (different) {
-          report(`${kind} ${row.id} has another icon or rank in ${different.group}`);
-        }
-        places.set(key, [...others, place]);
+      for (const [problem, ids] of found) {
+        const about = ids.length > 0 ? ` (${kind} ${ids.join(', ')})` : '';
+        problems.push(`${group}, ${name}: ${problem}${about}`);
       }
     }
   }
@@ -138,11 +173,19 @@ export function tablesOf(sections: readonly SectionData[]): Tables {
 }
 
 /** Looks up the ids of one entry, and checks all that doesn't depend on other entries. */
-function toEntry(curated: CuratedEntry, tables: Tables, report: (problem: string) => void): Entry {
-  const { kind, name, ids, tags } = curated;
+function toEntry(curated: CuratedEntry, tables: Tables, report: Report): Entry {
+  const { kind, name, tags } = curated;
   const table = kind === 'spell' || kind === 'item' ? tables[kind] : undefined;
+  const ids = [...new Set(curated.ids)];
+  for (const id of new Set(repeated(curated.ids))) report('it lists an id twice', id);
   if (ids.length === 0) report('it has no id');
   if (ids.length > 1 && kind !== 'spell') report('only a spell can have several ids');
+  if (curated.icon !== undefined && !isIcon(curated.icon)) report(notAnIcon(curated.icon));
+
+  // An id that the game lacks, or that stands for something else than the others, is one mistake.
+  // Its icon and rank say nothing then.
+  const isNamed = (id: number) => table?.get(id)?.name === name;
+  const isMeant = (id: number) => !table || isNamed(id) || (table.has(id) && !ids.some(isNamed));
 
   const countRanks = kind === 'spell' && curated.countRanks;
   const rows = ids.map((id, i): EntryId => {
@@ -150,26 +193,34 @@ function toEntry(curated: CuratedEntry, tables: Tables, report: (problem: string
     const icon = curated.icon ?? row?.icon ?? 0;
     const rank = row?.rank ?? (countRanks ? i + 1 : undefined);
     if (!Number.isInteger(id) || id < 0 || id > (kind === 'marker' ? MAX_MARKER : MAX_ID)) {
-      report(`${id} can't be the id of a ${kind}`);
+      report('this id is impossible', id);
     } else if (table && !row) {
-      report(`the game has no ${kind} ${id}`);
+      report('the game has no such id', id);
     }
-    if (row && row.name !== name) report(`the game's name for ${kind} ${id} is '${row.name}'`);
-    if ((row || !table) && !(Number.isInteger(icon) && icon > 0)) {
-      report(`${kind} ${id} has no icon`);
+    if (row && row.name !== name) report(`the game's name is '${row.name}'`, id);
+    if (isMeant(id) && curated.icon === undefined && !isIcon(icon)) {
+      report('there is no valid icon, so set `icon`', id);
     }
     return { id, icon, ...(rank !== undefined && { rank }) };
   });
 
-  // An id that the game lacks is reported above, and its rank isn't known.
   const isWrong = ({ id, rank }: EntryId, i: number) =>
-    table?.has(id) && rank !== i + 1 && (rank !== undefined || ids.length > 1);
+    isMeant(id) && rank !== i + 1 && (rank !== undefined || ids.length > 1);
   if (kind === 'spell' && rows.some(isWrong)) {
-    const ranks = rows.map(({ rank }) => rank ?? 'none').join(', ');
-    report(`its ranks are ${ranks}, but must count up from 1`);
+    const ranks = rows.map(({ id, rank }) => (isMeant(id) ? (rank ?? 'none') : '?'));
+    // Another spell of the same name often has no rank, so the ids are the likelier mistake.
+    const hint = ranks.includes('none')
+      ? ". Check the ids first. Only if the game doesn't number this spell's ranks, set `countRanks`"
+      : '';
+    report(`its ranks are ${ranks.join(', ')}, but must count up from 1${hint}`);
   }
   return { kind, name, ...(tags && { tags }), ids: rows };
 }
+
+const isIcon = (icon: number) => Number.isInteger(icon) && icon > 0;
+const notAnIcon = (icon: number) => `its \`icon\` ${icon} can't be a file id`;
+
+const differs = (a: EntryId, b: EntryId) => a.icon !== b.icon || a.rank !== b.rank;
 
 /** Whether one player sees both: a class sees its own sections and those without a class. */
 function seenTogether(a: Place, b: Place): boolean {
@@ -178,8 +229,8 @@ function seenTogether(a: Place, b: Place): boolean {
   return classA === undefined || classB === undefined || classA === classB;
 }
 
-function repeated(ids: readonly string[]): string[] {
-  return ids.filter((id, i) => ids.indexOf(id) < i);
+function repeated<T>(ids: readonly T[]): T[] {
+  return ids.filter((id, i) => ids.slice(0, i).includes(id));
 }
 
 const toJson = (value: Section | Entry) => JSON.stringify(value);

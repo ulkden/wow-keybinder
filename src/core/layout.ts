@@ -13,15 +13,24 @@ export type Bindable =
   | { readonly kind: 'macro'; readonly name: string };
 
 /** One key on one layer. Made only by `slotOf`. */
-export type Slot = `${number}:${KeyId}`;
+export type Slot = `${Layer}:${KeyId}`;
 
 /** `bindings` also holds what is on hidden mouse buttons. Its order means nothing. */
 export interface Layout {
+  /** The game's class number, 0 for none. It may be one that the page doesn't know (N1). */
+  readonly classId: number;
   readonly mouseButtons: number;
   readonly bindings: ReadonlyMap<Slot, Bindable>;
 }
 
-export const EMPTY_LAYOUT: Layout = { mouseButtons: DEFAULT_MOUSE_BUTTONS, bindings: new Map() };
+export const EMPTY_LAYOUT: Layout = {
+  classId: 0,
+  mouseButtons: DEFAULT_MOUSE_BUTTONS,
+  bindings: new Map(),
+};
+
+/** The largest class number that fits in a link. */
+const MAX_CLASS_ID = 63;
 
 export function slotOf(layer: Layer, key: KeyId): Slot {
   return `${layer}:${key}`;
@@ -73,10 +82,16 @@ export function setMouseButtons(layout: Layout, count: number): Layout {
   return mouseButtons === layout.mouseButtons ? layout : { ...layout, mouseButtons };
 }
 
-/** Clears every layer, hidden assignments and the mouse count. */
+/** Assignments stay, also those of the other class. A number that can't be one changes nothing. */
+export function setClass(layout: Layout, classId: number): Layout {
+  const fits = Number.isInteger(classId) && classId >= 0 && classId <= MAX_CLASS_ID;
+  return !fits || classId === layout.classId ? layout : { ...layout, classId };
+}
+
+/** Clears every layer, hidden assignments and the mouse count, but keeps the class. */
 export function reset(layout: Layout): Layout {
   const isEmpty = layout.bindings.size === 0 && layout.mouseButtons === DEFAULT_MOUSE_BUTTONS;
-  return isEmpty ? layout : EMPTY_LAYOUT;
+  return isEmpty ? layout : { ...EMPTY_LAYOUT, classId: layout.classId };
 }
 
 /** False only for a mouse button above the count. */

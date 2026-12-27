@@ -49,6 +49,9 @@ For the data script (T-06a):
 - **Ranks are in `Spell`**, as `NameSubtext_lang`: `Rank 4`, or for pets `Gorilla - Rank 3`. Other values aren't ranks: `Racial`, `Passive`, `Apprentice`, also `Rank 0` and `Rank 1.5`.
 - **Icon 136235 stands for "no icon".** Thousands of spells have it, mostly internal ones, but also Attack (6603).
 - A few names and subtexts have a space at the start or end.
+- **`SkillLineAbility` lists who learns which spell:** `Spell`, its `SkillLine`, `ClassMask` and `AcquireMethod`. One spell can have several rows. About 1,000 rows name spells that `SpellName` lacks, which is normal.
+- **`AcquireMethod` 3 means that nobody learns it:** parts of other spells, and leftovers. 0 is learned, 1 and 2 come automatically.
+- **`ClassMask`** has the bit `1 << (class - 1)` for each class, and `-1` means all. **0 says nothing about the class**; many talents and all abilities in the pets' lines have it. Such a row counts for a class if another row of its skill line has the class's bit. `-1` doesn't make a line a class's own.
 - **The same name and rank can belong to several spells**, and many items share a name. Conjure Food rank 2 is 597 and 1250; Major Healing Potion is 13446 and 223913.
 - The files don't say which build they come from. Export all tables from the same one.
 
@@ -60,14 +63,21 @@ For the data script (T-06a):
 npm run data -- tools/raw/client/1.60.1.71619
 ```
 
-- **The folder is named after the build**, because the exports don't say it. `tools/raw/` is gitignored. It needs `SpellName`, `Spell`, `SpellMisc`, `ItemSparse`, `Item`, `ItemModifiedAppearance` and `ItemAppearance`, each as `<table>.csv`.
+- **The folder is named after the build**, because the exports don't say it. `tools/raw/` is gitignored. It needs `SpellName`, `Spell`, `SpellMisc`, `ItemSparse`, `Item`, `ItemModifiedAppearance`, `ItemAppearance` and `SkillLineAbility`, each as `<table>.csv`.
 - **With a problem it lists them all, changes nothing and exits 1.** Otherwise it writes every file and removes any other `.json` from `src/data/`.
+- **It checks each spell against `SkillLineAbility`:** somebody in its section must learn every id, and no other spell of that name in the same skill lines may be missing. List a spell that is left out on purpose in `leftOut`, with a comment that says why. For the abilities of pets, `lines` on the block names their skill lines, and `talentOnly` is for a talent that the table lacks.
 
-**To add an entry:** put it in the file for its section in `tools/curation/`, with the game's name and every id by hand, each rank from 1 up. `icon`, `countRanks` and `tags` are explained in `tools/catalog.ts`. Add a new group together with its first entry, and a new file to `index.ts`. Then run the script, and commit the curation and `src/data/` together. An id that players may have in a link is not swapped for another.
+**To add an entry:** put it in the file for its section in `tools/curation/`, with the game's name and every id by hand, each rank from 1 up. `icon`, `countRanks` and `tags` are explained in `tools/catalog.ts`. Add a new group together with its first entry, and a new file to `index.ts`. Then run the script, and commit the curation and `src/data/` together. While players can still learn or get what an id stands for, it isn't swapped for another.
 
-**After a patch:** export all seven tables again, into a folder with the new build's name, and run the script on it. The build changes in every file; any other change in the diff is the game's. A renamed or removed spell or item is reported as a problem.
+**After a patch:** export all eight tables again, into a folder with the new build's name, and run the script on it. The build changes in every file; any other change in the diff is the game's. The script reports a spell or item that was renamed or removed, a spell that nobody learns any more, and a new rank.
 
-**What CI can't see:** it doesn't have the exports, so it checks `src/data/` against the curation only: the same entries, order, tags and format, no file too many or missing, one build. Whether names, ranks and icon ids are the game's shows only locally: after running the script on the same build, `git status` is clean. Whoever tests or reviews a data PR does that.
+- Only the name changed: change `name`.
+- The id is gone, nobody can learn or get it any more, or it means something else now, and the game has a new one for the same thing: put the new id in the old one's place. For one rank of several, that is the rank's place.
+- There is no new id: take out the whole entry. If it is only one rank of several, ask the owner. Don't just remove it: the ranks after it would no longer fit their places, and with `countRanks` they would be renumbered without a report.
+
+Links that hold an old id keep it and show a placeholder (N1).
+
+**What CI can't see:** it doesn't have the exports, so it checks `src/data/` against the curation only: the same entries, order, tags and format, no file too many or missing, one build. Whether names, ranks and icon ids are the game's, and whether somebody learns each spell, shows only locally: after running the script on the same build, `git status` is clean. Whoever tests or reviews a data PR does that.
 
 ## Trial
 

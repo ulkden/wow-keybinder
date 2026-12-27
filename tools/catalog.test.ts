@@ -145,6 +145,17 @@ ${boltLine}
   });
 });
 
+// What only `checkLearned` uses must not reach the page.
+it('buildCatalog writes the same files with `lines`, `leftOut` and `talentOnly`', () => {
+  const blocks = BLOCKS.map(({ group, entries }): Block => {
+    const more = entries.map((entry) => ({ ...entry, leftOut: [19], talentOnly: true }));
+    return { group, lines: [61], entries: more };
+  });
+  expect(buildCatalog({ menu: MENU, blocks }, TABLES, BUILD)).toEqual(
+    buildCatalog(VALID, TABLES, BUILD),
+  );
+});
+
 describe('buildCatalog reports', () => {
   const inMenu = (section: MenuSection, ...entries: CuratedEntry[]): Curation => ({
     menu: [...MENU, section],
@@ -598,6 +609,10 @@ it('has types that refuse mistakes', () => {
   const entries: CuratedEntry[] = [
     // @ts-expect-error a misspelt field
     { kind: 'spell', name: 'Test Bolt', ids: [11], countRank: true },
+    // @ts-expect-error a misspelt field
+    { kind: 'spell', name: 'Test Bolt', ids: [11], leftOff: [12] },
+    // @ts-expect-error a misspelt field
+    { kind: 'spell', name: 'Test Bolt', ids: [11], talentsOnly: true },
     // @ts-expect-error an unknown kind
     { kind: 'pet', name: 'Test Bolt', ids: [11] },
   ];
@@ -607,5 +622,9 @@ it('has types that refuse mistakes', () => {
     // @ts-expect-error a class that the game doesn't have
     { id: 'monk', name: 'Monk', class: 10, groups: [] },
   ];
-  expect([...entries, ...menu]).toHaveLength(4);
+  const blocks: Block[] = [
+    // @ts-expect-error a misspelt field
+    { group: 'mage/frost', line: [61], entries: [] },
+  ];
+  expect([...entries, ...menu, ...blocks]).toHaveLength(7);
 });

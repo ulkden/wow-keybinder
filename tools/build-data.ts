@@ -4,6 +4,7 @@ import { basename, join, resolve } from 'node:path';
 import type { SectionData } from '../src/core/catalog.ts';
 import { buildCatalog } from './catalog.ts';
 import { CURATION } from './curation/index.ts';
+import { checkLearned, readLearned, type Learned } from './learned.ts';
 import { readTables, type Tables } from './tables.ts';
 
 const DATA = join(import.meta.dirname, '..', 'src', 'data');
@@ -14,9 +15,10 @@ function fail(...problems: readonly string[]): never {
   process.exit(1);
 }
 
-function readExports(folder: string): Tables {
+function readExports(folder: string): { tables: Tables; learned: readonly Learned[] } {
+  const read = (table: string) => readFileSync(join(folder, `${table}.csv`), 'utf8');
   try {
-    return readTables((table) => readFileSync(join(folder, `${table}.csv`), 'utf8'));
+    return { tables: readTables(read), learned: readLearned(read) };
   } catch (error) {
     return fail((error as Error).message);
   }
@@ -27,8 +29,10 @@ if (folder === undefined) fail('usage: npm run data -- tools/raw/client/<build>'
 
 // The exports don't say which build they come from, so their folder does.
 const build = basename(resolve(folder));
-const { files, problems } = buildCatalog(CURATION, readExports(folder), build);
-if (problems.length > 0) fail(...problems);
+const { tables, learned } = readExports(folder);
+const { files, problems } = buildCatalog(CURATION, tables, build);
+const allProblems = [...problems, ...checkLearned(CURATION, tables, learned)];
+if (allProblems.length > 0) fail(...allProblems);
 
 mkdirSync(DATA, { recursive: true });
 for (const file of readdirSync(DATA)) {

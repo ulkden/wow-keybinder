@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-06b. The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** T-06b2. The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -16,13 +16,19 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-05c | Link format: encode and decode | A | T-05b | merged | [#13](https://github.com/ulkden/wow-keybinder/pull/13) |
 | T-06a1 | Read the exported tables: name, rank and icon of every spell and item | A | T-03, T-05b | merged | [#14](https://github.com/ulkden/wow-keybinder/pull/14) |
 | T-06a2 | The curation's format, its validation, and the text of the data files | A | T-06a1 | merged | [#15](https://github.com/ulkden/wow-keybinder/pull/15) |
-| T-06a3 | The script, the first real entries, and the check in CI | A | T-06a2 | in review | [#16](https://github.com/ulkden/wow-keybinder/pull/16) |
-| T-06b | Data: classes, pets, racials, ranks | B | T-06a3 | todo | |
+| T-06a3 | The script, the first real entries, and the check in CI | A | T-06a2 | merged | [#16](https://github.com/ulkden/wow-keybinder/pull/16) |
+| T-06b1 | The script checks each spell against the game's list of who learns what | A | T-06a3 | in review | [#18](https://github.com/ulkden/wow-keybinder/pull/18) |
+| T-06b2 | Data: Mage | B | T-06b1 | todo | |
+| T-06b3 | Data: racials | B, or A if the tool changes | T-06b1 | todo | |
+| T-06b4 | Data: Warrior and Rogue | B | T-06b2 | todo | |
+| T-06b5 | Data: Paladin and Shaman | B | T-06b2 | todo | |
+| T-06b6 | Data: Priest and Druid | B | T-06b2 | todo | |
+| T-06b7 | Data: Hunter and Warlock, with their pets | B | T-06b2 | todo | |
 | T-06c | Data: consumables and gear | B | T-06a3 | todo | |
-| T-06d | Data: craftables/utility, game functions, raid markers | B | T-06a3 | todo | |
+| T-06d | Data: craftables/utility, game functions, raid markers | B | T-06b1 | todo | |
 | T-07a | Theme tokens and contrast tests | B | T-02 | todo | |
 | T-07b | Slot, button, panel and dialog styles | B | T-07a | todo | |
-| T-08 | Class page and non-affiliation notice | B | T-06b, T-07b | todo | |
+| T-08 | Class page and non-affiliation notice | B | T-06b7, T-07b | todo | |
 | T-09a | Keyboard | B | T-04b, T-07b | todo | |
 | T-09b | Modifier buttons and layers | B | T-03, T-09a | todo | |
 | T-09c | Mouse button row | B | T-09b | todo | |
@@ -53,7 +59,8 @@ Each spec turns these into numbered criteria.
 - **T-06a1:** every spell and item in the exports has its name, rank and icon, or a clear "none".
 - **T-06a2:** validation catches duplicate ids, missing icons, unknown categories and items with two homes.
 - **T-06a3:** the script gives the same output for the same input, and CI fails when `src/data/` isn't what the curation gives.
-- **T-06b–d:** the script runs without a problem, and running it again changes nothing. Unclear categories have the owner's answer first. After T-06d the menu has every section and group of the brief.
+- **T-06b1:** the script reports a spell that nobody in its section learns, and a missing rank.
+- **T-06b2–b7, T-06c, T-06d:** the script runs without a problem, and running it again changes nothing. Unclear categories have the owner's answer first. After T-06d the menu has every section and group of the brief.
 - **T-07a–b:** every token pair passes its contrast test, and each component has default, hover, focus, selected and disabled states.
 - **T-08:** a class is chosen by click or keyboard, and the notice is visible.
 - **T-09a–c:** each key is a named button; arrow keys move between keys; the 16 layers and the mouse count behave as the brief says.
@@ -85,9 +92,7 @@ Each spec turns these into numbered criteria.
 - From T-06a1: `numbers(...[table, ...columns]: Parameters<typeof column>)` at `tools/tables.ts:45` is hard to read.
 - From T-06a1: the shuffle test at `tools/tables.test.ts:110` splits CSV with its own pattern; `parseCsv` would do.
 - From T-06a1: no test fails when `\b` is removed from `RANK` (`tools/tables.ts:20`). A subtext like `Frank 2` would cover it.
-- For T-06b: name and rank don't tell the spell that players cast from another with the same ones (Conjure Food rank 2: 597 and 1250; Growl rank 1: 1853 and 2649). Choose ids with the owner's export of `SkillLineAbility`.
-- For T-06b: fill in `icon` for each class section; T-08 shows it.
-- For T-06b: a spell whose last ranks are missing gives no problem (1 and 2 of 3). Find the top rank another way.
+- For T-06b2 to b7: fill in `icon` for each class section; T-08 shows it.
 - For T-06c: an item name can be listed once. Where the game has several ids for it (Major Healing Potion, each healthstone), choose the one players have. If that's unclear, ask the owner.
 - For T-10a: load only `src/data/menu.json` at the start and the sections with a dynamic import. A static import counts towards the JavaScript budget.
 - For T-13a: the icons to export are the `icon` numbers in `src/data/`. 136235 stands for "no icon" in the game's tables.
@@ -101,5 +106,11 @@ Each spec turns these into numbered criteria.
 - From T-06a3: `clashes.length === 0 ||` in `buildCatalog` (`tools/catalog.ts`) can go. It only adds a second line for an entry that is already reported as having no id.
 - From T-06a3: some rows in `tools/catalog.test.ts` repeat others: "an unknown category", "a wrong name", "no icon for a spell", and five of the six bad group ids.
 - From T-06a3: any unrelated mistake in the curation also fails "an id listed twice in the committed data is reported" (`tools/data.test.ts`), without the hint about `npm run data`. `toContainEqual` closes it.
-- For T-06b: "After a patch" in `docs/data-sources.md` doesn't say what to do with a reported id. If it is only renamed, change `name`. If it is gone or means something else now, take it out of the curation. Links that hold it keep it and show a placeholder (N1).
 - For the next change to `CLAUDE.md`: "Commands" lacks `npm run data`.
+- `playwright.config.ts:4`, `vite.config.ts:32` and `docs/ci.md:24` still speak of `/wow-keybinder/` as the current path. The page is at the root of `www.bindon.click` now. Testing under the old path stays useful, because it catches absolute asset paths; only the comments are out of date.
+- For T-06d: with Cooking's four ids (2550, 3102, 3413, 18260), the script reports four more of the same name (1240945, 1240956, 1240967, 1240980). Find out what they are before choosing.
+- For T-06c: the rogue's poisons are items that are used. Ask the owner where they go. T-06b4 leaves out the spells that make them.
+- For T-06b7: the Warlock's class mounts (5784, 23161) need `lines: [777]`. The message in `tools/learned.ts`, `tools/catalog.ts` and `docs/data-sources.md` offer `lines` only for pets.
+- From T-06b1: shared skill lines (Orc Racial, Mounts, Pet - Generic) count as a class's own, so an entry in the wrong class's section can pass. The id is right all the same.
+- From T-06b1: not all abilities in the pets' lines have class mask 0 (`docs/data-sources.md`, section 2 of the T-06b spec). Eight hidden Natural Armor rows in line 270 name the Hunter, so Growl passes for the Hunter without `lines`.
+- From T-06b1: "The script reports a spell that nobody learns any more" (`docs/data-sources.md`) isn't true of entries with `talentOnly`, because the script doesn't read `Talent`. Check those by hand after a patch.

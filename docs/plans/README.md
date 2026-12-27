@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-09b. Two wait for the owner: T-06b7b (question 5 of the T-06b spec, 2026-12-28 at the earliest) and T-06d3 (question 1 of the T-06d spec). The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** T-09c, then T-09b2. Two wait for the owner: T-06b7b (question 5 of the T-06b spec, 2026-12-28 at the earliest) and T-06d3 (question 1 of the T-06d spec). The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -38,9 +38,10 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-09a1 | Key names, and the next key in a direction | B | T-04b | merged | [#45](https://github.com/ulkden/wow-keybinder/pull/45) |
 | T-09a2 | Keyboard on the page | B | T-09a1, T-07b1 | merged | [#46](https://github.com/ulkden/wow-keybinder/pull/46) |
 | T-09a3a | What an assignment is called, and its short text | B | T-09a2, T-06d2 | merged | [#48](https://github.com/ulkden/wow-keybinder/pull/48) |
-| T-09a3b | Assigned keys on the page, and loading the data | B | T-09a3a | in review | [#49](https://github.com/ulkden/wow-keybinder/pull/49) |
-| T-09b | Modifier buttons and layers | B | T-03, T-09a2 | todo | |
-| T-09c | Mouse button row | B | T-09b | todo | |
+| T-09a3b | Assigned keys on the page, and loading the data | B | T-09a3a | merged | [#49](https://github.com/ulkden/wow-keybinder/pull/49) |
+| T-09b1 | Modifier buttons and layers | B | T-03, T-09a2 | in review | [#52](https://github.com/ulkden/wow-keybinder/pull/52) |
+| T-09c | Mouse button row | B | T-09b1 | todo | |
+| T-09b2 | Marks on combinations that a system takes | B | T-09b1, T-09c | todo | |
 | T-10a | Bindables menu and lower-ranks toggle | B | T-06d2, T-07b2 | todo | |
 | T-10b | Fuzzy search | B | T-10a | todo | |
 | T-11a | Assign by click and keyboard | B | T-09a3b, T-09c, T-10a | todo | |
@@ -76,6 +77,7 @@ Each spec turns these into numbered criteria.
 - **T-08:** a class is chosen by click or keyboard, and the notice is visible.
 - **T-09a–c:** each key is a named button; arrow keys move between keys; the 16 layers and the mouse count behave as the brief says.
 - **T-09a3a–b:** a key's name says what is assigned to it. Whatever the page doesn't know shows a placeholder and stays in the layout.
+- **T-09b2:** a combination that the game refuses or a system takes is marked with the system's name, and can still be assigned.
 - **T-10a–b:** categories fold, ranks toggle, and search answers within 50 ms on the full data.
 - **T-11a–c:** all three ways of assigning give the same result, a cancelled drag changes nothing, and a drag redraws only the keys involved.
 - **T-12a–b:** a refresh restores the layout, two tabs never affect each other, Back returns to a replaced layout, and no browser storage is used. The warning appears above 1,900 characters.
@@ -171,15 +173,17 @@ Each spec turns these into numbered criteria.
 - For T-13a: the class page needs each class's icon on the left (the brief). The numbers are in `menu.json`; `classesOf` doesn't return them yet.
 - For T-14b: take out "This page is being built." on the class page.
 - From T-08: "Change class" (`App.svelte:50`) and "Cancel" (`ClassPage.svelte:17`) sit in the same place, so a double click presses both and ends where it began. No work is lost.
-- For T-09b: with a modifier on, a key's name starts with it, as in "Shift+Q". The base layer isn't said.
 - For T-10a: at 1280 px the menu has about 240 px beside the keyboard. Widen `.editor` in `App.svelte`.
 - For T-11a: remove the sentence below the keyboard. The tick of a selected key covers the end of a long label, such as Delete. Keep `focus()` on a click, for older Safari: current WebKit focuses a clicked button that has a `tabindex`, as every key has. Test that one edit changes one key.
 - For the task that imports a keyboard: `neighbour` (`src/core/geometry.ts`) compares positions exactly, so rounding can skip a touching key. With a repeated key, such as a split space bar, an arrow can return the same key and get stuck. `ANSI_104` has neither problem.
 - For T-11a: a click in the 4 px gap between keys moves the focus to the toolbar (its `tabindex="-1"`). The arrows then move no key, and in a low window Down scrolls the page. Tab returns to the last key.
-- For the next change to `e2e/keyboard.spec.ts`: `RING = 6` doesn't say that it is three times `--size-ring`. The loop from F5 to F8 uses `toBeInViewport`; the stricter `room` would do for both checks.
 - From T-09a3b: the short text can still cut a combining mark from its letter where Unicode has no composed form (`cut` in `src/core/describe.ts`). It also cuts joined emoji apart: a family shows as a man and a woman.
 - For T-11a: the short text drops U+FE0F, so ❤ and ⚔ are small signs in the text colour instead of emoji. On macOS they are readable in all three browsers; put Windows into the `manual-test` issue.
-- For T-09b: `Keyboard.svelte` reads layer 0 in two places, for the keys and for the line below. Both need the layer that is on, and the modifiers in front of the key's name.
-- For T-11a: move criteria 6 to 11 in section 3 of [the T-09a3 spec](T-09a3-assigned-keys.md) into browser tests, and put the points of its section 6 into the `manual-test` issue. Add a case at 640 px: arrow keys that scroll the keyboard under a resting mouse leave the line on the focused key, and a real move of the mouse then takes it over. Do it once more with the mouse resting since the click on a class: WebKit sends a `pointermove` without a move.
+- For T-11a: move criteria 6 to 11 in section 3 of [the T-09a3 spec](T-09a3-assigned-keys.md) into browser tests, and put the points of its section 6 into the `manual-test` issue. Add a case at 640 px: arrow keys that scroll the keyboard under a resting mouse leave the line on the focused key, and a real move of the mouse then takes it over. Do it once more with the mouse resting since the click on a class: WebKit sends a `pointermove` without a move. Add criteria 8 to 10 in section 4 of [the T-09b spec](T-09b-modifier-layers.md), criterion 8 above all, because no test catches the line reading layer 0. A test that opens a link must move the mouse twice before the line follows it: the first move only sets the position.
 - For T-10a: `App.svelte` loads the 15 data files (about 28 KB gzipped) for a layout of another game too, though it never reads them. `!gameKnown ||` in the early return of its `$effect` avoids it.
 - For T-11a: a name with one long number loses the number in its short text, by rule 6 of the T-09a3 spec: "Snowmaster 9000" gives "S", and a macro "Arena 2026" gives "A". Look at it with the short texts in place.
+- For T-09b2: `docs/data-sources.md` says "T-09b" for the marking rule, for reading Apple's page and for the unconfirmed plain binding. T-09b2 does the first two; the third is [#51](https://github.com/ulkden/wow-keybinder/issues/51). Section 8 of [the T-09b spec](T-09b-modifier-layers.md) has what is known.
+- For T-09c: `App.svelte` holds the layer, and `withModifiers` names a button, as in "Shift+M1". At 1280 × 720 only about 35 px are left below the notice, and `class-page.spec.ts` wants it wholly visible, so the mouse row won't fit without a decision about that.
+- For T-12a: a browser test that opens a link must move the mouse twice before the line below the keyboard follows it. The layer isn't in the link, so a refresh shows the base layer.
+- For T-11a: if [#51](https://github.com/ulkden/wow-keybinder/issues/51) shows that an empty combination does what the plain key does, the line could say so.
+- From T-09a3b: after a zoom or a moved window the line can be wrong once (`pointerMoved` in `Keyboard.svelte`), until the focus or the pointer moves. By reasoning, not tested.

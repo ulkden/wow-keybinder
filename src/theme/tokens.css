@@ -39,6 +39,7 @@
 
   /* Shapes */
   --size-slot: 2.75rem; /* a slot's width and height */
+  --size-icon: 1.5rem; /* an icon in a menu row */
   --size-border: 2px; /* the border of every control */
   --size-radius: 0.25rem;
   --size-ring: 2px; /* the focus ring, and the well on each side of it */

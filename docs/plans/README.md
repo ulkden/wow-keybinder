@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-07b2. Two wait for the owner: T-06b7b (question 5 of the T-06b spec, 2026-12-28 at the earliest) and T-06d3 (question 1 of the T-06d spec). The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** T-08. Two wait for the owner: T-06b7b (question 5 of the T-06b spec, 2026-12-28 at the earliest) and T-06d3 (question 1 of the T-06d spec). The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -32,8 +32,8 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-06d2 | Data: craftables/utility | B | T-06d1 | merged | [#38](https://github.com/ulkden/wow-keybinder/pull/38) |
 | T-06d3 | Data: the nine professions that open a window or fish | B | T-06d2, question 1 of the T-06d spec | todo | |
 | T-07a | Theme tokens and contrast tests | B | T-02 | merged | [#40](https://github.com/ulkden/wow-keybinder/pull/40) |
-| T-07b1 | Token scan gaps, and button and slot styles | B | T-07a | in review | [#41](https://github.com/ulkden/wow-keybinder/pull/41) |
-| T-07b2 | Panel, dialog, menu row and input field styles | B | T-07b1 | todo | |
+| T-07b1 | Token scan gaps, and button and slot styles | B | T-07a | merged | [#41](https://github.com/ulkden/wow-keybinder/pull/41) |
+| T-07b2 | Panel, dialog, menu row, input field and `h2` styles | B | T-07b1 | in review | [#42](https://github.com/ulkden/wow-keybinder/pull/42) |
 | T-08 | Class page and non-affiliation notice | B | T-06b7a, T-07b2 | todo | |
 | T-09a | Keyboard | B | T-04b, T-07b1 | todo | |
 | T-09b | Modifier buttons and layers | B | T-03, T-09a | todo | |
@@ -112,11 +112,15 @@ Each spec turns these into numbered criteria.
 - For the next change to `CLAUDE.md`: "Commands" lacks `npm run data`.
 - For the next change to `CLAUDE.md`: `src/theme/` also holds the component styles, which its row under "Layout" doesn't say.
 - For T-09a: the content security policy blocks `style` attributes in markup. Set positions with Svelte's `style:` directives, and test them on the built page.
-- For T-07b2: in forced-colors mode a control with `[aria-disabled='true']` looks enabled. It needs `GrayText` there.
-- For T-07b2: the browser tests don't notice a wrong colour or position of the tick, a missing dark rim, or a wrong slot width.
 - For T-09a: a disabled slot with an icon looks like a default one, because only the text colour changes; and `.slot > img` would distort an icon on a wide key (`object-fit`).
 - From T-07b1: the token scan (`src/theme/tokens.test.ts`) misses an empty value (`--color-text:;`) and `VAR(--x)` in capitals.
-- From T-07b1, optional: `:is(.button, .slot)` would shorten the paired selectors in `src/theme/components.css`.
+- For T-08, or the first task with a link: links have no rule yet. The T-07a spec gives them text-accent and an underline; the browser's blue isn't in the theme.
+- For T-10a: put `--space-1` between menu rows, or the next one covers the glow of a selected row. Firefox also makes a scrolling list a Tab stop of its own, so the list needs a role and a name, or `tabindex="-1"`.
+- For T-10a: in Firefox, Tab can leave a row higher than 44 px, such as one whose name wraps, partly outside a scrolling list. When a row gets the focus and matches `:focus-visible`, call `scrollIntoView({ block: 'nearest' })`. Not on every focus: a mouse click would then move the row under the pointer. Test it with Tab in Firefox. Keep the list at least `5rem` high (80 px at the default font size), also in a low window or at high zoom: below that, the row and its `scroll-margin` don't fit, and the row or its focus ring is cut off.
+- For T-10a: check the sticky search box with a focused row. The row's `z-index: 1` could paint over the box, and the `scroll-margin` (32 px) is less than the field's 36 px, so Shift+Tab could leave a row partly behind it. Read from the CSS, not tested.
+- For T-10a: in a row whose name wraps, the icon is 20 px wide instead of 24 until its image has loaded (Chromium, WebKit). `flex: none` on `.row > img` should prevent it; not tried on an unloaded image.
+- From T-07b2: the browser tests don't notice a wrong icon size or padding in a row, or a missing dark rim on a panel.
+- For T-11c: a label directly above a `.field` needs `--space-2` below it, or the focus ring touches the label's text.
 - `playwright.config.ts:4`, `vite.config.ts:32` and `docs/ci.md:24` still speak of `/wow-keybinder/` as the current path. The page is at the root of `www.bindon.click` now. Testing under the old path stays useful, because it catches absolute asset paths; only the comments are out of date.
 - For T-09a and T-11a: all functions of a group share one icon, so a key needs more than the icon to tell Action Button 1 from Action Button 2.
 - For T-12a: after it goes live, the function numbers are final. The owner's comparison with the game's Key Bindings window (section 10 of [the T-06d spec](T-06d-craftables-functions.md)) should come first. Then take out "until then this list can still be corrected" in `docs/link-format.md`.

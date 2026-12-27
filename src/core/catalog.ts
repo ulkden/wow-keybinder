@@ -71,3 +71,23 @@ export function classNameOf(menu: Menu, layout: Layout): string | undefined {
   if (layout.game !== menu.game) return undefined;
   return classesOf(menu).find((section) => section.class === layout.classId)?.name;
 }
+
+/** What this class sees, its own section first. An unknown class sees what all classes have. */
+export function sectionsFor(menu: Menu, classId: number): Section[] {
+  return menu.sections.filter((section) => isFor(section, classId));
+}
+
+/** One line of the menu: an entry, or one of its ranks. */
+export interface MenuRow extends EntryId, Pick<Entry, 'kind' | 'name'> {}
+
+/** The highest rank of each entry, or all of them from the highest down. Ids are unique in a group. */
+export function rowsFor(group: Group, classId: number, lowerRanks: boolean): MenuRow[] {
+  return group.entries
+    .filter((entry) => isFor(entry, classId))
+    .flatMap(({ kind, name, ids }) =>
+      (lowerRanks ? ids.toReversed() : ids.slice(-1)).map((id) => ({ ...id, kind, name })),
+    );
+}
+
+const isFor = (item: Section | Entry, classId: number) =>
+  item.class === undefined || item.class === classId;

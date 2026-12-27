@@ -49,13 +49,14 @@ export function describe(bindable: Bindable, names: Names | undefined): Descript
   return { name: 'unknown assignment', short: '?' };
 }
 
-/** "Q", or "Q, Fireball (Rank 4)" */
+/** "Q", or "Q, Fireball (Rank 4)". The note of `systemNote` comes last. */
 export function fullName(
   key: string,
   bindable: Bindable | undefined,
   names: Names | undefined,
+  note?: string,
 ): string {
-  return bindable ? `${key}, ${describe(bindable, names).name}` : key;
+  return [key, bindable && describe(bindable, names).name, note].filter(Boolean).join(', ');
 }
 
 const WORDS = /\p{N}+|\p{L}[\p{L}\p{M}'’]*/gu;

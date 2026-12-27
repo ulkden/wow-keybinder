@@ -25,7 +25,7 @@ test('every combination of the four buttons is a layer of its own', async ({ pag
     const on = await pressed(page);
     const prefix = ['Shift+', 'Ctrl+', 'Alt+', 'Command+'].filter((_, i) => on[i]).join('');
     for (const [index, name] of [
-      [0, 'Esc'],
+      [1, 'F1'],
       [32, 'Page Up'],
       [103, 'Num Pad Period'],
     ] as const)
@@ -60,7 +60,7 @@ test('the layer stays when the class changes, and a reload starts on the base la
   await page.getByRole('button', { name: 'Change class' }).click();
   await page.getByRole('button', { name: 'Druid', exact: true }).click();
   expect(await pressed(page)).toEqual([false, false, true, false]);
-  await expect(keys(page).first()).toHaveAccessibleName('Alt+Esc');
+  await expect(keys(page).nth(1)).toHaveAccessibleName('Alt+F1');
 
   await page.reload();
   await page.getByRole('button', { name: 'Mage', exact: true }).click();

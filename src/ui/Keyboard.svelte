@@ -22,6 +22,7 @@
   import { MAX_MOUSE_BUTTONS, MIN_MOUSE_BUTTONS, MOUSE_BUTTONS, type KeyId } from '../core/keys.ts';
   import { withModifiers, type Layer } from '../core/layers.ts';
   import { isVisible, slotOf, type Layout } from '../core/layout.ts';
+  import { systemNote } from '../core/system-shortcuts.ts';
   import Key from './Key.svelte';
 
   const ARROWS: Partial<Record<string, Direction>> = {
@@ -59,9 +60,11 @@
   let withPointer: KeyId | undefined;
   let current = $state<KeyId>();
   const line = $derived.by(() => {
-    const bindable = current && bindings.get(slotOf(layer, current));
-    if (!current || !bindable || !isShown(current)) return '';
-    return fullName(withModifiers(layer, keyName(current).name), bindable, names);
+    if (!current || !isShown(current)) return '';
+    const bindable = bindings.get(slotOf(layer, current));
+    const note = systemNote(layer, current);
+    if (!bindable && !note) return '';
+    return fullName(withModifiers(layer, keyName(current).name), bindable, names, note);
   });
 
   // Before the page changes: a button that goes hands its focus to the last one that stays.
@@ -115,6 +118,7 @@
           bind:this={keys[box.key]}
           box={{ ...box, label: keyName(box.key).label }}
           name={withModifiers(layer, keyName(box.key).name)}
+          note={systemNote(layer, box.key)}
           bindable={bindings.get(slotOf(layer, box.key))}
           {names}
           isTabStop={box.key === (isShown(tabStops[toolbar]) ? tabStops[toolbar] : lastButton)}

@@ -2,23 +2,24 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-04. The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** T-04b. The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
 | T-01 | App scaffold and `scripts/gate.sh` (guardrail) | C | – | merged | [#1](https://github.com/ulkden/wow-keybinder/pull/1) |
 | T-02 | CI, branch protection, live placeholder page (guardrail) | C | T-01 | merged | [#2](https://github.com/ulkden/wow-keybinder/pull/2) |
-| T-03 | Spike: data source, icon source, modifier limits, longest link | C | T-02 | in review | [#7](https://github.com/ulkden/wow-keybinder/pull/7) |
-| T-04 | Core model: keys, modifiers, bindables, assign, swap, clear, undo | B | T-02 | todo | |
-| T-05 | Link format | A | T-04 | todo | |
-| T-06a | Data script and validation | A | T-03, T-04 | todo | |
+| T-03 | Spike: data source, icon source, modifier limits, longest link | C | T-02 | merged | [#7](https://github.com/ulkden/wow-keybinder/pull/7) |
+| T-04a | Core model: keys, modifiers, bindables, assign, swap, clear, undo | B | T-02 | in review | [#8](https://github.com/ulkden/wow-keybinder/pull/8) |
+| T-04b | Key geometry: where each key sits on the drawn keyboard | B | T-04a | todo | |
+| T-05 | Link format | A | T-04a | todo | |
+| T-06a | Data script and validation | A | T-03, T-04a | todo | |
 | T-06b | Data: classes, pets, racials, ranks | B | T-06a | todo | |
 | T-06c | Data: consumables and gear | B | T-06a | todo | |
 | T-06d | Data: craftables/utility, game functions, raid markers | B | T-06a | todo | |
 | T-07a | Theme tokens and contrast tests | B | T-02 | todo | |
 | T-07b | Slot, button, panel and dialog styles | B | T-07a | todo | |
 | T-08 | Class page and non-affiliation notice | B | T-06b, T-07b | todo | |
-| T-09a | Keyboard | B | T-04, T-07b | todo | |
+| T-09a | Keyboard | B | T-04b, T-07b | todo | |
 | T-09b | Modifier buttons and layers | B | T-03, T-09a | todo | |
 | T-09c | Mouse button row | B | T-09b | todo | |
 | T-10a | Bindables menu and lower-ranks toggle | B | T-06d, T-07b | todo | |
@@ -40,7 +41,8 @@ Each spec turns these into numbered criteria.
 - **T-01:** a placeholder page builds with relative paths. Types, lint, format, one unit test and the bundle budget run from `scripts/gate.sh`, beside the guard and orchestrator tests. A deliberate failure in each makes the gate fail.
 - **T-02:** `docs/ci.md` is true. A PR with a failing check can't merge, and the placeholder is live, with a content security policy tag (ADR 0002) that the browser tests run under.
 - **T-03:** a short report in `docs/` answers: may we use wago.tools, or do we read the installed client; how to get icon images; which modifier combinations WoW, Windows and macOS block; whether a 1,900-character link stays clickable in Discord. The last two are manual-test issues for the owner. Updates ADR 0003.
-- **T-04:** there are four modifiers (Shift, Ctrl, Alt, Command), so 16 layers. All edits are pure functions with undo, and property tests show that no sequence of edits loses or duplicates an assignment. Lowering the mouse count and raising it again restores what was hidden. Key geometry is separate from key identity.
+- **T-04a:** there are four modifiers (Shift, Ctrl, Alt, Command), so 16 layers. All edits are pure functions with undo, and property tests show that no sequence of edits loses or duplicates an assignment. Lowering the mouse count and raising it again restores what was hidden.
+- **T-04b:** key geometry is separate from key identity.
 - **T-05:** round trips hold for random layouts. Random and hostile input never throws or hangs. The format is documented well enough to write a Lua reader. Real lengths replace the estimates in ADR 0004.
 - **T-06a–d:** the script gives the same output for the same input. Validation catches duplicate ids, missing icons, unknown categories and items with two homes. Unclear categories have the owner's answer first.
 - **T-07a–b:** every token pair passes its contrast test, and each component has default, hover, focus, selected and disabled states.
@@ -56,3 +58,7 @@ Each spec turns these into numbered criteria.
 
 - From T-01: the bundle budget doesn't count a dynamic `import()` that runs at startup. Settle it with the first one, at the latest in T-14b.
 - From T-03: `scripts/lint-rules.test.ts` "refuses document.title" can exceed its 5 s timeout on a heavily loaded machine.
+- From T-04a: `Slot` accepts a layer above 15 as a type (`99:KeyQ`). `${Layer}:${KeyId}` would close it. T-05's decoder must check the layer itself or build slots only with `slotOf`.
+- From T-04a: `MOUSE_BUTTONS` is a mutable array, and `isVisible` depends on its order, although the header comment in `keys.ts` says that order means nothing. Make it readonly and correct the comment.
+- From T-04a: the last property in `edits.test.ts` ("keeps an entry with any id or name…") is redundant; the same bugs were caught without it.
+- From T-04a: the tests count the key names but don't check their spelling. Compare them with the `KeyboardEvent.code` standard before T-05 fixes their numbers.

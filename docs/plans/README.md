@@ -200,3 +200,6 @@ Each spec turns these into numbered criteria.
 - For T-11a: a double click on a class also hits what appears in its place: a key from 1024 px up, a row of the menu below. Harmless as long as a click on a key does nothing. Once it selects, look at it again.
 - For T-10b: the search field goes into the box above `.list` in `src/ui/Bindables.svelte`, which doesn't scroll. If results replace the list, the folds must survive.
 - For T-14a: below 1024 px the menu is above the keyboard. A desktop window of 1280 px at 200% zoom counts as 640 px, so hiding the menu by width alone takes it away from people who zoom (WCAG 1.4.4).
+- For T-11a, from the reviews of PR #60: `classId={layout.classId}` in `App.svelte` reads the whole layout, so every edit works out the rows of all open groups again (at most about 2 ms, and nothing on the page changes). Pass `const classId = $derived(layout.classId)` instead; measured, that brings it to none. In `src/ui/Bindables.svelte`, `id` is the fold's key outside and the entry's id inside the `{#each}`: call the outer one `foldId` before adding click handlers.
+- From T-10a2: no test looks for "Loading…" in an open section of the menu.
+- From T-10a2: at 1280 × 720, the message about a failed load pushes the footer below the window, and the page scrolls.

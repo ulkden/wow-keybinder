@@ -72,3 +72,6 @@ Each spec turns these into numbered criteria.
 - For T-12a: `unknownParts(layout)` says what the page can't show. The message gives the number of assignments on unknown keys, says that they stay in the link and that reloading may bring a newer page, and allows for a damaged link. `newer` now means an unknown version only.
 - For T-12a: `unknownParts().kinds` also counts assignments on hidden mouse buttons, so the message could name more than the user can find.
 - For the next change to `CLAUDE.md`: N1 speaks only of unknown ids, while ADR 0004 now also covers unknown keys, kinds, games and mouse button counts.
+- For the next change to the fixed numbers: the test that compares `docs/link-format.md` with the code (`link-numbers.test.ts:28`) doesn't recognise a row with a single key, such as `| 126 | IntlBackslash |`. This pattern does: `([A-Z]\w+(?:(?:,| to) .+)?)`. The modifier numbers on that page aren't compared at all.
+- From T-05c: the comment at `link.ts:102` gives signed 32-bit operators as the reason for `* 2 +`, but no version 1 field reads more than 30 bits at once. The code is right.
+- For T-12a: treat an empty text as "no layout" before decoding. After a refusal, don't write to the address until the user has chosen to start a new layout, or their link is gone (section 8 of the T-05 spec).

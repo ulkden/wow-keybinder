@@ -136,6 +136,9 @@ describe('refused', () => {
     ['+', 'BB+FA', 'damaged'],
     ['=', 'BBAFA=', 'damaged'],
     ['a space', 'BBAFA ', 'damaged'],
+    // Not in the spec's table.
+    ['a 1 after the two end bits', 'BBIFFOEBR', 'damaged'],
+    ['version 63', '_', 'newer'],
   ])('%s', (_, text, reason) => expect(decodeLink(text)).toEqual({ ok: false, reason }));
 
   // The same texts with that one fault put right, so the ones above fail for the reason given.

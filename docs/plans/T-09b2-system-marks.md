@@ -103,7 +103,7 @@ So these stay out, among others: Command with C, V, X, Z, A, F, O, P, S, T and C
 
 Microsoft's two pages are read by the same rules. Combinations with the Windows key have no layer of their own on Windows, so they are left out.
 
-### Rows that are in the table already: 35 for macOS, 9 for Windows
+### Rows that are in the table already: 34 for macOS, 9 for Windows
 
 All rows whose verdict is "mark". Wording for the four that need care:
 
@@ -119,7 +119,6 @@ All rows whose verdict is "mark". Wording for the four that need care:
 | Combination | Note | Source |
 |---|---|---|
 | Shift+Alt+Command+Q | macOS: logs out at once | [Apple] |
-| Shift+Command+6 | macOS: asks Siri | [Apple] |
 | Alt+Command+D | macOS: shows or hides the Dock | [Apple] |
 | Shift+Ctrl+F6 | macOS: moves the focus to the previous panel | [Apple] |
 | Shift+Command+Grave | macOS: switches the window | [Apple] |
@@ -133,7 +132,7 @@ All rows whose verdict is "mark". Wording for the four that need care:
 | Shift+Alt+Num Lock | Windows: switches Mouse Keys | [Sticky] |
 | Shift+Num Pad 0 to 4, 6 to 9 | Windows: acts as Insert if Num Lock is on (End, Down Arrow, Page Down, Left Arrow, Right Arrow, Home, Up Arrow, Page Up) | [NumLock] |
 
-That makes **44 rows for macOS and 24 for Windows.** Marked keys on layers 0 to 15: 3, 9, 15, 2, 5, 2, 3, 0, 7, 7, 3, 2, 8, 1, 0, 0.
+That makes **42 rows for macOS and 24 for Windows.** Marked keys on layers 0 to 15: 3, 9, 15, 2, 5, 2, 3, 0, 7, 5, 3, 2, 8, 1, 0, 0.
 
 New links: `[Shots]` https://support.apple.com/en-us/102646, `[NumLock]` https://devblogs.microsoft.com/oldnewthing/20040906-00/?p=37953
 
@@ -167,7 +166,7 @@ The issue in section 8 settles it. If the game refuses them, a follow-up says so
 
 1. (U) Every row in `SYSTEM_SHORTCUTS` is a combination of one of the 16 layers and a key, spelled as `withModifiers` gives it.
 2. (U) `systemNote` gives the notes of section 4 for Ctrl with Up Arrow, M1, Tab and Space, Alt+F4, Shift+Alt+Command+Q, Left Win and Shift+Num Pad 7. It gives `undefined` for Up Arrow alone, Shift+Ctrl+Up Arrow, Ctrl+M2, Shift+Num Pad 5 and Shift+Left Shift.
-3. (R) The code and the table in `docs/data-sources.md` have the same rows, 44 and 24. Each has a source, and the tester finds five of the new ones on the linked pages.
+3. (R) The code and the table in `docs/data-sources.md` have the same rows, 42 and 24. Each has a source, and the tester finds five of the new ones on the linked pages.
 4. (U) With a macro on Ctrl+Up Arrow, the key is named "Ctrl+Up Arrow, macro Burst, macOS: opens Mission Control" and has the sign's class. Empty Ctrl+M1 has it too; Ctrl+Q doesn't.
 5. (B) On the base layer, exactly Print Screen, Left Win and Right Win show the sign. With Ctrl on, 15 keys do, among them Esc, Up Arrow, Spacebar and M1.
 6. (B) The line says the full name for a marked empty key under the pointer and with the focus, and is empty for an unmarked empty key.

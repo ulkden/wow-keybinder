@@ -133,13 +133,12 @@ Command is a fourth modifier (brief), so there are 16 layers: the base layer, se
 | Ctrl+M1 | can't be bound | right click | – | tested: [#4]; [Click] | mark: refused by the game on macOS |
 | Command+Q, Shift+Command+Q | not tried | quit the app, log out | – | documented only: [Apple] | mark: macOS |
 | Command+Tab, Command+Grave | not tried | switch app or window | – | documented only: [Apple] | mark: macOS |
-| Command+Space, Alt+Command+Space, Shift+Command+Space | not tried | Spotlight, Siri | – | documented only: [Apple] | mark: macOS |
+| Command+Space, Alt+Command+Space | not tried | Spotlight | – | documented only: [Apple] | mark: macOS |
 | Command+H, M, W, also with Alt | not tried | hide, minimise, close windows | – | documented only: [Apple] | mark: macOS |
 | Ctrl+Command+Q, Alt+Command+Esc | not tried | lock screen, force quit | – | documented only: [Apple] | mark: macOS |
 | Ctrl+Command+Space, Ctrl+Command+F | not tried | character viewer, full screen | – | documented only: [Apple] | mark: macOS |
 | Shift+Command+3, 4, 5 | not tried | screenshots | – | documented only: [Apple] | mark: macOS |
 | Shift+Alt+Command+Q | not tried | log out at once | – | documented only: [Apple] | mark: macOS |
-| Shift+Command+6 | not tried | ask Siri | – | documented only: [Apple] | mark: macOS |
 | Alt+Command+D | not tried | show or hide the Dock | – | documented only: [Apple] | mark: macOS |
 | Shift+Ctrl+F6 | not tried | focus the previous panel | – | documented only: [Apple] | mark: macOS |
 | Shift+Command+Grave | not tried | switch window | – | documented only: [Apple] | mark: macOS |
@@ -162,7 +161,7 @@ Command is a fourth modifier (brief), so there are 16 layers: the base layer, se
   1. It is a key of our keyboard with Shift, Ctrl, Alt or Command. Not with Fn, the power button, brightness, volume, a double press, or a click or drag.
   2. The page says that it acts on the system, the screen, the login, the input, or an app and its windows as a whole. Not on a file, a folder, text, a document or a control inside a window.
   3. It isn't under "Text-editing shortcuts" and isn't said to work in the Finder only.
-  4. The page doesn't say that a player has to turn it on first, as for Ctrl+Alt+Command with 8, Comma and Period.
+  4. The page doesn't say that a player has to turn it on first, as for Ctrl+Alt+Command with 8, Comma and Period, and for Shift+Command+6 and Shift+Command+Space, which need Siri AI (Beta).
 - Combinations with the Windows key have no layer of their own on Windows, so they are left out.
 - Mouse button 4 and wheel up fired with Shift and with Shift+Ctrl+Alt, also with Command; left and right buttons were accepted alone, with Shift and with Ctrl, except Ctrl+left ([#4]).
 - In the game, Ctrl+left click didn't act as a right click either. That is the owner's observation on one addon's map icon that treats the two clicks differently.

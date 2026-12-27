@@ -41,7 +41,6 @@ export const SYSTEM_SHORTCUTS = {
     'Alt+Command+Backquote': 'moves the focus to the window drawer',
     'Command+Space': 'opens Spotlight',
     'Alt+Command+Space': 'opens a Spotlight search',
-    'Shift+Command+Space': 'asks Siri',
     'Ctrl+Command+Space': 'opens the Character Viewer',
     'Alt+Command+KeyD': 'shows or hides the Dock',
     'Alt+Command+F5': 'opens the Accessibility Shortcuts',
@@ -50,7 +49,6 @@ export const SYSTEM_SHORTCUTS = {
     'Shift+Command+Digit5': 'takes a screenshot',
     'Shift+Ctrl+Command+Digit3': 'takes a screenshot',
     'Shift+Ctrl+Command+Digit4': 'takes a screenshot',
-    'Shift+Command+Digit6': 'asks Siri',
   },
   Windows: {
     PrintScreen: 'takes a screenshot',

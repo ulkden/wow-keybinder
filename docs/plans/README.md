@@ -112,6 +112,11 @@ Each spec turns these into numbered criteria.
 - For the next change to `CLAUDE.md`: "Commands" lacks `npm run data`.
 - For the next change to `CLAUDE.md`: `src/theme/` also holds the component styles, which its row under "Layout" doesn't say.
 - For T-09a: the content security policy blocks `style` attributes in markup. Set positions with Svelte's `style:` directives, and test them on the built page.
+- For T-07b2: in forced-colors mode a control with `[aria-disabled='true']` looks enabled. It needs `GrayText` there.
+- For T-07b2: the browser tests don't notice a wrong colour or position of the tick, a missing dark rim, or a wrong slot width.
+- For T-09a: a disabled slot with an icon looks like a default one, because only the text colour changes; and `.slot > img` would distort an icon on a wide key (`object-fit`).
+- From T-07b1: the token scan (`src/theme/tokens.test.ts`) misses an empty value (`--color-text:;`) and `VAR(--x)` in capitals.
+- From T-07b1, optional: `:is(.button, .slot)` would shorten the paired selectors in `src/theme/components.css`.
 - `playwright.config.ts:4`, `vite.config.ts:32` and `docs/ci.md:24` still speak of `/wow-keybinder/` as the current path. The page is at the root of `www.bindon.click` now. Testing under the old path stays useful, because it catches absolute asset paths; only the comments are out of date.
 - For T-09a and T-11a: all functions of a group share one icon, so a key needs more than the icon to tell Action Button 1 from Action Button 2.
 - For T-12a: after it goes live, the function numbers are final. The owner's comparison with the game's Key Bindings window (section 10 of [the T-06d spec](T-06d-craftables-functions.md)) should come first. Then take out "until then this list can still be corrected" in `docs/link-format.md`.

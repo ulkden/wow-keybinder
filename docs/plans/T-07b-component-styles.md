@@ -89,8 +89,8 @@ The colours are the table of [the T-07a spec](T-07a-theme-tokens.md), and need n
 
 - **Colours change at once, without a transition,** as in the game. Face and border are then never out of step (border on button-hover is only 2.51:1).
 - **Selected, the second sign:** a small gold tab with a dark tick in the top right corner. It is `::after` with `content: '✓' / ''`: the empty text after the slash keeps it out of the button's name. A plain `content: '✓'` comes before it for browsers that don't know the slash. Colours: well on selected, with a 1 px line of well on its left and lower edge, so that it stands out from any icon. Size `--font-size-xs`, line height 1.
-- **Glow:** `0 0 0.5rem 1px` in selected.
-- **Motion:** the glow flares up once for 0.4 s when something is selected, then stays still. It is a `@keyframes` animation inside `@media (prefers-reduced-motion: no-preference)`; with reduced motion the glow is just there. A glow that pulses without end would need a way to pause it (WCAG 2.2.2). The keyframe repeats `var(--ring)` and the rim, so that neither fades.
+- **Glow:** `0 0 3px 1px` in selected. It reaches 4 px, so it stays off a neighbour 4 px away.
+- **Motion:** the glow flares up once for 0.4 s when something is selected, then stays still. It starts as a solid ring, `0 0 0 4px` in selected, which stays off the neighbour too, and softens into the glow. It is a `@keyframes` animation inside `@media (prefers-reduced-motion: no-preference)`; with reduced motion the glow is just there. A glow that pulses without end would need a way to pause it (WCAG 2.2.2). The keyframe repeats `var(--ring)` and the rim, so that neither fades.
 - **Focus:** `outline` of `--size-ring` in focus, `outline-offset: var(--size-ring)`, and `--ring: 0 0 0 calc(3 * var(--size-ring)) var(--color-well)`. The outline is drawn on top of the shadow, which leaves well on both sides. `z-index: 1` keeps neighbours from covering it. Border, face and mark stay as they are.
 
 The ring reaches 6 px beyond the control, so a container that clips needs at least `--space-2` of padding.

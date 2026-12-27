@@ -70,3 +70,4 @@ Each spec turns these into numbered criteria.
 - For T-09c: `mouseButtons` can be 21 to 63. Show 20 buttons and count from 20, not from that number, because `setMouseButtons` caps at 20.
 - For T-11a, the owner decides: can a layout of an unknown game be edited? Recommended: only looked at, like the phone view, because our menu's ids would be wrong in it.
 - For T-12a: `unknownParts(layout)` says what the page can't show. The message gives the number of assignments on unknown keys, says that they stay in the link and that reloading may bring a newer page, and allows for a damaged link. `newer` now means an unknown version only.
+- For T-05c: no test checks that a mouse button count above 20 survives edits other than `setMouseButtons` and `reset`. In review 1 of T-05b, capping it in `write` and `setClass` left all tests passing.

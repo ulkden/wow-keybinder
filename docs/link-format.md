@@ -60,6 +60,8 @@ So every entry after the first has the slot number `previous + gap + 1`. A slot 
 
 **Layer** is the sum of the held modifiers, 0 to 15: Shift 1, Ctrl 2, Alt 4, Command 8. Command is the one on a Mac keyboard. With none held, the layer is 0.
 
+The modifier keys themselves, such as `ShiftLeft`, are keys like any other. They can hold an assignment on every layer, also on the layer of their own modifier.
+
 Assignments on mouse buttons above the mouse button count are allowed. The page hides them and keeps them.
 
 ## Fixed numbers
@@ -104,7 +106,7 @@ Keys are named by their place on a US keyboard, with the standard [`KeyboardEven
 - **Classes**, the game's own numbers: Warrior 1, Paladin 2, Hunter 3, Rogue 4, Priest 5, Shaman 7, Mage 8, Warlock 9, Druid 11. 6, 10, 12 and 13 are classes that Forever doesn't have.
 - **Spells and items** have the game's id. Each spell rank is its own spell, so the id gives the exact rank.
 - **Markers** are 1 to 8 in the game's order (Star, Circle, Diamond, Triangle, Moon, Square, Cross, Skull), and 0 is "clear the marker".
-- **Functions** are the game's built-in bindings, such as jumping or opening the map. Their numbers are our own and come from the page's data files.
+- **Functions** are the game's built-in bindings, such as jumping or opening the map. Their numbers are our own. None is assigned yet; they will come from the page's data files.
 
 A reader accepts every id from 0 to 2,147,483,647 for each of these kinds, whether or not it knows the id.
 
@@ -127,11 +129,11 @@ The bytes must be valid UTF-8. Lua and other simple readers have to check that t
 
 Anything else makes the link `damaged` (see below). The table leaves out longer forms than needed (`/` as C0 AF), U+D800 to U+DFFF (halves of surrogate pairs), everything above U+10FFFF, and characters that are cut short. U+FEFF at the start is a character like any other and is kept.
 
-These rules are for kind 4 only. The bytes of kinds 5 to 7 can be anything.
+These rules hold for every entry of kind 4, also on an unknown key or in an unknown game. The bytes of kinds 5 to 7 can be anything.
 
 ## What a reader does with things it doesn't know
 
-A reader either opens a link or refuses it whole, as `newer` or as `damaged`. A link that holds something unknown still opens, and nothing in it is dropped. Only an out-of-date page or addon meets unknown numbers, because each new page knows every number that older ones used.
+A reader either opens a link or refuses it whole, as `newer` or as `damaged`. A link that holds something unknown still opens, and nothing in it is dropped. Normally only an out-of-date page or addon meets unknown numbers, because each new page knows every number that older ones used. A link with a wrong character can hold them too.
 
 | Found | Result | After encoding again |
 |---|---|---|
@@ -139,9 +141,9 @@ A reader either opens a link or refuses it whole, as `newer` or as `damaged`. A 
 | A class number that the reader doesn't have | opens | unchanged |
 | Assignments on hidden mouse buttons | opens; they stay hidden | unchanged |
 | A game other than 1 | opens; ids and class can't be looked up | unchanged |
-| More than 20 mouse buttons | opens; the page shows 20 of them | unchanged, until the user sets a count |
+| More than 20 mouse buttons | opens; the page shows 20 of them | unchanged, until the user sets a count or resets the layout |
 | A key number from 126 to 255 | the rest opens; the page says how many assignments it can't show | unchanged, until the user resets the layout |
-| A kind from 5 to 7 | opens; the key shows a placeholder | unchanged, until the user clears or replaces it |
+| A kind from 5 to 7 | opens; the key shows a placeholder | unchanged, until the user clears or replaces it, or resets the layout |
 | Version 2 to 63 | refused as `newer` | – |
 | Anything that breaks a rule on this page | refused as `damaged` | – |
 
@@ -157,7 +159,7 @@ A reader either opens a link or refuses it whole, as `newer` or as `damaged`. A 
 | A key, kind, class, game, or more mouse buttons, up to 63 | the next free number | opens, with that part marked |
 | Longer macro names, a macro with its own icon | a new kind. Kind 4 never changes | opens, with that part marked |
 | **A fifth modifier.** Slots from 4,096 on are `damaged` in version 1 | new version | refused as `newer` |
-| A key number above 255, a ninth kind, an id above 2,147,483,647, any new or changed field | new version | refused as `newer` |
+| A key number above 255, a ninth kind, an id above 2,147,483,647, more than 127 bytes in one assignment (such as a macro's full text), any new or changed field | new version | refused as `newer` |
 
 A new kind has to have exactly one form for each content, like everything else here.
 
@@ -180,4 +182,9 @@ Mage, five mouse buttons, Fireball rank 1 (spell 133) on Q: `BBIFFOEBQ`.
 | `01000 0000101` | 8 digits, `1` and `0000101`: 133 |
 | `0000` | the end |
 
-More texts with their layouts are in [`src/core/fixtures/link-v1.json`](../src/core/fixtures/link-v1.json). They are never edited, so a reader can be tested against them. The file writes a place as `layer:key`, so `1:KeyE` is Shift-E.
+More texts with their layouts are in [`src/core/fixtures/link-v1.json`](../src/core/fixtures/link-v1.json). They are never edited, so a reader can be tested against them. The ids in them are only examples.
+
+- **`links`** is a list. Each entry has a `name`, the `text`, and the `layout` that it gives.
+- **`layout`** has the `game`, the class number as `classId`, the number of mouse buttons as `mouseButtons`, and the assignments as `bindings`.
+- **`bindings`** goes from a place, written `layer:key`, to its assignment. So `1:KeyE` is Shift-E. An assignment has its `kind`, by name, and an `id`, or for a macro its `name`.
+- **`everyKey`** is one more text, without its layout: game 1, class 0, 20 mouse buttons, and an assignment on each of the 126 keys. Key number `i` is on layer `i mod 16` with id `i`, and its kind is `spell`, `item`, `function` or `marker` for `i mod 4` = 0 to 3.

@@ -136,9 +136,11 @@ The bytes must be valid UTF-8. Lua and other simple readers have to check that t
 
 Anything else is `damaged`. The table leaves out longer forms than needed (`/` as C0 AF), U+D800 to U+DFFF (halves of surrogate pairs), everything above U+10FFFF, and characters that are cut short. U+FEFF at the start is a character like any other and is kept.
 
+These rules hold for every entry of kind 4, also on an unknown key or in an unknown game.
+
 ### What a reader does with things it doesn't know
 
-Only an out-of-date page or addon meets these, because each new page knows every number that older ones used.
+Normally only an out-of-date page or addon meets these, because each new page knows every number that older ones used. A link with a wrong character can hold them too.
 
 | Found | Result | After encoding again |
 |---|---|---|
@@ -146,9 +148,9 @@ Only an out-of-date page or addon meets these, because each new page knows every
 | A class number that the page doesn't have | opens | unchanged |
 | Assignments on hidden mouse buttons | opens; they stay hidden | unchanged |
 | A game other than 1 | opens; ids and class can't be looked up | unchanged |
-| More than 20 mouse buttons | opens with 20 | unchanged, until the user sets a count |
+| More than 20 mouse buttons | opens with 20 | unchanged, until the user sets a count or resets the layout |
 | A key number from 126 to 255 | the rest opens; the page says how many assignments it can't show | unchanged, until a reset |
-| A kind from 5 to 7 | opens; the key shows a placeholder | unchanged, until the user clears or replaces it |
+| A kind from 5 to 7 | opens; the key shows a placeholder | unchanged, until the user clears or replaces it, or resets the layout |
 | Version 2 to 63 | refused as `newer` | – |
 | Anything that breaks a rule above | refused as `damaged` | – |
 
@@ -164,7 +166,7 @@ Only an out-of-date page or addon meets these, because each new page knows every
 | A key, kind, class, game, or more mouse buttons, up to 63 | the next free number | opens, with that part marked |
 | Longer macro names, a macro with its own icon | a new kind. Kind 4 never changes | opens, with that part marked |
 | **A fifth modifier.** Slots from 4,096 on are `damaged` in version 1 | new version | refused as `newer` |
-| A key number above 255, a ninth kind, an id above 2,147,483,647, any new or changed field | new version | refused as `newer` |
+| A key number above 255, a ninth kind, an id above 2,147,483,647, more than 127 bytes in one assignment (such as a macro's full text), any new or changed field | new version | refused as `newer` |
 
 A new kind has to have exactly one form for each content, like everything else here.
 

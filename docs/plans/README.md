@@ -205,3 +205,4 @@ Each spec turns these into numbered criteria.
 - From T-10a2: at 1280 × 720, the message about a failed load pushes the footer below the window, and the page scrolls.
 - From T-10b1: some slang isn't found, such as "snd" for Slice and Dice, or "mana gem" for the Mage's Mana Agate, Jade, Citrine and Ruby. A tag in `tools/curation/` would do it.
 - For T-10b2: "fireball r" and "fireball rank" find nothing, so the results vanish while someone types "fireball rank 4". "frostbolt r" shows the Frostwolf Insignias meanwhile.
+- From T-10b1: no test notices if the `Set` against duplicate rows in `search` (`src/core/search.ts`) is removed, because no ranked entry has a number in its name today. One made-up entry with a number in its name and a rank of that number would cover it.

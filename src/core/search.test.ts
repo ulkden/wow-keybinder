@@ -39,6 +39,7 @@ it.each<[number, string[], string[]]>([
   [mage, ['iceblock'], ['Ice Block']],
   [mage, ['arcane missles'], ['Arcane Missiles 8']],
   [mage, ['walk on air', 'windshaper walk', 'high order walk'], ['Walk on Air']],
+  [mage, ['shield'], ['Mana Shield 6', 'Lesser Stoneshield Potion', 'Greater Stoneshield Potion']],
   [druid, ['motw', 'mow'], ['Mark of the Wild 7']],
   [priest, ['pws'], ['Power Word: Shield 10']],
   [paladin, ['gbok'], ['Greater Blessing of Kings']],
@@ -64,6 +65,14 @@ it('puts an abbreviation before letters inside one word', () => {
   expect(others).toEqual(expect.arrayContaining(['Fireball 12', 'Frostbolt 11']));
 });
 
+it('puts the whole name before names that only start with it', () => {
+  expect(find(mage, 'star').slice(0, 2)).toEqual(['Star', 'Start Autorun']);
+});
+
+it('finds a word with a mistake that is still being typed', () => {
+  expect(find(mage, 'socr')).toContain('Scorch 7');
+});
+
 it('gives lower ranks from the highest down, and a typed rank alone', () => {
   const ranks = Array.from({ length: 12 }, (_, index) => `Fireball ${12 - index}`);
   expect(find(mage, 'fireball', true)).toEqual(ranks);
@@ -78,7 +87,9 @@ it('puts a number in the name before a rank', () => {
 
 it('finds nothing of another class, and nothing for other texts', () => {
   for (const classId of [druid, UNKNOWN_CLASS]) expect(find(classId, 'fireball')).toEqual([]);
-  for (const query of ['', '  ', '...', '🔥', 'qqq', 'fireball 99']) {
+  // "xb" is too short for a mistake, Barbaric Belt doesn't start with the "a" of "abc", and a number
+  // isn't looked for inside a word, such as the 9000 of Snowmaster 9000.
+  for (const query of ['', '  ', '...', '🔥', 'qqq', 'fireball 99', 'xb', 'abc', '000']) {
     expect(find(mage, query, true), query).toEqual([]);
   }
 });

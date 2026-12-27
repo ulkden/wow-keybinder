@@ -93,7 +93,7 @@ Run by the owner with cache collection off ([#6]).
 | Fetched from a CDN | no `falling back to CDN` in the log; at startup the app does contact Blizzard's CDN hosts and downloads file lists from kruithne.net |
 
 - Raid markers: one single marker was exported (64×64), and there is a 256×256 sheet. The other single files weren't checked, and no icon was picked for "clear the marker" (for T-06d and T-13a).
-- Some items appear twice under different ids with the same name (for T-06c).
+- Some items appear twice under different ids with the same name. Section 6 of [the T-06c spec](plans/T-06c-consumables-gear.md) says which id the menu uses.
 
 ## Without a tool
 

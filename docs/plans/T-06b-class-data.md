@@ -4,7 +4,7 @@
 
 Every ability that a class, its pets or its race can press gets into the menu, with the id that the player really has and with every rank.
 
-The row becomes eight PRs. T-06b3a and T-06b3b have [a spec of their own](T-06b3-racials.md); the rest come from this one. The nine classes alone have about 480 entries with about 1,550 ids, before pets and races, too many for one PR to be checked with care.
+The row becomes nine PRs. T-06b3a and T-06b3b have [a spec of their own](T-06b3-racials.md); the rest come from this one. The nine classes alone have about 480 entries with about 1,550 ids, before pets and races, too many for one PR to be checked with care.
 
 | ID | Task | Tier | Needs | Lines, about |
 |---|---|---|---|---|
@@ -15,11 +15,13 @@ The row becomes eight PRs. T-06b3a and T-06b3b have [a spec of their own](T-06b3
 | T-06b4 | Data: Warrior and Rogue | B | T-06b2 | 200 |
 | T-06b5 | Data: Paladin and Shaman | B | T-06b2 | 260 |
 | T-06b6 | Data: Priest and Druid | B | T-06b2 | 290 |
-| T-06b7 | Data: Hunter and Warlock, with their pets | B | T-06b2 | 290 |
+| T-06b7a | Data: Hunter and Warlock, without their pets | B | T-06b2 | 290 |
+| T-06b7b | Data: the abilities of their pets | B | T-06b7a, question 5 | 100 |
 
 - **T-06b1 comes first.** It needs no answer from the owner and adds no entry. Sections 2 to 4 describe it completely.
 - **T-06b1 is tier A** because it changes the data script (`CLAUDE.md`), and a wrong id stays in shared links forever.
 - Sections 5 and 6 hold for all the data slices. If a slice gets longer than 300 lines, split it by class.
+- **T-06b7 was split on 2026-12-27,** because question 5 can't be checked before 2026-12-28 and blocks only the pets. Abilities that the Hunter or the Warlock casts, such as Tame Beast, Mend Pet or Summon Imp, are in T-06b7a.
 - Branches: `feat/T-06b1-learned-check`, `feat/T-06b2-mage-data`, and so on.
 
 ### Why a check in the script
@@ -175,7 +177,7 @@ Tests:
 
 These rules hold for T-06b2 to b7. The implementer finds the candidates with a throwaway script outside the repo.
 
-1. **Candidates:** every spell that somebody learns in one of the class's three own skill lines (the ones named after its talent tabs), every spell elsewhere in `SkillLineAbility` whose `ClassMask` names the class, and the active talents (`Talent.SpellRank`, by `TabID`). Leave out the lines of professions, "Engraving" and "Runes": the last two are leftovers. In a class slice, also leave out the racial lines, which T-06b3b covers. Take out the passive ones and those that the game hides (`SpellMisc`, the row with `DifficultyID` 0, first number of `Attributes`: `0x40` and `0x80`). A passive ability can't be pressed. **This doesn't show a class's spell whose row has class mask 0 in a shared line,** such as Summon Forsaken Charger (1296534) in Mounts (777), so go through those lines by hand.
+1. **Candidates:** every spell that somebody learns in one of the class's three own skill lines (the ones named after its talent tabs), every spell elsewhere in `SkillLineAbility` whose `ClassMask` names the class, and the active talents (`Talent.SpellRank`, by `TabID`). Leave out the lines of professions, "Engraving" and "Runes": the last two are leftovers. In a class slice, also leave out the racial lines, which T-06b3b covers. Take out the passive ones and those that the game hides (`SpellMisc`, the row with `DifficultyID` 0, first number of `Attributes`: `0x40` and `0x80`). A passive ability can't be pressed. **This doesn't show a class's spell whose row has class mask 0 in a shared line,** such as Summon Forsaken Charger (1296534) in Mounts (777), so go through those lines by hand. Nor does it show a spell without any row, such as Haunt (403501); the ledger lists those we found.
 2. **In:** what a player presses. **Out:** effects that another spell sets off. Most have no description in `Spell`, or one that speaks only of the effect. For the Mage these are Chilled, Clearcasting, Fire Vulnerability, Frostbite, Impact, Magic Absorption and Master of Elements.
 3. **Every candidate that stays out is listed in the PR with its reason,** so that a reviewer can check that nothing is missing.
 4. **Several ids for one rank:** take the one that the player casts, which is the one whose description tells what casting it does. The others go in `leftOut` with a comment. The table below lists those we found. If the descriptions don't settle it, the entry waits for the owner.
@@ -206,20 +208,21 @@ These rules hold for T-06b2 to b7. The implementer finds the candidates with a t
 | b6 | Frenzied Regeneration | 22842 | 22845 |
 | b6 | Feral Charge | 1238122, the owner's answer (question 6). The talent gives 16979, Feral Charge (Bear), which nobody learns | |
 | b6 | Tiger's Fury | nobody learns it (5217, 417045), so it stays out | |
-| b7 | Explosive Trap | 13813, 14316, 14317 | 13812, 14314, 14315 |
-| b7 | Immolation Trap | 13795, 14302 to 14305 | 13797, 14298 to 14301 |
-| b7 | Tame Beast | 1515 | 13481, 13535 |
-| b7 | Intimidation | 19577 | 24394 |
+| b7a | Explosive Trap | 13813, 14316, 14317 | 13812, 14314, 14315 |
+| b7a | Immolation Trap | 13795, 14302 to 14305 | 13797, 14298 to 14301 |
+| b7a | Tame Beast | 1515 | 13481, 13535 |
+| b7a | Intimidation | 19577 | 24394 |
 | b5 | Summon Warhorse | **unclear:** 13819 or 1279399, questions 1 and 6 | |
-| b7 | Explorer Imp | 445459, under question 1 | |
+| b7a | Explorer Imp | 445459, under question 1 | |
+| b7a | Summon Felsteed, Summon Dreadsteed | 5784, 23161, in a block with `lines: [777]`, because their rows name no class | |
 
-### Pets (T-06b7)
+### Pets (T-06b7b)
 
 - One group each, `hunter/pet` and `warlock/pet`, named "Pet Abilities".
-- **The id is the one that the pet has,** in its own skill line, not the one with which the hunter teaches it (line 261, "Beast Training"). So Growl is 2649, 14916 to 14921, and not 1853. Most training versions have no description, but Growl's does. Question 5 checks this in the game.
+- **The id is the one that the pet has,** in its own skill line, not the one with which the hunter teaches it (line 261, "Beast Training"). So Growl is 2649, 14916 to 14921, and not 1853. Most training versions have no description, but Growl's does. Question 5 checks this in the game, and T-06b7b waits for the answer.
 - `lines` names the pets' skill lines. Hunter: 203, 208 to 215, 217, 218, 236, 251, 270, 653 to 656, 2897, 3015, 3016. Warlock: 188, 189, 204, 205. The Felguard's line (2887) stays out: its spells are hidden, passive or learned by nobody.
 - An ability that several kinds of pet have is one entry.
-- From line 261 only Beast Training itself (5149) goes in, under Beast Mastery.
+- From line 261 only Beast Training itself (5149) goes in, under Beast Mastery, in T-06b7a.
 
 ### Racials (T-06b3b)
 
@@ -228,7 +231,7 @@ The list, what stays out, and why: [T-06b3-racials.md](T-06b3-racials.md), secti
 ## 6. The data slices: acceptance criteria and tests
 
 1. `npm run data -- tools/raw/client/1.60.1.71619` exits 0 without a problem, and `git status` stays clean.
-2. Each talent tab of the class is a group with its name, in the order of rule 8. Pets have theirs in T-06b7. In T-06b3b, the groups are the ten races, in the order of the brief.
+2. Each talent tab of the class is a group with its name, in the order of rule 8. Pets have theirs in T-06b7b. In T-06b3b, the groups are the ten races, in the order of the brief.
 3. **Nothing is missing:** every candidate of rule 1 is in the curation, in a `leftOut`, or in the PR's list with its reason. The tester makes the list of candidates again, without looking at the implementer's script.
 4. **Each `leftOut` has a comment** with the reason, and reviewer 1 checks every one against the descriptions in `Spell`.
 5. `countRanks` doesn't occur in `tools/curation/` for a class, pet or race.
@@ -240,7 +243,7 @@ Tests: `tools/data.test.ts` already covers the committed files, so the data need
 
 ## 7. Out of scope
 
-- Mage, or any other new entry, in T-06b1. Its fields `leftOut`, `lines` and `talentOnly` are used from T-06b2, T-06b7 and T-06b5 on.
+- Mage, or any other new entry, in T-06b1. Its fields `leftOut`, `lines` and `talentOnly` are used from T-06b2, T-06b7a and T-06b5 on.
 - A check that every candidate is in the menu. Rule 3 does it by hand; which effects aren't pressed needs judgement.
 - A table check for class icons, talent tabs or races. (T-06b3a checks the class of an entry, but not its race.)
 - Consumables, gear, poisons as items, professions, Attack and raid markers (T-06c, T-06d).
@@ -274,7 +277,9 @@ The owner answered 1 to 4 on 2026-12-26, and 6 in part on 2026-12-27. **5 and th
    - b) Under Racials, where every class would see them.
 
    **Answer: a.** In the Priest's tabs, with the race as a tag.
-5. **Pet ability ids** (before T-06b7; needs the game). With a Hunter's pet out, type `/dump GetPetActionInfo(4)` for the slot with Growl, and tell us the spell id it shows. We expect 2649 or one of 14916 to 14921.
+5. **Pet ability ids** (before T-06b7b; needs the game). With a Hunter's pet out, type `/dump GetPetActionInfo(4)` for the slot with Growl, and tell us the spell id it shows. We expect 2649 or one of 14916 to 14921.
+
+   **Still open (2026-12-27):** the owner can check it on 2026-12-28 at the earliest. It blocks only T-06b7b.
 6. **Which id the character has** (before T-06b5 and T-06b6; needs the game). Hover over Seal of Righteousness rank 1 in a Paladin's spellbook, and over the Druid's Feral Charge, with an addon that shows spell ids, or drag the spell to action slot 1 and type `/dump GetActionInfo(1)`. We expect 20154 or 21084, and 1238122 or 16979. The same goes for a Paladin's Summon Warhorse (13819 or 1279399), and for the Mage's Comprehend Scroll (we expect 1296017), which doesn't hold up T-06b2. Without an answer, that one entry stays out.
 
    **Answer for T-06b5: leave out Seal of Righteousness, with all its ranks, and Summon Warhorse for now,** because the ids couldn't be checked in the game. The question stays open for both, and for Comprehend Scroll. Both ids of each may be right: Summon Warhorse may depend on the race, and rank 1 of the seal on whether it was trained (21084 supersedes 20154, which comes automatically). So ask for the race, the level and the training too.

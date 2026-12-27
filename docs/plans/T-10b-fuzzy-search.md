@@ -67,7 +67,7 @@ Every word typed must match the entry, in any order. An entry is as good as its 
 - **A typed word with a digit** matches only the start of a word (level 3), never by levels 5 to 8.
 - Section names aren't searched: "mag" would find the whole Mage section.
 
-**Ranks.** An entry gives the rows that the menu would give: the highest rank, or all from the highest down with `lowerRanks`. If the query ends in a number after at least one other word, with "r" or "rank" before it or not, there is a second search without the number, and it gives only the rows of that rank, whatever `lowerRanks` is. Its rows come after those that have the number in their name ("bar 2": Action Bar 2 Button 1 first, Ice Barrier Rank 2 last). **Put both through a `Set`:** the same row twice would stop the page, because it is a key of an `{#each}`.
+**Ranks.** An entry gives the rows that the menu would give: the highest rank, or all from the highest down with `lowerRanks`. If the query ends in a number after at least one other word, with "r" or "rank" before it or not, there is a second search without the number, and it gives only the rows of that rank, whatever `lowerRanks` is. Its rows come after those that have the number in their name ("bar 2": Action Bar 2 Button 1 first, Ice Barrier Rank 2 and then Blizzard Rank 2 last). **Put both through a `Set`:** the same row twice would stop the page, because it is a key of an `{#each}`.
 
 ### Acceptance criteria
 

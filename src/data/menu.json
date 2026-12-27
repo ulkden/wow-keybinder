@@ -1,5 +1,5 @@
 {"game":1,"build":"1.60.1.71619","sections":[
-{"id":"mage","name":"Mage","class":8},
+{"id":"mage","name":"Mage","class":8,"icon":626001},
 {"id":"racials","name":"Racials"},
 {"id":"consumables","name":"Consumables"}
 ]}

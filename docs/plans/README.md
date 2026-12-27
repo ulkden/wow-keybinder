@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-06b2. The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** T-06b3. The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -17,8 +17,8 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-06a1 | Read the exported tables: name, rank and icon of every spell and item | A | T-03, T-05b | merged | [#14](https://github.com/ulkden/wow-keybinder/pull/14) |
 | T-06a2 | The curation's format, its validation, and the text of the data files | A | T-06a1 | merged | [#15](https://github.com/ulkden/wow-keybinder/pull/15) |
 | T-06a3 | The script, the first real entries, and the check in CI | A | T-06a2 | merged | [#16](https://github.com/ulkden/wow-keybinder/pull/16) |
-| T-06b1 | The script checks each spell against the game's list of who learns what | A | T-06a3 | in review | [#18](https://github.com/ulkden/wow-keybinder/pull/18) |
-| T-06b2 | Data: Mage | B | T-06b1 | todo | |
+| T-06b1 | The script checks each spell against the game's list of who learns what | A | T-06a3 | merged | [#18](https://github.com/ulkden/wow-keybinder/pull/18) |
+| T-06b2 | Data: Mage | B | T-06b1 | in review | |
 | T-06b3 | Data: racials | B, or A if the tool changes | T-06b1 | todo | |
 | T-06b4 | Data: Warrior and Rogue | B | T-06b2 | todo | |
 | T-06b5 | Data: Paladin and Shaman | B | T-06b2 | todo | |
@@ -92,7 +92,7 @@ Each spec turns these into numbered criteria.
 - From T-06a1: `numbers(...[table, ...columns]: Parameters<typeof column>)` at `tools/tables.ts:45` is hard to read.
 - From T-06a1: the shuffle test at `tools/tables.test.ts:110` splits CSV with its own pattern; `parseCsv` would do.
 - From T-06a1: no test fails when `\b` is removed from `RANK` (`tools/tables.ts:20`). A subtext like `Frank 2` would cover it.
-- For T-06b2 to b7: fill in `icon` for each class section; T-08 shows it.
+- For T-06b4 to b7: fill in `icon` for each class section; T-08 shows it.
 - For T-06c: an item name can be listed once. Where the game has several ids for it (Major Healing Potion, each healthstone), choose the one players have. If that's unclear, ask the owner.
 - For T-10a: load only `src/data/menu.json` at the start and the sections with a dynamic import. A static import counts towards the JavaScript budget.
 - For T-13a: the icons to export are the `icon` numbers in `src/data/`. 136235 stands for "no icon" in the game's tables.
@@ -114,3 +114,4 @@ Each spec turns these into numbered criteria.
 - From T-06b1: shared skill lines (Orc Racial, Mounts, Pet - Generic) count as a class's own, so an entry in the wrong class's section can pass. The id is right all the same.
 - From T-06b1: not all abilities in the pets' lines have class mask 0 (`docs/data-sources.md`, section 2 of the T-06b spec). Eight hidden Natural Armor rows in line 270 name the Hunter, so Growl passes for the Hunter without `lines`.
 - From T-06b1: "The script reports a spell that nobody learns any more" (`docs/data-sources.md`) isn't true of entries with `talentOnly`, because the script doesn't read `Talent`. Check those by hand after a patch.
+- From T-06b1: `[...new Set(ids)]` at `tools/learned.ts:79` is needless and untested; `ids.filter((id) => !isLearned(id))` would do.

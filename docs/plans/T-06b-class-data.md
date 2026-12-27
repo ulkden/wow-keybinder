@@ -263,23 +263,31 @@ Tests: `tools/data.test.ts` already covers the committed files, so the data need
 
 ## 8. Questions for the owner
 
-**None blocks T-06b1.** Each one blocks only the entries it names. Answers get written here.
+The owner answered 1 to 4 on 2026-12-26. **5 and 6 are open;** each blocks only the entries it names.
 
 1. **Abilities that belong to no talent tab** (first needed in T-06b2). The brief has one group for each talent tab, and pets. Left over are: Shoot (wands) for Mage, Priest and Warlock; Throw, Shoot Bow, Shoot Gun and Shoot Crossbow for Warrior and Rogue, and Throw for the Hunter; the Mage's Study and Comprehend Scroll; the Rogue's Pick Lock and Poisons; the class mounts of Paladin and Warlock; the Warlock's Explorer Imp.
    - a) A last group "General" in each class that needs one. **Recommended:** the player looks for them under the class.
    - b) Under Game Functions, or Craftables/Utility.
    - c) Leave them out.
 
+   **Answer: a.** A last group "General" in each class that needs one.
+
    The Attack toggle isn't part of this. It is the same for everyone, so T-06d takes it up with Game Functions.
 2. **Polymorph: Turtle and Pig** (T-06b2; 28271 and 28272). In the game both are called just "Polymorph", so the menu would show equal rows, and the script refuses that. Polymorph: Cow (28270) is the same kind of spell, but has a name of its own. The tables say that Mages can learn all three, but not whether the books can be found in Forever.
    - a) Leave the three out until someone has seen them in the game. **Recommended:** they can be added at any time.
    - b) Add them now, with a label of our own such as "Polymorph: Turtle". This changes the tool.
+
+   **Answer: a.** Turtle, Pig and Cow stay out until someone has seen them in the game. 28271 and 28272 are in Polymorph's `leftOut`; Cow is on the PR's list, because of its own name.
 3. **Two racials that don't fit "one entry, one group"** (T-06b3).
    - **Eureka!** (Gnome) has a different id for each of the five classes a Gnome can be. a) One entry under Gnome for each class, shown only to that class. This changes the tool and the data format, not links. **Recommended:** a Gnome looks there. b) In each class's own section, with the tag "gnome". The tool allows it today.
    - **Walk on Air** belongs to both Skyborne races. a) In both groups, as an exception in the tool. **Recommended:** then each race's list is complete. b) One group "Skyborne" for both races, unlike the brief. c) In one group only.
+
+   **Answer: a for both.** Eureka! goes under Gnome, one entry per class, shown only to that class. Walk on Air goes in both Skyborne groups, as an exception in the tool. So T-06b3 changes the tool and is tier A.
 4. **Priest spells that only one race has** (T-06b6), such as Starshards (Night Elf), Desperate Prayer (Dwarf) and Hex of Weakness (Troll).
    - a) In the Priest's tabs, with the race as a tag. **Recommended:** the game puts them there, and only Priests have them.
    - b) Under Racials, where every class would see them.
+
+   **Answer: a.** In the Priest's tabs, with the race as a tag.
 5. **Pet ability ids** (before T-06b7; needs the game). With a Hunter's pet out, type `/dump GetPetActionInfo(4)` for the slot with Growl, and tell us the spell id it shows. We expect 2649 or one of 14916 to 14921.
 6. **Which id the character has** (before T-06b5 and T-06b6; needs the game). Hover over Seal of Righteousness rank 1 in a Paladin's spellbook, and over the Druid's Feral Charge, with an addon that shows spell ids, or drag the spell to action slot 1 and type `/dump GetActionInfo(1)`. We expect 20154 or 21084, and 1238122 or 16979. The same goes for a Paladin's Summon Warhorse (13819 or 1279399). Without an answer, that one entry stays out.
 

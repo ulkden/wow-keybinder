@@ -112,7 +112,7 @@ Run by the owner with cache collection off ([#6]).
 
 Command is a fourth modifier (brief), so there are 16 layers: the base layer, seven without Command and eight with it. Windows has no Command key.
 
-**Marking rule (T-09b):** the page marks a combination that the game refuses or a system takes, names the system, and still lets the player assign it, because players use different systems and many shortcuts can be turned off.
+**Marking rule:** the page marks a combination that the game refuses or a system takes, names the system, and still lets the player assign it, because players use different systems and many shortcuts can be turned off. The list that the page uses is `src/core/system-shortcuts.ts`. A new row goes into this table first.
 
 | Combination | WoW on macOS | macOS | Windows | Evidence | Verdict |
 |---|---|---|---|---|---|
@@ -138,18 +138,38 @@ Command is a fourth modifier (brief), so there are 16 layers: the base layer, se
 | Ctrl+Command+Q, Alt+Command+Esc | not tried | lock screen, force quit | – | documented only: [Apple] | mark: macOS |
 | Ctrl+Command+Space, Ctrl+Command+F | not tried | character viewer, full screen | – | documented only: [Apple] | mark: macOS |
 | Shift+Command+3, 4, 5 | not tried | screenshots | – | documented only: [Apple] | mark: macOS |
+| Shift+Alt+Command+Q | not tried | log out at once | – | documented only: [Apple] | mark: macOS |
+| Shift+Command+6 | not tried | ask Siri | – | documented only: [Apple] | mark: macOS |
+| Alt+Command+D | not tried | show or hide the Dock | – | documented only: [Apple] | mark: macOS |
+| Shift+Ctrl+F6 | not tried | focus the previous panel | – | documented only: [Apple] | mark: macOS |
+| Shift+Command+Grave | not tried | switch window | – | documented only: [Apple] | mark: macOS |
+| Alt+Command+Grave | not tried | focus the window drawer | – | documented only: [Apple] | mark: macOS |
+| Alt+Command+F5 | not tried | Accessibility Shortcuts | – | documented only: [Apple] | mark: macOS |
+| Shift+Ctrl+Command+3, 4 | not tried | screenshots | – | documented only: [Shots] | mark: macOS |
 | Alt+Tab, Ctrl+Alt+Tab, Alt+Esc | not tried | – | switch windows | documented only: [Microsoft] | mark: Windows |
 | Ctrl+Esc | not tried | – | Start menu | documented only: [Microsoft] | mark: Windows |
 | Ctrl+Shift+Esc | not tried | – | Task Manager | documented only: [Microsoft] | mark: Windows |
 | Alt+F4 | not tried | – | close window | documented only: [Microsoft] | mark: Windows |
 | Alt+Space | not tried | – | window menu | documented only: [Microsoft] | mark: Windows |
 | Ctrl+Alt+Del | not tried | – | security screen | documented only: [Microsoft] | mark: Windows |
+| Print Screen, Alt+Print Screen | not tried | – | screenshots | documented only: [Microsoft] | mark: Windows |
+| Left Win, Right Win | not tried | – | Start menu | documented only: [Microsoft] | mark: Windows |
+| Shift+Alt+Print Screen | not tried | – | High Contrast | documented only: [Sticky] | mark: Windows |
+| Shift+Alt+Num Lock | not tried | – | Mouse Keys | documented only: [Sticky] | mark: Windows |
+| Shift+Num Pad 0 to 4, 6 to 9 | not tried | – | with Num Lock on: Insert, End, Down, Page Down, Left, Right, Home, Up, Page Up | documented only: [NumLock] | mark: Windows |
 
-- **The single-key rows are a selection.** [Apple] lists many more Command shortcuts; T-09b goes through that page.
+- **What is taken from [Apple]** (published 2026-09-14), which mixes shortcuts of the system with those of the Finder and of text fields. A row is taken when all of these hold, and Microsoft's pages are read the same way:
+  1. It is a key of our keyboard with Shift, Ctrl, Alt or Command. Not with Fn, the power button, brightness, volume, a double press, or a click or drag.
+  2. The page says that it acts on the system, the screen, the login, the input, or an app and its windows as a whole. Not on a file, a folder, text, a document or a control inside a window.
+  3. It isn't under "Text-editing shortcuts" and isn't said to work in the Finder only.
+  4. The page doesn't say that a player has to turn it on first, as for Ctrl+Alt+Command with 8, Comma and Period.
+- Combinations with the Windows key have no layer of their own on Windows, so they are left out.
 - Mouse button 4 and wheel up fired with Shift and with Shift+Ctrl+Alt, also with Command; left and right buttons were accepted alone, with Shift and with Ctrl, except Ctrl+left ([#4]).
 - In the game, Ctrl+left click didn't act as a right click either. That is the owner's observation on one addon's map icon that treats the two clicks differently.
 - For Ctrl+Up, Ctrl+F2 and Ctrl+Tab, it isn't known whether macOS or WoW was the cause. macOS shortcuts can be changed or turned off.
-- **Unconfirmed, for T-09b to check:** a key with nothing on a layer may fire its plain binding. The source ([wiki]) describes a query function, not real key presses, and the wiki files it under removed functions.
+- **Unconfirmed ([#51]):** a key with nothing on a layer may fire its plain binding. The source ([wiki]) describes a query function, not real key presses, and the wiki files it under removed functions.
+- **The drawn modifier keys aren't marked.** The client's own code ([Gethe/wow-ui-source], branch `forever`, `BindingUtil.lua`) skips Shift, Ctrl, Alt and Command as the key of a binding, but it also skips M1 and M2, which the window accepted in the test ([#4]). Unconfirmed until tested.
+- **Shift with the number pad:** Shift overrides Num Lock on Windows ([NumLock]); what WoW receives is untested. Num Pad 5 and Num Pad Period aren't marked, because the post doesn't name them.
 - Windows: pressing Shift five times toggles Sticky Keys ([Sticky]).
 
 ## Discord
@@ -167,11 +187,14 @@ A 1,900-character link, from an account without Nitro ([#5]). The phone's system
 [#4]: https://github.com/ulkden/wow-keybinder/issues/4
 [#5]: https://github.com/ulkden/wow-keybinder/issues/5
 [#6]: https://github.com/ulkden/wow-keybinder/issues/6
+[#51]: https://github.com/ulkden/wow-keybinder/issues/51
 [wow.export]: https://github.com/Kruithne/wow.export/releases/tag/0.2.21
 [Gethe/wow-ui-source]: https://github.com/Gethe/wow-ui-source
 [wiki]: https://warcraft.wiki.gg/wiki/API_GetBindingByKey
 [Apple]: https://support.apple.com/en-us/102650
+[Shots]: https://support.apple.com/en-us/102646
 [Spaces]: https://support.apple.com/guide/mac-help/work-in-multiple-spaces-mh14112/mac
 [Click]: https://support.apple.com/guide/mac-help/right-click-mh35853/mac
 [Microsoft]: https://support.microsoft.com/en-us/windows/keyboard-shortcuts-in-windows-dcc61a57-8ff0-cffe-9796-cb9706c75eec
 [Sticky]: https://support.microsoft.com/en-us/accessibility/windows/windows-keyboard-shortcuts-for-accessibility
+[NumLock]: https://devblogs.microsoft.com/oldnewthing/20040906-00/?p=37953

@@ -14,6 +14,13 @@ const KEYS = [
   'Right Ctrl:Ctrl|Left Arrow:←|Down Arrow:↓|Right Arrow:→|Num Pad 0:0|Num Pad Period:.',
 ].flatMap((row) => row.split('|').map((key) => key.split(':')));
 
+/** What the page adds to the names of keys that Windows uses by themselves. */
+const NOTES: Partial<Record<string, string>> = {
+  'Print Screen': ', Windows: takes a screenshot',
+  'Left Win': ', Windows: opens the Start menu',
+  'Right Win': ', Windows: opens the Start menu',
+};
+
 const keyboard = (page: Page) => page.getByRole('toolbar', { name: 'Keyboard', exact: true });
 const key = (page: Page, name: string) => keyboard(page).getByRole('button', { name, exact: true });
 
@@ -42,7 +49,7 @@ test('draws all 104 keys with their names and labels', async ({ page }) => {
   await expect(buttons).toHaveCount(104);
   await expect(buttons).toHaveText(KEYS.map(([name, label = name]) => label!));
   for (const [index, [name]] of KEYS.entries())
-    await expect(buttons.nth(index)).toHaveAccessibleName(name!);
+    await expect(buttons.nth(index)).toHaveAccessibleName(name! + (NOTES[name!] ?? ''));
 });
 
 test('has its size, and every key its place', async ({ page }) => {

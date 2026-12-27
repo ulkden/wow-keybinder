@@ -10,6 +10,8 @@
     box: KeyBox<KeyId> & Pick<KeyName, 'label'>;
     /** With the modifiers that are on: "Shift+Q" */
     name: string;
+    /** What a system does with the combination, if it uses it: it gets a sign and is in the name. */
+    note: string | undefined;
     /** Its own assignment, never the layout: an edit redraws only the keys that it changes (N8). */
     bindable: Bindable | undefined;
     names: Names | undefined;
@@ -23,6 +25,7 @@
   let {
     box,
     name,
+    note,
     bindable,
     names,
     isTabStop,
@@ -50,8 +53,8 @@
 
 <!-- Older Safari doesn't focus a button on a click, and the arrow keys need the focus. -->
 <button
-  class="slot"
-  aria-label={fullName(name, bindable, names)}
+  class={['slot', { noted: note }]}
+  aria-label={fullName(name, bindable, names, note)}
   tabindex={isTabStop ? 0 : -1}
   style:left="calc({box.x} * var(--size-slot))"
   style:top="calc({box.y} * var(--size-slot))"
@@ -109,5 +112,17 @@
 
   .assigned::after {
     content: attr(data-rank);
+  }
+
+  /* Where the tick of a selected key goes too. The name says it, so the sign needs no text there. */
+  .noted::before {
+    content: '!';
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: 0 3px;
+    background: var(--color-well); /* over a long label, and later over an icon */
+    color: var(--color-text-warning);
+    font-weight: bold;
   }
 </style>

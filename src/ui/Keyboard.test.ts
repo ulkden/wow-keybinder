@@ -69,3 +69,14 @@ it.each([
   expect(labels.slice(0, 2)).toEqual(['Shift+M1', 'Shift+M2, macro Burst']);
   expect(labels.slice(-2)).toEqual(['Shift+Wheel Up', 'Shift+Wheel Down']);
 });
+
+it('marks a combination that a system uses, with something on it or not', () => {
+  const macro: Bindable = { kind: 'macro', name: 'Burst' };
+  const bindings = new Map([[slotOf(2, 'ArrowUp'), macro]]);
+  const { body } = render(Keyboard, { props: { bindings, mouseButtons: 5, layer: 2, names } });
+  const keys = [...body.matchAll(/<button class="([^"]*)" aria-label="([^"]*)"/g)];
+  const classOf = (name: string) => keys.find(([, , label]) => label === name)?.[1]?.split(' ');
+  expect(classOf('Ctrl+Up Arrow, macro Burst, macOS: opens Mission Control')).toContain('noted');
+  expect(classOf('Ctrl+M1, macOS: refused by the game')).toContain('noted');
+  expect(classOf('Ctrl+Q')).not.toContain('noted');
+});

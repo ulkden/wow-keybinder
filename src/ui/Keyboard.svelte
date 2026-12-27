@@ -13,6 +13,7 @@
   import { fullName, type Names } from '../core/describe.ts';
   import { ANSI_104, neighbour, type Direction, type KeyboardKey } from '../core/geometry.ts';
   import { keyName } from '../core/key-names.ts';
+  import { withModifiers, type Layer } from '../core/layers.ts';
   import { slotOf, type Layout } from '../core/layout.ts';
   import Key from './Key.svelte';
 
@@ -26,10 +27,12 @@
 
   interface Props {
     bindings: Layout['bindings'];
+    /** The layer that the modifier buttons show */
+    layer: Layer;
     /** `undefined` as long as they aren't loaded */
     names: Names | undefined;
   }
-  let { bindings, names }: Props = $props();
+  let { bindings, layer, names }: Props = $props();
 
   /** The one key that Tab reaches: the last that had the focus. */
   let tabStop = $state<KeyboardKey>('Escape');
@@ -40,8 +43,9 @@
   let withPointer: KeyboardKey | undefined;
   let current = $state<KeyboardKey>();
   const line = $derived.by(() => {
-    const bindable = current && bindings.get(slotOf(0, current));
-    return current && bindable ? fullName(keyName(current).name, bindable, names) : '';
+    const bindable = current && bindings.get(slotOf(layer, current));
+    if (!current || !bindable) return '';
+    return fullName(withModifiers(layer, keyName(current).name), bindable, names);
   });
 
   function focusChanged(key: KeyboardKey, hasFocus: boolean) {
@@ -52,10 +56,12 @@
 
   /**
    * Not on `pointerenter`: that also comes when the arrow keys scroll another key under a resting
-   * pointer. WebKit then sends a `pointermove` too, with the old position.
+   * pointer. WebKit then sends a `pointermove` too, with the old position. The first position is
+   * only remembered, because it may be WebKit's own.
    */
   function pointerMoved(event: PointerEvent, key: KeyboardKey) {
-    if (event.clientX === pointerAt?.x && event.clientY === pointerAt.y) return;
+    const { clientX: x, clientY: y } = event;
+    if (!pointerAt || (x === pointerAt.x && y === pointerAt.y)) return;
     current = withPointer = key;
   }
 
@@ -86,7 +92,8 @@
       <Key
         bind:this={keys[box.key]}
         {box}
-        bindable={bindings.get(slotOf(0, box.key))}
+        name={withModifiers(layer, box.name)}
+        bindable={bindings.get(slotOf(layer, box.key))}
         {names}
         isTabStop={box.key === tabStop}
         onfocuschange={(hasFocus) => focusChanged(box.key, hasFocus)}

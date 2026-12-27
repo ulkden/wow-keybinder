@@ -5,8 +5,10 @@
   import type { Bindable } from '../core/layout.ts';
 
   interface Props {
-    /** Its place and its name */
-    box: KeyBox & KeyName;
+    /** Its place and its label */
+    box: KeyBox & Pick<KeyName, 'label'>;
+    /** With the modifiers that are on: "Shift+Q" */
+    name: string;
     /** Its own assignment, never the layout: an edit redraws only the keys that it changes (N8). */
     bindable: Bindable | undefined;
     names: Names | undefined;
@@ -19,6 +21,7 @@
   }
   let {
     box,
+    name,
     bindable,
     names,
     isTabStop,
@@ -47,7 +50,7 @@
 <!-- Older Safari doesn't focus a button on a click, and the arrow keys need the focus. -->
 <button
   class="slot"
-  aria-label={fullName(box.name, bindable, names)}
+  aria-label={fullName(name, bindable, names)}
   tabindex={isTabStop ? 0 : -1}
   style:left="calc({box.x} * var(--size-slot))"
   style:top="calc({box.y} * var(--size-slot))"

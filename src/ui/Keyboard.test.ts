@@ -1,16 +1,17 @@
 import { render } from 'svelte/server';
 import { expect, it } from 'vitest';
 import type { Names } from '../core/describe.ts';
+import type { Layer } from '../core/layers.ts';
 import { slotOf, type Bindable } from '../core/layout.ts';
 import Keyboard from './Keyboard.svelte';
 import { loadNames } from './load-names.ts';
 
 const names = await loadNames();
 
-/** The markup of the Q key with something on it. */
+/** The markup of the Q key with something on it, on the base layer. */
 function keyQ(bindable: Bindable, known: Names | undefined): string {
   const bindings = new Map([[slotOf(0, 'KeyQ'), bindable]]);
-  const { body } = render(Keyboard, { props: { bindings, names: known } });
+  const { body } = render(Keyboard, { props: { bindings, layer: 0, names: known } });
   return /<button[^>]*aria-label="Q[",].*?<\/button>/s.exec(body)?.[0] ?? '';
 }
 
@@ -31,4 +32,21 @@ it('shows the name of a macro as text (N3)', () => {
   const key = keyQ({ kind: 'macro', name: '<b>&"' }, names);
   expect(key).toContain('aria-label="Q, macro &lt;b>&amp;&quot;"');
   expect(key).not.toContain('<b>');
+});
+
+it.each<[Layer, string[]]>([
+  [0, ['Q, macro Base', 'W']],
+  [1, ['Shift+Q, macro Shifted', 'Shift+W']],
+  [11, ['Shift+Ctrl+Command+Q', 'Shift+Ctrl+Command+W, macro Three']],
+])('shows what is on layer %i, and only that', (layer, expected) => {
+  const macro = (name: string): Bindable => ({ kind: 'macro', name });
+  const bindings = new Map([
+    [slotOf(0, 'KeyQ'), macro('Base')],
+    [slotOf(1, 'KeyQ'), macro('Shifted')],
+    [slotOf(11, 'KeyW'), macro('Three')],
+  ]);
+  const { body } = render(Keyboard, { props: { bindings, layer, names } });
+  const labels = [...body.matchAll(/<button[^>]*aria-label="([^"]*)"/g)].map(([, name]) => name);
+  expect(labels.filter((name) => /(^|\+)[QW](,|$)/.test(name!))).toEqual(expected);
+  expect(body.match(/data-short/g)).toHaveLength(1);
 });

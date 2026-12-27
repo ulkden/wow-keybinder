@@ -2,10 +2,12 @@
   import { flushSync, untrack } from 'svelte';
   import { classesOf, classNameOf } from '../core/catalog.ts';
   import { NO_NAMES, type Names } from '../core/describe.ts';
+  import { toggleModifier, type Layer } from '../core/layers.ts';
   import { EMPTY_LAYOUT, setClass, type Layout } from '../core/layout.ts';
   import menu from '../data/menu.json';
   import ClassPage from './ClassPage.svelte';
   import Keyboard from './Keyboard.svelte';
+  import Modifiers from './Modifiers.svelte';
   import { loadNames } from './load-names.ts';
 
   /** `start` is read once. */
@@ -13,6 +15,8 @@
 
   let layout = $state.raw(untrack(() => start));
   let changing = $state(false);
+  /** Which layer the page shows. It isn't part of the layout, so not of the link either. */
+  let layer = $state<Layer>(0);
   let heading: HTMLHeadingElement;
 
   // In another game our class numbers would be wrong, so its class can't be chosen here.
@@ -60,7 +64,8 @@
     {#if gameKnown}
       <p><button class="button" onclick={changeClass}>Change class</button></p>
     {/if}
-    <Keyboard bindings={layout.bindings} names={gameKnown ? names : NO_NAMES} />
+    <Modifiers {layer} ontoggle={(modifier) => (layer = toggleModifier(layer, modifier))} />
+    <Keyboard bindings={layout.bindings} {layer} names={gameKnown ? names : NO_NAMES} />
     <p>The list of abilities is still being built, so nothing can be put on a key yet.</p>
   {/if}
 </main>

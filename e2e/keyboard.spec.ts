@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 /** Every key in the order of the page, as "name:label", or one word for both. */
 const KEYS = [
@@ -29,6 +29,7 @@ const room = (page: Page, name: string) =>
       outer.bottom - inner.bottom,
     );
   });
+/** How far the focus ring reaches beyond a key: three times `--size-ring`. */
 const RING = 6;
 
 test.beforeEach(async ({ page }) => {
@@ -45,17 +46,21 @@ test('draws all 104 keys with their names and labels', async ({ page }) => {
 });
 
 test('has its size, and every key its place', async ({ page }) => {
-  const board = (await keyboard(page).locator('> div').boundingBox())!;
-  expect(board).toMatchObject({ width: 990, height: 286 });
-  for (const [name, x, y, width, height] of [
+  const board = keyboard(page).locator('> div');
+  const origin = (await board.boundingBox())!;
+  /** Rounded: in Firefox, a size is a hair off when the board isn't at a whole pixel. */
+  const place = async (element: Locator) => {
+    const { x, y, width, height } = (await element.boundingBox())!;
+    return [x - origin.x, y - origin.y, width, height].map((length) => +length.toFixed(2));
+  };
+  expect(await place(board)).toEqual([0, 0, 990, 286]);
+  for (const [name, ...expected] of [
     ['Esc', 0, 0, 40, 40],
     ['Q', 66, 110, 40, 40],
     ['Spacebar', 165, 242, 271, 40],
     ['Num Pad Plus', 946, 110, 40, 84],
-  ] as const) {
-    const box = (await key(page, name).boundingBox())!;
-    expect({ ...box, x: box.x - board.x, y: box.y - board.y }).toEqual({ x, y, width, height });
-  }
+  ] as const)
+    expect(await place(key(page, name)), name).toEqual(expected);
   const hidden = await keyboard(page).evaluate((element) => [
     element.scrollWidth - element.clientWidth,
     element.scrollHeight - element.clientHeight,
@@ -105,7 +110,7 @@ for (const width of [1280, 320]) {
   test(`is one Tab stop at ${width} px`, async ({ page, browserName }) => {
     test.skip(browserName === 'webkit', "WebKit on macOS doesn't tab to buttons");
     await page.setViewportSize({ width, height: 720 });
-    const before = page.getByRole('button', { name: 'Change class' });
+    const before = page.getByRole('button', { name: 'Command (Mac only)' });
     await before.focus();
     await page.keyboard.press('Tab');
     await expect(key(page, 'Esc')).toBeFocused();
@@ -143,7 +148,7 @@ test('a move changes two keys, and pressing a key changes nothing', async ({ pag
   await key(page, 'W').click();
   await expect(key(page, 'W')).toBeFocused();
   expect(await changes.jsonValue()).toHaveLength(2);
-  await expect(page.locator('[aria-pressed]')).toHaveCount(0);
+  await expect(keyboard(page).locator('[aria-pressed]')).toHaveCount(0);
 });
 
 test('at 320 px a click on a key that is partly in view does not scroll', async ({ page }) => {
@@ -164,7 +169,7 @@ test('at 320 px a key that gets the focus by arrow scrolls into view', async ({ 
   for (const name of ['F5', 'F6', 'F7', 'F8']) {
     await page.keyboard.press('ArrowRight');
     await expect(key(page, name)).toBeFocused();
-    await expect(key(page, name)).toBeInViewport({ ratio: 1 });
+    expect(await room(page, name)).toBeGreaterThanOrEqual(RING);
   }
   // The widest key only just fits, with its ring.
   for (const [from, arrow] of [

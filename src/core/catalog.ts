@@ -37,6 +37,8 @@ export interface Group {
 export interface Entry {
   readonly kind: 'spell' | 'item' | 'function' | 'marker';
   readonly name: string;
+  /** If set, only this class sees the entry. */
+  readonly class?: number;
   readonly tags?: readonly string[];
   /** One, or each rank from 1 up. */
   readonly ids: readonly EntryId[];

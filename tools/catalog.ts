@@ -8,8 +8,10 @@ export interface Curation {
   readonly blocks: readonly Block[];
 }
 
+type ClassId = (typeof CLASS_IDS)[keyof typeof CLASS_IDS];
+
 export interface MenuSection extends Section {
-  readonly class?: (typeof CLASS_IDS)[keyof typeof CLASS_IDS];
+  readonly class?: ClassId;
   readonly groups: readonly { readonly id: string; readonly name: string }[];
 }
 
@@ -17,6 +19,8 @@ export interface MenuSection extends Section {
 export interface Block {
   /** `<section id>/<group id>` */
   readonly group: string;
+  /** A second group of the section, with the same entries: for a racial that two races share. */
+  readonly alsoIn?: string;
   /** Skill lines besides the class's own, for the abilities of its pets. */
   readonly lines?: readonly number[];
   readonly entries: readonly CuratedEntry[];
@@ -26,6 +30,8 @@ export interface CuratedEntry {
   readonly kind: Entry['kind'];
   /** The game's name for each of the ids. This catches a mistyped id. */
   readonly name: string;
+  /** Only this class sees the entry: for a racial with another id for each class. */
+  readonly class?: ClassId;
   /** One, or each rank of a spell from 1 up. */
   readonly ids: readonly number[];
   /**
@@ -52,12 +58,11 @@ const MENU_ID = /^[a-z][a-z0-9-]*$/;
 /** Reports a problem of one entry, with the ids that have it. */
 type Report = (problem: string, ...ids: readonly number[]) => void;
 
-/** Where an id is in the menu. */
+/** Where an entry is in the menu. */
 interface Place {
   readonly group: string;
   readonly section: MenuSection | undefined;
   readonly entry: Entry;
-  readonly row: EntryId;
 }
 
 /** The text of each data file by its name, or every problem and no files. */
@@ -95,14 +100,20 @@ export function buildCatalog(
       section.groups.map(({ id }) => [`${section.id}/${id}`, { section, entries: [] as Entry[] }]),
     ),
   );
-  const places = new Map<string, Place[]>();
-  const names = new Map<string, { group: string; entry: Entry }>();
+  const places = new Map<string, (Place & { row: EntryId })[]>();
+  const names = new Map<string, Place[]>();
   const unknownGroups = new Set<string>();
-  for (const { group, entries } of blocks) {
-    const target = groups.get(group);
-    if (!target && !unknownGroups.has(group)) {
-      unknownGroups.add(group);
-      problems.push(`${group}: the menu has no such group`);
+  for (const { group, alsoIn, entries } of blocks) {
+    const inBlock = alsoIn === undefined ? [group] : [group, alsoIn];
+    for (const id of inBlock) {
+      if (groups.has(id) || unknownGroups.has(id)) continue;
+      unknownGroups.add(id);
+      problems.push(`${id}: the menu has no such group`);
+    }
+    const [target, second] = inBlock.map((id) => groups.get(id));
+    const section = target?.section;
+    if (target && second && (second === target || second.section !== section)) {
+      problems.push(`${group}: its \`alsoIn\` must be another group of the same section`);
     }
 
     for (const curated of entries) {
@@ -113,14 +124,19 @@ export function buildCatalog(
         found.set(problem, [...(found.get(problem) ?? []), ...ids]);
       };
       const entry = toEntry(curated, tables, report);
-      target?.entries.push(entry);
+      for (const id of new Set(inBlock)) groups.get(id)?.entries.push(entry);
+      if (alsoIn !== undefined && kind !== 'spell') report('only a spell can be in two groups');
+      if (section?.class !== undefined && curated.class !== undefined) {
+        report('its section is for one class, so it has no `class` of its own');
+      }
 
+      // A block with `alsoIn` is one place, because the same players see both of its groups.
+      const place: Place = { group, section, entry };
       const clashes = entry.ids.map((row): Entry | undefined => {
-        const place: Place = { group, section: target?.section, entry, row };
         const key = `${kind}/${row.id}`;
         const others = places.get(key) ?? [];
-        places.set(key, [...others, place]);
-        const clash = others.find((other) => kind !== 'spell' || seenTogether(place, other));
+        places.set(key, [...others, { ...place, row }]);
+        const clash = others.find((other) => seenTogether(place, other));
         if (clash) report(`already in ${clash.group} as '${clash.entry.name}'`, row.id);
         // Only the first with another icon or rank, not each class after it.
         else if (others[0] && others.every((other) => differs(other.row, row))) {
@@ -130,12 +146,15 @@ export function buildCatalog(
       });
 
       // Two spells of one name can be told apart by their group, other entries can't.
-      const nameKey = `${kind}/${kind === 'spell' ? group : ''}/${name}`;
-      const namesake = names.get(nameKey);
-      if (!namesake) names.set(nameKey, { group, entry });
-      // An entry listed twice is reported by its ids.
-      else if (clashes.length === 0 || clashes.some((clash) => clash !== namesake.entry)) {
-        report(`another ${kind} in ${namesake.group} has this name`);
+      for (const home of kind === 'spell' ? new Set(inBlock) : [group]) {
+        const nameKey = `${kind}/${kind === 'spell' ? home : ''}/${name}`;
+        const others = names.get(nameKey) ?? [];
+        names.set(nameKey, [...others, { ...place, group: home }]);
+        const namesake = others.find((other) => seenTogether(place, other));
+        // An entry listed twice is reported by its ids.
+        if (namesake && clashes.some((clash) => clash !== namesake.entry)) {
+          report(`another ${kind} in ${namesake.group} has this name`);
+        }
       }
 
       for (const [problem, ids] of found) {
@@ -180,7 +199,7 @@ export function tablesOf(sections: readonly SectionData[]): Tables {
 
 /** Looks up the ids of one entry, and checks all that doesn't depend on other entries. */
 function toEntry(curated: CuratedEntry, tables: Tables, report: Report): Entry {
-  const { kind, name, tags } = curated;
+  const { kind, name, class: classId, tags } = curated;
   const table = kind === 'spell' || kind === 'item' ? tables[kind] : undefined;
   const ids = [...new Set(curated.ids)];
   for (const id of new Set(repeated(curated.ids))) report('it lists an id twice', id);
@@ -220,7 +239,7 @@ function toEntry(curated: CuratedEntry, tables: Tables, report: Report): Entry {
       : '';
     report(`its ranks are ${ranks.join(', ')}, but must count up from 1${hint}`);
   }
-  return { kind, name, ...(tags && { tags }), ids: rows };
+  return { kind, name, ...(classId && { class: classId }), ...(tags && { tags }), ids: rows };
 }
 
 const isIcon = (icon: number) => Number.isInteger(icon) && icon > 0;
@@ -228,10 +247,14 @@ const notAnIcon = (icon: number) => `its \`icon\` ${icon} can't be a file id`;
 
 const differs = (a: EntryId, b: EntryId) => a.icon !== b.icon || a.rank !== b.rank;
 
-/** Whether one player sees both: a class sees its own sections and those without a class. */
+/**
+ * Whether one player sees both: a class sees its own sections and entries, and those without a
+ * class. Only a spell can be in the menu once for each class.
+ */
 function seenTogether(a: Place, b: Place): boolean {
+  if (a.entry.kind !== 'spell') return true;
   if (!a.section || !b.section) return false;
-  const [classA, classB] = [a.section.class, b.section.class];
+  const [classA, classB] = [a, b].map(({ section, entry }) => section?.class ?? entry.class);
   return classA === undefined || classB === undefined || classA === classB;
 }
 

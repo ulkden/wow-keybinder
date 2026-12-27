@@ -65,7 +65,8 @@ npm run data -- tools/raw/client/1.60.1.71619
 
 - **The folder is named after the build**, because the exports don't say it. `tools/raw/` is gitignored. It needs `SpellName`, `Spell`, `SpellMisc`, `ItemSparse`, `Item`, `ItemModifiedAppearance`, `ItemAppearance` and `SkillLineAbility`, each as `<table>.csv`.
 - **With a problem it lists them all, changes nothing and exits 1.** Otherwise it writes every file and removes any other `.json` from `src/data/`.
-- **It checks each spell against `SkillLineAbility`:** somebody in its section must learn every id, and no other spell of that name in the same skill lines may be missing. List a spell that is left out on purpose in `leftOut`, with a comment that says why. For the abilities of pets, `lines` on the block names their skill lines, and `talentOnly` is for a talent that the table lacks.
+- **It checks each spell against `SkillLineAbility`:** somebody who sees the entry must learn every id, and no other spell of that name in the same skill lines may be missing. List a spell that is left out on purpose in `leftOut`, with a comment that says why. For the abilities of pets, `lines` on the block names their skill lines, and `talentOnly` is for a talent that the table lacks.
+- **A player sees each id once.** There are two exceptions, both for racials. `class` on an entry shows it to that class only, so that one name can have another id for each class. `alsoIn` on a block puts its spells in a second group of the section too.
 
 **To add an entry:** put it in the file for its section in `tools/curation/`, with the game's name and every id by hand, each rank from 1 up. `icon`, `countRanks` and `tags` are explained in `tools/catalog.ts`. Add a new group together with its first entry, and a new file to `index.ts`. Then run the script, and commit the curation and `src/data/` together. While players can still learn or get what an id stands for, it isn't swapped for another.
 

@@ -1,5 +1,5 @@
-// Where each keyboard key sits and how big it is, apart from which keys exist (keys.ts). Links hold
-// no positions, so a geometry can change or be added without breaking one.
+// Where each keyboard key and mouse button sits and how big it is, apart from which exist (keys.ts).
+// Links hold no positions, so a geometry can change or be added without breaking one.
 import { MOUSE_BUTTONS, type KEYBOARD_KEYS, type KeyId } from './keys.ts';
 
 export type KeyboardKey = (typeof KEYBOARD_KEYS)[number];

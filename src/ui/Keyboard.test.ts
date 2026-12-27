@@ -11,7 +11,9 @@ const names = await loadNames();
 /** The markup of the Q key with something on it, on the base layer. */
 function keyQ(bindable: Bindable, known: Names | undefined): string {
   const bindings = new Map([[slotOf(0, 'KeyQ'), bindable]]);
-  const { body } = render(Keyboard, { props: { bindings, layer: 0, names: known } });
+  const { body } = render(Keyboard, {
+    props: { bindings, mouseButtons: 5, layer: 0, names: known },
+  });
   return /<button[^>]*aria-label="Q[",].*?<\/button>/s.exec(body)?.[0] ?? '';
 }
 
@@ -45,8 +47,25 @@ it.each<[Layer, string[]]>([
     [slotOf(1, 'KeyQ'), macro('Shifted')],
     [slotOf(11, 'KeyW'), macro('Three')],
   ]);
-  const { body } = render(Keyboard, { props: { bindings, layer, names } });
+  const { body } = render(Keyboard, { props: { bindings, mouseButtons: 5, layer, names } });
   const labels = [...body.matchAll(/<button[^>]*aria-label="([^"]*)"/g)].map(([, name]) => name);
   expect(labels.filter((name) => /(^|\+)[QW](,|$)/.test(name!))).toEqual(expected);
   expect(body.match(/data-short/g)).toHaveLength(1);
+});
+
+it.each([
+  [2, 2],
+  [40, 20],
+])('shows the mouse of a layout with %i buttons', (mouseButtons, shown) => {
+  const macro: Bindable = { kind: 'macro', name: 'Burst' };
+  const bindings = new Map([
+    [slotOf(1, 'M2'), macro],
+    [slotOf(1, 'M3'), macro],
+  ]);
+  const { body } = render(Keyboard, { props: { bindings, mouseButtons, layer: 1, names } });
+  const row = body.slice(body.indexOf('aria-label="Mouse"'));
+  const labels = [...row.matchAll(/<button[^>]*aria-label="([^"]*)"/g)].map(([, name]) => name);
+  expect(labels).toHaveLength(shown + 2);
+  expect(labels.slice(0, 2)).toEqual(['Shift+M1', 'Shift+M2, macro Burst']);
+  expect(labels.slice(-2)).toEqual(['Shift+Wheel Up', 'Shift+Wheel Down']);
 });

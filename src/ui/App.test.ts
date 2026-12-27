@@ -14,8 +14,10 @@ it.each([
   expect(/<h2[^>]*>([^<]*)<\/h2>/.exec(body)?.[1]?.trim()).toBe(heading);
   expect(body.includes('Change class')).toBe(canChange);
   const editor = heading !== 'Choose your class';
-  expect(body.includes('role="toolbar"')).toBe(editor);
+  expect(body.includes('aria-label="Keyboard"')).toBe(editor);
   expect(body.includes('aria-label="Modifiers"')).toBe(editor);
+  expect(body.includes('aria-label="Mouse"')).toBe(editor);
+  expect(body.includes('Add a mouse button')).toBe(canChange);
   expect(body).toMatch(/<footer[^>]*>[^<]*not associated with or endorsed by Blizzard/);
 });
 

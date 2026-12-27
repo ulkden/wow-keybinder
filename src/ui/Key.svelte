@@ -2,11 +2,12 @@
   import { describe, fullName, type Names } from '../core/describe.ts';
   import type { KeyBox } from '../core/geometry.ts';
   import type { KeyName } from '../core/key-names.ts';
+  import type { KeyId } from '../core/keys.ts';
   import type { Bindable } from '../core/layout.ts';
 
   interface Props {
     /** Its place and its label */
-    box: KeyBox & Pick<KeyName, 'label'>;
+    box: KeyBox<KeyId> & Pick<KeyName, 'label'>;
     /** With the modifiers that are on: "Shift+Q" */
     name: string;
     /** Its own assignment, never the layout: an edit redraws only the keys that it changes (N8). */

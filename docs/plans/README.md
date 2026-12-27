@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-09a3, then T-09b. Two wait for the owner: T-06b7b (question 5 of the T-06b spec, 2026-12-28 at the earliest) and T-06d3 (question 1 of the T-06d spec). The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** T-09a3b, then T-09b. Two wait for the owner: T-06b7b (question 5 of the T-06b spec, 2026-12-28 at the earliest) and T-06d3 (question 1 of the T-06d spec). The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -36,13 +36,14 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-07b2 | Panel, dialog, menu row, input field and `h2` styles | B | T-07b1 | merged | [#42](https://github.com/ulkden/wow-keybinder/pull/42) |
 | T-08 | Class page and non-affiliation notice | B | T-06b7a, T-07b2 | merged | [#43](https://github.com/ulkden/wow-keybinder/pull/43) |
 | T-09a1 | Key names, and the next key in a direction | B | T-04b | merged | [#45](https://github.com/ulkden/wow-keybinder/pull/45) |
-| T-09a2 | Keyboard on the page | B | T-09a1, T-07b1 | in review | [#46](https://github.com/ulkden/wow-keybinder/pull/46) |
-| T-09a3 | Assigned keys: names, placeholder, loading the data | B | T-09a2, T-06d2 | todo | |
+| T-09a2 | Keyboard on the page | B | T-09a1, T-07b1 | merged | [#46](https://github.com/ulkden/wow-keybinder/pull/46) |
+| T-09a3a | What an assignment is called, and its short text | B | T-09a2, T-06d2 | in review | [#48](https://github.com/ulkden/wow-keybinder/pull/48) |
+| T-09a3b | Assigned keys on the page, and loading the data | B | T-09a3a | todo | |
 | T-09b | Modifier buttons and layers | B | T-03, T-09a2 | todo | |
 | T-09c | Mouse button row | B | T-09b | todo | |
 | T-10a | Bindables menu and lower-ranks toggle | B | T-06d2, T-07b2 | todo | |
 | T-10b | Fuzzy search | B | T-10a | todo | |
-| T-11a | Assign by click and keyboard | B | T-09a3, T-09c, T-10a | todo | |
+| T-11a | Assign by click and keyboard | B | T-09a3b, T-09c, T-10a | todo | |
 | T-11b | Drag and drop | B | T-11a | todo | |
 | T-11c | Macro/Generic name dialog | B | T-11a | todo | |
 | T-12a | Layout in the page address | A | T-05c, T-11a | todo | |
@@ -74,7 +75,7 @@ Each spec turns these into numbered criteria.
 - **T-07a–b:** every token pair passes its contrast test, and each control has default, hover, focus, selected and disabled states.
 - **T-08:** a class is chosen by click or keyboard, and the notice is visible.
 - **T-09a–c:** each key is a named button; arrow keys move between keys; the 16 layers and the mouse count behave as the brief says.
-- **T-09a3:** a key's name says what is assigned to it. Whatever the page doesn't know shows a placeholder and stays in the layout.
+- **T-09a3a–b:** a key's name says what is assigned to it. Whatever the page doesn't know shows a placeholder and stays in the layout.
 - **T-10a–b:** categories fold, ranks toggle, and search answers within 50 ms on the full data.
 - **T-11a–c:** all three ways of assigning give the same result, a cancelled drag changes nothing, and a drag redraws only the keys involved.
 - **T-12a–b:** a refresh restores the layout, two tabs never affect each other, Back returns to a replaced layout, and no browser storage is used. The warning appears above 1,900 characters.
@@ -87,8 +88,8 @@ Each spec turns these into numbered criteria.
 - From T-04a: the last property in `edits.test.ts` ("keeps an entry with any id or name…") is redundant; the same bugs were caught without it.
 - From T-04a: "needs-owner waits" and "closing: Escape" in `scripts/orchestrate-test.sh` fail at times on a loaded machine.
 - From T-04b: `geometry.test.ts:47` misses some wrong key heights in the function row, control pad and arrows. Adding the height to the groups in the gap test closes it.
-- For T-09a3, T-10a and T-11a: an id that the data doesn't have gets a placeholder. If `layout.game` isn't `menu.game`, don't look up any spell, item or function: the numbers mean something else in another game. `classNameOf` already does this for the class.
-- For T-09a3 and T-11a: an assignment can have the kind `unknown`. Its key shows the same placeholder as an unknown id, and its name says 'unknown assignment'. It can be cleared, replaced and swapped like any other.
+- For T-09a3b, T-10a and T-11a: an id that the data doesn't have gets a placeholder. If `layout.game` isn't `menu.game`, don't look up any spell, item or function: the numbers mean something else in another game. `classNameOf` already does this for the class.
+- For T-09a3b and T-11a: an assignment can have the kind `unknown`. Its key shows the same placeholder as an unknown id, and its name says 'unknown assignment'. It can be cleared, replaced and swapped like any other.
 - For T-09c: `mouseButtons` can be 21 to 63. Show 20 buttons and count from 20, not from that number, because `setMouseButtons` caps at 20.
 - For T-11a, the owner decides: can a layout of an unknown game be edited? Recommended: only looked at, like the phone view, because our menu's ids would be wrong in it.
 - For T-12a: `unknownParts(layout)` says what the page can't show. The message gives the number of assignments on unknown keys, says that they stay in the link and that reloading may bring a newer page, and allows for a damaged link. `newer` now means an unknown version only.
@@ -125,7 +126,7 @@ Each spec turns these into numbered criteria.
 - From T-07b2: the browser tests don't notice a wrong icon size or padding in a row, or a missing dark rim on a panel.
 - For T-11c: a label directly above a `.field` needs `--space-2` below it, or the focus ring touches the label's text.
 - `playwright.config.ts:4`, `vite.config.ts:32` and `docs/ci.md:24` still speak of `/wow-keybinder/` as the current path. The page is at the root of `www.bindon.click` now. Testing under the old path stays useful, because it catches absolute asset paths; only the comments are out of date.
-- For T-09a3 and T-11a: all functions of a group share one icon, so a key needs more than the icon to tell Action Button 1 from Action Button 2.
+- For T-09a3b and T-11a: all functions of a group share one icon, so a key needs more than the icon to tell Action Button 1 from Action Button 2.
 - For T-12a: after it goes live, the function numbers are final. The owner's comparison with the game's Key Bindings window (section 10 of [the T-06d spec](T-06d-craftables-functions.md)) should come first. Then take out "until then this list can still be corrected" in `docs/link-format.md`.
 - From T-06d1, before T-12a: "These are the bindings of World of Warcraft: Forever" in `docs/link-format.md` is too wide, because `CAMERAORSELECTORMOVE` and `TURNORACTION` (the left and right mouse button) are bindings without a number. "The bindings that the game's Key Bindings window shows" would do.
 - From T-06d1, before T-12a: "What can be added later" in `docs/link-format.md` doesn't list functions.
@@ -159,7 +160,6 @@ Each spec turns these into numbered criteria.
 - For T-10a at the latest: the menu table in `docs/brief.md` doesn't mention the "General" group of a class yet.
 - For T-10a: an entry can have a `class`, like a section. Show it only if that is the layout's class; without a class, or with an unknown one, it stays hidden. Walk on Air is in two groups, so its id is unique in a group but not in a section: a keyed `{#each}` over a whole section would fail.
 - For T-10b: leave out entries of another class, and show a spell that is in two groups once.
-- For T-09a3 and T-11a: find the name and icon of an assigned id among all entries, whatever their `class`. Changing the class keeps assignments, so a key can hold another class's Eureka!.
 - From T-06b3a: no fixed row in `tools/catalog.test.ts` covers a third listing of one id (for the Warrior and the Mage in one group, and for the Mage again in another). If the script kept only the first listing, only the property would notice, and not in every run.
 - From T-06b3a: another class's entry in the same group can hide a missing rank, or a forgotten class that has the same id, because an id listed by any of them doesn't count as missing (`tools/learned.ts`). This belongs under "What it can't tell" in the T-06b3 spec.
 - For T-06b7b: `talentOnly` silences a wrong `class`, and the message for an id that nobody learns suggests it (`tools/learned.ts`). Reviews of the data check that it's only on talents.
@@ -176,6 +176,6 @@ Each spec turns these into numbered criteria.
 - For T-10a: at 1280 px the menu has about 240 px beside the keyboard. Widen `.editor` in `App.svelte`.
 - For T-11a: remove the sentence below the keyboard. The tick of a selected key covers the end of a long label, such as Delete. Keep `focus()` on a click, for older Safari: current WebKit focuses a clicked button that has a `tabindex`, as every key has. Test that one edit changes one key.
 - For the task that imports a keyboard: `neighbour` (`src/core/geometry.ts`) compares positions exactly, so rounding can skip a touching key. With a repeated key, such as a split space bar, an arrow can return the same key and get stuck. `ANSI_104` has neither problem.
-- For T-09a3: when the button moves into `Key.svelte`, correct the comment at `Keyboard.svelte:44`. Only older Safari doesn't focus a key on a click.
+- For T-09a3b: when the button moves into `Key.svelte`, correct the comment at `Keyboard.svelte:44`. Only older Safari doesn't focus a key on a click.
 - For T-11a: a click in the 4 px gap between keys moves the focus to the toolbar (its `tabindex="-1"`). The arrows then move no key, and in a low window Down scrolls the page. Tab returns to the last key.
 - For the next change to `e2e/keyboard.spec.ts`: `RING = 6` doesn't say that it is three times `--size-ring`. The loop from F5 to F8 uses `toBeInViewport`; the stricter `room` would do for both checks.

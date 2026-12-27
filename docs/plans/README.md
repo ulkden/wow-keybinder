@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-06c2. T-06b7b waits for the owner (question 5 of the T-06b spec, 2026-12-28 at the earliest). The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** T-06d. T-06b7b waits for the owner (question 5 of the T-06b spec, 2026-12-28 at the earliest). The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -26,8 +26,8 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-06b6 | Data: Priest and Druid | B | T-06b2 | merged | [#28](https://github.com/ulkden/wow-keybinder/pull/28) |
 | T-06b7a | Data: Hunter and Warlock, without their pets | B | T-06b2 | merged | [#30](https://github.com/ulkden/wow-keybinder/pull/30) |
 | T-06b7b | Data: the abilities of the Hunter's and the Warlock's pets | B | T-06b7a, question 5 of the T-06b spec | todo | |
-| T-06c1 | Data: consumables | B | T-06a3 | in review | [#32](https://github.com/ulkden/wow-keybinder/pull/32) |
-| T-06c2 | Data: gear, the Rogue's poisons and the Warlock's stones | B | T-06c1 | todo | |
+| T-06c1 | Data: consumables | B | T-06a3 | merged | [#32](https://github.com/ulkden/wow-keybinder/pull/32) |
+| T-06c2 | Data: gear, the Rogue's poisons and the Warlock's stones | B | T-06c1 | in review | |
 | T-06d | Data: craftables/utility, game functions, raid markers | B | T-06b1, T-06c2 | todo | |
 | T-07a | Theme tokens and contrast tests | B | T-02 | todo | |
 | T-07b | Slot, button, panel and dialog styles | B | T-07a | todo | |
@@ -110,10 +110,9 @@ Each spec turns these into numbered criteria.
 - For the next change to `CLAUDE.md`: "Commands" lacks `npm run data`.
 - `playwright.config.ts:4`, `vite.config.ts:32` and `docs/ci.md:24` still speak of `/wow-keybinder/` as the current path. The page is at the root of `www.bindon.click` now. Testing under the old path stays useful, because it catches absolute asset paths; only the comments are out of date.
 - For T-06d: with Cooking's four ids (2550, 3102, 3413, 18260), the script reports four more of the same name (1240945, 1240956, 1240967, 1240980). Find out what they are before choosing.
-- For T-06c: the rogue's poisons are items that are used. Ask the owner where they go. T-06b4 leaves out the spells that make them.
-- For T-06c2's PR: `docs/data-sources.md:96` still says "(for T-06c)" about items with several ids. Point to section 6 of [the spec](T-06c-consumables-gear.md) instead.
 - For T-06d, handed over by T-06c (section 8 of [its spec](T-06c-consumables-gear.md)): weapon oils (including Frost Oil and Shadow Oil), sharpening stones and weightstones, bombs, dynamite and grenades, anti-venoms, keys, bots, camp features, and engineering gadgets that aren't worn. Worn gadgets go in Gear with T-06c2. First Aid's poultices and tourniquets are like the anti-venoms, but the spec doesn't name them.
 - From T-06c1, for the owner: left out are food and drink, consumables without a recipe, some world items such as the Jujus and the Zanza potions (questions 3 to 5 in section 10 of [the spec](T-06c-consumables-gear.md)), and Lesser Arcane Elixir (217398 or 250342, section 6), until its id is confirmed in the game (issue #33).
+- From T-06c2, the owner decides first: the Insignias of the Alliance and the Horde, Atiesh, the Talisman of Arathor and the Defiler's Talisman are left out, because each name has several right item ids. They need a rule for that, which is a tier A change to the script (section 6 of [the spec](T-06c-consumables-gear.md)). Benediction, Anathema, Mirage Mirror and Infernal Lasso are left out until a player confirms the id.
 - From T-06b7a: the Warlock's class mounts use `lines` too, but `tools/learned.ts` (the message), `tools/catalog.ts` and `docs/data-sources.md` offer it only for pets.
 - From T-06b1: shared skill lines (Orc Racial, Mounts, Pet - Generic) count as a class's own, so an entry in the wrong class's section can pass. The id is right all the same.
 - From T-06b1: not all abilities in the pets' lines have class mask 0 (`docs/data-sources.md`, section 2 of the T-06b spec). Eight hidden Natural Armor rows in line 270 name the Hunter, so Growl passes for the Hunter without `lines`.

@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest';
 import { keyName } from './key-names.ts';
-import { KEYBOARD_KEYS } from './keys.ts';
+import { KEYS } from './keys.ts';
 
-const names = KEYBOARD_KEYS.map(keyName);
+const names = KEYS.map(keyName);
 
 it.each([
   ['KeyQ', 'Q', 'Q'],
@@ -16,12 +16,15 @@ it.each([
   ['Space', 'Spacebar', 'Spacebar'],
   ['ArrowUp', 'Up Arrow', '↑'],
   ['NumpadEnter', 'Num Pad Enter', 'Enter'],
+  ['M12', 'M12', 'M12'],
+  ['WheelUp', 'Wheel Up', '↑ Wheel'],
+  ['WheelDown', 'Wheel Down', '↓ Wheel'],
 ] as const)('calls %s "%s", with "%s" on the key', (key, name, label) => {
   expect(keyName(key)).toEqual({ name, label });
 });
 
 it('gives every key a name of its own', () => {
-  expect(new Set(names.map(({ name }) => name)).size).toBe(104);
+  expect(new Set(names.map(({ name }) => name)).size).toBe(126);
 });
 
 it('has every word of the label in the name, and no sign in the name', () => {

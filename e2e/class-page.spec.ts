@@ -77,6 +77,14 @@ for (const [name, press, ring] of WAYS) {
   });
 }
 
+test('a double click on "Change class" only opens the choice', async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 720 }); // where the two used to overlap
+  await page.goto('./');
+  await button(page, 'Mage').click();
+  await button(page, 'Change class').dblclick();
+  await expect(heading(page)).toHaveText('Choose your class');
+});
+
 test('Tab goes through the classes in order', async ({ page, browserName }) => {
   test.skip(browserName === 'webkit', "WebKit on macOS doesn't tab to buttons");
   await page.goto('./');

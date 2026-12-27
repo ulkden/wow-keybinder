@@ -103,6 +103,12 @@ export function setMouseButtons(layout: Layout, count: number): Layout {
   return mouseButtons === layout.mouseButtons ? layout : { ...layout, mouseButtons };
 }
 
+/** One button more or less than the page shows. At the limits nothing changes, also not above 20. */
+export function stepMouseButtons(layout: Layout, step: 1 | -1): Layout {
+  const count = Math.min(MAX_MOUSE_BUTTONS, layout.mouseButtons) + step;
+  return count > MAX_MOUSE_BUTTONS ? layout : setMouseButtons(layout, count);
+}
+
 /** Assignments stay, also those of the other class. A number that can't be one changes nothing. */
 export function setClass(layout: Layout, classId: number): Layout {
   const fits = Number.isInteger(classId) && classId >= 0 && classId <= MAX_CLASS_ID;
@@ -121,7 +127,7 @@ export function reset(layout: Layout): Layout {
 }
 
 /** False only for a mouse button above the count. */
-export function isVisible(layout: Layout, key: KeyId): boolean {
+export function isVisible(layout: Pick<Layout, 'mouseButtons'>, key: KeyId): boolean {
   const buttons: readonly KeyId[] = MOUSE_BUTTONS;
   return buttons.indexOf(key) < layout.mouseButtons;
 }

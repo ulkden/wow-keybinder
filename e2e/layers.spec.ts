@@ -34,6 +34,8 @@ test('every combination of the four buttons is a layer of its own', async ({ pag
     await modifiers(page)
       .nth(Math.min(3, Math.log2(step & -step)))
       .click();
+    const code = (step % 16) ^ ((step % 16) >> 1);
+    expect(await pressed(page), `step ${step}`).toEqual([1, 2, 4, 8].map((bit) => !!(code & bit)));
   }
   expect(seen.size).toBe(16);
   expect(await pressed(page)).toEqual([false, false, false, false]);

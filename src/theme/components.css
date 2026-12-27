@@ -1,0 +1,121 @@
+/*
+  The looks of native buttons: .button, and .slot for a key or mouse button. The state comes from the
+  element (aria-pressed, disabled, aria-disabled), never from a class, so that screen readers hear it
+  too. The states have equal specificity, and a later one wins.
+  The focus ring reaches 6px beyond the control: a container that clips needs --space-2 of padding.
+*/
+.button,
+.slot {
+  --ring: 0 0 transparent;
+  --glow: 0 0 transparent;
+
+  position: relative;
+  box-sizing: border-box;
+  border: var(--size-border) solid var(--color-border);
+  border-radius: var(--size-radius);
+  box-shadow:
+    var(--ring),
+    var(--glow),
+    inset 0 0 0 1px var(--color-well);
+  font: inherit;
+}
+
+.button {
+  padding: var(--space-1) var(--space-5); /* the sides leave room for the mark */
+  background: var(--color-button);
+  color: var(--color-text-accent);
+}
+
+.slot {
+  width: var(--size-slot);
+  height: var(--size-slot);
+  padding: 1px; /* well, between the border and an icon of any colour */
+  background: var(--color-well);
+  color: var(--color-text);
+}
+
+.slot > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Hover */
+.button:hover,
+.slot:hover {
+  border-color: var(--color-border-hover);
+}
+
+.button:hover {
+  background: var(--color-button-hover);
+  color: var(--color-text);
+}
+
+/* Selected: border, glow and a tick, which is the sign without colour */
+.button[aria-pressed='true'],
+.slot[aria-pressed='true'] {
+  --glow: 0 0 3px 1px var(--color-selected); /* reaches 4px, so not onto a neighbour */
+
+  border-color: var(--color-selected);
+}
+
+.button[aria-pressed='true'] {
+  background: var(--color-button-hover);
+}
+
+.button[aria-pressed='true']::after,
+.slot[aria-pressed='true']::after {
+  content: '✓';
+  content: '✓' / ''; /* the empty text keeps it out of the control's name */
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 0 1px;
+  border: solid var(--color-well);
+  border-width: 0 0 1px 1px;
+  background: var(--color-selected);
+  color: var(--color-well);
+  font-size: var(--font-size-xs);
+  line-height: 1;
+}
+
+/* Disabled: aria-disabled is for a control that must keep the focus */
+.button:disabled,
+.button[aria-disabled='true'],
+.slot:disabled,
+.slot[aria-disabled='true'] {
+  border-color: var(--color-border);
+  color: var(--color-text-disabled);
+}
+
+.button:disabled,
+.button[aria-disabled='true'] {
+  background: var(--color-raised);
+}
+
+/* Focus adds to every state: the outline is drawn on the ring, with well on both sides of it */
+.button:focus-visible,
+.slot:focus-visible {
+  --ring: 0 0 0 calc(3 * var(--size-ring)) var(--color-well);
+
+  z-index: 1; /* above the neighbours */
+  outline: var(--size-ring) solid var(--color-focus);
+  outline-offset: var(--size-ring);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button[aria-pressed='true'],
+  .slot[aria-pressed='true'] {
+    animation: flare 0.4s ease-out;
+  }
+
+  /* Once. Ring and rim are repeated, so that they don't fade. */
+  @keyframes flare {
+    from {
+      box-shadow:
+        var(--ring),
+        0 0 0 4px var(--color-selected),
+        inset 0 0 0 1px var(--color-well);
+    }
+  }
+}

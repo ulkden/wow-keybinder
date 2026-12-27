@@ -37,6 +37,12 @@
   --space-5: 1.5rem;
   --space-6: 2rem;
 
+  /* Shapes */
+  --size-slot: 2.75rem; /* a slot's width and height */
+  --size-border: 2px; /* the border of every control */
+  --size-radius: 0.25rem;
+  --size-ring: 2px; /* the focus ring, and the well on each side of it */
+
   /* Type: fonts of the operating system only, nothing is loaded */
   --font-body: system-ui, sans-serif;
   --font-heading: 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;

@@ -1,0 +1,109 @@
+<script lang="ts">
+  import { describe, fullName, type Names } from '../core/describe.ts';
+  import type { KeyBox } from '../core/geometry.ts';
+  import type { KeyName } from '../core/key-names.ts';
+  import type { Bindable } from '../core/layout.ts';
+
+  interface Props {
+    /** Its place and its name */
+    box: KeyBox & KeyName;
+    /** Its own assignment, never the layout: an edit redraws only the keys that it changes (N8). */
+    bindable: Bindable | undefined;
+    names: Names | undefined;
+    /** The one key that Tab reaches */
+    isTabStop: boolean;
+    onfocuschange: (hasFocus: boolean) => void;
+    onpointermove: (event: PointerEvent) => void;
+    onpointerleave: () => void;
+    onkeydown: (event: KeyboardEvent) => void;
+  }
+  let {
+    box,
+    bindable,
+    names,
+    isTabStop,
+    onfocuschange,
+    onpointermove,
+    onpointerleave,
+    onkeydown,
+  }: Props = $props();
+
+  const shown = $derived(bindable && describe(bindable, names));
+  let button: HTMLButtonElement;
+
+  export function focus() {
+    button.focus();
+  }
+
+  function focused() {
+    onfocuschange(true);
+    // Browsers don't always scroll to a key that is partly in view. Not on a click: the key would
+    // move away under the pointer.
+    if (button.matches(':focus-visible'))
+      button.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+</script>
+
+<!-- Older Safari doesn't focus a button on a click, and the arrow keys need the focus. -->
+<button
+  class="slot"
+  aria-label={fullName(box.name, bindable, names)}
+  tabindex={isTabStop ? 0 : -1}
+  style:left="calc({box.x} * var(--size-slot))"
+  style:top="calc({box.y} * var(--size-slot))"
+  style:width="calc({box.width} * var(--size-slot) - var(--space-1))"
+  style:height="calc({box.height} * var(--size-slot) - var(--space-1))"
+  bind:this={button}
+  onfocus={focused}
+  onblur={() => onfocuschange(false)}
+  {onpointermove}
+  {onpointerleave}
+  onclick={focus}
+  {onkeydown}
+>
+  {#if shown}
+    <span class="label">{box.label}</span>
+    <span class="assigned" data-short={shown.short} data-rank={shown.rank}></span>
+  {:else}
+    {box.label}
+  {/if}
+</button>
+
+<style>
+  .slot {
+    position: absolute;
+    display: flex; /* puts the label at the top */
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-heading);
+    text-align: start;
+    /* Room for the ring. With more, the space bar wouldn't fit at 320 px. */
+    scroll-margin-inline: var(--space-2);
+  }
+
+  .label,
+  .assigned::before {
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .assigned {
+    position: absolute;
+    inset: auto 1px 1px;
+    display: flex;
+    justify-content: space-between;
+    gap: 2px;
+  }
+
+  /*
+    WCAG 2.5.3 wants a control's label in its name. We take the character as the label; this text
+    says what is on the key, and stands in for the icon. Drawn here, it isn't part of the button's
+    text. axe doesn't see it then, so a clean result doesn't confirm that reading.
+  */
+  .assigned::before {
+    content: attr(data-short);
+  }
+
+  .assigned::after {
+    content: attr(data-rank);
+  }
+</style>

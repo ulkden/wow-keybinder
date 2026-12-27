@@ -22,7 +22,8 @@ export function initialScripts(html: string): string[] {
 
 /**
  * Static imports are followed, because the browser fetches those before the page starts.
- * Dynamic imports aren't counted, not even one that runs at startup.
+ * Dynamic imports aren't counted, not even one that runs at startup: they load the names of the
+ * abilities, and the class page works without those.
  */
 export function initialBytes(html: string, read: (path: string) => string): number {
   const queue = initialScripts(html);

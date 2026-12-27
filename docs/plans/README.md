@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-09a3b, then T-09b. Two wait for the owner: T-06b7b (question 5 of the T-06b spec, 2026-12-28 at the earliest) and T-06d3 (question 1 of the T-06d spec). The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** T-09b. Two wait for the owner: T-06b7b (question 5 of the T-06b spec, 2026-12-28 at the earliest) and T-06d3 (question 1 of the T-06d spec). The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -37,8 +37,8 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-08 | Class page and non-affiliation notice | B | T-06b7a, T-07b2 | merged | [#43](https://github.com/ulkden/wow-keybinder/pull/43) |
 | T-09a1 | Key names, and the next key in a direction | B | T-04b | merged | [#45](https://github.com/ulkden/wow-keybinder/pull/45) |
 | T-09a2 | Keyboard on the page | B | T-09a1, T-07b1 | merged | [#46](https://github.com/ulkden/wow-keybinder/pull/46) |
-| T-09a3a | What an assignment is called, and its short text | B | T-09a2, T-06d2 | in review | [#48](https://github.com/ulkden/wow-keybinder/pull/48) |
-| T-09a3b | Assigned keys on the page, and loading the data | B | T-09a3a | todo | |
+| T-09a3a | What an assignment is called, and its short text | B | T-09a2, T-06d2 | merged | [#48](https://github.com/ulkden/wow-keybinder/pull/48) |
+| T-09a3b | Assigned keys on the page, and loading the data | B | T-09a3a | in review | [#49](https://github.com/ulkden/wow-keybinder/pull/49) |
 | T-09b | Modifier buttons and layers | B | T-03, T-09a2 | todo | |
 | T-09c | Mouse button row | B | T-09b | todo | |
 | T-10a | Bindables menu and lower-ranks toggle | B | T-06d2, T-07b2 | todo | |
@@ -84,12 +84,11 @@ Each spec turns these into numbered criteria.
 
 ## Open nits
 
-- From T-01: the bundle budget doesn't count a dynamic `import()` that runs at startup. Settle it with the first one, at the latest in T-14b.
 - From T-04a: the last property in `edits.test.ts` ("keeps an entry with any id or name…") is redundant; the same bugs were caught without it.
 - From T-04a: "needs-owner waits" and "closing: Escape" in `scripts/orchestrate-test.sh` fail at times on a loaded machine.
 - From T-04b: `geometry.test.ts:47` misses some wrong key heights in the function row, control pad and arrows. Adding the height to the groups in the gap test closes it.
-- For T-09a3b, T-10a and T-11a: an id that the data doesn't have gets a placeholder. If `layout.game` isn't `menu.game`, don't look up any spell, item or function: the numbers mean something else in another game. `classNameOf` already does this for the class.
-- For T-09a3b and T-11a: an assignment can have the kind `unknown`. Its key shows the same placeholder as an unknown id, and its name says 'unknown assignment'. It can be cleared, replaced and swapped like any other.
+- For T-10a and T-11a: an id that the data doesn't have gets a placeholder. If `layout.game` isn't `menu.game`, don't look up any spell, item or function: the numbers mean something else in another game. `classNameOf` already does this for the class, and `App.svelte` passes `NO_NAMES` to the keyboard then.
+- For T-11a: an assignment of the kind `unknown` can be cleared, replaced and swapped like any other.
 - For T-09c: `mouseButtons` can be 21 to 63. Show 20 buttons and count from 20, not from that number, because `setMouseButtons` caps at 20.
 - For T-11a, the owner decides: can a layout of an unknown game be edited? Recommended: only looked at, like the phone view, because our menu's ids would be wrong in it.
 - For T-12a: `unknownParts(layout)` says what the page can't show. The message gives the number of assignments on unknown keys, says that they stay in the link and that reloading may bring a newer page, and allows for a damaged link. `newer` now means an unknown version only.
@@ -102,7 +101,7 @@ Each spec turns these into numbered criteria.
 - From T-06a1: `numbers(...[table, ...columns]: Parameters<typeof column>)` at `tools/tables.ts:45` is hard to read.
 - From T-06a1: the shuffle test at `tools/tables.test.ts:110` splits CSV with its own pattern; `parseCsv` would do.
 - From T-06a1: no test fails when `\b` is removed from `RANK` (`tools/tables.ts:20`). A subtext like `Frank 2` would cover it.
-- For T-10a: load only `src/data/menu.json` at the start and the sections with a dynamic import. A static import counts towards the JavaScript budget.
+- For T-10a: load only `src/data/menu.json` at the start and the sections with a dynamic import. A static import counts towards the JavaScript budget. `src/ui/load-names.ts` has the files. If one fails, the keys say "name not loaded", and opening the editor again tries once more. Add a message and a button.
 - For T-13a: the icons to export are the `icon` numbers in `src/data/`. 136235 stands for "no icon" in the game's tables. T-13a needs neither T-06b7b nor T-06d3, so if either lands after it, its icons must be exported again.
 - From T-06a2: `countRanks` on anything but a spell is ignored without a problem, and no test covers it (`toEntry` in `tools/catalog.ts`).
 - From T-06a2: no test holds a spell in both an unknown and a known group (`tools/catalog.ts`).
@@ -126,7 +125,7 @@ Each spec turns these into numbered criteria.
 - From T-07b2: the browser tests don't notice a wrong icon size or padding in a row, or a missing dark rim on a panel.
 - For T-11c: a label directly above a `.field` needs `--space-2` below it, or the focus ring touches the label's text.
 - `playwright.config.ts:4`, `vite.config.ts:32` and `docs/ci.md:24` still speak of `/wow-keybinder/` as the current path. The page is at the root of `www.bindon.click` now. Testing under the old path stays useful, because it catches absolute asset paths; only the comments are out of date.
-- For T-09a3b and T-11a: all functions of a group share one icon, so a key needs more than the icon to tell Action Button 1 from Action Button 2.
+- For T-13a: all functions of a group share one icon, so their short text stays on the key, beside the icon. So does a macro's. Spells, items and markers lose it; the rank stays at the bottom right.
 - For T-12a: after it goes live, the function numbers are final. The owner's comparison with the game's Key Bindings window (section 10 of [the T-06d spec](T-06d-craftables-functions.md)) should come first. Then take out "until then this list can still be corrected" in `docs/link-format.md`.
 - From T-06d1, before T-12a: "These are the bindings of World of Warcraft: Forever" in `docs/link-format.md` is too wide, because `CAMERAORSELECTORMOVE` and `TURNORACTION` (the left and right mouse button) are bindings without a number. "The bindings that the game's Key Bindings window shows" would do.
 - From T-06d1, before T-12a: "What can be added later" in `docs/link-format.md` doesn't list functions.
@@ -176,9 +175,11 @@ Each spec turns these into numbered criteria.
 - For T-10a: at 1280 px the menu has about 240 px beside the keyboard. Widen `.editor` in `App.svelte`.
 - For T-11a: remove the sentence below the keyboard. The tick of a selected key covers the end of a long label, such as Delete. Keep `focus()` on a click, for older Safari: current WebKit focuses a clicked button that has a `tabindex`, as every key has. Test that one edit changes one key.
 - For the task that imports a keyboard: `neighbour` (`src/core/geometry.ts`) compares positions exactly, so rounding can skip a touching key. With a repeated key, such as a split space bar, an arrow can return the same key and get stuck. `ANSI_104` has neither problem.
-- For T-09a3b: when the button moves into `Key.svelte`, correct the comment at `Keyboard.svelte:44`. Only older Safari doesn't focus a key on a click.
 - For T-11a: a click in the 4 px gap between keys moves the focus to the toolbar (its `tabindex="-1"`). The arrows then move no key, and in a low window Down scrolls the page. Tab returns to the last key.
 - For the next change to `e2e/keyboard.spec.ts`: `RING = 6` doesn't say that it is three times `--size-ring`. The loop from F5 to F8 uses `toBeInViewport`; the stricter `room` would do for both checks.
-- For T-09a3b: the short text can cut a combining mark from its letter, in a macro name with decomposed accents (`cut` in `src/core/describe.ts`).
-- For T-09a3b: the short text drops U+FE0F, so a system may draw ❤ or ⚔ as a plain black sign. Look at it in a browser.
+- From T-09a3b: the short text can still cut a combining mark from its letter where Unicode has no composed form (`cut` in `src/core/describe.ts`). It also cuts joined emoji apart: a family shows as a man and a woman.
+- For T-11a: the short text drops U+FE0F, so ❤ and ⚔ are small signs in the text colour instead of emoji. On macOS they are readable in all three browsers; put Windows into the `manual-test` issue.
+- For T-09b: `Keyboard.svelte` reads layer 0 in two places, for the keys and for the line below. Both need the layer that is on, and the modifiers in front of the key's name.
+- For T-11a: move criteria 6 to 11 in section 3 of [the T-09a3 spec](T-09a3-assigned-keys.md) into browser tests, and put the points of its section 6 into the `manual-test` issue. Add a case at 640 px: arrow keys that scroll the keyboard under a resting mouse leave the line on the focused key, and a real move of the mouse then takes it over. Do it once more with the mouse resting since the click on a class: WebKit sends a `pointermove` without a move.
+- For T-10a: `App.svelte` loads the 15 data files (about 28 KB gzipped) for a layout of another game too, though it never reads them. `!gameKnown ||` in the early return of its `$effect` avoids it.
 - For T-11a: a name with one long number loses the number in its short text, by rule 6 of the T-09a3 spec: "Snowmaster 9000" gives "S", and a macro "Arena 2026" gives "A". Look at it with the short texts in place.

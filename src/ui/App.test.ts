@@ -1,6 +1,6 @@
 import { render } from 'svelte/server';
 import { expect, it } from 'vitest';
-import { EMPTY_LAYOUT } from '../core/layout.ts';
+import { EMPTY_LAYOUT, slotOf } from '../core/layout.ts';
 import App from './App.svelte';
 
 it.each([
@@ -15,4 +15,13 @@ it.each([
   expect(body.includes('Change class')).toBe(canChange);
   expect(body.includes('role="toolbar"')).toBe(heading !== 'Choose your class');
   expect(body).toMatch(/<footer[^>]*>[^<]*not associated with or endorsed by Blizzard/);
+});
+
+it.each([
+  { game: 1, name: 'Q, name not loaded' }, // loading starts in the browser
+  { game: 2, name: 'Q, unknown assignment' },
+])('looks up no id in game $game: $name', ({ game, name }) => {
+  const bindings = new Map([[slotOf(0, 'KeyQ'), { kind: 'spell', id: 3140 } as const]]);
+  const start = { ...EMPTY_LAYOUT, game, classId: 8, bindings };
+  expect(render(App, { props: { start } }).body).toContain(`aria-label="${name}"`);
 });

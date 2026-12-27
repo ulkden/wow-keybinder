@@ -46,7 +46,7 @@ export const racials: Curation = {
       group: 'racials/gnome',
       entries: [
         { kind: 'spell', name: 'Escape Artist', ids: [20589] },
-        // The game has another Eureka! for each class that a Gnome can be.
+        // The game has another Eureka! for each of these classes.
         { kind: 'spell', name: 'Eureka!', class: CLASS_IDS.warrior, ids: [1259813] },
         { kind: 'spell', name: 'Eureka!', class: CLASS_IDS.rogue, ids: [1259812] },
         { kind: 'spell', name: 'Eureka!', class: CLASS_IDS.priest, ids: [1259823] },

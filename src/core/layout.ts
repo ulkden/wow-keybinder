@@ -1,0 +1,86 @@
+import {
+  DEFAULT_MOUSE_BUTTONS,
+  MAX_MOUSE_BUTTONS,
+  MIN_MOUSE_BUTTONS,
+  MOUSE_BUTTONS,
+  type KeyId,
+} from './keys.ts';
+import type { Layer } from './layers.ts';
+
+/** Ids are never looked up here, so an id that the data doesn't know is kept (N1). */
+export type Bindable =
+  | { readonly kind: 'spell' | 'item' | 'function' | 'marker'; readonly id: number }
+  | { readonly kind: 'macro'; readonly name: string };
+
+/** One key on one layer. Made only by `slotOf`. */
+export type Slot = `${number}:${KeyId}`;
+
+/** `bindings` also holds what is on hidden mouse buttons. Its order means nothing. */
+export interface Layout {
+  readonly mouseButtons: number;
+  readonly bindings: ReadonlyMap<Slot, Bindable>;
+}
+
+export const EMPTY_LAYOUT: Layout = { mouseButtons: DEFAULT_MOUSE_BUTTONS, bindings: new Map() };
+
+export function slotOf(layer: Layer, key: KeyId): Slot {
+  return `${layer}:${key}`;
+}
+
+export function sameBindable(a: Bindable, b: Bindable): boolean {
+  if (a.kind === 'macro') return b.kind === 'macro' && a.name === b.name;
+  return b.kind !== 'macro' && a.kind === b.kind && a.id === b.id;
+}
+
+// Every edit returns a new layout, or the same object if nothing changes: undo relies on that.
+// Untouched entries keep their identity, so the page redraws only the keys that changed (N8).
+
+/** Sets or empties (`undefined`) the named slots. */
+function write(layout: Layout, changes: readonly (readonly [Slot, Bindable | undefined])[]) {
+  const bindings = new Map(layout.bindings);
+  for (const [slot, bindable] of changes) {
+    if (bindable) bindings.set(slot, bindable);
+    else bindings.delete(slot);
+  }
+  return { ...layout, bindings };
+}
+
+export function assign(layout: Layout, slot: Slot, bindable: Bindable): Layout {
+  const current = layout.bindings.get(slot);
+  if (current && sameBindable(current, bindable)) return layout;
+  return write(layout, [[slot, bindable]]);
+}
+
+export function clear(layout: Layout, slot: Slot): Layout {
+  return layout.bindings.has(slot) ? write(layout, [[slot, undefined]]) : layout;
+}
+
+/** Exchanges two slots. If one is empty, the other's entry moves there. */
+export function swap(layout: Layout, a: Slot, b: Slot): Layout {
+  const inA = layout.bindings.get(a);
+  const inB = layout.bindings.get(b);
+  if (inA === inB || (inA && inB && sameBindable(inA, inB))) return layout;
+  return write(layout, [
+    [a, inB],
+    [b, inA],
+  ]);
+}
+
+/** Only changes what is visible: assignments on hidden buttons stay. */
+export function setMouseButtons(layout: Layout, count: number): Layout {
+  if (!Number.isInteger(count)) return layout;
+  const mouseButtons = Math.min(MAX_MOUSE_BUTTONS, Math.max(MIN_MOUSE_BUTTONS, count));
+  return mouseButtons === layout.mouseButtons ? layout : { ...layout, mouseButtons };
+}
+
+/** Clears every layer, hidden assignments and the mouse count. */
+export function reset(layout: Layout): Layout {
+  const isEmpty = layout.bindings.size === 0 && layout.mouseButtons === DEFAULT_MOUSE_BUTTONS;
+  return isEmpty ? layout : EMPTY_LAYOUT;
+}
+
+/** False only for a mouse button above the count. */
+export function isVisible(layout: Layout, key: KeyId): boolean {
+  const buttons: readonly KeyId[] = MOUSE_BUTTONS;
+  return buttons.indexOf(key) < layout.mouseButtons;
+}

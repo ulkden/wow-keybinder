@@ -203,4 +203,5 @@ Each spec turns these into numbered criteria.
 - For T-11a, from the reviews of PR #60: `classId={layout.classId}` in `App.svelte` reads the whole layout, so every edit works out the rows of all open groups again (at most about 2 ms, and nothing on the page changes). Pass `const classId = $derived(layout.classId)` instead; measured, that brings it to none. In `src/ui/Bindables.svelte`, `id` is the fold's key outside and the entry's id inside the `{#each}`: call the outer one `foldId` before adding click handlers.
 - From T-10a2: no test looks for "Loading…" in an open section of the menu.
 - From T-10a2: at 1280 × 720, the message about a failed load pushes the footer below the window, and the page scrolls.
-- From T-10b1: some slang isn't found, such as "snd" for Slice and Dice. A tag in `tools/curation/` would do it.
+- From T-10b1: some slang isn't found, such as "snd" for Slice and Dice, or "mana gem" for the Mage's Mana Agate, Jade, Citrine and Ruby. A tag in `tools/curation/` would do it.
+- For T-10b2: "fireball r" and "fireball rank" find nothing, so the results vanish while someone types "fireball rank 4". "frostbolt r" shows the Frostwolf Insignias meanwhile.

@@ -32,6 +32,8 @@ it.each<[number, string[], string[]]>([
     ['Fireball 4'],
   ],
   [mage, ['frstblt'], ['Frostbolt 11']],
+  // Not Frostwolf Insignia Rank 4, which is two letters away
+  [mage, ['frostbolt 4', 'frostbolt r4', 'Frostbolt (Rank 4)'], ['Frostbolt 4']],
   [mage, ['socrch'], ['Scorch 7']],
   [mage, ['fnova'], ['Frost Nova 4']],
   [mage, ['iceblock'], ['Ice Block']],

@@ -52,32 +52,40 @@ export function search(
   lowerRanks: boolean,
 ): MenuRow[] {
   const typed = wordsOf(query);
-  const rows = matches(entries, typed).flatMap((entry) =>
-    lowerRanks ? entry.rows : entry.rows.slice(0, 1),
-  );
   // A number at the end can also be a rank: "fireball 4", "fireball r4", "Fireball (Rank 4)".
   const rank = Number(typed.at(-1));
   const name = typed.slice(0, /^(r|rank)$/.test(typed.at(-2) ?? '') ? -2 : -1);
-  const ranked = Number.isNaN(rank)
-    ? []
-    : matches(entries, name).flatMap((entry) => entry.rows.filter((row) => row.rank === rank));
-  // The same row twice would stop the page, where it is a key.
-  return [...new Set([...rows, ...ranked])];
+  const find = (mistakes: boolean) => {
+    const rows = matches(entries, typed, mistakes).flatMap((entry) =>
+      lowerRanks ? entry.rows : entry.rows.slice(0, 1),
+    );
+    const ranked = Number.isNaN(rank)
+      ? []
+      : matches(entries, name, mistakes).flatMap((entry) =>
+          entry.rows.filter((row) => row.rank === rank),
+        );
+    // The same row twice would stop the page, where it is a key.
+    return [...new Set([...rows, ...ranked])];
+  };
+  // Mistakes count only if nothing matches better: "kick" isn't Pick Lock, and "frostbolt 4"
+  // isn't Frostwolf Insignia.
+  const exact = find(false);
+  return exact.length > 0 ? exact : find(true);
 }
 
 const MISTAKE = 8;
 
-function matches(entries: readonly Searchable[], typed: readonly string[]): Searchable[] {
+function matches(
+  entries: readonly Searchable[],
+  typed: readonly string[],
+  mistakes: boolean,
+): Searchable[] {
   if (typed.length === 0) return [];
-  const find = (mistakes: boolean) =>
-    entries
-      .map((entry) => ({ entry, level: levelOf(entry, typed, mistakes) }))
-      .filter(({ level }) => level <= MISTAKE)
-      .sort((a, b) => a.level - b.level)
-      .map(({ entry }) => entry);
-  // Mistakes count only if nothing matches better: "kick" isn't Pick Lock.
-  const exact = find(false);
-  return exact.length > 0 ? exact : find(true);
+  return entries
+    .map((entry) => ({ entry, level: levelOf(entry, typed, mistakes) }))
+    .filter(({ level }) => level <= MISTAKE)
+    .sort((a, b) => a.level - b.level)
+    .map(({ entry }) => entry);
 }
 
 /** From 1, the whole name, to `MISTAKE`. Infinity: no match. */

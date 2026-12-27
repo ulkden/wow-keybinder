@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-10a2. Two wait for the owner: T-06b7b (question 5 of the T-06b spec, 2026-12-28 at the earliest) and T-06d3 (question 1 of the T-06d spec). The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** T-10b. Two wait for the owner: T-06b7b (question 5 of the T-06b spec, 2026-12-28 at the earliest) and T-06d3 (question 1 of the T-06d spec). The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -43,8 +43,8 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-09c1 | Mouse row in core, and room for it | B | T-09b1 | merged | [#53](https://github.com/ulkden/wow-keybinder/pull/53) |
 | T-09c2 | Mouse button row on the page | B | T-09c1 | merged | [#54](https://github.com/ulkden/wow-keybinder/pull/54) |
 | T-09b2 | Marks on combinations that a system takes | B | T-09b1, T-09c2 | merged | [#56](https://github.com/ulkden/wow-keybinder/pull/56) |
-| T-10a1 | Data for the menu, and a message when it doesn't load | B | T-06d2 | in review | [#59](https://github.com/ulkden/wow-keybinder/pull/59) |
-| T-10a2 | Bindables menu with folding and lower ranks | B | T-10a1, T-07b2 | todo | |
+| T-10a1 | Data for the menu, and a message when it doesn't load | B | T-06d2 | merged | [#59](https://github.com/ulkden/wow-keybinder/pull/59) |
+| T-10a2 | Bindables menu with folding and lower ranks | B | T-10a1, T-07b2 | in review | [#60](https://github.com/ulkden/wow-keybinder/pull/60) |
 | T-10b | Fuzzy search | B | T-10a2 | todo | |
 | T-11a | Assign by click and keyboard | B | T-09a3b, T-09c2, T-10a2 | todo | |
 | T-11b | Drag and drop | B | T-11a | todo | |
@@ -120,10 +120,8 @@ Each spec turns these into numbered criteria.
 - For T-13a: `.slot > img` would distort an icon on a wide key (`object-fit`).
 - From T-07b1: the token scan (`src/theme/tokens.test.ts`) misses an empty value (`--color-text:;`) and `VAR(--x)` in capitals.
 - For the first task with a link: links have no rule yet. The T-07a spec gives them text-accent and an underline; the browser's blue isn't in the theme.
-- For T-10a: put `--space-1` between menu rows, or the next one covers the glow of a selected row. Firefox also makes a scrolling list a Tab stop of its own, so the list needs a role and a name, or `tabindex="-1"`.
-- For T-10a: in Firefox, Tab can leave a row higher than 44 px, such as one whose name wraps, partly outside a scrolling list. When a row gets the focus and matches `:focus-visible`, call `scrollIntoView({ block: 'nearest' })`. Not on every focus: a mouse click would then move the row under the pointer. Test it with Tab in Firefox. Keep the list at least `5rem` high (80 px at the default font size), also in a low window or at high zoom: below that, the row and its `scroll-margin` don't fit, and the row or its focus ring is cut off.
-- For T-10a: check the sticky search box with a focused row. The row's `z-index: 1` could paint over the box, and the `scroll-margin` (32 px) is less than the field's 36 px, so Shift+Tab could leave a row partly behind it. Read from the CSS, not tested.
-- For T-10a: in a row whose name wraps, the icon is 20 px wide instead of 24 until its image has loaded (Chromium, WebKit). `flex: none` on `.row > img` should prevent it; not tried on an unloaded image.
+- For T-11a: when an entry of the menu is a button, its name can wrap. In Firefox, Tab can then leave it partly outside the list. When it gets the focus and matches `:focus-visible`, call `scrollIntoView({ block: 'nearest' })`. Not on every focus: a mouse click would then move the row under the pointer. Test it with Tab in Firefox.
+- For T-13a: in a row whose name wraps, the icon is 20 px wide instead of 24 until its image has loaded (Chromium, WebKit). `flex: none` on `.row > img` should prevent it; not tried on an unloaded image. The rows of the menu are in `src/ui/Bindables.svelte`.
 - From T-07b2: the browser tests don't notice a wrong icon size or padding in a row, or a missing dark rim on a panel.
 - For T-11c: a label directly above a `.field` needs `--space-2` below it, or the focus ring touches the label's text.
 - `playwright.config.ts:4`, `vite.config.ts:32` and `docs/ci.md:24` still speak of `/wow-keybinder/` as the current path. The page is at the root of `www.bindon.click` now. Testing under the old path stays useful, because it catches absolute asset paths; only the comments are out of date.
@@ -158,8 +156,6 @@ Each spec turns these into numbered criteria.
 - From T-06b6: three mounts named "Druid Moose Mount" (1309377 black, 1309379 white, 1309380 green) are left out, because nothing but the name points to the Druid. If a player confirms that only Druids have them, add them to a new group `druid/general`, in a block with `lines: [777]`.
 - From T-06b7a: the Hunter's Aspect of the Falcon (469145), Aspect of the Viper (415423) and Heart of the Lion (409580) are in, but the list of the Aspects button names only the other six aspects, so they may be leftovers. If no player can learn them (issue #31), ask the owner whether to take them out.
 - From T-06b5: the Paladin's Voice of Truth (1310897) is left out, because the tables don't show whether it is pressed. Add it to `paladin/holy` if a player has it in the spellbook.
-- For T-10a at the latest: the menu table in `docs/brief.md` doesn't mention the "General" group of a class yet.
-- For T-10a: an entry can have a `class`, like a section. Show it only if that is the layout's class; without a class, or with an unknown one, it stays hidden. Walk on Air is in two groups, so its id is unique in a group but not in a section: a keyed `{#each}` over a whole section would fail.
 - For T-10b: leave out entries of another class, and show a spell that is in two groups once.
 - From T-06b3a: no fixed row in `tools/catalog.test.ts` covers a third listing of one id (for the Warrior and the Mage in one group, and for the Mage again in another). If the script kept only the first listing, only the property would notice, and not in every run.
 - From T-06b3a: another class's entry in the same group can hide a missing rank, or a forgotten class that has the same id, because an id listed by any of them doesn't count as missing (`tools/learned.ts`). This belongs under "What it can't tell" in the T-06b3 spec.
@@ -172,7 +168,6 @@ Each spec turns these into numbered criteria.
 - For T-12a: hand the decoded layout to `App` as `start`. It is read once, so an address changed later needs its own way in. Test with real links that class 63 (`BB_BIAAA_____-A`) and game 2 (`BCIFFOEBQ`) show "Unknown class", and that "Change class" and then "Cancel" keeps class 63. The message explains the placeholder.
 - For T-13a: the class page needs each class's icon on the left (the brief). The numbers are in `menu.json`; `classesOf` doesn't return them yet.
 - For T-14b: take out "This page is being built." on the class page.
-- For T-10a: at 1280 px the menu has about 240 px beside the keyboard. Widen `.editor` in `App.svelte`.
 - For T-11a: remove the sentence below the keyboard. The tick of a selected key covers the end of a long label, such as Delete. Keep `focus()` on a click, for older Safari: current WebKit focuses a clicked button that has a `tabindex`, as every key has. Test that one edit changes one key.
 - For the task that imports a keyboard: `neighbour` (`src/core/geometry.ts`) compares positions exactly, so rounding can skip a touching key. With a repeated key, such as a split space bar, an arrow can return the same key and get stuck. `ANSI_104` has neither problem.
 - For T-11a: a click in the 4 px gap between keys moves the focus to the toolbar (its `tabindex="-1"`). The arrows then move no key, and in a low window Down scrolls the page. Tab returns to the last key.
@@ -186,7 +181,7 @@ Each spec turns these into numbered criteria.
 - For T-11a: record `stepMouseButtons` in the history. Test in the browser that undo removes a focused mouse button and the last one left gets the focus. Taking out the sentence below the keyboard brings the whole notice back at 1280 × 720 with 15 mouse buttons or more: test it with 20.
 - For T-12a: test with the link `#BBIoA` (40 mouse buttons) that the row shows 20, that + leaves the address as it is, and that − gives 19.
 - For T-14a: without `onstep`, `Keyboard` shows no − and +.
-- From T-09c1: after "Change class", a double click on "Cancel" also turns a modifier on (Alt at 1280 px, Shift at 640 and 320 px), because the editor is 40 px higher. Harmless; before, it reopened the class page at 640 px.
+- After "Change class", a double click on "Cancel" also turns a modifier on (Ctrl at 1280 px, Shift at 1100 px). Harmless.
 - From T-09c1, from T-12a on: at 320 px with "Unknown class", "Change class" wraps below the heading (`App.svelte`), and a double click on it could still press "Cancel" too.
 - For T-11a: if a mouse button with an assignment is removed by keyboard under a resting pointer, the pointer then leaves, and the button is added back, the line below the keyboard names it again until the focus or the pointer moves (`withPointer` in `Keyboard.svelte`). Seen in all three browsers.
 - For T-11a: the tick of a selected key covers the "!" of a marked one. Look at it, and move the sign beside the tick if it is missed. Assigning to a marked key works like any other; add one to the browser tests.
@@ -201,3 +196,10 @@ Each spec turns these into numbered criteria.
 - From T-09b2: the left padding of the "!" (`Key.svelte:123`) shaves the "t" of "Print". `padding: 0 3px 0 1px` leaves "Print" and "Num" whole, but cuts "Delete" in the middle of its "t".
 - From T-09b2: the comment at `Key.svelte:117`, "so the sign needs no text there", is unclear. It means that `aria-label` replaces the content, so the "!" needs no empty alternative text as the tick does.
 - For the task that draws another keyboard layout: the rows in `system-shortcuts.ts` go by physical key, but macOS goes by the character for letters. Command with Q, W, H or M would mark the wrong keys there.
+- For T-11a: the entries in `src/ui/Bindables.svelte` become `.row` buttons. A group can have more than 100 (Accessories: 129), so decide whether each is a Tab stop. A selected entry can be folded away or be a rank that is hidden again: say what happens to the selection. If undo changes the class, the menu stays open and must show the new class's section.
+- For T-11a: a double click on a class also hits what appears in its place: a key from 1024 px up, a row of the menu below. Harmless as long as a click on a key does nothing. Once it selects, look at it again.
+- For T-10b: the search field goes into the box above `.list` in `src/ui/Bindables.svelte`, which doesn't scroll. If results replace the list, the folds must survive.
+- For T-14a: below 1024 px the menu is above the keyboard. A desktop window of 1280 px at 200% zoom counts as 640 px, so hiding the menu by width alone takes it away from people who zoom (WCAG 1.4.4).
+- For T-11a, from the reviews of PR #60: `classId={layout.classId}` in `App.svelte` reads the whole layout, so every edit works out the rows of all open groups again (at most about 2 ms, and nothing on the page changes). Pass `const classId = $derived(layout.classId)` instead; measured, that brings it to none. In `src/ui/Bindables.svelte`, `id` is the fold's key outside and the entry's id inside the `{#each}`: call the outer one `foldId` before adding click handlers.
+- From T-10a2: no test looks for "Loading…" in an open section of the menu.
+- From T-10a2: at 1280 × 720, the message about a failed load pushes the footer below the window, and the page scrolls.

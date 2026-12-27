@@ -1,6 +1,7 @@
 import { render } from 'svelte/server';
 import { expect, it } from 'vitest';
 import { EMPTY_LAYOUT, slotOf } from '../core/layout.ts';
+import menu from '../data/menu.json';
 import App from './App.svelte';
 
 it.each([
@@ -18,6 +19,7 @@ it.each([
   expect(body.includes('aria-label="Modifiers"')).toBe(editor);
   expect(body.includes('aria-label="Mouse"')).toBe(editor);
   expect(body.includes('Add a mouse button')).toBe(canChange);
+  expect(body.includes('Show lower ranks')).toBe(canChange); // no menu for another game
   expect(body).toMatch(/<footer[^>]*>[^<]*not associated with or endorsed by Blizzard/);
 });
 
@@ -28,4 +30,11 @@ it.each([
   const bindings = new Map([[slotOf(0, 'KeyQ'), { kind: 'spell', id: 3140 } as const]]);
   const start = { ...EMPTY_LAYOUT, game, classId: 8, bindings };
   expect(render(App, { props: { start } }).body).toContain(`aria-label="${name}"`);
+});
+
+it('shows an unknown class only what all classes have', () => {
+  const { body } = render(App, { props: { start: { ...EMPTY_LAYOUT, classId: 63 } } });
+  const names = [...body.matchAll(/aria-expanded="false"[^>]*>([^<]*)/g)].map(([, name]) => name);
+  expect(names).toEqual(menu.sections.filter((one) => !('class' in one)).map(({ name }) => name));
+  expect(body).not.toContain('aria-expanded="true"');
 });

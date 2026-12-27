@@ -27,7 +27,7 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-06b7a | Data: Hunter and Warlock, without their pets | B | T-06b2 | merged | [#30](https://github.com/ulkden/wow-keybinder/pull/30) |
 | T-06b7b | Data: the abilities of the Hunter's and the Warlock's pets | B | T-06b7a, question 5 of the T-06b spec | todo | |
 | T-06c1 | Data: consumables | B | T-06a3 | merged | [#32](https://github.com/ulkden/wow-keybinder/pull/32) |
-| T-06c2 | Data: gear, the Rogue's poisons and the Warlock's stones | B | T-06c1 | in review | |
+| T-06c2 | Data: gear, the Rogue's poisons and the Warlock's stones | B | T-06c1 | in review | [#34](https://github.com/ulkden/wow-keybinder/pull/34) |
 | T-06d | Data: craftables/utility, game functions, raid markers | B | T-06b1, T-06c2 | todo | |
 | T-07a | Theme tokens and contrast tests | B | T-02 | todo | |
 | T-07b | Slot, button, panel and dialog styles | B | T-07a | todo | |

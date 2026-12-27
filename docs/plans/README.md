@@ -10,7 +10,7 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-02 | CI, branch protection, live placeholder page (guardrail) | C | T-01 | merged | [#2](https://github.com/ulkden/wow-keybinder/pull/2) |
 | T-03 | Spike: data source, icon source, modifier limits, longest link | C | T-02 | merged | [#7](https://github.com/ulkden/wow-keybinder/pull/7) |
 | T-04a | Core model: keys, modifiers, bindables, assign, swap, clear, undo | B | T-02 | merged | [#8](https://github.com/ulkden/wow-keybinder/pull/8) |
-| T-04b | Key geometry: where each key sits on the drawn keyboard | B | T-04a | in review | |
+| T-04b | Key geometry: where each key sits on the drawn keyboard | B | T-04a | in review | [#9](https://github.com/ulkden/wow-keybinder/pull/9) |
 | T-05 | Link format | A | T-04a | todo | |
 | T-06a | Data script and validation | A | T-03, T-04a | todo | |
 | T-06b | Data: classes, pets, racials, ranks | B | T-06a | todo | |

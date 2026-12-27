@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-04. The supervisor (`scripts/orchestrate.sh`) takes over from here. T-03 needs the owner, so it is finished in an ordinary session: its trial ([#6](https://github.com/ulkden/wow-keybinder/issues/6)) and issues [#4](https://github.com/ulkden/wow-keybinder/issues/4) and [#5](https://github.com/ulkden/wow-keybinder/issues/5) are pending, and T-06a waits for it.
+**Resume here:** T-04. The supervisor (`scripts/orchestrate.sh`) takes over from here. T-03 needs the owner, so it is finished in an ordinary session: its trial ([#6](https://github.com/ulkden/wow-keybinder/issues/6)) is pending, and T-06a waits for it.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -40,12 +40,12 @@ Each spec turns these into numbered criteria.
 - **T-01:** a placeholder page builds with relative paths. Types, lint, format, one unit test and the bundle budget run from `scripts/gate.sh`, beside the guard and orchestrator tests. A deliberate failure in each makes the gate fail.
 - **T-02:** `docs/ci.md` is true. A PR with a failing check can't merge, and the placeholder is live, with a content security policy tag (ADR 0002) that the browser tests run under.
 - **T-03:** a short report in `docs/` answers: may we use wago.tools, or do we read the installed client; how to get icon images; which modifier combinations WoW, Windows and macOS block; whether a 1,900-character link stays clickable in Discord. The last two are manual-test issues for the owner. Updates ADR 0003.
-- **T-04:** all edits are pure functions with undo, and property tests show that no sequence of edits loses or duplicates an assignment. Lowering the mouse count and raising it again restores what was hidden. Key geometry is separate from key identity.
+- **T-04:** there are four modifiers (Shift, Ctrl, Alt, Command), so 16 layers. All edits are pure functions with undo, and property tests show that no sequence of edits loses or duplicates an assignment. Lowering the mouse count and raising it again restores what was hidden. Key geometry is separate from key identity.
 - **T-05:** round trips hold for random layouts. Random and hostile input never throws or hangs. The format is documented well enough to write a Lua reader. Real lengths replace the estimates in ADR 0004.
 - **T-06a–d:** the script gives the same output for the same input. Validation catches duplicate ids, missing icons, unknown categories and items with two homes. Unclear categories have the owner's answer first.
 - **T-07a–b:** every token pair passes its contrast test, and each component has default, hover, focus, selected and disabled states.
 - **T-08:** a class is chosen by click or keyboard, and the notice is visible.
-- **T-09a–c:** each key is a named button; arrow keys move between keys; the eight layers and the mouse count behave as the brief says.
+- **T-09a–c:** each key is a named button; arrow keys move between keys; the 16 layers and the mouse count behave as the brief says.
 - **T-10a–b:** categories fold, ranks toggle, and search answers within 50 ms on the full data.
 - **T-11a–c:** all three ways of assigning give the same result, a cancelled drag changes nothing, and a drag redraws only the keys involved.
 - **T-12a–b:** a refresh restores the layout, two tabs never affect each other, Back returns to a replaced layout, and no browser storage is used. The warning appears above 1,900 characters.
@@ -55,3 +55,4 @@ Each spec turns these into numbered criteria.
 ## Open nits
 
 - From T-01: the bundle budget doesn't count a dynamic `import()` that runs at startup. Settle it with the first one, at the latest in T-14b.
+- From T-03: `scripts/lint-rules.test.ts` "refuses document.title" can exceed its 5 s timeout on a heavily loaded machine.

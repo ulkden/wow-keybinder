@@ -1,0 +1,493 @@
+import * as fc from 'fast-check';
+import { describe, expect, it } from 'vitest';
+import type { SectionData } from '../src/core/catalog.ts';
+import { MAX_ID } from '../src/core/link-numbers.ts';
+import {
+  buildCatalog,
+  tablesOf,
+  type Block,
+  type CuratedEntry,
+  type Curation,
+  type MenuSection,
+} from './catalog.ts';
+import { readTables, type Row, type Tables } from './tables.ts';
+
+const BUILD = '1.2.3.4';
+
+// Made up, never copied from an export.
+const TABLES: Tables = {
+  spell: new Map<number, Row>([
+    [13, { name: 'Test Bolt', icon: 501, rank: 3 }],
+    [11, { name: 'Test Bolt', icon: 501, rank: 1 }],
+    [12, { name: 'Test Bolt', icon: 502, rank: 2 }],
+    [14, { name: 'Test Roar', icon: 503 }],
+    [15, { name: 'Test Trade', icon: 504 }],
+    [16, { name: 'Test Trade', icon: 504, rank: 2 }],
+    [17, { name: 'Test Trade', icon: 504 }],
+    [18, { name: 'Test Blank', icon: 0 }],
+    [19, { name: 'Test Roar', icon: 505 }],
+    [31, { name: 'Test Bite', icon: 506, rank: 1 }],
+    [32, { name: 'Test Bite', icon: 506, rank: 2 }],
+    [33, { name: 'Test Bite', icon: 506, rank: 3 }],
+  ]),
+  item: new Map<number, Row>([
+    [21, { name: 'Test Potion', icon: 601 }],
+    [22, { name: 'Test Potion', icon: 601 }],
+    [23, { name: 'Test Boots', icon: 0 }],
+    [14, { name: 'Test Drum', icon: 602 }],
+    [24, { name: 'Test Scroll', icon: 603 }],
+    [25, { name: 'Test Scroll', icon: 603 }],
+  ]),
+};
+
+const bolt: CuratedEntry = { kind: 'spell', name: 'Test Bolt', ids: [11, 12, 13] };
+const roar: CuratedEntry = { kind: 'spell', name: 'Test Roar', ids: [14] };
+const trade: CuratedEntry = { kind: 'spell', name: 'Test Trade', ids: [15, 16, 17] };
+const bite: CuratedEntry = { kind: 'spell', name: 'Test Bite', ids: [31, 32, 33] };
+const potion: CuratedEntry = { kind: 'item', name: 'Test Potion', ids: [21], tags: ['red', 'hp'] };
+const drum: CuratedEntry = { kind: 'item', name: 'Test Drum', ids: [14] };
+const jump: CuratedEntry = { kind: 'function', name: 'Test Jump', ids: [1], icon: 701 };
+const star: CuratedEntry = { kind: 'marker', name: 'Test Star', ids: [1], icon: 702 };
+
+const MENU: readonly MenuSection[] = [
+  { id: 'warrior', name: 'Warrior', class: 1, icon: 801, groups: [{ id: 'arms', name: 'Arms' }] },
+  {
+    id: 'mage',
+    name: 'Mage',
+    class: 8,
+    groups: [
+      { id: 'frost', name: 'Frost' },
+      { id: 'fire', name: 'Fire' },
+    ],
+  },
+  { id: 'other', name: 'Other', groups: [{ id: 'all', name: 'All' }] },
+];
+const BLOCKS: readonly Block[] = [
+  { group: 'other/all', entries: [potion] },
+  { group: 'mage/fire', entries: [roar] },
+  { group: 'mage/frost', entries: [bolt] },
+  { group: 'warrior/arms', entries: [bolt] },
+  { group: 'other/all', entries: [jump, star, drum] },
+];
+const VALID: Curation = { menu: MENU, blocks: BLOCKS };
+
+const add = (group: string, ...entries: CuratedEntry[]): Curation => ({
+  menu: MENU,
+  blocks: [...BLOCKS, { group, entries }],
+});
+const problemsOf = (curation: Curation, build = BUILD) => {
+  const { files, problems } = buildCatalog(curation, TABLES, build);
+  expect(files.size > 0).toBe(problems.length === 0);
+  return problems;
+};
+
+describe('buildCatalog', () => {
+  it('writes a line for each section, group and entry, in the order of the curation', () => {
+    const { files, problems } = buildCatalog(VALID, TABLES, BUILD);
+    expect(problems).toEqual([]);
+    const boltLine =
+      '{"kind":"spell","name":"Test Bolt","ids":[{"id":11,"icon":501,"rank":1},{"id":12,"icon":502,"rank":2},{"id":13,"icon":501,"rank":3}]}';
+    expect(Object.fromEntries(files)).toEqual({
+      'menu.json': `{"game":1,"build":"1.2.3.4","sections":[
+{"id":"warrior","name":"Warrior","class":1,"icon":801},
+{"id":"mage","name":"Mage","class":8},
+{"id":"other","name":"Other"}
+]}
+`,
+      'warrior.json': `{"game":1,"build":"1.2.3.4","groups":[
+{"id":"arms","name":"Arms","entries":[
+${boltLine}
+]}
+]}
+`,
+      'mage.json': `{"game":1,"build":"1.2.3.4","groups":[
+{"id":"frost","name":"Frost","entries":[
+${boltLine}
+]},
+{"id":"fire","name":"Fire","entries":[
+{"kind":"spell","name":"Test Roar","ids":[{"id":14,"icon":503}]}
+]}
+]}
+`,
+      'other.json': `{"game":1,"build":"1.2.3.4","groups":[
+{"id":"all","name":"All","entries":[
+{"kind":"item","name":"Test Potion","tags":["red","hp"],"ids":[{"id":21,"icon":601}]},
+{"kind":"function","name":"Test Jump","ids":[{"id":1,"icon":701}]},
+{"kind":"marker","name":"Test Star","ids":[{"id":1,"icon":702}]},
+{"kind":"item","name":"Test Drum","ids":[{"id":14,"icon":602}]}
+]}
+]}
+`,
+    });
+    for (const text of files.values()) expect(() => JSON.parse(text)).not.toThrow();
+  });
+
+  it.each<[string, Curation]>([
+    ['a spell in the sections of two classes', add('warrior/arms', roar)],
+    ['spells with one name in two groups', add('mage/frost', { ...roar, ids: [19] })],
+    ['ranks that the game gives in part', add('other/all', { ...trade, countRanks: true })],
+    [
+      'its own icon for a spell without one',
+      add('other/all', { kind: 'spell', name: 'Test Blank', ids: [18], icon: 703 }),
+    ],
+    ['the marker that clears', add('other/all', { ...star, name: 'Test Clear', ids: [0] })],
+    ['the largest id', add('other/all', { ...jump, name: 'Test Sit', ids: [MAX_ID] })],
+  ])('accepts %s', (_, curation) => {
+    expect(problemsOf(curation)).toEqual([]);
+  });
+
+  it('counts ranks by place if told to', () => {
+    const { files } = buildCatalog(add('other/all', { ...trade, countRanks: true }), TABLES, BUILD);
+    expect(files.get('other.json')).toContain(
+      '"ids":[{"id":15,"icon":504,"rank":1},{"id":16,"icon":504,"rank":2},{"id":17,"icon":504,"rank":3}]',
+    );
+  });
+});
+
+describe('buildCatalog reports', () => {
+  const inMenu = (section: MenuSection, ...entries: CuratedEntry[]): Curation => ({
+    menu: [...MENU, section],
+    blocks: [...BLOCKS, { group: `${section.id}/${section.groups[0]!.id}`, entries }],
+  });
+  const pets = [{ id: 'pets', name: 'Pets' }];
+  const ranksAre = (ranks: string) => `its ranks are ${ranks}, but must count up from 1`;
+
+  it.each<[string, Curation, string]>([
+    [
+      'an empty group',
+      { menu: [...MENU, { id: 'pet', name: 'Pet', groups: pets }], blocks: BLOCKS },
+      'pet/pets: the group has no entry',
+    ],
+    [
+      'a section id used twice',
+      inMenu({ id: 'mage', name: 'Mage', class: 8, groups: pets }, bite),
+      'mage: this section id is taken',
+    ],
+    [
+      'a section called menu',
+      inMenu({ id: 'menu', name: 'Menu', groups: pets }, bite),
+      'menu: this section id is taken',
+    ],
+    [
+      'a group id used twice in a section',
+      inMenu({ id: 'pet', name: 'Pet', groups: [...pets, ...pets] }, bite),
+      'pet/pets: this group id is taken',
+    ],
+    ['an unknown category', add('mage/arcane', bite), 'mage/arcane: the menu has no such group'],
+    [
+      'a spell in two sections of one class',
+      inMenu({ id: 'pet', name: 'Pet', class: 8, groups: pets }, roar),
+      'pet/pets, Test Roar: spell 14 is already in mage/fire',
+    ],
+    [
+      'a spell in a class and then in a section without one',
+      add('other/all', roar),
+      'other/all, Test Roar: spell 14 is already in mage/fire',
+    ],
+    [
+      'a spell in a section without a class and then in a class',
+      { menu: MENU, blocks: [{ group: 'other/all', entries: [roar] }, ...BLOCKS] },
+      'mage/fire, Test Roar: spell 14 is already in other/all',
+    ],
+    [
+      'another icon in another class',
+      add('warrior/arms', { ...roar, icon: 703 }),
+      'warrior/arms, Test Roar: spell 14 has another icon or rank in mage/fire',
+    ],
+    [
+      'another rank in another class',
+      add('warrior/arms', { ...roar, countRanks: true }),
+      'warrior/arms, Test Roar: spell 14 has another icon or rank in mage/fire',
+    ],
+  ])('%s', (_, curation, problem) => {
+    expect(problemsOf(curation)).toEqual([problem]);
+  });
+
+  // Each is added to the mage's fire group.
+  it.each<[string, CuratedEntry, string]>([
+    ['a spell twice in one class', { ...bolt, ids: [11] }, 'spell 11 is already in mage/frost'],
+    [
+      'a spell twice in one entry',
+      { ...trade, ids: [15, 16, 15], countRanks: true },
+      'spell 15 is already in mage/fire',
+    ],
+    ['a function used twice', { ...jump, name: 'Sit' }, 'function 1 is already in other/all'],
+    ['a marker used twice', { ...star, name: 'Moon' }, 'marker 1 is already in other/all'],
+
+    ['an unknown spell', { ...bite, ids: [21] }, 'the game has no spell 21'],
+    ['an unknown item', { ...drum, name: 'Horn', ids: [31] }, 'the game has no item 31'],
+    [
+      'a wrong name',
+      { ...bite, name: 'Bit', ids: [31] },
+      "the game's name for spell 31 is 'Test Bite'",
+    ],
+
+    ['a gap in the ranks', { ...bite, ids: [31, 33] }, ranksAre('1, 3')],
+    ['ranks in another order', { ...bite, ids: [32, 31] }, ranksAre('2, 1')],
+    ['ranks without the first', { ...bite, ids: [32, 33] }, ranksAre('2, 3')],
+    ['one id with a higher rank', { ...bite, ids: [32] }, ranksAre('2')],
+    ['ranks that the game gives in part', trade, ranksAre('none, 2, none')],
+    [
+      'a counted rank that the game gives another number',
+      { ...trade, ids: [16, 15], countRanks: true },
+      ranksAre('2, 2'),
+    ],
+
+    [
+      'an item with several ids',
+      { kind: 'item', name: 'Test Scroll', ids: [24, 25] },
+      'only a spell can have several ids',
+    ],
+    ['an entry without an id', { ...bite, ids: [] }, 'it has no id'],
+
+    ['no icon for a spell', { ...bite, name: 'Test Blank', ids: [18] }, 'spell 18 has no icon'],
+    ['no icon for an item', { ...drum, name: 'Test Boots', ids: [23] }, 'item 23 has no icon'],
+    [
+      'no icon for a function',
+      { kind: 'function', name: 'Sit', ids: [2] },
+      'function 2 has no icon',
+    ],
+    ['icon 0', { ...star, name: 'Moon', ids: [2], icon: 0 }, 'marker 2 has no icon'],
+
+    ...[-1, 1.5, NaN, MAX_ID + 1].map((id): [string, CuratedEntry, string] => [
+      `the id ${id}`,
+      { ...bite, ids: [id] },
+      `${id} can't be the id of a spell`,
+    ]),
+    [
+      'a function above MAX_ID',
+      { ...jump, name: 'Sit', ids: [2 ** 31] },
+      "2147483648 can't be the id of a function",
+    ],
+    ['a marker above 8', { ...star, name: 'Moon', ids: [9] }, "9 can't be the id of a marker"],
+
+    [
+      'two items with one name',
+      { ...potion, ids: [22] },
+      'another item in other/all has this name',
+    ],
+    [
+      'two functions with one name',
+      { ...jump, ids: [2] },
+      'another function in other/all has this name',
+    ],
+    [
+      'two markers with one name',
+      { ...star, ids: [2] },
+      'another marker in other/all has this name',
+    ],
+    [
+      'two spells with one name in one group',
+      { ...roar, ids: [19] },
+      'another spell in mage/fire has this name',
+    ],
+  ])('%s', (_, entry, problem) => {
+    const expected = [`mage/fire, ${entry.name}: ${problem}`];
+    expect(problemsOf(add('mage/fire', entry))).toEqual(expected);
+  });
+
+  it('an item in the sections of two classes, for its id and its name', () => {
+    const boots: CuratedEntry = { ...drum, name: 'Test Boots', ids: [23], icon: 703 };
+    const { menu, blocks } = add('warrior/arms', boots);
+    const twice = { menu, blocks: [...blocks, { group: 'mage/fire', entries: [boots] }] };
+    expect(problemsOf(twice)).toEqual([
+      'mage/fire, Test Boots: another item in warrior/arms has this name',
+      'mage/fire, Test Boots: item 23 is already in warrior/arms',
+    ]);
+  });
+
+  it.each(['1.2.3', '1.2.3.4.5', 'v1.2.3.4', '1.2.3.4\n', ''])('the build %j', (build) => {
+    expect(problemsOf(VALID, build)).toEqual([`the build '${build}' isn't four numbers with dots`]);
+  });
+
+  it('several mistakes at once', () => {
+    const curation = {
+      menu: [...MENU, { id: 'menu', name: 'Menu', groups: pets }],
+      blocks: [
+        ...BLOCKS,
+        { group: 'mage/arcane', entries: [{ ...bite, name: 'Test Bit', ids: [31, 33, 99] }] },
+        { group: 'mage/fire', entries: [bolt] },
+      ],
+    };
+    expect(problemsOf(curation, 'live')).toEqual([
+      "the build 'live' isn't four numbers with dots",
+      'menu: this section id is taken',
+      'mage/arcane: the menu has no such group',
+      "mage/arcane, Test Bit: the game's name for spell 31 is 'Test Bite'",
+      "mage/arcane, Test Bit: the game's name for spell 33 is 'Test Bite'",
+      'mage/arcane, Test Bit: the game has no spell 99',
+      'mage/arcane, Test Bit: its ranks are 1, 3, none, but must count up from 1',
+      'mage/fire, Test Bolt: spell 11 is already in mage/frost',
+      'mage/fire, Test Bolt: spell 12 is already in mage/frost',
+      'mage/fire, Test Bolt: spell 13 is already in mage/frost',
+      'menu/pets: the group has no entry',
+    ]);
+  });
+});
+
+describe('with exported tables', () => {
+  const TEXTS: Record<string, string> = {
+    SpellName: 'ID;Name_lang\n42;Test Growl\n41;Test Growl\n',
+    Spell: 'ID;NameSubtext_lang\n41;Any Pet - Rank 1\n42;Any Pet - Rank 2\n',
+    SpellMisc: 'SpellID;DifficultyID;SpellIconFileDataID\n41;0;501\n42;0;502\n',
+    ItemSparse: 'ID;Display_lang\n51;Test Helm\n52;Test Shield\n',
+    Item: 'ID;IconFileDataID\n51;601\n52;0\n',
+    ItemModifiedAppearance: 'ItemID;ItemAppearanceModifierID;ItemAppearanceID\n51;0;71\n52;0;72\n',
+    ItemAppearance: 'ID;DefaultIconFileDataID\n71;701\n72;702\n',
+  };
+  const curation: Curation = {
+    menu: [{ id: 'other', name: 'Other', groups: [{ id: 'all', name: 'All' }] }],
+    blocks: [
+      {
+        group: 'other/all',
+        entries: [
+          { kind: 'spell', name: 'Test Growl', ids: [41, 42] },
+          { kind: 'item', name: 'Test Helm', ids: [51] },
+          { kind: 'item', name: 'Test Shield', ids: [52] },
+        ],
+      },
+    ],
+  };
+
+  it('accepts the ranks of pets', () => {
+    const tables = readTables((table) => TEXTS[table]!);
+    expect(buildCatalog(curation, tables, BUILD).problems).toEqual([]);
+  });
+
+  // readTables can't notice a cut between two rows of these.
+  it.each([
+    ['SpellMisc', 'Test Growl: spell 42 has no icon'],
+    ['ItemSparse', 'Test Shield: the game has no item 52'],
+    ['ItemModifiedAppearance', 'Test Shield: item 52 has no icon'],
+    ['ItemAppearance', 'Test Shield: item 52 has no icon'],
+  ])('reports what is lost when %s lacks its last row', (cut, problem) => {
+    const tables = readTables((table) =>
+      table === cut ? TEXTS[table]!.replace(/.*\n$/, '') : TEXTS[table]!,
+    );
+    expect(buildCatalog(curation, tables, BUILD).problems).toEqual([`other/all, ${problem}`]);
+  });
+});
+
+describe('any valid curation', () => {
+  const SECTIONS = [
+    { id: 'one', class: 1 },
+    { id: 'two', class: 2 },
+    { id: 'pets', class: 2 },
+    { id: 'all' },
+  ] as const;
+  const groupIds = ['a', 'b'];
+  const text = fc.string({ unit: 'binary', maxLength: 6 });
+  const icon = fc.integer({ min: 1, max: 999 });
+  const option = <T>(value: fc.Arbitrary<T>) => fc.option(value, { nil: undefined });
+  /** A spell can be in one section of each class, everything else is in one place. */
+  const spellHomes = fc.constantFrom(['all'], ['one'], ['two'], ['one', 'two'], ['pets', 'one']);
+  const homes = fc.constantFrom(['all'], ['one'], ['two'], ['pets']);
+  const about = { group: fc.constantFrom(...groupIds), tags: option(fc.array(text)) };
+  const things = fc.uniqueArray(
+    fc.oneof(
+      fc.record({
+        ...about,
+        kind: fc.constant('spell' as const),
+        name: text,
+        homes: spellHomes,
+        icon: option(icon),
+        // For each rank, its icon and whether the game numbers it.
+        ranks: fc.array(fc.tuple(icon, fc.boolean()), { minLength: 1, maxLength: 4 }),
+        countRanks: fc.boolean(),
+      }),
+      fc.record({
+        ...about,
+        kind: fc.constantFrom('item' as const, 'function' as const, 'marker' as const),
+        name: text,
+        homes,
+        icon,
+        ranks: fc.constant([[0, false] as [number, boolean]]),
+        countRanks: fc.boolean(),
+      }),
+    ),
+    { selector: ({ name }) => name, maxLength: 8 },
+  );
+  const shuffled = <T>(list: readonly T[]) =>
+    fc.shuffledSubarray([...list], { minLength: list.length });
+
+  const valid = things.chain((list) => {
+    const spell = new Map<number, Row>([[999, { name: 'Test Leftover', icon: 0 }]]);
+    const item = new Map<number, Row>([[999, { name: 'Test Leftover', icon: 0 }]]);
+    const blocks = list.flatMap((thing, i): Block[] => {
+      const { kind, name, ranks, countRanks, tags } = thing;
+      const ids = ranks.map((_, rank) => i + 1 + rank * 10);
+      ranks.forEach(([own, isNumbered], rank) => {
+        const numbered = isNumbered || (ranks.length > 1 && !countRanks);
+        const row = { name, icon: own, ...(numbered && { rank: rank + 1 }) };
+        if (kind === 'spell') spell.set(ids[rank]!, row);
+        if (kind === 'item') item.set(ids[rank]!, row);
+      });
+      const entry: CuratedEntry = {
+        kind,
+        name,
+        ids,
+        countRanks,
+        ...(tags && { tags }),
+        ...(thing.icon !== undefined && { icon: thing.icon }),
+      };
+      return thing.homes.map((home) => ({ group: `${home}/${thing.group}`, entries: [entry] }));
+    });
+    const used = new Set(blocks.map(({ group }) => group));
+    const menu = SECTIONS.map((section): MenuSection => {
+      const groups = groupIds.filter((id) => used.has(`${section.id}/${id}`));
+      return { ...section, name: section.id, groups: groups.map((id) => ({ id, name: id })) };
+    });
+    return fc.record({
+      curation: shuffled(blocks).map((blocks): Curation => ({ menu, blocks })),
+      tables: fc.constant<Tables>({ spell, item }),
+      reordered: fc
+        .tuple(shuffled([...spell]), shuffled([...item]))
+        .map(([spells, items]): Tables => ({ spell: new Map(spells), item: new Map(items) })),
+    });
+  });
+
+  it('gives the same files for the tables in any order', async () => {
+    await fc.assert(
+      fc.property(valid, ({ curation, tables, reordered }) => {
+        const { files, problems } = buildCatalog(curation, tables, BUILD);
+        expect(problems).toEqual([]);
+        expect([...buildCatalog(curation, reordered, BUILD).files]).toEqual([...files]);
+      }),
+    );
+  });
+
+  it('gives the same files again from what the files hold', async () => {
+    await fc.assert(
+      fc.property(valid, ({ curation, tables }) => {
+        const { files } = buildCatalog(curation, tables, BUILD);
+        const sections = curation.menu.map(
+          ({ id }) => JSON.parse(files.get(`${id}.json`)!) as SectionData,
+        );
+        const again = buildCatalog(curation, tablesOf(sections), BUILD);
+        expect(again.problems).toEqual([]);
+        expect([...again.files]).toEqual([...files]);
+      }),
+    );
+  });
+});
+
+// `npm run check` fails if one of these is no longer a type error.
+it('has types that refuse mistakes', () => {
+  const entries: CuratedEntry[] = [
+    // @ts-expect-error a misspelt field
+    { kind: 'spell', name: 'Test Bolt', ids: [11], countRank: true },
+    // @ts-expect-error an unknown kind
+    { kind: 'pet', name: 'Test Bolt', ids: [11] },
+  ];
+  const block: Block[] = [
+    // @ts-expect-error a misspelt field
+    { groups: 'mage/frost', entries: [] },
+  ];
+  const menu: MenuSection[] = [
+    // @ts-expect-error a misspelt field
+    { id: 'mage', name: 'Mage', clas: 8, groups: [] },
+    // @ts-expect-error a class that the game doesn't have
+    { id: 'monk', name: 'Monk', class: 10, groups: [] },
+  ];
+  expect([entries, block, menu].flat()).toHaveLength(5);
+});

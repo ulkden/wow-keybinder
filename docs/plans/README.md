@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-06a2. The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** T-06a3. The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -14,8 +14,8 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-05a | Class in the layout, fixed numbers for links, and the nits from T-04a | A | T-04a | merged | [#10](https://github.com/ulkden/wow-keybinder/pull/10) |
 | T-05b | Link format: its description, fixtures and ADR, and a place in the layout for what the page doesn't know | A | T-05a | merged | [#12](https://github.com/ulkden/wow-keybinder/pull/12) |
 | T-05c | Link format: encode and decode | A | T-05b | merged | [#13](https://github.com/ulkden/wow-keybinder/pull/13) |
-| T-06a1 | Read the exported tables: name, rank and icon of every spell and item | A | T-03, T-05b | in review | [#14](https://github.com/ulkden/wow-keybinder/pull/14) |
-| T-06a2 | The curation's format, its validation, and the text of the data files | A | T-06a1 | todo | |
+| T-06a1 | Read the exported tables: name, rank and icon of every spell and item | A | T-03, T-05b | merged | [#14](https://github.com/ulkden/wow-keybinder/pull/14) |
+| T-06a2 | The curation's format, its validation, and the text of the data files | A | T-06a1 | in review | [#15](https://github.com/ulkden/wow-keybinder/pull/15) |
 | T-06a3 | The script, the first real entries, and the check in CI | A | T-06a2 | todo | |
 | T-06b | Data: classes, pets, racials, ranks | B | T-06a3 | todo | |
 | T-06c | Data: consumables and gear | B | T-06a3 | todo | |
@@ -80,3 +80,8 @@ Each spec turns these into numbered criteria.
 - For the next change to the fixed numbers: the test that compares `docs/link-format.md` with the code (`link-numbers.test.ts:28`) doesn't recognise a row with a single key, such as `| 126 | IntlBackslash |`. This pattern does: `([A-Z]\w+(?:(?:,| to) .+)?)`. The modifier numbers on that page aren't compared at all.
 - From T-05c: the comment at `link.ts:102` gives signed 32-bit operators as the reason for `* 2 +`, but no version 1 field reads more than 30 bits at once. The code is right.
 - For T-12a: treat an empty text as "no layout" before decoding. After a refusal, don't write to the address until the user has chosen to start a new layout, or their link is gone (section 8 of the T-05 spec).
+- From T-06a1: `docs/data-sources.md:45` and section 2 of the T-06a spec speak of one appearance that doesn't exist. It is id 0, on 13 rows, so it probably means "no appearance".
+- From T-06a1: the spec's rules lack one that the code has: `parseCsv` refuses a last row without a line break.
+- From T-06a1: `numbers(...[table, ...columns]: Parameters<typeof column>)` at `tools/tables.ts:45` is hard to read.
+- From T-06a1: the shuffle test at `tools/tables.test.ts:110` splits CSV with its own pattern; `parseCsv` would do.
+- From T-06a1: no test fails when `\b` is removed from `RANK` (`tools/tables.ts:20`). A subtext like `Frank 2` would cover it.

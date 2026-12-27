@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-06b6. The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** T-06b7. The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -22,8 +22,8 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-06b3a | The data script allows an entry for one class, and a spell in two groups | A | T-06b1 | merged | [#21](https://github.com/ulkden/wow-keybinder/pull/21) |
 | T-06b3b | Data: racials | B | T-06b3a | merged | [#22](https://github.com/ulkden/wow-keybinder/pull/22) |
 | T-06b4 | Data: Warrior and Rogue | B | T-06b2 | merged | [#24](https://github.com/ulkden/wow-keybinder/pull/24) |
-| T-06b5 | Data: Paladin and Shaman | B | T-06b2 | in review | [#26](https://github.com/ulkden/wow-keybinder/pull/26) |
-| T-06b6 | Data: Priest and Druid | B | T-06b2 | todo | |
+| T-06b5 | Data: Paladin and Shaman | B | T-06b2 | merged | [#26](https://github.com/ulkden/wow-keybinder/pull/26) |
+| T-06b6 | Data: Priest and Druid | B | T-06b2 | in review | [#28](https://github.com/ulkden/wow-keybinder/pull/28) |
 | T-06b7 | Data: Hunter and Warlock, with their pets | B | T-06b2 | todo | |
 | T-06c | Data: consumables and gear | B | T-06a3 | todo | |
 | T-06d | Data: craftables/utility, game functions, raid markers | B | T-06b1 | todo | |
@@ -94,7 +94,7 @@ Each spec turns these into numbered criteria.
 - From T-06a1: `numbers(...[table, ...columns]: Parameters<typeof column>)` at `tools/tables.ts:45` is hard to read.
 - From T-06a1: the shuffle test at `tools/tables.test.ts:110` splits CSV with its own pattern; `parseCsv` would do.
 - From T-06a1: no test fails when `\b` is removed from `RANK` (`tools/tables.ts:20`). A subtext like `Frank 2` would cover it.
-- For T-06b6 and b7: fill in `icon` for each class section; T-08 shows it.
+- For T-06b7: fill in `icon` for the Hunter's and the Warlock's sections; T-08 shows it.
 - For T-06c: an item name can be listed once. Where the game has several ids for it (Major Healing Potion, each healthstone), choose the one players have. If that's unclear, ask the owner.
 - For T-10a: load only `src/data/menu.json` at the start and the sections with a dynamic import. A static import counts towards the JavaScript budget.
 - For T-13a: the icons to export are the `icon` numbers in `src/data/`. 136235 stands for "no icon" in the game's tables.
@@ -111,16 +111,19 @@ Each spec turns these into numbered criteria.
 - `playwright.config.ts:4`, `vite.config.ts:32` and `docs/ci.md:24` still speak of `/wow-keybinder/` as the current path. The page is at the root of `www.bindon.click` now. Testing under the old path stays useful, because it catches absolute asset paths; only the comments are out of date.
 - For T-06d: with Cooking's four ids (2550, 3102, 3413, 18260), the script reports four more of the same name (1240945, 1240956, 1240967, 1240980). Find out what they are before choosing.
 - For T-06c: the rogue's poisons are items that are used. Ask the owner where they go. T-06b4 leaves out the spells that make them.
-- For T-06b6 and b7: rule 1 of the T-06b spec doesn't show a class's spell whose row has class mask 0 in a shared line. Look through those lines by hand, above all Mounts (777). The Warlock's class mounts (5784, 23161) are such spells, and need `lines: [777]`. The message in `tools/learned.ts`, `tools/catalog.ts` and `docs/data-sources.md` offer `lines` only for pets.
+- For T-06b7: go through the shared lines by hand for spells whose row has class mask 0 (rule 1 of the T-06b spec), above all Mounts (777). The Warlock's class mounts (5784, 23161) are such spells, and need `lines: [777]`. The message in `tools/learned.ts`, `tools/catalog.ts` and `docs/data-sources.md` offer `lines` only for pets.
 - From T-06b1: shared skill lines (Orc Racial, Mounts, Pet - Generic) count as a class's own, so an entry in the wrong class's section can pass. The id is right all the same.
 - From T-06b1: not all abilities in the pets' lines have class mask 0 (`docs/data-sources.md`, section 2 of the T-06b spec). Eight hidden Natural Armor rows in line 270 name the Hunter, so Growl passes for the Hunter without `lines`.
 - From T-06b1: "The script reports a spell that nobody learns any more" (`docs/data-sources.md`) isn't true of entries with `talentOnly`, because the script doesn't read `Talent`. Check those by hand after a patch.
 - From T-06b1: `[...new Set(ids)]` at `tools/learned.ts:88` is needless and untested; `ids.filter((id) => !isLearned(id))` would do.
 - From T-06b2: Comprehend Scroll is left out. Add it to `mage/general` once its id is confirmed in the game (question 6 of the T-06b spec).
 - From T-06b4: the Warrior's Reckless Swings (1329555) is left out, because the tables don't show whether it is pressed. Add it to `warrior/fury` if a player has it in the spellbook. For pressing it: Gore Drinker (1323967) lists it among abilities, beside Death Wish and Bloodthirst. But Enrage, which isn't pressed, is in that list too.
-- For T-06b6 and b7: `Talent` can't show an active talent that is new in Forever; only a row in `SkillLineAbility` would.
+- For T-06b7: `Talent` can't show an active talent that is new in Forever; only a row in `SkillLineAbility` would.
 - From T-06b5: the Paladin's Seal of Righteousness (rank 1 is 20154 or 21084) and Summon Warhorse (13819 or 1279399) are left out. Add them to `paladin/holy`, with all eight ranks, and to `paladin/general` once the ids are confirmed in the game (question 6 of the T-06b spec). Both ids of each may be right: for the mount it may depend on the race, for the seal on whether rank 1 was trained.
 - From T-06b5: the Paladin's Divine Steed (461607 or 1237632) is left out. Both rows have class mask 0 in the Mounts line and the descriptions are the same. Add it to `paladin/general` once a player has it and the id is known.
+- From T-06b5 and b6: the Shaman's Lava Burst (issue #27) and the Priest's Binding Heal (401937, 1240770 to 1240774; the manual-test issue of #28) have ranks and descriptions, but no row in `SkillLineAbility`, so they are left out. If a player has one, follow it up: the script would refuse the ids as they are.
+- Buttons that open a list of spells have no row in `SkillLineAbility` either, and are left out: Seals and the four Totems (issue #27), Druid Forms (1319289; the manual-test issue of #28), and, not asked about yet, the Hunter's Aspects (1324056), the Warlock's Curses (1319652, 1319669) and Banes (1319759), the Warrior's Stances (1319507) and the Mage's Mana Gems (1318827). Ask about these five in T-06b7's manual test. If a player can put one on a bar, follow it up for all.
+- From T-06b6: three mounts named "Druid Moose Mount" (1309377 black, 1309379 white, 1309380 green) are left out, because nothing but the name points to the Druid. If a player confirms that only Druids have them, add them to a new group `druid/general`, in a block with `lines: [777]`.
 - From T-06b5: the Paladin's Voice of Truth (1310897) is left out, because the tables don't show whether it is pressed. Add it to `paladin/holy` if a player has it in the spellbook.
 - For T-10a at the latest: the menu table in `docs/brief.md` doesn't mention the "General" group of a class yet.
 - For T-10a: an entry can have a `class`, like a section. Show it only if that is the layout's class; without a class, or with an unknown one, it stays hidden. Walk on Air is in two groups, so its id is unique in a group but not in a section: a keyed `{#each}` over a whole section would fail.
@@ -128,7 +131,7 @@ Each spec turns these into numbered criteria.
 - For T-09a and T-11a: find the name and icon of an assigned id among all entries, whatever their `class`. Changing the class keeps assignments, so a key can hold another class's Eureka!.
 - From T-06b3a: no fixed row in `tools/catalog.test.ts` covers a third listing of one id (for the Warrior and the Mage in one group, and for the Mage again in another). If the script kept only the first listing, only the property would notice, and not in every run.
 - From T-06b3a: another class's entry in the same group can hide a missing rank, or a forgotten class that has the same id, because an id listed by any of them doesn't count as missing (`tools/learned.ts`). This belongs under "What it can't tell" in the T-06b3 spec.
-- For T-06b6 and b7: `talentOnly` silences a wrong `class`, and the message for an id that nobody learns suggests it (`tools/learned.ts`). Reviews of the data check that it's only on talents.
+- For T-06b7: `talentOnly` silences a wrong `class`, and the message for an id that nobody learns suggests it (`tools/learned.ts`). Reviews of the data check that it's only on talents.
 - From T-06b3a: `leftOut` on one of several entries of a name seems to do nothing, because the others still give the same line (`tools/learned.ts`). Each needs it. Counting the `leftOut` of the whole group and name closes it.
 - From T-06b3a: `docs/data-sources.md` calls `class` an exception to "A player sees each id once", but it's one to "one name in a group", which the page doesn't state. "What CI can't see" doesn't say that CI now also checks `class` and the second group.
 - From T-06b3a: `new Set(inBlock)` at `tools/catalog.ts:127` is needless; `inBlock` would do. The one in the check for names is needed.

@@ -2,8 +2,10 @@
 {"id":"warrior","name":"Warrior","class":1,"icon":626008},
 {"id":"paladin","name":"Paladin","class":2,"icon":626003},
 {"id":"rogue","name":"Rogue","class":4,"icon":626005},
+{"id":"priest","name":"Priest","class":5,"icon":626004},
 {"id":"shaman","name":"Shaman","class":7,"icon":626006},
 {"id":"mage","name":"Mage","class":8,"icon":626001},
+{"id":"druid","name":"Druid","class":11,"icon":625999},
 {"id":"racials","name":"Racials"},
 {"id":"consumables","name":"Consumables"}
 ]}

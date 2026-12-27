@@ -175,7 +175,7 @@ Tests:
 
 These rules hold for T-06b2 to b7. The implementer finds the candidates with a throwaway script outside the repo.
 
-1. **Candidates:** every spell that somebody learns in one of the class's three own skill lines (the ones named after its talent tabs), every spell elsewhere in `SkillLineAbility` whose `ClassMask` names the class, and the active talents (`Talent.SpellRank`, by `TabID`). Leave out the lines of professions, "Engraving" and "Runes": the last two are leftovers. In a class slice, also leave out the racial lines, which T-06b3b covers. Take out the passive ones and those that the game hides (`SpellMisc`, the row with `DifficultyID` 0, first number of `Attributes`: `0x40` and `0x80`). A passive ability can't be pressed.
+1. **Candidates:** every spell that somebody learns in one of the class's three own skill lines (the ones named after its talent tabs), every spell elsewhere in `SkillLineAbility` whose `ClassMask` names the class, and the active talents (`Talent.SpellRank`, by `TabID`). Leave out the lines of professions, "Engraving" and "Runes": the last two are leftovers. In a class slice, also leave out the racial lines, which T-06b3b covers. Take out the passive ones and those that the game hides (`SpellMisc`, the row with `DifficultyID` 0, first number of `Attributes`: `0x40` and `0x80`). A passive ability can't be pressed. **This doesn't show a class's spell whose row has class mask 0 in a shared line,** such as Summon Forsaken Charger (1296534) in Mounts (777), so go through those lines by hand.
 2. **In:** what a player presses. **Out:** effects that another spell sets off. Most have no description in `Spell`, or one that speaks only of the effect. For the Mage these are Chilled, Clearcasting, Fire Vulnerability, Frostbite, Impact, Magic Absorption and Master of Elements.
 3. **Every candidate that stays out is listed in the PR with its reason,** so that a reviewer can check that nothing is missing.
 4. **Several ids for one rank:** take the one that the player casts, which is the one whose description tells what casting it does. The others go in `leftOut` with a comment. The table below lists those we found. If the descriptions don't settle it, the entry waits for the owner.
@@ -204,7 +204,7 @@ These rules hold for T-06b2 to b7. The implementer finds the candidates with a t
 | b6 | Shadowguard | 18137, 19308 to 19312 | 28377 to 28382 |
 | b6 | Touch of Weakness | 2652, 19261, 19262, 19264, 19265, 19266 | 2943, 19249, 19251 to 19254 |
 | b6 | Frenzied Regeneration | 22842 | 22845 |
-| b6 | Feral Charge | **unclear:** the talent gives 16979, but the class learns 1238122, question 6 | |
+| b6 | Feral Charge | 1238122, the owner's answer (question 6). The talent gives 16979, Feral Charge (Bear), which nobody learns | |
 | b6 | Tiger's Fury | nobody learns it (5217, 417045), so it stays out | |
 | b7 | Explosive Trap | 13813, 14316, 14317 | 13812, 14314, 14315 |
 | b7 | Immolation Trap | 13795, 14302 to 14305 | 13797, 14298 to 14301 |
@@ -249,7 +249,7 @@ Tests: `tools/data.test.ts` already covers the committed files, so the data need
 
 ## 8. Questions for the owner
 
-The owner answered 1 to 4 on 2026-12-26, and 6 in part on 2026-12-27. **5 and 6 are open;** each blocks only the entries it names.
+The owner answered 1 to 4 on 2026-12-26, and 6 in part on 2026-12-27. **5 and the rest of 6 are open;** each blocks only the entries it names.
 
 1. **Abilities that belong to no talent tab** (first needed in T-06b2). The brief has one group for each talent tab, and pets. Left over are: Shoot (wands) for Mage, Priest and Warlock; Throw, Shoot Bow, Shoot Gun and Shoot Crossbow for Warrior and Rogue, and Throw for the Hunter; the Mage's Study and Comprehend Scroll; the Rogue's Pick Lock and Poisons; the class mounts of Paladin and Warlock; the Warlock's Explorer Imp.
    - a) A last group "General" in each class that needs one. **Recommended:** the player looks for them under the class.
@@ -277,7 +277,9 @@ The owner answered 1 to 4 on 2026-12-26, and 6 in part on 2026-12-27. **5 and 6 
 5. **Pet ability ids** (before T-06b7; needs the game). With a Hunter's pet out, type `/dump GetPetActionInfo(4)` for the slot with Growl, and tell us the spell id it shows. We expect 2649 or one of 14916 to 14921.
 6. **Which id the character has** (before T-06b5 and T-06b6; needs the game). Hover over Seal of Righteousness rank 1 in a Paladin's spellbook, and over the Druid's Feral Charge, with an addon that shows spell ids, or drag the spell to action slot 1 and type `/dump GetActionInfo(1)`. We expect 20154 or 21084, and 1238122 or 16979. The same goes for a Paladin's Summon Warhorse (13819 or 1279399), and for the Mage's Comprehend Scroll (we expect 1296017), which doesn't hold up T-06b2. Without an answer, that one entry stays out.
 
-   **Answer for T-06b5: leave out Seal of Righteousness, with all its ranks, and Summon Warhorse for now,** because the ids couldn't be checked in the game. The question stays open for both, and for Feral Charge and Comprehend Scroll. Both ids of each may be right: Summon Warhorse may depend on the race, and rank 1 of the seal on whether it was trained (21084 supersedes 20154, which comes automatically). So ask for the race, the level and the training too.
+   **Answer for T-06b5: leave out Seal of Righteousness, with all its ranks, and Summon Warhorse for now,** because the ids couldn't be checked in the game. The question stays open for both, and for Comprehend Scroll. Both ids of each may be right: Summon Warhorse may depend on the race, and rank 1 of the seal on whether it was trained (21084 supersedes 20154, which comes automatically). So ask for the race, the level and the training too.
+
+   **Answer for T-06b6 (2026-12-27): Feral Charge is 1238122.** It goes in the Feral Combat tab, by rule 7.
 
 ## 9. What only a person can check
 

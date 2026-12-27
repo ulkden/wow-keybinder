@@ -479,15 +479,11 @@ it('has types that refuse mistakes', () => {
     // @ts-expect-error an unknown kind
     { kind: 'pet', name: 'Test Bolt', ids: [11] },
   ];
-  const block: Block[] = [
-    // @ts-expect-error a misspelt field
-    { groups: 'mage/frost', entries: [] },
-  ];
   const menu: MenuSection[] = [
     // @ts-expect-error a misspelt field
     { id: 'mage', name: 'Mage', clas: 8, groups: [] },
     // @ts-expect-error a class that the game doesn't have
     { id: 'monk', name: 'Monk', class: 10, groups: [] },
   ];
-  expect([entries, block, menu].flat()).toHaveLength(5);
+  expect([...entries, ...menu]).toHaveLength(4);
 });

@@ -87,7 +87,7 @@ In `@media (forced-colors: active)`, after the disabled rules, all four controls
 1. `.row` and `.field` show the states of section 2 with those colours in all three browsers. `.button` and `.slot` look as before.
 2. A selected row has the gold border, the glow and the tick. Its accessible name doesn't contain the tick, and it is exposed as pressed. The flare runs once, and not with reduced motion.
 3. Focus on a row and on a field draws the same ring as on a button, with well on both sides, and leaves border and tick as they are.
-4. In a scrolling panel at least 80 px high, a row with one line of text (36 px high) keeps at least 6 px free for its ring, whether the focus arrives by Tab or Shift+Tab or the row is scrolled into view. A row with `hidden` isn't visible.
+4. In a scrolling panel at least `5rem` high (80 px at the default font size), a row with one line of text (36 px high) keeps at least 6 px free for its ring, whether the focus arrives by Tab or Shift+Tab or the row is scrolled into view. A row with `hidden` isn't visible.
 5. The placeholder is text-muted at full opacity, and a search field has the same face, border and corners as a text field.
 6. A closed `<dialog class="panel">` isn't visible. An open one has the theme's face, border and text, its backdrop is `--color-backdrop`, it is 448 px wide on a wide screen, and it fits in 320 px without sideways scrolling.
 7. `h2` is gold, 20 px, and in the font of `h1`.
@@ -152,7 +152,7 @@ In `docs/plans/README.md`:
 3. Remove three nits: the two "For T-07b2", and "From T-07b1, optional: `:is(.button, .slot)`…".
 4. New nit for T-08, or the first task with a link: links have no rule yet. The T-07a spec gives them text-accent and an underline; the browser's blue isn't in the theme.
 5. New nit for T-10a: put `--space-1` between rows, or the next one covers the glow of a selected row. Firefox also makes a scrolling list a Tab stop of its own, so the list needs a role and a name, or `tabindex="-1"`.
-6. New nit for T-10a: in Firefox, Tab can leave a row higher than 44 px, such as one whose name wraps, partly outside a scrolling list. When a row gets the focus and matches `:focus-visible`, call `scrollIntoView({ block: 'nearest' })`. Not on every focus: a mouse click would then move the row under the pointer. Test it with Tab in Firefox. Keep the list at least 80 px high, also in a low window or at high zoom: below that, the row and its `scroll-margin` don't fit, and the focused row is cut off in all browsers.
+6. New nit for T-10a: in Firefox, Tab can leave a row higher than 44 px, such as one whose name wraps, partly outside a scrolling list. When a row gets the focus and matches `:focus-visible`, call `scrollIntoView({ block: 'nearest' })`. Not on every focus: a mouse click would then move the row under the pointer. Test it with Tab in Firefox. Keep the list at least `5rem` high (80 px at the default font size), also in a low window or at high zoom: below that, the row and its `scroll-margin` don't fit, and the row or its focus ring is cut off.
 7. New nit for T-11c: a label directly above a `.field` needs `--space-2` below it, or the focus ring touches the label's text.
 
 ## 8. Decisions taken without the owner

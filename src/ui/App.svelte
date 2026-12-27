@@ -3,7 +3,7 @@
   import { classesOf, classNameOf } from '../core/catalog.ts';
   import { NO_NAMES, type Names } from '../core/describe.ts';
   import { toggleModifier, type Layer } from '../core/layers.ts';
-  import { EMPTY_LAYOUT, setClass, type Layout } from '../core/layout.ts';
+  import { EMPTY_LAYOUT, setClass, stepMouseButtons, type Layout } from '../core/layout.ts';
   import menu from '../data/menu.json';
   import ClassPage from './ClassPage.svelte';
   import Keyboard from './Keyboard.svelte';
@@ -67,7 +67,13 @@
     />
   {:else}
     <Modifiers {layer} ontoggle={(modifier) => (layer = toggleModifier(layer, modifier))} />
-    <Keyboard bindings={layout.bindings} {layer} names={gameKnown ? names : NO_NAMES} />
+    <Keyboard
+      bindings={layout.bindings}
+      mouseButtons={layout.mouseButtons}
+      {layer}
+      names={gameKnown ? names : NO_NAMES}
+      onstep={gameKnown ? (step) => (layout = stepMouseButtons(layout, step)) : undefined}
+    />
     <p>The list of abilities is still being built, so nothing can be put on a key yet.</p>
   {/if}
 </main>

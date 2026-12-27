@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-09c2, then T-09b2. Two wait for the owner: T-06b7b (question 5 of the T-06b spec, 2026-12-28 at the earliest) and T-06d3 (question 1 of the T-06d spec). The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** T-09b2, then T-10a. Two wait for the owner: T-06b7b (question 5 of the T-06b spec, 2026-12-28 at the earliest) and T-06d3 (question 1 of the T-06d spec). The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -40,8 +40,8 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-09a3a | What an assignment is called, and its short text | B | T-09a2, T-06d2 | merged | [#48](https://github.com/ulkden/wow-keybinder/pull/48) |
 | T-09a3b | Assigned keys on the page, and loading the data | B | T-09a3a | merged | [#49](https://github.com/ulkden/wow-keybinder/pull/49) |
 | T-09b1 | Modifier buttons and layers | B | T-03, T-09a2 | merged | [#52](https://github.com/ulkden/wow-keybinder/pull/52) |
-| T-09c1 | Mouse row in core, and room for it | B | T-09b1 | in review | [#53](https://github.com/ulkden/wow-keybinder/pull/53) |
-| T-09c2 | Mouse button row on the page | B | T-09c1 | todo | |
+| T-09c1 | Mouse row in core, and room for it | B | T-09b1 | merged | [#53](https://github.com/ulkden/wow-keybinder/pull/53) |
+| T-09c2 | Mouse button row on the page | B | T-09c1 | in review | [#54](https://github.com/ulkden/wow-keybinder/pull/54) |
 | T-09b2 | Marks on combinations that a system takes | B | T-09b1, T-09c2 | todo | |
 | T-10a | Bindables menu and lower-ranks toggle | B | T-06d2, T-07b2 | todo | |
 | T-10b | Fuzzy search | B | T-10a | todo | |
@@ -92,7 +92,6 @@ Each spec turns these into numbered criteria.
 - From T-04b: `geometry.test.ts:47` misses some wrong key heights in the function row, control pad and arrows. Adding the height to the groups in the gap test closes it.
 - For T-10a and T-11a: an id that the data doesn't have gets a placeholder. If `layout.game` isn't `menu.game`, don't look up any spell, item or function: the numbers mean something else in another game. `classNameOf` already does this for the class, and `App.svelte` passes `NO_NAMES` to the keyboard then.
 - For T-11a: an assignment of the kind `unknown` can be cleared, replaced and swapped like any other.
-- For T-09c2: `mouseButtons` can be 21 to 63. Show 20 buttons, and change the count with `stepMouseButtons`, which counts from 20.
 - For T-11a, the owner decides: can a layout of an unknown game be edited? Recommended: only looked at, like the phone view, because our menu's ids would be wrong in it.
 - For T-12a: `unknownParts(layout)` says what the page can't show. The message gives the number of assignments on unknown keys, says that they stay in the link and that reloading may bring a newer page, and allows for a damaged link. `newer` now means an unknown version only.
 - For T-12a: `unknownParts().kinds` also counts assignments on hidden mouse buttons, so the message could name more than the user can find.
@@ -186,3 +185,9 @@ Each spec turns these into numbered criteria.
 - For T-12a: a browser test that opens a link must move the mouse twice before the line below the keyboard follows it. The layer isn't in the link, so a refresh shows the base layer.
 - For T-11a: if [#51](https://github.com/ulkden/wow-keybinder/issues/51) shows that an empty combination does what the plain key does, the line could say so.
 - From T-09a3b: after a zoom or a moved window the line can be wrong once (`pointerMoved` in `Keyboard.svelte`), until the focus or the pointer moves. By reasoning, not tested.
+- For T-11a: record `stepMouseButtons` in the history. Test in the browser that undo removes a focused mouse button and the last one left gets the focus. Taking out the sentence below the keyboard brings the whole notice back at 1280 × 720 with 15 mouse buttons or more: test it with 20.
+- For T-12a: test with the link `#BBIoA` (40 mouse buttons) that the row shows 20, that + leaves the address as it is, and that − gives 19.
+- For T-14a: without `onstep`, `Keyboard` shows no − and +.
+- From T-09c1: after "Change class", a double click on "Cancel" also turns a modifier on (Alt at 1280 px, Shift at 640 and 320 px), because the editor is 40 px higher. Harmless; before, it reopened the class page at 640 px.
+- From T-09c1, from T-12a on: at 320 px with "Unknown class", "Change class" wraps below the heading (`App.svelte`), and a double click on it could still press "Cancel" too.
+- For T-11a: if a mouse button with an assignment is removed by keyboard under a resting pointer, the pointer then leaves, and the button is added back, the line below the keyboard names it again until the focus or the pointer moves (`withPointer` in `Keyboard.svelte`). Seen in all three browsers.

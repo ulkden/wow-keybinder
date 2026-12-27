@@ -11,13 +11,19 @@
 
 <script lang="ts">
   import { fullName, type Names } from '../core/describe.ts';
-  import { ANSI_104, neighbour, type Direction, type KeyboardKey } from '../core/geometry.ts';
+  import {
+    ANSI_104,
+    mouseRow,
+    neighbour,
+    type Direction,
+    type Geometry,
+  } from '../core/geometry.ts';
   import { keyName } from '../core/key-names.ts';
+  import { MAX_MOUSE_BUTTONS, MIN_MOUSE_BUTTONS, MOUSE_BUTTONS, type KeyId } from '../core/keys.ts';
   import { withModifiers, type Layer } from '../core/layers.ts';
-  import { slotOf, type Layout } from '../core/layout.ts';
+  import { isVisible, slotOf, type Layout } from '../core/layout.ts';
   import Key from './Key.svelte';
 
-  const KEYS = ANSI_104.keys.map((box) => ({ ...box, ...keyName(box.key) }));
   const ARROWS: Partial<Record<string, Direction>> = {
     ArrowLeft: 'left',
     ArrowRight: 'right',
@@ -25,33 +31,48 @@
     ArrowDown: 'down',
   };
 
+  type Toolbar = 'Keyboard' | 'Mouse';
+
   interface Props {
     bindings: Layout['bindings'];
+    /** From a link up to 63, but the row shows at most 20. */
+    mouseButtons: number;
     /** The layer that the modifier buttons show */
     layer: Layer;
     /** `undefined` as long as they aren't loaded */
     names: Names | undefined;
+    /** One mouse button more or less. Without it, the count can't be changed. */
+    onstep?: ((step: 1 | -1) => void) | undefined;
   }
-  let { bindings, layer, names }: Props = $props();
+  let { bindings, mouseButtons, layer, names, onstep }: Props = $props();
 
-  /** The one key that Tab reaches: the last that had the focus. */
-  let tabStop = $state<KeyboardKey>('Escape');
-  const keys: Partial<Record<KeyboardKey, Key>> = {};
+  const count = $derived(Math.min(MAX_MOUSE_BUTTONS, mouseButtons));
+  const lastButton = $derived(MOUSE_BUTTONS[count - 1]);
+  const isShown = (key: KeyId) => isVisible({ mouseButtons }, key);
+
+  /** In each toolbar, the one key that Tab reaches: the last that had the focus. */
+  const tabStops = $state<Record<Toolbar, KeyId>>({ Keyboard: 'Escape', Mouse: 'M1' });
+  const keys: Partial<Record<KeyId, Key>> = {};
 
   // The line below is about the key with the pointer or the focus, whichever came last.
-  let withFocus: KeyboardKey | undefined;
-  let withPointer: KeyboardKey | undefined;
-  let current = $state<KeyboardKey>();
+  let withFocus: KeyId | undefined;
+  let withPointer: KeyId | undefined;
+  let current = $state<KeyId>();
   const line = $derived.by(() => {
     const bindable = current && bindings.get(slotOf(layer, current));
-    if (!current || !bindable) return '';
+    if (!current || !bindable || !isShown(current)) return '';
     return fullName(withModifiers(layer, keyName(current).name), bindable, names);
   });
 
-  function focusChanged(key: KeyboardKey, hasFocus: boolean) {
+  // Before the page changes: a button that goes hands its focus to the last one that stays.
+  $effect.pre(() => {
+    if (lastButton && withFocus && !isShown(withFocus)) keys[lastButton]?.focus();
+  });
+
+  function focusChanged(toolbar: Toolbar, key: KeyId, hasFocus: boolean) {
     withFocus = hasFocus ? key : undefined;
     current = withFocus ?? withPointer;
-    if (hasFocus) tabStop = key;
+    if (hasFocus) tabStops[toolbar] = key;
   }
 
   /**
@@ -59,7 +80,7 @@
    * pointer. WebKit then sends a `pointermove` too, with the old position. The first position is
    * only remembered, because it may be WebKit's own.
    */
-  function pointerMoved(event: PointerEvent, key: KeyboardKey) {
+  function pointerMoved(event: PointerEvent, key: KeyId) {
     const { clientX: x, clientY: y } = event;
     if (!pointerAt || (x === pointerAt.x && y === pointerAt.y)) return;
     current = withPointer = key;
@@ -70,39 +91,68 @@
     current = withFocus;
   }
 
-  function move(event: KeyboardEvent, from: KeyboardKey) {
+  function move(event: KeyboardEvent, geometry: Geometry<KeyId>, from: KeyId) {
     const direction = ARROWS[event.key];
     // With a modifier it is the browser's: Alt+Left goes back.
     if (!direction || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return;
     event.preventDefault(); // at the edge too, or the page would scroll
-    const next = neighbour(ANSI_104, from, direction);
+    const next = neighbour(geometry, from, direction);
     if (next) keys[next]?.focus();
   }
 </script>
 
-<!-- The tabindex keeps Firefox from making it a Tab stop of its own when it scrolls. -->
-<div class="scroller" role="toolbar" aria-label="Keyboard" tabindex="-1">
-  <!-- The content security policy blocks a `style` attribute, but not these directives. -->
-  <div
-    class="board"
-    style:width="calc({ANSI_104.width} * var(--size-slot))"
-    style:height="calc({ANSI_104.height} * var(--size-slot))"
-  >
-    {#each KEYS as box (box.key)}
-      <Key
-        bind:this={keys[box.key]}
-        {box}
-        name={withModifiers(layer, box.name)}
-        bindable={bindings.get(slotOf(layer, box.key))}
-        {names}
-        isTabStop={box.key === tabStop}
-        onfocuschange={(hasFocus) => focusChanged(box.key, hasFocus)}
-        onpointermove={(event) => pointerMoved(event, box.key)}
-        onpointerleave={pointerLeft}
-        onkeydown={(event) => move(event, box.key)}
-      />
-    {/each}
+{#snippet board(toolbar: Toolbar, geometry: Geometry<KeyId>)}
+  <!-- The tabindex keeps Firefox from making it a Tab stop of its own when it scrolls. -->
+  <div class="scroller" role="toolbar" aria-label={toolbar} tabindex="-1">
+    <!-- The content security policy blocks a `style` attribute, but not these directives. -->
+    <div
+      class="board"
+      style:width="calc({geometry.width} * var(--size-slot))"
+      style:height="calc({geometry.height} * var(--size-slot))"
+    >
+      {#each geometry.keys as box (box.key)}
+        <Key
+          bind:this={keys[box.key]}
+          box={{ ...box, label: keyName(box.key).label }}
+          name={withModifiers(layer, keyName(box.key).name)}
+          bindable={bindings.get(slotOf(layer, box.key))}
+          {names}
+          isTabStop={box.key === (isShown(tabStops[toolbar]) ? tabStops[toolbar] : lastButton)}
+          onfocuschange={(hasFocus) => focusChanged(toolbar, box.key, hasFocus)}
+          onpointermove={(event) => pointerMoved(event, box.key)}
+          onpointerleave={pointerLeft}
+          onkeydown={(event) => move(event, geometry, box.key)}
+        />
+      {/each}
+    </div>
   </div>
+{/snippet}
+
+{@render board('Keyboard', ANSI_104)}
+<div class="mouse">
+  <div class="count">
+    <span role="status">Mouse buttons: <span class="number">{count}</span></span>
+    {#if onstep}
+      <!-- aria-disabled, so that a button at its limit keeps the focus -->
+      <button
+        class="button"
+        aria-label="Remove a mouse button"
+        aria-disabled={count === MIN_MOUSE_BUTTONS}
+        onclick={() => onstep(-1)}
+      >
+        −
+      </button>
+      <button
+        class="button"
+        aria-label="Add a mouse button"
+        aria-disabled={count === MAX_MOUSE_BUTTONS}
+        onclick={() => onstep(1)}
+      >
+        +
+      </button>
+    {/if}
+  </div>
+  {@render board('Mouse', mouseRow(count))}
 </div>
 <!-- Not a live region: the key's name already says it. -->
 <p class="line">{line}</p>
@@ -116,6 +166,34 @@
 
   .board {
     position: relative;
+  }
+
+  .mouse {
+    display: flex;
+    flex-wrap: wrap; /* with many buttons, the row gets a line of its own */
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+    margin-top: var(--space-4); /* less would cover the keyboard's scrollbar */
+  }
+
+  .mouse > .scroller {
+    min-width: 0;
+  }
+
+  .count {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .number {
+    display: inline-block;
+    min-width: 2ch; /* so that the buttons stay under the pointer from 9 to 10 */
+    font-variant-numeric: tabular-nums;
+  }
+
+  .count .button {
+    padding-inline: var(--space-3);
   }
 
   .line {

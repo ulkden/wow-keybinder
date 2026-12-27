@@ -28,6 +28,8 @@ No code, script, dependency or game data is added.
 - **D2: I1.** wow.export 0.2.21, portable macOS arm64 build, outside the repo, auto-update off.
 - **D3:** the merge waits for M1 (macOS, issue #4) and M2 (desktop and phone, issue #5).
 
+- **Command joins the scope** (issue #4): it works as a modifier in the game on macOS, so the page supports it as a fourth modifier, which makes 16 layers. This PR updates the brief, ADR 0004's length estimate and the ledger, because T-04 and T-05 build on them.
+
 ### Hard limits
 
 - **wago.tools:** no automated reads of its pages, and no way around the refusal. The owner reads the terms and pastes them. Until the owner has chosen a source, download nothing more from it, and commit nothing made from tables already downloaded: no counts, ids or names either.

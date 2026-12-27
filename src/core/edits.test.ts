@@ -32,7 +32,9 @@ const edit: fc.Arbitrary<Edit> = fc.oneof(
   { weight: 2, arbitrary: fc.record({ type: fc.constant('setMouseButtons'), count }) },
   { weight: 1, arbitrary: fc.record({ type: fc.constant('reset') }) },
 );
-const edits = fc.array(edit, { maxLength: 40 });
+// Without `size`, fast-check stops at 10 edits whatever the maximum is.
+const upTo40 = { maxLength: 40, size: 'max' } as const;
+const edits = fc.array(edit, upTo40);
 
 function apply(layout: Layout, edit: Edit): Layout {
   switch (edit.type) {
@@ -76,6 +78,11 @@ function expectedCount(before: Layout, edit: Edit): number {
   if (edit.type !== 'setMouseButtons' || !Number.isInteger(edit.count)) return before.mouseButtons;
   return Math.min(20, Math.max(1, edit.count));
 }
+
+it('generates long lists of edits', async () => {
+  const lengths = (await fc.sample(edits)).map((list) => list.length);
+  expect(Math.max(...lengths)).toBeGreaterThan(30);
+});
 
 it('each edit does what it says, keeps every other entry and leaves its input alone', async () => {
   await fc.assert(
@@ -143,7 +150,7 @@ it('keeps an entry with any id or name through every edit that leaves its slot a
   const kept = model.slotOf(2, 'KeyE');
   const others = fc.array(
     edit.filter(({ type }) => type !== 'reset'),
-    { maxLength: 40 },
+    upTo40,
   );
   await fc.assert(
     fc.property(bindable, others, slot, (entry, list, target) => {

@@ -80,7 +80,10 @@ export function sectionsFor(menu: Menu, classId: number): Section[] {
 /** One line of the menu: an entry, or one of its ranks. */
 export interface MenuRow extends EntryId, Pick<Entry, 'kind' | 'name'> {}
 
-/** The highest rank of each entry, or all of them from the highest down. Ids are unique in a group. */
+/**
+ * The highest rank of each entry, or all of them from the highest down. In a group, `kind` and `id`
+ * together are unique.
+ */
 export function rowsFor(group: Group, classId: number, lowerRanks: boolean): MenuRow[] {
   return group.entries
     .filter((entry) => isFor(entry, classId))

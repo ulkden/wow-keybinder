@@ -57,9 +57,11 @@ test('loading can be tried again', async ({ page }) => {
   // Not `waitForResponse`: in Firefox none comes for a failed file.
   const druidFile = () => page.waitForRequest('**/druid-*.js');
   const message = page.getByRole('alert');
+  const groups = page.getByRole('heading', { level: 4 });
   await page.goto('./');
   await press(page, 'Mage');
   await expect(message).toBeVisible();
+  await expect(page.getByText('Not loaded')).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
   await press(page, 'Change class');
@@ -79,6 +81,6 @@ test('loading can be tried again', async ({ page }) => {
   again = druidFile();
   await press(page, 'Try again');
   expect((await (await again).response())?.ok()).toBe(true);
-  await page.waitForTimeout(300); // for a message that shouldn't come
+  await expect(groups).toHaveText(['Arcane', 'Fire', 'Frost', 'General']);
   await expect(message).toHaveCount(0);
 });

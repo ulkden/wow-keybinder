@@ -5,6 +5,7 @@
   import { toggleModifier, type Layer } from '../core/layers.ts';
   import { EMPTY_LAYOUT, setClass, stepMouseButtons, type Layout } from '../core/layout.ts';
   import menu from '../data/menu.json';
+  import Bindables from './Bindables.svelte';
   import ClassPage from './ClassPage.svelte';
   import Keyboard from './Keyboard.svelte';
   import Modifiers from './Modifiers.svelte';
@@ -67,8 +68,7 @@
       <button class="button" onclick={changeClass}>Change class</button>
     {/if}
   </div>
-  <!-- `!data`: of two loads that overlap, one can fail and the other work. -->
-  {#if inEditor && failed && !data}
+  {#if inEditor && failed}
     <div class="bar panel" role="alert">
       <span>
         The abilities could not be loaded. If trying again does not help, reload the page.
@@ -84,15 +84,22 @@
       oncancel={changing ? cancel : undefined}
     />
   {:else}
-    <Modifiers {layer} ontoggle={(modifier) => (layer = toggleModifier(layer, modifier))} />
-    <Keyboard
-      bindings={layout.bindings}
-      mouseButtons={layout.mouseButtons}
-      {layer}
-      names={gameKnown ? data?.names : NO_NAMES}
-      onstep={gameKnown ? (step) => (layout = stepMouseButtons(layout, step)) : undefined}
-    />
-    <p>The list of abilities is still being built, so nothing can be put on a key yet.</p>
+    <div class={['columns', { menu: gameKnown }]}>
+      {#if gameKnown}
+        <Bindables classId={layout.classId} data={data?.sections} {failed} />
+      {/if}
+      <div>
+        <Modifiers {layer} ontoggle={(modifier) => (layer = toggleModifier(layer, modifier))} />
+        <Keyboard
+          bindings={layout.bindings}
+          mouseButtons={layout.mouseButtons}
+          {layer}
+          names={gameKnown ? data?.names : NO_NAMES}
+          onstep={gameKnown ? (step) => (layout = stepMouseButtons(layout, step)) : undefined}
+        />
+        <p>This page is still being built, so nothing can be put on a key yet.</p>
+      </div>
+    </div>
   {/if}
 </main>
 <footer class={{ editor: !choosing }}>
@@ -109,7 +116,7 @@
   }
 
   .editor {
-    max-width: 62rem; /* the keyboard */
+    max-width: 83rem; /* at most 20rem for the menu, 1rem between, and the keyboard */
   }
 
   footer {
@@ -122,6 +129,18 @@
     align-items: center;
     gap: var(--space-2) var(--space-4);
     margin-bottom: var(--space-4);
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 62rem); /* the keyboard */
+    gap: var(--space-4);
+  }
+
+  @media (min-width: 64rem) {
+    .menu {
+      grid-template-columns: minmax(14rem, 1fr) minmax(0, 62rem);
+    }
   }
 
   h2 {

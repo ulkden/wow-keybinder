@@ -34,7 +34,7 @@ A search box with fuzzy search on top, then foldable categories:
 
 | Section | Holds |
 |---|---|
-| The class | One group per talent tab, and pet abilities for Hunter and Warlock |
+| The class | One group per talent tab, "General" for what fits none of them, and pet abilities for Hunter and Warlock |
 | Racials | Human, Dwarf, Night Elf, Gnome, High Order Skyborne; Orc, Undead, Tauren, Troll, Windshaper Skyborne |
 | Consumables | Health Restoration, Power Restoration (rage, energy, mana), Elixirs, Potions, Flasks, World |
 | Gear | Weapons, armour and accessories with an on-use effect |

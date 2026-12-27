@@ -95,3 +95,7 @@ Each spec turns these into numbered criteria.
 - From T-06a2: no test holds the kind in `nameKey` (`tools/catalog.ts`), or a spell in both an unknown and a known group.
 - From T-06a2: `tools/catalog.test.ts` could be shorter. "counts ranks by place if told to" repeats an accepted case, the `JSON.parse` line adds nothing, and the two properties build the same input. The cut-table tests stay.
 - From T-06a2: `buildCatalog` checks and writes in one function; the writing could be its own.
+- From T-06a3: `tools/build-data.ts:33-37` deletes first and then writes file by file, so a write that fails partway leaves files from two builds, and a stack trace. It exits 1, and git has the old files.
+- From T-06a3: a gitignored `.DS_Store` in `src/data/` makes all of `tools/data.test.ts` fail with a JSON error. Reading only `.json` files closes it.
+- From T-06a3: a `rank` added by hand to an item in `src/data/` passes CI (`toEntry` in `tools/catalog.ts`).
+- From T-06a3: no test covers `clashes.length === 0 ||` in `buildCatalog` (`tools/catalog.ts`).

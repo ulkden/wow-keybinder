@@ -325,7 +325,7 @@ describe('buildCatalog reports', () => {
     [
       'no icon for each rank',
       { ...bite, name: 'Test Blank', ids: [18, 20], countRanks: true },
-      'there is no icon, so set `icon` (spell 18, 20)',
+      'there is no valid icon, so set `icon` (spell 18, 20)',
     ],
 
     ['an entry without an id', { ...bite, ids: [] }, 'it has no id'],
@@ -333,17 +333,17 @@ describe('buildCatalog reports', () => {
     [
       'no icon for a spell',
       { ...bite, name: 'Test Blank', ids: [18] },
-      'there is no icon, so set `icon` (spell 18)',
+      'there is no valid icon, so set `icon` (spell 18)',
     ],
     [
       'no icon for an item',
       { ...drum, name: 'Test Boots', ids: [23] },
-      'there is no icon, so set `icon` (item 23)',
+      'there is no valid icon, so set `icon` (item 23)',
     ],
     [
       'no icon for a function',
       { kind: 'function', name: 'Sit', ids: [2] },
-      'there is no icon, so set `icon` (function 2)',
+      'there is no valid icon, so set `icon` (function 2)',
     ],
     ...[0, -1, 1.5].map((icon): [string, CuratedEntry, string] => [
       `the icon ${icon}`,
@@ -403,7 +403,7 @@ describe('buildCatalog reports', () => {
     expect(problemsOf(add('mage/fire', bites, again))).toEqual([
       "mage/fire, Test Bit: the game's name is 'Test Bite' (spell 33, 31)",
       "mage/fire, Test Bit: the game's name is 'Test Blank' (spell 18)",
-      'mage/fire, Test Bit: there is no icon, so set `icon` (spell 18)',
+      'mage/fire, Test Bit: there is no valid icon, so set `icon` (spell 18)',
       'mage/fire, Test Bit: the game has no such id (spell 99, 98)',
       `mage/fire, Test Bit: ${ranksAre('3, 1, none, ?, ?')}${hint}`,
       `mage/fire, Test Roar: ${ranksAre('none, none')}${hint}`,
@@ -414,6 +414,14 @@ describe('buildCatalog reports', () => {
 
   it.each(['1.2.3', '1.2.3.4.5', 'v1.2.3.4', '1.2.3.4\n', ''])('the build %j', (build) => {
     expect(problemsOf(VALID, build)).toEqual([`the build '${build}' isn't four numbers with dots`]);
+  });
+
+  // In CI the tables are what src/data/ holds, so someone may have changed them by hand.
+  it.each([-1, 1.5, '503'])('the icon %j in the tables', (icon) => {
+    const spell = new Map(TABLES.spell).set(14, { name: 'Test Roar', icon: icon as number });
+    expect(buildCatalog(VALID, { ...TABLES, spell }, BUILD).problems).toEqual([
+      'mage/fire, Test Roar: there is no valid icon, so set `icon` (spell 14)',
+    ]);
   });
 
   it('several mistakes at once', () => {
@@ -469,10 +477,10 @@ describe('with exported tables', () => {
 
   // readTables can't notice a cut between two rows of these.
   it.each([
-    ['SpellMisc', 'Test Growl: there is no icon, so set `icon` (spell 42)'],
+    ['SpellMisc', 'Test Growl: there is no valid icon, so set `icon` (spell 42)'],
     ['ItemSparse', 'Test Shield: the game has no such id (item 52)'],
-    ['ItemModifiedAppearance', 'Test Shield: there is no icon, so set `icon` (item 52)'],
-    ['ItemAppearance', 'Test Shield: there is no icon, so set `icon` (item 52)'],
+    ['ItemModifiedAppearance', 'Test Shield: there is no valid icon, so set `icon` (item 52)'],
+    ['ItemAppearance', 'Test Shield: there is no valid icon, so set `icon` (item 52)'],
   ])('reports what is lost when %s lacks its last row', (cut, problem) => {
     const tables = readTables((table) =>
       table === cut ? TEXTS[table]!.replace(/.*\n$/, '') : TEXTS[table]!,

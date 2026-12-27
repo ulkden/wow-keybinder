@@ -194,8 +194,8 @@ function toEntry(curated: CuratedEntry, tables: Tables, report: Report): Entry {
       report('the game has no such id', id);
     }
     if (row && row.name !== name) report(`the game's name is '${row.name}'`, id);
-    if (isMeant(id) && curated.icon === undefined && icon === 0) {
-      report('there is no icon, so set `icon`', id);
+    if (isMeant(id) && curated.icon === undefined && !isIcon(icon)) {
+      report('there is no valid icon, so set `icon`', id);
     }
     return { id, icon, ...(rank !== undefined && { rank }) };
   });

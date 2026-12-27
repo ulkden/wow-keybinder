@@ -1,12 +1,14 @@
 import type { Curation } from '../catalog.ts';
 import { consumables } from './consumables.ts';
 import { mage } from './mage.ts';
+import { paladin } from './paladin.ts';
 import { racials } from './racials.ts';
 import { rogue } from './rogue.ts';
+import { shaman } from './shaman.ts';
 import { warrior } from './warrior.ts';
 
 /** In the order of the menu. */
-const PARTS: readonly Curation[] = [warrior, rogue, mage, racials, consumables];
+const PARTS: readonly Curation[] = [warrior, paladin, rogue, shaman, mage, racials, consumables];
 
 export const CURATION: Curation = {
   menu: PARTS.flatMap(({ menu }) => menu),

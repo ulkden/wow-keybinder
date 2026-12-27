@@ -1,6 +1,8 @@
 {"game":1,"build":"1.60.1.71619","sections":[
 {"id":"warrior","name":"Warrior","class":1,"icon":626008},
+{"id":"paladin","name":"Paladin","class":2,"icon":626003},
 {"id":"rogue","name":"Rogue","class":4,"icon":626005},
+{"id":"shaman","name":"Shaman","class":7,"icon":626006},
 {"id":"mage","name":"Mage","class":8,"icon":626001},
 {"id":"racials","name":"Racials"},
 {"id":"consumables","name":"Consumables"}

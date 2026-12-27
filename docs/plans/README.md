@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-06b5. The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** T-06b6. The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -21,7 +21,7 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-06b2 | Data: Mage | B | T-06b1 | merged | [#19](https://github.com/ulkden/wow-keybinder/pull/19) |
 | T-06b3a | The data script allows an entry for one class, and a spell in two groups | A | T-06b1 | merged | [#21](https://github.com/ulkden/wow-keybinder/pull/21) |
 | T-06b3b | Data: racials | B | T-06b3a | merged | [#22](https://github.com/ulkden/wow-keybinder/pull/22) |
-| T-06b4 | Data: Warrior and Rogue | B | T-06b2 | in review | [#24](https://github.com/ulkden/wow-keybinder/pull/24) |
+| T-06b4 | Data: Warrior and Rogue | B | T-06b2 | merged | [#24](https://github.com/ulkden/wow-keybinder/pull/24) |
 | T-06b5 | Data: Paladin and Shaman | B | T-06b2 | todo | |
 | T-06b6 | Data: Priest and Druid | B | T-06b2 | todo | |
 | T-06b7 | Data: Hunter and Warlock, with their pets | B | T-06b2 | todo | |
@@ -94,7 +94,7 @@ Each spec turns these into numbered criteria.
 - From T-06a1: `numbers(...[table, ...columns]: Parameters<typeof column>)` at `tools/tables.ts:45` is hard to read.
 - From T-06a1: the shuffle test at `tools/tables.test.ts:110` splits CSV with its own pattern; `parseCsv` would do.
 - From T-06a1: no test fails when `\b` is removed from `RANK` (`tools/tables.ts:20`). A subtext like `Frank 2` would cover it.
-- For T-06b5 to b7: fill in `icon` for each class section; T-08 shows it.
+- For T-06b6 and b7: fill in `icon` for each class section; T-08 shows it.
 - For T-06c: an item name can be listed once. Where the game has several ids for it (Major Healing Potion, each healthstone), choose the one players have. If that's unclear, ask the owner.
 - For T-10a: load only `src/data/menu.json` at the start and the sections with a dynamic import. A static import counts towards the JavaScript budget.
 - For T-13a: the icons to export are the `icon` numbers in `src/data/`. 136235 stands for "no icon" in the game's tables.
@@ -117,14 +117,17 @@ Each spec turns these into numbered criteria.
 - From T-06b1: "The script reports a spell that nobody learns any more" (`docs/data-sources.md`) isn't true of entries with `talentOnly`, because the script doesn't read `Talent`. Check those by hand after a patch.
 - From T-06b1: `[...new Set(ids)]` at `tools/learned.ts:88` is needless and untested; `ids.filter((id) => !isLearned(id))` would do.
 - From T-06b2: Comprehend Scroll is left out. Add it to `mage/general` once its id is confirmed in the game (question 6 of the T-06b spec).
-- From T-06b4: the Warrior's Reckless Swings (1329555) is left out, because the tables don't show whether it is pressed. Add it to `warrior/fury` if a player has it in the spellbook.
+- From T-06b4: the Warrior's Reckless Swings (1329555) is left out, because the tables don't show whether it is pressed. Add it to `warrior/fury` if a player has it in the spellbook. For pressing it: Gore Drinker (1323967) lists it among abilities, beside Death Wish and Bloodthirst. But Enrage, which isn't pressed, is in that list too.
+- For T-06b6 and b7: `Talent` can't show an active talent that is new in Forever; only a row in `SkillLineAbility` would.
+- From T-06b5: the Paladin's Seal of Righteousness (rank 1 is 20154 or 21084) and Summon Warhorse (13819 or 1279399) are left out. Add them to `paladin/holy`, with all eight ranks, and to `paladin/general` once the ids are confirmed in the game (question 6 of the T-06b spec).
+- From T-06b5: the Paladin's Voice of Truth (1310897) is left out, because the tables don't show whether it is pressed. Add it to `paladin/holy` if a player has it in the spellbook.
 - For T-10a at the latest: the menu table in `docs/brief.md` doesn't mention the "General" group of a class yet.
 - For T-10a: an entry can have a `class`, like a section. Show it only if that is the layout's class; without a class, or with an unknown one, it stays hidden. Walk on Air is in two groups, so its id is unique in a group but not in a section: a keyed `{#each}` over a whole section would fail.
 - For T-10b: leave out entries of another class, and show a spell that is in two groups once.
 - For T-09a and T-11a: find the name and icon of an assigned id among all entries, whatever their `class`. Changing the class keeps assignments, so a key can hold another class's Eureka!.
 - From T-06b3a: no fixed row in `tools/catalog.test.ts` covers a third listing of one id (for the Warrior and the Mage in one group, and for the Mage again in another). If the script kept only the first listing, only the property would notice, and not in every run.
 - From T-06b3a: another class's entry in the same group can hide a missing rank, or a forgotten class that has the same id, because an id listed by any of them doesn't count as missing (`tools/learned.ts`). This belongs under "What it can't tell" in the T-06b3 spec.
-- For T-06b5 to b7: `talentOnly` silences a wrong `class`, and the message for an id that nobody learns suggests it (`tools/learned.ts`). Reviews of the data check that it's only on talents.
+- For T-06b6 and b7: `talentOnly` silences a wrong `class`, and the message for an id that nobody learns suggests it (`tools/learned.ts`). Reviews of the data check that it's only on talents.
 - From T-06b3a: `leftOut` on one of several entries of a name seems to do nothing, because the others still give the same line (`tools/learned.ts`). Each needs it. Counting the `leftOut` of the whole group and name closes it.
 - From T-06b3a: `docs/data-sources.md` calls `class` an exception to "A player sees each id once", but it's one to "one name in a group", which the page doesn't state. "What CI can't see" doesn't say that CI now also checks `class` and the second group.
 - From T-06b3a: `new Set(inBlock)` at `tools/catalog.ts:127` is needless; `inBlock` would do. The one in the check for names is needed.

@@ -174,5 +174,8 @@ Each spec turns these into numbered criteria.
 - From T-08: "Change class" (`App.svelte:50`) and "Cancel" (`ClassPage.svelte:17`) sit in the same place, so a double click presses both and ends where it began. No work is lost.
 - For T-09b: with a modifier on, a key's name starts with it, as in "Shift+Q". The base layer isn't said.
 - For T-10a: at 1280 px the menu has about 240 px beside the keyboard. Widen `.editor` in `App.svelte`.
-- For T-11a: remove the sentence below the keyboard. The tick of a selected key covers the end of a long label, such as Delete. Keep `focus()` on a click, for Safari. Test that one edit changes one key.
+- For T-11a: remove the sentence below the keyboard. The tick of a selected key covers the end of a long label, such as Delete. Keep `focus()` on a click, for older Safari: current WebKit focuses a clicked button that has a `tabindex`, as every key has. Test that one edit changes one key.
 - For the task that imports a keyboard: `neighbour` (`src/core/geometry.ts`) compares positions exactly, so rounding can skip a touching key. With a repeated key, such as a split space bar, an arrow can return the same key and get stuck. `ANSI_104` has neither problem.
+- For T-09a3: when the button moves into `Key.svelte`, correct the comment at `Keyboard.svelte:44`. Only older Safari doesn't focus a key on a click.
+- For T-11a: a click in the 4 px gap between keys moves the focus to the toolbar (its `tabindex="-1"`). The arrows then move no key, and in a low window Down scrolls the page. Tab returns to the last key.
+- For the next change to `e2e/keyboard.spec.ts`: `RING = 6` doesn't say that it is three times `--size-ring`. The loop from F5 to F8 uses `toBeInViewport`; the stricter `room` would do for both checks.

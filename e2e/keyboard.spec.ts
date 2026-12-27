@@ -68,8 +68,10 @@ test('arrow keys move the focus, and only they show the ring', async ({ page }) 
   await key(page, 'Q').click();
   await expect(key(page, 'Q')).toBeFocused();
   await expect(key(page, 'Q')).toHaveCSS('outline-style', 'none');
-  await page.keyboard.press('Shift+ArrowRight');
-  await expect(key(page, 'Q')).toBeFocused();
+  for (const modifier of ['Shift', 'Control', 'Alt', 'Meta']) {
+    await page.keyboard.press(`${modifier}+ArrowRight`);
+    await expect(key(page, 'Q'), modifier).toBeFocused();
+  }
 
   /** Presses an arrow key and checks that the ring is there, and not cut off. */
   const move = async (arrow: string, name: string) => {
@@ -142,6 +144,17 @@ test('a move changes two keys, and pressing a key changes nothing', async ({ pag
   await expect(key(page, 'W')).toBeFocused();
   expect(await changes.jsonValue()).toHaveLength(2);
   await expect(page.locator('[aria-pressed]')).toHaveCount(0);
+});
+
+test('at 320 px a click on a key that is partly in view does not scroll', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const left = () => keyboard(page).evaluate((element) => element.scrollLeft);
+  expect(await left()).toBe(0);
+  expect(await room(page, 'F5')).toBeLessThan(0);
+  const { x, y } = (await key(page, 'F5').boundingBox())!;
+  await page.mouse.click(x + 5, y + 20); // not click(), which scrolls first
+  await expect(key(page, 'F5')).toBeFocused();
+  expect(await left()).toBe(0);
 });
 
 test('at 320 px a key that gets the focus by arrow scrolls into view', async ({ page }) => {

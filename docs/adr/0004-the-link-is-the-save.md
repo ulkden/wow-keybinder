@@ -18,7 +18,7 @@ Layouts must be shareable in a Discord message, which holds 2,000 characters wit
 
 ## Consequences
 
-- Estimated length before the site address: 120 binds and 18 named macros take about 1,090 characters, and 250 with 18 about 1,825.
+- Estimated length before the site address, with four modifiers (16 layers): 120 binds and 18 named macros take about 1,110 characters, and 250 with 18 about 1,870. The site address adds 40, so **the 250-bind case is about 1,910 in full, over the 1,900 limit**. The limit is unchanged: such a layout gets the warning. T-05 replaces these estimates with real lengths.
 - Closing a tab without keeping its link loses the work, apart from what the browser's history holds. The page says so beside "Copy link".
 - Servers never see the part after `#`, so Discord shows the same preview for every layout.
 - A link is untrusted input. The decoder checks every length and never throws to the user.

@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-08. Two wait for the owner: T-06b7b (question 5 of the T-06b spec, 2026-12-28 at the earliest) and T-06d3 (question 1 of the T-06d spec). The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** T-09a. Two wait for the owner: T-06b7b (question 5 of the T-06b spec, 2026-12-28 at the earliest) and T-06d3 (question 1 of the T-06d spec). The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -33,8 +33,8 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-06d3 | Data: the nine professions that open a window or fish | B | T-06d2, question 1 of the T-06d spec | todo | |
 | T-07a | Theme tokens and contrast tests | B | T-02 | merged | [#40](https://github.com/ulkden/wow-keybinder/pull/40) |
 | T-07b1 | Token scan gaps, and button and slot styles | B | T-07a | merged | [#41](https://github.com/ulkden/wow-keybinder/pull/41) |
-| T-07b2 | Panel, dialog, menu row, input field and `h2` styles | B | T-07b1 | in review | [#42](https://github.com/ulkden/wow-keybinder/pull/42) |
-| T-08 | Class page and non-affiliation notice | B | T-06b7a, T-07b2 | todo | |
+| T-07b2 | Panel, dialog, menu row, input field and `h2` styles | B | T-07b1 | merged | [#42](https://github.com/ulkden/wow-keybinder/pull/42) |
+| T-08 | Class page and non-affiliation notice | B | T-06b7a, T-07b2 | in review | [#43](https://github.com/ulkden/wow-keybinder/pull/43) |
 | T-09a | Keyboard | B | T-04b, T-07b1 | todo | |
 | T-09b | Modifier buttons and layers | B | T-03, T-09a | todo | |
 | T-09c | Mouse button row | B | T-09b | todo | |
@@ -84,7 +84,7 @@ Each spec turns these into numbered criteria.
 - From T-04a: the last property in `edits.test.ts` ("keeps an entry with any id or name…") is redundant; the same bugs were caught without it.
 - From T-04a: "needs-owner waits" and "closing: Escape" in `scripts/orchestrate-test.sh` fail at times on a loaded machine.
 - From T-04b: `geometry.test.ts:47` misses some wrong key heights in the function row, control pad and arrows. Adding the height to the groups in the gap test closes it.
-- For T-08 and T-10a: a link can hold a class or ids that the page doesn't know; they get a placeholder. If `layout.game` isn't `FOREVER`, don't look up any class, spell, item or function: the numbers mean something else in another game.
+- For T-09a, T-10a and T-11a: an id that the data doesn't have gets a placeholder. If `layout.game` isn't `menu.game`, don't look up any spell, item or function: the numbers mean something else in another game. `classNameOf` already does this for the class.
 - For T-09a: an assignment can have the kind `unknown`. Its key shows the same placeholder as an unknown id, and its name says 'unknown assignment'. It can be cleared, replaced and swapped like any other.
 - For T-09c: `mouseButtons` can be 21 to 63. Show 20 buttons and count from 20, not from that number, because `setMouseButtons` caps at 20.
 - For T-11a, the owner decides: can a layout of an unknown game be edited? Recommended: only looked at, like the phone view, because our menu's ids would be wrong in it.
@@ -114,7 +114,7 @@ Each spec turns these into numbered criteria.
 - For T-09a: the content security policy blocks `style` attributes in markup. Set positions with Svelte's `style:` directives, and test them on the built page.
 - For T-09a: a disabled slot with an icon looks like a default one, because only the text colour changes; and `.slot > img` would distort an icon on a wide key (`object-fit`).
 - From T-07b1: the token scan (`src/theme/tokens.test.ts`) misses an empty value (`--color-text:;`) and `VAR(--x)` in capitals.
-- For T-08, or the first task with a link: links have no rule yet. The T-07a spec gives them text-accent and an underline; the browser's blue isn't in the theme.
+- For the first task with a link: links have no rule yet. The T-07a spec gives them text-accent and an underline; the browser's blue isn't in the theme.
 - For T-10a: put `--space-1` between menu rows, or the next one covers the glow of a selected row. Firefox also makes a scrolling list a Tab stop of its own, so the list needs a role and a name, or `tabindex="-1"`.
 - For T-10a: in Firefox, Tab can leave a row higher than 44 px, such as one whose name wraps, partly outside a scrolling list. When a row gets the focus and matches `:focus-visible`, call `scrollIntoView({ block: 'nearest' })`. Not on every focus: a mouse click would then move the row under the pointer. Test it with Tab in Firefox. Keep the list at least `5rem` high (80 px at the default font size), also in a low window or at high zoom: below that, the row and its `scroll-margin` don't fit, and the row or its focus ring is cut off.
 - For T-10a: check the sticky search box with a focused row. The row's `z-index: 1` could paint over the box, and the `scroll-margin` (32 px) is less than the field's 36 px, so Shift+Tab could leave a row partly behind it. Read from the CSS, not tested.
@@ -164,3 +164,8 @@ Each spec turns these into numbered criteria.
 - From T-06b3a: `docs/data-sources.md` calls `class` an exception to "A player sees each id once", but it's one to "one name in a group", which the page doesn't state. "What CI can't see" doesn't say that CI now also checks `class` and the second group.
 - From T-06b3a: `new Set(inBlock)` at `tools/catalog.ts:127` is needless; `inBlock` would do. The one in the check for names is needed.
 - From T-06b3a: no test holds `entry.kind === 'spell'` at `tools/learned.ts:55`. Without it, an item with the number of a missing spell in the same group hides that spell. One row with an item closes it.
+- For T-09a: the editor is a sentence in `App.svelte` until now. Replace it, widen `main`, and keep the `h2` with the focus, "Change class", and the notice in the footer. `<main>` keeps the only `h1` and the footer has no control, or `e2e/components.spec.ts` fails.
+- For T-11a: `App.svelte` holds a layout, not a history yet. Record the class change too, because undo covers every edit; undoing the first choice then shows the class page. Test in the browser that changing the class keeps assignments.
+- For T-12a: hand the decoded layout to `App` as `start`. It is read once, so an address changed later needs its own way in. Test with real links that class 63 (`BB_BIAAA_____-A`) and game 2 (`BCIFFOEBQ`) show "Unknown class", and that "Change class" and then "Cancel" keeps class 63. The message explains the placeholder.
+- For T-13a: the class page needs each class's icon on the left (the brief). The numbers are in `menu.json`; `classesOf` doesn't return them yet.
+- For T-14b: take out "This page is being built." on the class page.

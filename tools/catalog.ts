@@ -26,10 +26,14 @@ export interface CuratedEntry {
   readonly name: string;
   /** One, or each rank of a spell from 1 up. */
   readonly ids: readonly number[];
-  /** Counts the ranks by place, for a spell where the game doesn't number them all. */
+  /**
+   * Counts the ranks by place, for a spell where the game doesn't number them all. Check the ids
+   * first: with this set, another spell of the same name without a rank isn't noticed.
+   */
   readonly countRanks?: boolean;
   /** File id, instead of the table's. Functions and markers have no table, so they need one. */
   readonly icon?: number;
+  /** Extra words that the search finds the entry by, such as `mana` for a rune. */
   readonly tags?: readonly string[];
 }
 
@@ -204,7 +208,10 @@ function toEntry(curated: CuratedEntry, tables: Tables, report: Report): Entry {
     isMeant(id) && rank !== i + 1 && (rank !== undefined || ids.length > 1);
   if (kind === 'spell' && rows.some(isWrong)) {
     const ranks = rows.map(({ id, rank }) => (isMeant(id) ? (rank ?? 'none') : '?'));
-    const hint = ranks.includes('none') ? '. `countRanks` numbers those without a rank' : '';
+    // Another spell of the same name often has no rank, so the ids are the likelier mistake.
+    const hint = ranks.includes('none')
+      ? ". Check the ids first. Only if the game doesn't number this spell's ranks, set `countRanks`"
+      : '';
     report(`its ranks are ${ranks.join(', ')}, but must count up from 1${hint}`);
   }
   return { kind, name, ...(tags && { tags }), ids: rows };

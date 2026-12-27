@@ -151,7 +151,8 @@ describe('buildCatalog reports', () => {
     blocks: [...BLOCKS, { group: `${section.id}/${section.groups[0]!.id}`, entries }],
   });
   const pets = [{ id: 'pets', name: 'Pets' }];
-  const hint = '. `countRanks` numbers those without a rank';
+  const hint =
+    ". Check the ids first. Only if the game doesn't number this spell's ranks, set `countRanks`";
   const ranksAre = (ranks: string) => `its ranks are ${ranks}, but must count up from 1`;
 
   it.each<[string, Curation, string]>([

@@ -98,4 +98,8 @@ Each spec turns these into numbered criteria.
 - From T-06a3: `tools/build-data.ts:33-37` deletes first and then writes file by file, so a write that fails partway leaves files from two builds, and a stack trace. It exits 1, and git has the old files.
 - From T-06a3: a gitignored `.DS_Store` in `src/data/` makes all of `tools/data.test.ts` fail with a JSON error. Reading only `.json` files closes it.
 - From T-06a3: a `rank` added by hand to an item in `src/data/` passes CI (`toEntry` in `tools/catalog.ts`).
-- From T-06a3: no test covers `clashes.length === 0 ||` in `buildCatalog` (`tools/catalog.ts`).
+- From T-06a3: `clashes.length === 0 ||` in `buildCatalog` (`tools/catalog.ts`) can go. It only adds a second line for an entry that is already reported as having no id.
+- From T-06a3: some rows in `tools/catalog.test.ts` repeat others: "an unknown category", "a wrong name", "no icon for a spell", and five of the six bad group ids.
+- From T-06a3: any unrelated mistake in the curation also fails "an id listed twice in the committed data is reported" (`tools/data.test.ts`), without the hint about `npm run data`. `toContainEqual` closes it.
+- For T-06b: "After a patch" in `docs/data-sources.md` doesn't say what to do with a reported id. If it is only renamed, change `name`. If it is gone or means something else now, take it out of the curation. Links that hold it keep it and show a placeholder (N1).
+- For the next change to `CLAUDE.md`: "Commands" lacks `npm run data`.

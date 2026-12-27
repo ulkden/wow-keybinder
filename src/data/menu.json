@@ -9,5 +9,6 @@
 {"id":"warlock","name":"Warlock","class":9,"icon":626007},
 {"id":"druid","name":"Druid","class":11,"icon":625999},
 {"id":"racials","name":"Racials"},
-{"id":"consumables","name":"Consumables"}
+{"id":"consumables","name":"Consumables"},
+{"id":"gear","name":"Gear"}
 ]}

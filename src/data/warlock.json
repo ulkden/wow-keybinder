@@ -45,7 +45,19 @@
 {"kind":"spell","name":"Summon Incubus","ids":[{"id":713,"icon":4352492}]},
 {"kind":"spell","name":"Summon Succubus","ids":[{"id":712,"icon":136220}]},
 {"kind":"spell","name":"Summon Voidwalker","ids":[{"id":697,"icon":136221}]},
-{"kind":"spell","name":"Unending Breath","ids":[{"id":5697,"icon":136148}]}
+{"kind":"spell","name":"Unending Breath","ids":[{"id":5697,"icon":136148}]},
+{"kind":"item","name":"Lesser Firestone","ids":[{"id":1254,"icon":134085}]},
+{"kind":"item","name":"Firestone","ids":[{"id":13699,"icon":134085}]},
+{"kind":"item","name":"Greater Firestone","ids":[{"id":13700,"icon":134085}]},
+{"kind":"item","name":"Major Firestone","ids":[{"id":13701,"icon":134085}]},
+{"kind":"item","name":"Minor Soulstone","ids":[{"id":5232,"icon":134336}]},
+{"kind":"item","name":"Lesser Soulstone","ids":[{"id":16892,"icon":134336}]},
+{"kind":"item","name":"Soulstone","ids":[{"id":16893,"icon":134336}]},
+{"kind":"item","name":"Greater Soulstone","ids":[{"id":16895,"icon":134336}]},
+{"kind":"item","name":"Major Soulstone","ids":[{"id":16896,"icon":134336}]},
+{"kind":"item","name":"Spellstone","ids":[{"id":5522,"icon":134131}]},
+{"kind":"item","name":"Greater Spellstone","ids":[{"id":13602,"icon":134131}]},
+{"kind":"item","name":"Major Spellstone","ids":[{"id":13603,"icon":134131}]}
 ]},
 {"id":"destruction","name":"Destruction","entries":[
 {"kind":"spell","name":"Bane of Havoc","ids":[{"id":1225228,"icon":460695}]},

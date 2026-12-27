@@ -71,6 +71,24 @@ export const warlock: Curation = {
         { kind: 'spell', name: 'Unending Breath', ids: [5697] },
       ],
     },
+    // The stones that the spells above make.
+    {
+      group: 'warlock/demonology',
+      entries: [
+        { kind: 'item', name: 'Lesser Firestone', ids: [1254] },
+        { kind: 'item', name: 'Firestone', ids: [13699] },
+        { kind: 'item', name: 'Greater Firestone', ids: [13700] },
+        { kind: 'item', name: 'Major Firestone', ids: [13701] },
+        { kind: 'item', name: 'Minor Soulstone', ids: [5232] },
+        { kind: 'item', name: 'Lesser Soulstone', ids: [16892] },
+        { kind: 'item', name: 'Soulstone', ids: [16893] },
+        { kind: 'item', name: 'Greater Soulstone', ids: [16895] },
+        { kind: 'item', name: 'Major Soulstone', ids: [16896] },
+        { kind: 'item', name: 'Spellstone', ids: [5522] },
+        { kind: 'item', name: 'Greater Spellstone', ids: [13602] },
+        { kind: 'item', name: 'Major Spellstone', ids: [13603] },
+      ],
+    },
     {
       group: 'warlock/destruction',
       entries: [

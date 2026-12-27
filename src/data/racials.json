@@ -1,5 +1,46 @@
 {"game":1,"build":"1.60.1.71619","groups":[
+{"id":"human","name":"Human","entries":[
+{"kind":"spell","name":"Perception","ids":[{"id":20600,"icon":136090}]},
+{"kind":"spell","name":"Will to Survive","ids":[{"id":1259718,"icon":136129}]}
+]},
+{"id":"dwarf","name":"Dwarf","entries":[
+{"kind":"spell","name":"Find Treasure","ids":[{"id":2481,"icon":135725}]},
+{"kind":"spell","name":"Stoneform","ids":[{"id":20594,"icon":136225}]}
+]},
+{"id":"night-elf","name":"Night Elf","entries":[
+{"kind":"spell","name":"Elune's Light","ids":[{"id":1259799,"icon":136057}]},
+{"kind":"spell","name":"Shadowmeld","ids":[{"id":20580,"icon":132089}]}
+]},
+{"id":"gnome","name":"Gnome","entries":[
+{"kind":"spell","name":"Escape Artist","ids":[{"id":20589,"icon":132309}]},
+{"kind":"spell","name":"Eureka!","class":1,"ids":[{"id":1259813,"icon":4226119}]},
+{"kind":"spell","name":"Eureka!","class":4,"ids":[{"id":1259812,"icon":4226119}]},
+{"kind":"spell","name":"Eureka!","class":5,"ids":[{"id":1259823,"icon":4226119}]},
+{"kind":"spell","name":"Eureka!","class":8,"ids":[{"id":1259817,"icon":4226119}]},
+{"kind":"spell","name":"Eureka!","class":9,"ids":[{"id":1259821,"icon":4226119}]}
+]},
+{"id":"high-order-skyborne","name":"High Order Skyborne","entries":[
+{"kind":"spell","name":"Read Leyline","ids":[{"id":1259705,"icon":236219}]},
+{"kind":"spell","name":"Walk on Air","ids":[{"id":1259416,"icon":132845}]}
+]},
+{"id":"orc","name":"Orc","entries":[
+{"kind":"spell","name":"Blood Fury","ids":[{"id":20572,"icon":135726}]},
+{"kind":"spell","name":"Shatter Curse","ids":[{"id":1299026,"icon":136082}]}
+]},
+{"id":"undead","name":"Undead","entries":[
+{"kind":"spell","name":"Cannibalize","ids":[{"id":20577,"icon":132278}]},
+{"kind":"spell","name":"Will of the Forsaken","ids":[{"id":7744,"icon":136187}]}
+]},
 {"id":"tauren","name":"Tauren","entries":[
+{"kind":"spell","name":"Cultivation","ids":[{"id":20552,"icon":133938}]},
 {"kind":"spell","name":"War Stomp","ids":[{"id":20549,"icon":132368}]}
+]},
+{"id":"troll","name":"Troll","entries":[
+{"kind":"spell","name":"Berserking","ids":[{"id":20554,"icon":135727}]},
+{"kind":"spell","name":"Rapid Regeneration","ids":[{"id":1260270,"icon":1850550}]}
+]},
+{"id":"windshaper-skyborne","name":"Windshaper Skyborne","entries":[
+{"kind":"spell","name":"Skysight","ids":[{"id":1259686,"icon":1029587}]},
+{"kind":"spell","name":"Walk on Air","ids":[{"id":1259416,"icon":132845}]}
 ]}
 ]}

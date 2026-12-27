@@ -24,18 +24,24 @@ The owner chose the installed client on 2026-12-26: it is the owner's own copy, 
 The points below come from reading the 0.2.21 source. In the trial, with cache collection off, the log showed no upload.
 
 - **It uploads client cache files unless told not to.** "Allow Cache Collection" is on by default and there is no prompt. Opening a local installation then sends to kruithne.net the recent cache files (`Cache/WDB` and `Cache/ADB`) of **every** WoW version in the install folder, hashes of the game programs, build details and a lasting random machine id. **Turn it off before opening an installation.**
-- **It can fetch from Blizzard's servers** by itself when a file is missing locally. No setting to stop this was found. The runtime log then says `falling back to CDN`.
-- It also downloads file names, table definitions and keys from GitHub and kruithne.net.
+- **It can fetch missing files from a CDN** by itself, with no setting to turn that off. The hosts are Blizzard's plus those in **CDN Fallback Hosts**, by default `cdn.blizzard.com` and `archive.wow.tools`, which isn't Blizzard's; the quickest wins. The runtime log then says `falling back to CDN`.
+- **Hosts it contacts:** at start, `*.version.battle.net`, `cn.version.battlenet.com.cn`, the CDN hosts above (before you can change the setting on a first run), `raw.githubusercontent.com` (keys) and `kruithne.net` (update check, off with the start flag). On opening an installation, `kruithne.net` (file lists), `raw.githubusercontent.com` (table definitions) and fallbacks on `kruithne.net` or `github.com`. In some tabs, `marlam.in` (realm list and characters) and `kruithne.net` (video, then the address it returns).
 - It reads no command-line option for exporting, so every export is done by clicking.
 
 ### Steps
 
 1. Start the app. In the menu at the top right, open **Manage Settings**.
-2. Untick **Allow Cache Collection** and press **Apply**. Exports go to the default folder, `wow.export` in your home folder.
+2. Untick **Allow Cache Collection**, remove `archive.wow.tools` from **CDN Fallback Hosts**, and press **Apply**. Exports go to the default folder, `wow.export` in your home folder.
 3. **Open Local Installation**, choose the `World of Warcraft` folder itself (choosing `_forever_` fails), then **Forever** (product `wowf`). Note the build shown.
-4. Find icon file ids in the **Data** tab. Spells: the `ID` in `SpellName` (names are in `Name_lang`), then `SpellIconFileDataID` in the `SpellMisc` row with that `SpellID`. Items: the `ID` in `ItemSparse` (names are in `Display_lang`), then `IconFileDataID` in `Item`.
-5. **Textures** tab: type `[id]` in the filter, select the file, **Export as PNG**.
-6. Tables: **Data** tab, select `SpellName`, keep **Export all rows** ticked, **Export as CSV**. Do the same for `SpellMisc`. Files are named after the table. **They are separated by semicolons, not commas** (for T-06a).
+4. Find icon file ids in the **Data** tab. Spells: the `ID` in `SpellName` (names are in `Name_lang`), then `SpellIconFileDataID` in the `SpellMisc` row with that `SpellID`. Items: the `ID` in `ItemSparse` (names are in `Display_lang`), then `IconFileDataID` in `Item`; if that is `0`, see below.
+5. **Textures** tab: type `[id]` in the filter, select the file, **Export as PNG**. Files keep their names (`interface/icons/<name>.png`), while the tables hold ids. To name files by id, untick **Name Exported Files** in the settings (for T-13a).
+6. Tables: **Data** tab, select `SpellName`, keep **Export all rows** ticked, **Export as CSV**. Do the same for `SpellMisc`. Files are named after the table.
+
+For the data script (T-06a):
+
+- CSV files are **separated by semicolons**, not commas. A cell holding `;`, `"` or a newline is quoted, so use a real CSV parser.
+- **An array is one column**, its values joined by commas (`Attributes`, not `Attributes_0`, `Attributes_1`).
+- **`Item.IconFileDataID` is `0` for many items, mostly armour and weapons.** It means: look up the item's appearance, as wow.export does. Also export `ItemModifiedAppearance` (`ItemID` to `ItemAppearanceID`) and `ItemAppearance` (`DefaultIconFileDataID`). These two haven't been exported or tried.
 
 ## Trial
 
@@ -47,53 +53,59 @@ Run by the owner with cache collection off ([#6]).
 | Ten icons by file id: four spells, four items, one racial, one raid marker | ten readable PNGs, 64×64, none failed |
 | Compared with the game | they match |
 | `SpellName` and `SpellMisc` exported twice | byte-identical |
-| Fetched from Blizzard's servers | no `falling back to CDN` in the log; at startup the app does contact Blizzard's CDN hosts and downloads file lists from kruithne.net |
+| Fetched from a CDN | no `falling back to CDN` in the log; at startup the app does contact Blizzard's CDN hosts and downloads file lists from kruithne.net |
 
-- Raid markers come both as single 64×64 files and as one 256×256 sheet (for T-06d and T-13a).
+- Raid markers: one single marker was exported (64×64), and there is a 256×256 sheet. The other single files weren't checked, and no icon was picked for "clear the marker" (for T-06d and T-13a).
 - Some items appear twice under different ids with the same name (for T-06c).
 
 ## Without a tool
 
-`.build.info` names product `wowf`, build **1.60.1.71619**, enough to stamp the data. Game files are packed in the shared `Data/data` archives, with no loose `.db2` or `.blp` files in the Forever folder. The client's program contains the text `ExportInterfaceFiles`, so that command may exist. It wasn't needed and hasn't been run.
+`.build.info` names product `wowf`, build **1.60.1.71619**, enough to stamp the data. Game files are packed in the shared `Data/data` archives. None of the game's own `.db2` or `.blp` files are loose in the Forever folder; addons ship their own `.blp` files. The client's program contains the text `ExportInterfaceFiles`, so that command may exist. It wasn't needed and hasn't been run.
 
 ## Modifier limits
 
-**Tested** rows come from [#4]: macOS 27.2.1, game build 1.60.1.71619. Everything about Windows is **documented only**, and so is every untested key. A documented shortcut doesn't prove that it wins over WoW. "Alt" is Option on a Mac, and F keys there may need Fn. A dash means that the sources read list no use. "Warn" and "unavailable" are proposals for T-09b.
+**Tested** rows come from [#4]: macOS 27.2.1, game build 1.60.1.71619. Everything about Windows is **documented only**, and so is every untested key. A documented shortcut doesn't prove that it wins over WoW. "Alt" is Option on a Mac, and F keys there may need Fn. A dash means that no system-wide use was found; uses inside other apps are left out.
 
 Command is a fourth modifier (brief), so there are 16 layers: the base layer, seven without Command and eight with it. Windows has no Command key.
+
+**Marking rule (T-09b):** the page marks a combination that the game refuses or a system takes, names the system, and still lets the player assign it, because players use different systems and many shortcuts can be turned off.
 
 | Combination | WoW on macOS | macOS | Windows | Evidence | Verdict |
 |---|---|---|---|---|---|
 | **Whole layers** | | | | | |
 | Shift, Ctrl or Alt alone | fired | – | – | tested: [#4] | available |
-| Shift+Ctrl, Shift+Alt, Ctrl+Alt | fired | – | Ctrl+Shift alone can switch keyboard layout | tested: [#4] | available |
+| Shift+Ctrl, Shift+Alt, Ctrl+Alt | fired | – | Ctrl+Shift alone can switch keyboard layout | tested: [#4]; [Microsoft] | available |
 | Shift+Ctrl+Alt | fired | – | – | tested: [#4] | available |
 | Command, alone or with any of Shift, Ctrl, Alt (8 layers) | fired | single keys below | no Command key | tested: [#4] | available, Mac only |
 | **Single keys** | | | | | |
-| Ctrl+Up | did not fire | Mission Control | – | tested: [#4] | warn |
-| Ctrl+Down | not tried | app windows | – | documented only: [Apple] | warn |
-| Ctrl+Left, Ctrl+Right | not tried | switch spaces | – | documented only: [Spaces] | warn |
-| Ctrl+Space | fired | input source, if several are set up | Chinese IME | tested: [#4] | warn |
-| Ctrl+Alt+Space | not tried | input source | – | documented only: [Apple] | warn |
-| Ctrl+F2 | did not fire | focus the menu bar | – | tested: [#4] | warn |
-| Ctrl+F3 to F8 | not tried | move keyboard focus | – | documented only: [Apple] | warn |
-| Ctrl+Tab | did not fire | next control in a text field | – | tested: [#4] | warn |
-| Ctrl+M1 | can't be bound | right click | – | tested: [#4]; documented: [Click] | unavailable on Mac |
-| Command+Q | not tried | quit the app | – | documented only: [Apple] | warn |
-| Command+Tab, Command+Space | not tried | switch app, Spotlight | – | documented only: [Apple] | warn |
-| Command+H, Command+M, Command+W | not tried | hide, minimise, close window | – | documented only: [Apple] | warn |
-| Ctrl+Command+Q, Alt+Command+Esc | not tried | lock screen, force quit | – | documented only: [Apple] | warn |
-| Alt+Tab, Ctrl+Alt+Tab, Alt+Esc | not tried | – | switch windows | documented only: [Microsoft] | warn |
-| Ctrl+Esc | not tried | – | Start menu | documented only: [Microsoft] | warn |
-| Ctrl+Shift+Esc | not tried | – | Task Manager | documented only: [Microsoft] | warn |
-| Alt+F4 | not tried | – | close window | documented only: [Microsoft] | warn |
-| Alt+Space | not tried | – | window menu | documented only: [Microsoft] | warn |
-| Ctrl+Alt+Del | not tried | – | security screen | documented only: [Microsoft] | unavailable |
+| Ctrl+Up | did not fire | Mission Control | – | tested: [#4]; [Apple] | mark: failed on macOS |
+| Ctrl+Down | not tried | app windows | – | documented only: [Apple] | mark: macOS |
+| Ctrl+Left, Ctrl+Right | not tried | switch spaces | – | documented only: [Spaces] | mark: macOS |
+| Ctrl+Space | fired | input source, if several are set up | Chinese IME | tested: [#4]; [Apple], [Microsoft] | mark: macOS, Windows |
+| Ctrl+Alt+Space | not tried | input source | – | documented only: [Apple] | mark: macOS |
+| Ctrl+F2 | did not fire | focus the menu bar | – | tested: [#4]; [Apple] | mark: failed on macOS |
+| Ctrl+F3 to F8 | not tried | move keyboard focus | – | documented only: [Apple] | mark: macOS |
+| Ctrl+Tab | did not fire | – | – | tested: [#4] | mark: failed on macOS |
+| Ctrl+M1 | can't be bound | right click | – | tested: [#4]; [Click] | mark: refused by the game on macOS |
+| Command+Q, Shift+Command+Q | not tried | quit the app, log out | – | documented only: [Apple] | mark: macOS |
+| Command+Tab, Command+Grave | not tried | switch app or window | – | documented only: [Apple] | mark: macOS |
+| Command+Space, Alt+Command+Space, Shift+Command+Space | not tried | Spotlight, Siri | – | documented only: [Apple] | mark: macOS |
+| Command+H, M, W, also with Alt | not tried | hide, minimise, close windows | – | documented only: [Apple] | mark: macOS |
+| Ctrl+Command+Q, Alt+Command+Esc | not tried | lock screen, force quit | – | documented only: [Apple] | mark: macOS |
+| Ctrl+Command+Space, Ctrl+Command+F | not tried | character viewer, full screen | – | documented only: [Apple] | mark: macOS |
+| Shift+Command+3, 4, 5 | not tried | screenshots | – | documented only: [Apple] | mark: macOS |
+| Alt+Tab, Ctrl+Alt+Tab, Alt+Esc | not tried | – | switch windows | documented only: [Microsoft] | mark: Windows |
+| Ctrl+Esc | not tried | – | Start menu | documented only: [Microsoft] | mark: Windows |
+| Ctrl+Shift+Esc | not tried | – | Task Manager | documented only: [Microsoft] | mark: Windows |
+| Alt+F4 | not tried | – | close window | documented only: [Microsoft] | mark: Windows |
+| Alt+Space | not tried | – | window menu | documented only: [Microsoft] | mark: Windows |
+| Ctrl+Alt+Del | not tried | – | security screen | documented only: [Microsoft] | mark: Windows |
 
+- **The single-key rows are a selection.** [Apple] lists many more Command shortcuts; T-09b goes through that page.
 - Mouse button 4 and wheel up fired with Shift and with Shift+Ctrl+Alt, also with Command; left and right buttons were accepted alone, with Shift and with Ctrl, except Ctrl+left ([#4]).
-- In the game, Ctrl+left click didn't act as a right click either. That is the owner's observation on one map icon that treats the two clicks differently.
+- In the game, Ctrl+left click didn't act as a right click either. That is the owner's observation on one addon's map icon that treats the two clicks differently.
 - For Ctrl+Up, Ctrl+F2 and Ctrl+Tab, it isn't known whether macOS or WoW was the cause. macOS shortcuts can be changed or turned off.
-- WoW drops modifiers until a binding matches ([wiki]), so a key with nothing on a layer can fire its plain binding.
+- **Unconfirmed, for T-09b to check:** a key with nothing on a layer may fire its plain binding. The source ([wiki]) describes a query function, not real key presses, and the wiki files it under removed functions.
 - Windows: pressing Shift five times toggles Sticky Keys ([Sticky]).
 
 ## Discord

@@ -17,7 +17,7 @@ A short report, `docs/data-sources.md`, that answers four questions:
 |---|---|
 | `docs/data-sources.md` | New: the report, about 120 lines at most |
 | `docs/adr/0003-game-data-and-icons.md` | Status line, the wago.tools bullet, decision 5 and the T-03 consequence say what was decided |
-| `docs/adr/0004-the-link-is-the-save.md` | Only if the Discord test fails, and only after the owner has decided on the limit |
+| `docs/adr/0004-the-link-is-the-save.md` | The length estimate, for the fourth modifier. The limit changes only if the Discord test fails and the owner has decided on it |
 | `docs/plans/README.md` | The T-03 row, and "Resume here" moves to T-04 |
 
 No code, script, dependency or game data is added.
@@ -49,7 +49,7 @@ No code, script, dependency or game data is added.
 
 **What would change it:** a rate limit or an attribution line keeps S1, and the report records it. A ban on bulk download or redistribution means S2. If S2's exports prove too slow or can't be repeated, S3.
 
-T-06a's script should read CSV files from a local folder in either case, so the source can change later. The column names should match, since wow.export takes its definitions from the community project WoWDBDefs; that S1 does the same is unconfirmed.
+T-06a's script should read CSV files from a local folder in either case, so the source can change later. wow.export takes its definitions from the community project WoWDBDefs, but writes each array as one column (see the report), so another source's columns may differ.
 
 ### Decision D2: where the icon images come from
 
@@ -94,7 +94,7 @@ The report joins these to the owner's results. A system shortcut being documente
 - **macOS** ([Apple](https://support.apple.com/en-us/102650)): Ctrl+Up, Ctrl+Down, Ctrl+Space, Ctrl+Option+Space and Ctrl+F2 to F8. Users can change or turn off many of these.
 - **Windows** ([Microsoft](https://support.microsoft.com/en-us/windows/keyboard-shortcuts-in-windows-dcc61a57-8ff0-cffe-9796-cb9706c75eec)): Ctrl+Alt+Del, Alt+Tab, Ctrl+Alt+Tab, Alt+Esc, Ctrl+Esc, Ctrl+Shift+Esc, Alt+F4, Alt+Space. Pressing Shift five times offers Sticky Keys.
 
-The report ends this part with a table for T-09b: combination, WoW, macOS, Windows, evidence, and "available", "warn" or "unavailable". It separates a whole layer being blocked from a single key on it. Which ones the page marks is T-09b's choice where the systems differ.
+The report ends this part with a table for T-09b: combination, WoW, macOS, Windows, evidence, and a verdict with its platform. It separates a whole layer being blocked from a single key on it. The page marks a combination that the game refuses or a system takes, names the system, and still lets the player assign it.
 
 ### Manual-test issues
 
@@ -184,7 +184,7 @@ If M2 fails, stop and ask: a lower limit changes ADR 0004 and the brief. Find th
 | wow.export 0.2.21 opens this client. Its source lists `wowf`; it hasn't been run | Trial, step 1 |
 | All icons are stored locally, and none has to be fetched from Blizzard's servers | Trial, step 5 |
 | wow.export has no command-line export | Check its help and settings in the trial |
-| S1 and S2 give the same column names, array columns included | Compare the headers for one table, if D1 allows it |
+| S1 and S2 give the same column names | Not for arrays: wow.export writes one column for each (see the report) |
 | `ExportInterfaceFiles art` works in Forever on macOS | Only if I2 is needed: the owner runs it at the login screen |
 | Discord keeps a 1,900-character link clickable. No documented limit was found | M2 |
 | Which system shortcuts win over WoW | M1 |

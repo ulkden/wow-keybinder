@@ -22,7 +22,7 @@ What the first release does. It builds on `SEED.md`, settles its open points, an
 
 ### Modifiers
 
-Shift, Ctrl, Alt and Command are toggle buttons, separate from the keyboard's own keys. None on shows the base layer, one shows that modifier's layer, and several show the combined layer: 16 layers in all. Command is shown to everyone and labelled as Mac only. Combinations that WoW or the operating system blocks are marked as unavailable (T-03 finds out which).
+Shift, Ctrl, Alt and Command are toggle buttons, separate from the keyboard's own keys. None on shows the base layer, one shows that modifier's layer, and several show the combined layer: 16 layers in all. Command is shown to everyone and labelled as Mac only. A combination that the game refuses or an operating system takes is marked, with the system's name, and can still be assigned: players use different systems, and many shortcuts can be turned off. `docs/data-sources.md` lists them.
 
 ### Mouse
 

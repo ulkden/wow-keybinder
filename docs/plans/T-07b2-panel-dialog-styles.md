@@ -36,11 +36,11 @@ The rules of [the T-07b spec](T-07b-component-styles.md) hold here too: classes 
 
 - `.row` and `.field` join `.button` and `.slot` in the base rule and the focus rule. `.row` also joins the tick, the glow and the flare. Write the shared selectors with `:is(…)`, because pairs would become lists of four. This is the optional nit of T-07b1. Keep the order hover, selected, disabled, focus, and equal specificity.
 - The dark rim becomes a local property, `--rim: inset 0 0 0 1px var(--color-well)`, beside `--ring` and `--glow`, and the keyframe uses it too. `.row` sets it to `0 0 transparent`: without a visible border the rim would be a stray dark frame.
-- The base rule gets `scroll-margin: var(--space-2)`. When a control in a scrolling panel gets the focus by Tab, some browsers scroll only until its edge is visible, and the ring would be cut off.
+- The base rule gets `scroll-margin: var(--space-6)`. When a control in a scrolling panel gets the focus by Tab, Chromium and WebKit scroll until this margin is visible, so `--space-2` would do for the ring. **Firefox doesn't scroll if enough of the control is already in view.** With `--space-2` it cuts off the ring and up to 7 px of a row. The larger margin makes it scroll in time, for controls up to 44 px high (a button, a slot, a row or field with one line). Higher ones, such as a row whose name wraps, can still be cut off in Firefox. CSS can't promise more, so that part is T-10a's (section 7).
 
 ### Row
 
-A `<button class="row">`: `display: flex`, `align-items: center`, `gap: var(--space-2)`, `width: 100%`, `text-align: start`. Its padding is `--space-1` above and below, `--space-2` on the left, and `--space-5` on the right, where the tick sits in the top right corner as on a button. An `<img>` directly in it is `--size-icon` square. That gives a height of 36 px.
+A `<button class="row">`: `display: flex`, `align-items: center`, `gap: var(--space-2)`, `width: 100%`, `text-align: start`. Its padding is `--space-1` above and below, `--space-2` on the left, and `--space-5` on the right, where the tick sits in the top right corner as on a button. An `<img>` directly in it is `--size-icon` square. That gives a height of 36 px. `.row[hidden]` is `display: none`, because the class's `display: flex` would otherwise show a hidden row. The other classes don't have this problem: only `.row` sets `display`.
 
 Rows that can be selected need `--space-1` between them, as slots do, or the next row covers the glow. The container sets that distance (T-10a).
 
@@ -87,7 +87,7 @@ In `@media (forced-colors: active)`, after the disabled rules, all four controls
 1. `.row` and `.field` show the states of section 2 with those colours in all three browsers. `.button` and `.slot` look as before.
 2. A selected row has the gold border, the glow and the tick. Its accessible name doesn't contain the tick, and it is exposed as pressed. The flare runs once, and not with reduced motion.
 3. Focus on a row and on a field draws the same ring as on a button, with well on both sides, and leaves border and tick as they are.
-4. A row scrolled to the edge of a panel keeps at least 6 px free for its ring.
+4. In a scrolling panel, a row with one line of text (36 px high) keeps at least 6 px free for its ring, whether the focus arrives by Tab or Shift+Tab or the row is scrolled into view. A row with `hidden` isn't visible.
 5. The placeholder is text-muted at full opacity, and a search field has the same face, border and corners as a text field.
 6. A closed `<dialog class="panel">` isn't visible. An open one has the theme's face, border and text, its backdrop is `--color-backdrop`, it is 448 px wide on a wide screen, and it fits in 320 px without sideways scrolling.
 7. `h2` is gold, 20 px, and in the font of `h1`.
@@ -99,6 +99,8 @@ In `@media (forced-colors: active)`, after the disabled rules, all four controls
    - the slot's `width` set to `3rem`
    - the forced-colours block removed
    - `display: block` added to `.panel`
+   - the `.row[hidden]` rule removed
+   - `scroll-margin` set to `var(--space-2)` (this one in Firefox)
 10. axe finds nothing on the page with every state, nor with the dialog open.
 11. `tokens.css` has the one new token, and no colour has changed. `components.css` uses only pairs of the T-07a table, and has no `transition`.
 12. The live page looks and reads as before. The initial JavaScript hasn't grown.
@@ -121,6 +123,8 @@ In `@media (forced-colors: active)`, after the disabled rules, all four controls
 - **Focus** also runs for `row` and `field`; the field has no selected state. **The flare** also runs for `row`.
 - **Forced colours:** `emulateMedia({ forcedColors: 'active' })`. For button, slot and row, the colour of the `aria-disabled` one is that of a probe with `color: GrayText`, and the colour of the enabled one isn't.
 - **Scrolling:** a `.panel` of fixed height with `overflow: auto` and ten rows. After `scrollIntoView({ block: 'nearest' })` on a hidden row, its lower edge is at least 8 px above the panel's (2 px border and 6 px ring). `focus()` can't show this, because it centres the row.
+- **Scrolling by keyboard:** a `.panel` 20rem wide with `overflow: auto` and 14 rows, 4 px apart, at the heights 120, 134, 169 and 190 px. Focus the first row, then press Tab 13 times and Shift+Tab 13 times. After each press, wait two animation frames and measure from the focused row to the panel's outer edges: at least 8 px above and below. Also check that the last row and then the first one had the focus, so that the test can't pass without moving. It runs in Chromium and Firefox and is skipped in WebKit, where Tab doesn't reach buttons on macOS. The heights are ones where Firefox fails with `--space-2`, so keep them.
+- **Hidden:** a `.row` with `hidden` isn't visible.
 - **Field:** the placeholder's colour and opacity, and a search field compared with a text field.
 - **Dialog and h2:** criteria 6 and 7, then axe with the dialog open, and a picture `dialog.png` (`testInfo.outputPath`).
 - **The axe test and `states.png`** also show a panel with an `h2`, a field with a placeholder, and rows with an icon in every state, 4 px apart.
@@ -148,6 +152,8 @@ In `docs/plans/README.md`:
 3. Remove three nits: the two "For T-07b2", and "From T-07b1, optional: `:is(.button, .slot)`…".
 4. New nit for T-08, or the first task with a link: links have no rule yet. The T-07a spec gives them text-accent and an underline; the browser's blue isn't in the theme.
 5. New nit for T-10a: put `--space-1` between rows, or the next one covers the glow of a selected row. Firefox also makes a scrolling list a Tab stop of its own, so the list needs a role and a name, or `tabindex="-1"`.
+6. New nit for T-10a: in Firefox, Tab can leave a row higher than 44 px, such as one whose name wraps, partly outside a scrolling list. When a row gets the focus and matches `:focus-visible`, call `scrollIntoView({ block: 'nearest' })`. Not on every focus: a mouse click would then move the row under the pointer. Test it with Tab in Firefox.
+7. New nit for T-11c: a label directly above a `.field` needs `--space-2` below it, or the focus ring touches the label's text.
 
 ## 8. Decisions taken without the owner
 
@@ -161,14 +167,31 @@ None is hard to reverse.
 | How ornate are panels and dialogs? | a plain border with a dark rim; bevels and a title bar | Plain: T-08 and T-10a can judge it in place first |
 | Dialog width? | as wide as its content; fixed at 24, 28 or 32 rem | 28 rem, 448 px: a comfortable line length for the messages of T-12a too |
 | Size of an icon in a row? | 1.25, 1.5 or 2 rem | 1.5 rem, 24 px: as high as the line of text, so rows stay compact |
+| How does a focused row stay in view in Firefox? | a larger `scroll-margin`; JavaScript; leave it to T-10a | The larger margin: one value, and it covers every control of one line. Only higher rows are left to T-10a |
 | Style links now? | now; with the first link | With the first link: no page has one, and it isn't in this task |
 
 ## 9. Confirmed and not
 
-**Confirmed** with a draft of this CSS in the three installed browsers (own markup, not the built page): the colours of every state of the row and the field, also hovered; the tick's position; the rim in `boxShadow` as section 4 writes it; the flare with `var(--rim)`; the placeholder and the search field; a closed dialog stays hidden; its colours, backdrop, width and fit at 320 px; `scroll-margin` with Tab and with `scrollIntoView`; `emulateMedia({ forcedColors })` and `GrayText`; no axe findings with the panel and with the dialog open. For T-11c: with `form-action 'none'`, a `<form method="dialog">` still closes its dialog. The Lightning CSS that Vite uses keeps `:is()`, `GrayText` and both `content` lines.
+**Confirmed** with a draft of this CSS in the three installed browsers (own markup, not the built page): the colours of every state of the row and the field, also hovered; the tick's position; the rim in `boxShadow` as section 4 writes it; the flare with `var(--rim)`; the placeholder and the search field; a closed dialog stays hidden; its colours, backdrop, width and fit at 320 px; `scrollIntoView`, which leaves room for the `scroll-margin`; `emulateMedia({ forcedColors })` and `GrayText`; no axe findings with the panel and with the dialog open. For T-11c: with `form-action 'none'`, a `<form method="dialog">` still closes its dialog. The Lightning CSS that Vite uses keeps `:is()`, `GrayText` and both `content` lines.
+
+**Corrected after the test of PR #42.** This section first said that `scroll-margin: var(--space-2)` was confirmed with Tab. That was wrong for Firefox. Measured again with the CSS of the PR, 14 controls, Tab and Shift+Tab; the least room between a control and the panel's inner edge, where the ring needs 6 px:
+
+| Firefox 162.0.1 | `--space-2` | `--space-6` |
+|---|---|---|
+| Row, 36 px | -7 | 16 |
+| Slot, 44 px | – | 9 |
+| Row, 48 px | – | 5 |
+| Row, 56 px | – | -3 |
+| Row with two lines | – | -6 |
+
+- With `--space-6`, rows and slots were measured at every panel height from 120 to 163 px, and rows also at 23 heights from 110 to 396 px. With a root font size of 32 px, a row keeps 32 px. The other Firefox cases are samples of 15 heights each, so the worst may be a little lower. In Chromium and WebKit, at four heights each, every case keeps 16 px or more.
+- `scroll-padding: 8px` on the panel and `scroll-snap` don't fix it.
+- `scrollIntoView({ block: 'nearest' })` on `:focus-visible` does, also for two lines and for 56 and 80 px: at least 16 px in all three browsers, together with `--space-6`.
 
 **Unconfirmed:**
 
+- Why Firefox draws the line where it does. It isn't specified, so a later version may behave differently; the test with Tab would show it.
+
 - **How it looks.** The draft was only measured. The implementer looks at both pictures and may adjust paddings.
 - WebKit only matches the media query of forced colours and doesn't replace the page's colours. The test holds there too, but says less. Chromium and Firefox do replace them.
-- Whether the changes in criterion 9 each fail a test. The tests don't exist yet; the tester tries them.
+- Whether the two changes added to criterion 9 (the hidden row and `scroll-margin`) each fail a test. The tester tries them.

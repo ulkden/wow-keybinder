@@ -47,7 +47,7 @@ function contrast(one: string, other: string): number {
   return (light + 0.05) / (dark + 0.05);
 }
 
-const RESERVED = /^--(color|space|font|line-height)-/;
+const RESERVED = /^--(color|size|space|font|line-height)-/;
 const RAW_COLOUR = new RegExp(
   [
     /#[\da-f]{3,8}\b/,
@@ -60,15 +60,23 @@ const RAW_COLOUR = new RegExp(
   'i',
 );
 
-/** What CSS outside the token file does that only the token file may do. */
-const problems = (css: string) =>
+/** The custom properties that a value uses. */
+const used = (value: string) =>
+  [...value.matchAll(/var\(\s*(--[\w-]+)/g)].map(([, name = '']) => name);
+
+const namesIn = (css: string) => new Set(declarations(css).map(({ name }) => name));
+
+/**
+ * What CSS outside the token file does that only the token file may do, and the custom properties
+ * it uses that are neither a token nor `known`: declared in any of the scanned files.
+ */
+const problems = (css: string, known = namesIn(css)) =>
   declarations(css).flatMap(({ name, value }) => [
     ...(RESERVED.test(name) ? [`declares ${name}`] : []),
     ...(RAW_COLOUR.test(value) ? [`raw colour in ${name}: ${value}`] : []),
-    ...[...value.matchAll(/var\(\s*(--[\w-]+)/g)]
-      .map(([, used = '']) => used)
-      .filter((used) => RESERVED.test(used) && !tokens.has(used))
-      .map((used) => `unknown token ${used}`),
+    ...used(value)
+      .filter((property) => !tokens.has(property) && !known.has(property))
+      .map((property) => `unknown property ${property}`),
   ]);
 
 describe('the contrast function', () => {
@@ -98,6 +106,20 @@ describe('the tokens', () => {
     expect(declared.map(({ name }) => name)).toEqual([...tokens.keys()]);
   });
 
+  it('have reserved names, so that no other file can declare them', () => {
+    expect([...tokens.keys()].filter((name) => !RESERVED.test(name))).toEqual([]);
+  });
+
+  it('hold a raw colour only if they are called a colour', () => {
+    const raw = declared.filter(({ value }) => RAW_COLOUR.test(value)).map(({ name }) => name);
+    expect(raw.filter((name) => !name.startsWith('--color-'))).toEqual([]);
+  });
+
+  it('use only other tokens', () => {
+    const all = declared.flatMap(({ value }) => used(value));
+    expect(all.filter((name) => !tokens.has(name))).toEqual([]);
+  });
+
   it('have every colour in a pair or in the list of exceptions, not both', () => {
     const paired = new Set(PAIRS.flatMap(([, foreground, on]) => [foreground, ...on]));
     const colours = [...tokens.keys()].filter((name) => name.startsWith('--color-'));
@@ -119,13 +141,21 @@ describe('CSS outside the token file', () => {
       ] as const;
     });
 
+  const known = new Set(files.flatMap(([, css]) => [...namesIn(css)]));
+
   it('is found by the scan', () => {
     const found = files.filter(([, css]) => declarations(css).length > 0).map(([file]) => file);
     expect(found).toEqual(expect.arrayContaining(['app.css', join('ui', 'App.svelte')]));
   });
 
-  it.each(files)('%s takes its colours from tokens that exist', (_, css) => {
-    expect(problems(css)).toEqual([]);
+  it.each(files)('%s uses only names that exist, and no raw colour', (_, css) => {
+    expect(problems(css, known)).toEqual([]);
+  });
+
+  it('may use a property that another file declares', () => {
+    const css = 'a { width: var(--key-width); }';
+    expect(problems(css)).toHaveLength(1);
+    expect(problems(css, namesIn('b { --key-width: 3rem; }'))).toEqual([]);
   });
 
   it.each([
@@ -141,6 +171,9 @@ describe('CSS outside the token file', () => {
     'a { --space-7: 3rem; }',
     'a { color: var(--color-pannel); }',
     'a { padding: var(--space-1) var( --space-9 ); }',
+    'a { color: var(--colour-page); }',
+    'a { color: var(--glow, var(--color-page)); }',
+    'a { --size-slot: 3rem; }',
   ])('the scan reports %s', (css) => {
     expect(problems(css)).toHaveLength(1);
   });

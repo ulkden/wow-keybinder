@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-07b. Two wait for the owner: T-06b7b (question 5 of the T-06b spec, 2026-12-28 at the earliest) and T-06d3 (question 1 of the T-06d spec). The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** T-07b2. Two wait for the owner: T-06b7b (question 5 of the T-06b spec, 2026-12-28 at the earliest) and T-06d3 (question 1 of the T-06d spec). The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -31,13 +31,14 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-06d1 | Data: game functions with their fixed numbers, and raid markers | A | T-06c2 | merged | [#36](https://github.com/ulkden/wow-keybinder/pull/36) |
 | T-06d2 | Data: craftables/utility | B | T-06d1 | merged | [#38](https://github.com/ulkden/wow-keybinder/pull/38) |
 | T-06d3 | Data: the nine professions that open a window or fish | B | T-06d2, question 1 of the T-06d spec | todo | |
-| T-07a | Theme tokens and contrast tests | B | T-02 | in review | [#40](https://github.com/ulkden/wow-keybinder/pull/40) |
-| T-07b | Slot, button, panel and dialog styles | B | T-07a | todo | |
-| T-08 | Class page and non-affiliation notice | B | T-06b7a, T-07b | todo | |
-| T-09a | Keyboard | B | T-04b, T-07b | todo | |
+| T-07a | Theme tokens and contrast tests | B | T-02 | merged | [#40](https://github.com/ulkden/wow-keybinder/pull/40) |
+| T-07b1 | Token scan gaps, and button and slot styles | B | T-07a | in review | [#41](https://github.com/ulkden/wow-keybinder/pull/41) |
+| T-07b2 | Panel, dialog, menu row and input field styles | B | T-07b1 | todo | |
+| T-08 | Class page and non-affiliation notice | B | T-06b7a, T-07b2 | todo | |
+| T-09a | Keyboard | B | T-04b, T-07b1 | todo | |
 | T-09b | Modifier buttons and layers | B | T-03, T-09a | todo | |
 | T-09c | Mouse button row | B | T-09b | todo | |
-| T-10a | Bindables menu and lower-ranks toggle | B | T-06d2, T-07b | todo | |
+| T-10a | Bindables menu and lower-ranks toggle | B | T-06d2, T-07b2 | todo | |
 | T-10b | Fuzzy search | B | T-10a | todo | |
 | T-11a | Assign by click and keyboard | B | T-09c, T-10a | todo | |
 | T-11b | Drag and drop | B | T-11a | todo | |
@@ -68,7 +69,7 @@ Each spec turns these into numbered criteria.
 - **T-06b3a:** the script accepts one name with an id for each class, and a spell in two groups named on purpose. Any other duplicate is still reported.
 - **T-06b2–b7b, T-06c1–c2, T-06d1–d3:** the script runs without a problem, and running it again changes nothing. Unclear categories have the owner's answer first. After T-06d2 the menu has every section and group of the brief, except the pets' if T-06b7b still waits and the nine professions if T-06d3 does.
 - **T-06d1:** a test fails if a function's number changes, in the code or in the description, or if its name changes in the code.
-- **T-07a–b:** every token pair passes its contrast test, and each component has default, hover, focus, selected and disabled states.
+- **T-07a–b:** every token pair passes its contrast test, and each control has default, hover, focus, selected and disabled states.
 - **T-08:** a class is chosen by click or keyboard, and the notice is visible.
 - **T-09a–c:** each key is a named button; arrow keys move between keys; the 16 layers and the mouse count behave as the brief says.
 - **T-10a–b:** categories fold, ranks toggle, and search answers within 50 ms on the full data.
@@ -109,6 +110,13 @@ Each spec turns these into numbered criteria.
 - From T-06a3: some rows in `tools/catalog.test.ts` repeat others: "an unknown category", "a wrong name", "no icon for a spell", and five of the six bad group ids.
 - From T-06a3: any unrelated mistake in the curation also fails "an id listed twice in the committed data is reported" (`tools/data.test.ts`), without the hint about `npm run data`. `toContainEqual` closes it.
 - For the next change to `CLAUDE.md`: "Commands" lacks `npm run data`.
+- For the next change to `CLAUDE.md`: `src/theme/` also holds the component styles, which its row under "Layout" doesn't say.
+- For T-09a: the content security policy blocks `style` attributes in markup. Set positions with Svelte's `style:` directives, and test them on the built page.
+- For T-07b2: in forced-colors mode a control with `[aria-disabled='true']` looks enabled. It needs `GrayText` there.
+- For T-07b2: the browser tests don't notice a wrong colour or position of the tick, a missing dark rim, or a wrong slot width.
+- For T-09a: a disabled slot with an icon looks like a default one, because only the text colour changes; and `.slot > img` would distort an icon on a wide key (`object-fit`).
+- From T-07b1: the token scan (`src/theme/tokens.test.ts`) misses an empty value (`--color-text:;`) and `VAR(--x)` in capitals.
+- From T-07b1, optional: `:is(.button, .slot)` would shorten the paired selectors in `src/theme/components.css`.
 - `playwright.config.ts:4`, `vite.config.ts:32` and `docs/ci.md:24` still speak of `/wow-keybinder/` as the current path. The page is at the root of `www.bindon.click` now. Testing under the old path stays useful, because it catches absolute asset paths; only the comments are out of date.
 - For T-09a and T-11a: all functions of a group share one icon, so a key needs more than the icon to tell Action Button 1 from Action Button 2.
 - For T-12a: after it goes live, the function numbers are final. The owner's comparison with the game's Key Bindings window (section 10 of [the T-06d spec](T-06d-craftables-functions.md)) should come first. Then take out "until then this list can still be corrected" in `docs/link-format.md`.

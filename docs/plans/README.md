@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-05c. The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** T-06a. The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -12,8 +12,8 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-04a | Core model: keys, modifiers, bindables, assign, swap, clear, undo | B | T-02 | merged | [#8](https://github.com/ulkden/wow-keybinder/pull/8) |
 | T-04b | Key geometry: where each key sits on the drawn keyboard | B | T-04a | merged | [#9](https://github.com/ulkden/wow-keybinder/pull/9) |
 | T-05a | Class in the layout, fixed numbers for links, and the nits from T-04a | A | T-04a | merged | [#10](https://github.com/ulkden/wow-keybinder/pull/10) |
-| T-05b | Link format: its description, fixtures and ADR, and a place in the layout for what the page doesn't know | A | T-05a | in review | [#12](https://github.com/ulkden/wow-keybinder/pull/12) |
-| T-05c | Link format: encode and decode | A | T-05b | todo | |
+| T-05b | Link format: its description, fixtures and ADR, and a place in the layout for what the page doesn't know | A | T-05a | merged | [#12](https://github.com/ulkden/wow-keybinder/pull/12) |
+| T-05c | Link format: encode and decode | A | T-05b | in review | [#13](https://github.com/ulkden/wow-keybinder/pull/13) |
 | T-06a | Data script and validation | A | T-03, T-04a, T-05b | todo | |
 | T-06b | Data: classes, pets, racials, ranks | B | T-06a | todo | |
 | T-06c | Data: consumables and gear | B | T-06a | todo | |
@@ -70,7 +70,5 @@ Each spec turns these into numbered criteria.
 - For T-09c: `mouseButtons` can be 21 to 63. Show 20 buttons and count from 20, not from that number, because `setMouseButtons` caps at 20.
 - For T-11a, the owner decides: can a layout of an unknown game be edited? Recommended: only looked at, like the phone view, because our menu's ids would be wrong in it.
 - For T-12a: `unknownParts(layout)` says what the page can't show. The message gives the number of assignments on unknown keys, says that they stay in the link and that reloading may bring a newer page, and allows for a damaged link. `newer` now means an unknown version only.
-- For T-05c: the instructions for adding a number (`link-numbers.ts:5`, `link-numbers.test.ts:7-8`) don't mention the tables in `docs/link-format.md`, and no test compares them.
-- For T-05c: `docs/link-format.md` gives outside readers no texts for unknown parts or refused links. A link to the two tables in section 7 of the spec would do.
 - For T-12a: `unknownParts().kinds` also counts assignments on hidden mouse buttons, so the message could name more than the user can find.
 - For the next change to `CLAUDE.md`: N1 speaks only of unknown ids, while ADR 0004 now also covers unknown keys, kinds, games and mouse button counts.

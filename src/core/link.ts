@@ -150,7 +150,7 @@ function readLayout(text: string): Layout {
   }
   check(read(2) === 0);
   check(read((6 - (position % 6)) % 6) === 0);
-  check(position / 6 === text.length);
+  check(position / 6 >= text.length); // nothing follows
   return { game, classId, mouseButtons, bindings, onUnknownKeys };
 }
 

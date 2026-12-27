@@ -1,6 +1,6 @@
 # 0004. The link is the save
 
-Date: 2026-12-26 · Status: Accepted; T-05 specifies the format
+Date: 2026-12-26 · Status: Accepted; `docs/link-format.md` describes the format. Amended 2026-12-26: the class, and what a page doesn't know.
 
 ## Context
 
@@ -11,14 +11,14 @@ Layouts must be shareable in a Discord message, which holds 2,000 characters wit
 1. The whole layout lives after the `#` in the address, and is updated after each edit. A tab reads it once at load, and again if the user changes it.
 2. Nothing is stored in the browser: no `localStorage`, `sessionStorage`, IndexedDB or cookies.
 3. **Format:** base64url over packed bits, starting with a format version and the game. No compression library, so that a Lua addon can read and write it.
-4. **Contents:** ids only (spell, item, game function, marker), the exact rank, the mouse button count and macro names. Icons and names come from the data files.
+4. **Contents:** the class, the mouse button count, ids (spell, item, game function, marker) and macro names. Each spell rank has its own id, so the id gives the exact rank. Icons and names come from the data files.
 5. Keys are stored by physical position, not by the character on them, so other keyboard layouts don't change old links.
-6. **Released versions decode forever.** Each has fixtures that are never edited. An unknown id decodes to a placeholder and survives being encoded again.
+6. **Released versions decode forever.** Each has fixtures that are never edited. Only a link with an unknown version is refused, because its fields can't be read. Anything else that a page doesn't know doesn't stop the link from opening: an id, class, game, key or kind of assignment, or more mouse buttons than it can show. The page marks it, and it survives being encoded again unless the user changes or clears it.
 7. The limit is 1,900 characters for the full address. Above it the page warns and recommends a link shortener, and still works.
 
 ## Consequences
 
-- Estimated length before the site address, with four modifiers (16 layers): 120 binds and 18 named macros take about 1,110 characters, and 250 with 18 about 1,870. The site address adds 40, so **the 250-bind case is about 1,910 in full, over the 1,900 limit**. The limit is unchanged: such a layout gets the warning. T-05 replaces these estimates with real lengths.
+- Measured, with the site address (40 characters), every id as large as today's largest spell id (1,337,374), and 18 macros with 16-letter names, spread evenly over all keys and layers: **120 binds take 1,099 characters and 250 take 1,805.** The most that fit in 1,900 are 266. Beyond that the layout gets the warning.
 - Closing a tab without keeping its link loses the work, apart from what the browser's history holds. The page says so beside "Copy link".
 - Servers never see the part after `#`, so Discord shows the same preview for every layout.
 - A link is untrusted input. The decoder checks every length and never throws to the user.

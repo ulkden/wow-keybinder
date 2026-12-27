@@ -16,7 +16,7 @@ What the first release does. It builds on `SEED.md`, settles its open points, an
 ### Assigning
 
 - Drag an entry onto a key; or select a key and then an entry; or select an entry and then a key. All three also work from the keyboard.
-- A key can be cleared or replaced. Dragging one key onto another swaps them. Undo and reset cover everything.
+- A key can be cleared or replaced. Dragging one key onto another swaps them. Undo covers every edit. Reset clears every layer and goes back to five mouse buttons, but keeps the class.
 - An assigned key shows the entry's icon and keeps its own character, in black with a white outline.
 - Selected things glow gold, and also show it in a second way that doesn't depend on colour.
 

@@ -34,7 +34,7 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-07a | Theme tokens and contrast tests | B | T-02 | merged | [#40](https://github.com/ulkden/wow-keybinder/pull/40) |
 | T-07b1 | Token scan gaps, and button and slot styles | B | T-07a | merged | [#41](https://github.com/ulkden/wow-keybinder/pull/41) |
 | T-07b2 | Panel, dialog, menu row, input field and `h2` styles | B | T-07b1 | merged | [#42](https://github.com/ulkden/wow-keybinder/pull/42) |
-| T-08 | Class page and non-affiliation notice | B | T-06b7a, T-07b2 | todo | |
+| T-08 | Class page and non-affiliation notice | B | T-06b7a, T-07b2 | in review | [#43](https://github.com/ulkden/wow-keybinder/pull/43) |
 | T-09a | Keyboard | B | T-04b, T-07b1 | todo | |
 | T-09b | Modifier buttons and layers | B | T-03, T-09a | todo | |
 | T-09c | Mouse button row | B | T-09b | todo | |

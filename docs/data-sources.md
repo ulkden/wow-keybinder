@@ -43,6 +43,7 @@ For the data script (T-06a):
 - **An array is one column**, its values joined by commas (`Attributes`, not `Attributes_0`, `Attributes_1`).
 - **`Item.IconFileDataID` is `0` for many items, mostly armour and weapons.** It means: look up the item's appearance, as wow.export does. Also export `ItemModifiedAppearance` (`ItemID` to `ItemAppearanceID`) and `ItemAppearance` (`DefaultIconFileDataID`). Of the items with a name, all but nine then have an icon; those nine are nearly all test and placeholder items.
 - `ItemModifiedAppearance` also has items that `Item` lacks, and points to one appearance that doesn't exist. That is normal.
+- **A usable item can be in `Item` without a row in `ItemSparse`.** It then has no name, and the script can't take it.
 - **Text is UTF-8 without a byte order mark.** Rows end in `\n`, the last one too, but cells in `Spell` and `ItemSparse` can hold `\r\n`. A quote inside a quoted cell is doubled.
 - **Rows aren't sorted by id.**
 - **`SpellMisc` has up to three rows for one spell**, one for each `DifficultyID`. Use the one with 0. Some spells have no row.

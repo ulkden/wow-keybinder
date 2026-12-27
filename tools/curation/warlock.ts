@@ -71,7 +71,7 @@ export const warlock: Curation = {
         { kind: 'spell', name: 'Unending Breath', ids: [5697] },
       ],
     },
-    // The stones that the spells above make.
+    // The stones that the spells above make. Those of Create Healthstone are in Consumables.
     {
       group: 'warlock/demonology',
       entries: [

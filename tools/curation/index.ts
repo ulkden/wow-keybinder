@@ -1,9 +1,11 @@
 import type { Curation } from '../catalog.ts';
 import { consumables } from './consumables.ts';
 import { druid } from './druid.ts';
+import { functions } from './functions.ts';
 import { gear } from './gear.ts';
 import { hunter } from './hunter.ts';
 import { mage } from './mage.ts';
+import { markers } from './markers.ts';
 import { paladin } from './paladin.ts';
 import { priest } from './priest.ts';
 import { racials } from './racials.ts';
@@ -26,6 +28,8 @@ const PARTS: readonly Curation[] = [
   racials,
   consumables,
   gear,
+  functions,
+  markers,
 ];
 
 export const CURATION: Curation = {

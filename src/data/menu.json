@@ -10,5 +10,7 @@
 {"id":"druid","name":"Druid","class":11,"icon":625999},
 {"id":"racials","name":"Racials"},
 {"id":"consumables","name":"Consumables"},
-{"id":"gear","name":"Gear"}
+{"id":"gear","name":"Gear"},
+{"id":"functions","name":"Game Functions"},
+{"id":"markers","name":"Raid Markers"}
 ]}

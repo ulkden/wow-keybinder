@@ -114,7 +114,11 @@ export const paladin: Curation = {
     },
     {
       group: 'paladin/general',
-      entries: [{ kind: 'spell', name: 'Summon Charger', ids: [23214] }],
+      entries: [
+        { kind: 'spell', name: 'Summon Charger', ids: [23214] },
+        // The one for the Undead.
+        { kind: 'spell', name: 'Summon Forsaken Charger', ids: [1296534] },
+      ],
     },
   ],
 };

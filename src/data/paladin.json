@@ -56,6 +56,7 @@
 {"kind":"spell","name":"Seal of the Crusader","ids":[{"id":21082,"icon":135924,"rank":1},{"id":20162,"icon":135924,"rank":2},{"id":20305,"icon":135924,"rank":3},{"id":20306,"icon":135924,"rank":4},{"id":20307,"icon":135924,"rank":5},{"id":20308,"icon":135924,"rank":6}]}
 ]},
 {"id":"general","name":"General","entries":[
-{"kind":"spell","name":"Summon Charger","ids":[{"id":23214,"icon":132226}]}
+{"kind":"spell","name":"Summon Charger","ids":[{"id":23214,"icon":132226}]},
+{"kind":"spell","name":"Summon Forsaken Charger","ids":[{"id":1296534,"icon":132226}]}
 ]}
 ]}

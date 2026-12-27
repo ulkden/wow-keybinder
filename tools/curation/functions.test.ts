@@ -6,15 +6,10 @@ import { markers } from './markers.ts';
 
 // If one of these fails, links that people have shared could open wrongly (N1). If a number changed,
 // correct the curation. If one was added, add it at the end of the fixture too, and to the table in
-// docs/link-format.md.
+// docs/link-format.md. A name changes only if the game renames that same binding.
 
-const FIXED = fixed.functions
-  .flatMap((row) => row.split(' '))
-  .map((command, i) => [i + 1, command] as const);
-
-it('gives every function its fixed number', () => {
-  const numbers = BINDINGS.map(([number, command]) => [number, command] as const);
-  expect(numbers.sort(([a], [b]) => a - b)).toEqual(FIXED);
+it('gives every function its fixed number and name', () => {
+  expect([...BINDINGS].sort(([a], [b]) => a - b)).toEqual(fixed.functions);
 });
 
 it('has the same functions in docs/link-format.md', () => {
@@ -31,7 +26,7 @@ it('has the same functions in docs/link-format.md', () => {
     });
     return row.map((command, i) => [Number(from) + i, command]);
   });
-  expect(functions).toEqual(FIXED);
+  expect(functions).toEqual(fixed.functions.map(([number, command]) => [number, command]));
 });
 
 it('has the same markers in docs/link-format.md', () => {

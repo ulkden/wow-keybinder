@@ -80,7 +80,7 @@ A function's number is our own. This table maps it to the client's **binding com
 
 - **`functions.ts` holds each binding once**, as `[number, command, name]`, in its group. The numbers are written out and not counted by place, so that a later binding can join its group with the number 267. A helper writes out rows like `ACTIONBUTTON1` to `ACTIONBUTTON12` from the first number, the count, the command and the name. It exports the flat list for the test, and the `Curation`.
 - **The command isn't written to `src/data/`.** The page doesn't need it. Whoever reads a link outside the page has the table in `docs/link-format.md`.
-- **The frozen copy** has rows of commands separated by spaces, like `keys` in `link-numbers.json`: all 266 written out, without "to". A command's number is its place, counted **from 1**. Its note says so, and that it is typed from this spec and never made from the code.
+- **The frozen copy** has one row for each function, `[number, command, name]`: all 266 written out, without "to". The name is in it because it is what the page shows for the number. Its note says that the numbers and commands are typed from this spec, that the names are those of `GlobalStrings`, and that nothing is made from the code. A name changes only if the game renames that same binding.
 - **`docs/link-format.md`:** a new part `### Functions` after `### Games, classes and ids`, with the table above, the rules under "The numbers" in two or three sentences, and the sentence "None is assigned yet…" replaced by a pointer to it. It also says that `n` ↔ `RAIDTARGETn` for markers, and 0 ↔ `RAIDTARGETNONE`.
 - **`link-numbers.test.ts`:** the pattern for keys runs over the whole page today, so the new table would break it. Limit it to the text between `### Keys` and `### Kinds`. While there, take the pattern from the ledger's nit, which also recognises a row with one key, and compare the modifiers' numbers with the sentence that starts "**Layer** is the sum".
 - `/^(.*?)(\d+) to \1(\d+)$/` expands a range of functions. The one for keys fails on `MULTIACTIONBAR1BUTTON1`, because of its first digit.
@@ -249,8 +249,8 @@ T-06d3: 1 to 5; the ids are the set that a player saw; the other set is in `left
 
 **Unit, T-06d1** (`tools/curation/functions.test.ts`):
 
-- The curation's numbers and commands are exactly those of the frozen copy, in both directions, each number once.
-- The table in `docs/link-format.md`, read only from its section and with "to" expanded, is the frozen copy.
+- The curation's numbers, commands and names are exactly those of the frozen copy, in both directions, each number once.
+- The table in `docs/link-format.md`, read only from its section and with "to" expanded, has exactly the numbers and commands of the frozen copy.
 - The names of markers 1 to 8 are those in the sentence of `docs/link-format.md`, and there is a 0.
 
 **Unit, T-06d1** (`src/core/link-numbers.test.ts`): the changes in section 2.

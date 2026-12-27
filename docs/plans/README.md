@@ -19,7 +19,7 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-06a3 | The script, the first real entries, and the check in CI | A | T-06a2 | merged | [#16](https://github.com/ulkden/wow-keybinder/pull/16) |
 | T-06b1 | The script checks each spell against the game's list of who learns what | A | T-06a3 | merged | [#18](https://github.com/ulkden/wow-keybinder/pull/18) |
 | T-06b2 | Data: Mage | B | T-06b1 | merged | [#19](https://github.com/ulkden/wow-keybinder/pull/19) |
-| T-06b3a | The data script allows an entry for one class, and a spell in two groups | A | T-06b1 | in review | [#NN](https://github.com/ulkden/wow-keybinder/pull/NN) |
+| T-06b3a | The data script allows an entry for one class, and a spell in two groups | A | T-06b1 | in review | [#21](https://github.com/ulkden/wow-keybinder/pull/21) |
 | T-06b3b | Data: racials | B | T-06b3a | todo | |
 | T-06b4 | Data: Warrior and Rogue | B | T-06b2 | todo | |
 | T-06b5 | Data: Paladin and Shaman | B | T-06b2 | todo | |

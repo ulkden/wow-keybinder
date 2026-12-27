@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-07a. Two wait for the owner: T-06b7b (question 5 of the T-06b spec, 2026-12-28 at the earliest) and T-06d3 (question 1 of the T-06d spec). The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** T-07b. Two wait for the owner: T-06b7b (question 5 of the T-06b spec, 2026-12-28 at the earliest) and T-06d3 (question 1 of the T-06d spec). The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -29,9 +29,9 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-06c1 | Data: consumables | B | T-06a3 | merged | [#32](https://github.com/ulkden/wow-keybinder/pull/32) |
 | T-06c2 | Data: gear, the Rogue's poisons and the Warlock's stones | B | T-06c1 | merged | [#34](https://github.com/ulkden/wow-keybinder/pull/34) |
 | T-06d1 | Data: game functions with their fixed numbers, and raid markers | A | T-06c2 | merged | [#36](https://github.com/ulkden/wow-keybinder/pull/36) |
-| T-06d2 | Data: craftables/utility | B | T-06d1 | in review | [#38](https://github.com/ulkden/wow-keybinder/pull/38) |
+| T-06d2 | Data: craftables/utility | B | T-06d1 | merged | [#38](https://github.com/ulkden/wow-keybinder/pull/38) |
 | T-06d3 | Data: the nine professions that open a window or fish | B | T-06d2, question 1 of the T-06d spec | todo | |
-| T-07a | Theme tokens and contrast tests | B | T-02 | todo | |
+| T-07a | Theme tokens and contrast tests | B | T-02 | in review | [#40](https://github.com/ulkden/wow-keybinder/pull/40) |
 | T-07b | Slot, button, panel and dialog styles | B | T-07a | todo | |
 | T-08 | Class page and non-affiliation notice | B | T-06b7a, T-07b | todo | |
 | T-09a | Keyboard | B | T-04b, T-07b | todo | |
@@ -98,7 +98,7 @@ Each spec turns these into numbered criteria.
 - From T-06a1: the shuffle test at `tools/tables.test.ts:110` splits CSV with its own pattern; `parseCsv` would do.
 - From T-06a1: no test fails when `\b` is removed from `RANK` (`tools/tables.ts:20`). A subtext like `Frank 2` would cover it.
 - For T-10a: load only `src/data/menu.json` at the start and the sections with a dynamic import. A static import counts towards the JavaScript budget.
-- For T-13a: the icons to export are the `icon` numbers in `src/data/`. 136235 stands for "no icon" in the game's tables. T-13a doesn't need T-06b7b, so if the pets land after it, their icons must be exported again.
+- For T-13a: the icons to export are the `icon` numbers in `src/data/`. 136235 stands for "no icon" in the game's tables. T-13a needs neither T-06b7b nor T-06d3, so if either lands after it, its icons must be exported again.
 - From T-06a2: `countRanks` on anything but a spell is ignored without a problem, and no test covers it (`toEntry` in `tools/catalog.ts`).
 - From T-06a2: no test holds a spell in both an unknown and a known group (`tools/catalog.ts`).
 - From T-06a2: `tools/catalog.test.ts` could be shorter. "counts ranks by place if told to" repeats an accepted case, the `JSON.parse` line adds nothing, and the two properties build the same input. The cut-table tests stay.
@@ -123,6 +123,10 @@ Each spec turns these into numbered criteria.
 - From T-06c1, for the owner: left out are food and drink, consumables without a recipe, some world items such as the Jujus and the Zanza potions (questions 3 to 5 in section 10 of [the spec](T-06c-consumables-gear.md)), and Lesser Arcane Elixir (217398 or 250342, section 6), until its id is confirmed in the game (issue #33).
 - From T-06c2, the owner decides first: the Insignias of the Alliance and the Horde, Atiesh, the Talisman of Arathor, the Defiler's Talisman and, from T-06d2, the Faction Banner (279972 for the Horde, 279973 for the Alliance) are left out, because each name has several right item ids. They need a rule for that, which is a tier A change to the script (section 6 of [the spec](T-06c-consumables-gear.md)). Benediction, Anathema, Mirage Mirror and Infernal Lasso are left out until a player confirms the id (issue #35).
 - From T-06c2, for the owner: 349 of the 650 usable worn items have no row in `ItemSparse`, so no name, and the script can't take them. Among them are the partners of two entries in Gear: Shadowstrike (17074) for Thunderstrike, and Sang'thraze (11086) for Jang'thraze. If a player has one (issue #35), its name must come from somewhere else than these tables. 435 usable consumables have the same gap.
+- From T-06d2, for the owner ([issue #39](https://github.com/ulkden/wow-keybinder/issues/39)): left out are the spell Bright Campfire (7359), five probable leftovers (Blackfathom Sharpening Stone, Conductive Shield Coating, Magnificent Trollshine, Pop-Up Shrub, Scroll of Spatial Mending), and 9-60 Battery Pack (274048), which has no name in the tables and isn't in the issue. In, but doubtful: Unsanctified Grenade (284869), whose use blesses it and doesn't throw it, so Holy Hand Grenade of Alterac (284868) may be the right one; and Mobile Alarm (10719), whose use spell is Explosive Sheep.
+- For T-06d3: Engineering has a ninth learned id, 1235244. Section 4 of [the T-06d spec](T-06d-craftables-functions.md) lacks it, and the script asks for it. It has no rank and no description in the tables.
+- From T-06d2: the header at `tools/curation/utility.ts:18-20` doesn't say that items are matched to recipes by name, so the seven "Its recipe is" comments are hard to understand.
+- From T-06d2: section 3 of the T-06d spec groups Skinning with Herbalism and Mining, but its four ranks (8613, 8617, 8618, 10768) aren't hidden. Issue #39 asks whether it can be pressed.
 - From T-06b7a: the Warlock's class mounts use `lines` too, but `tools/learned.ts` (the message), `tools/catalog.ts` and `docs/data-sources.md` offer it only for pets.
 - From T-06b1: shared skill lines (Orc Racial, Mounts, Pet - Generic) count as a class's own, so an entry in the wrong class's section can pass. The id is right all the same.
 - From T-06b1: not all abilities in the pets' lines have class mask 0 (`docs/data-sources.md`, section 2 of the T-06b spec). Eight hidden Natural Armor rows in line 270 name the Hunter, so Growl passes for the Hunter without `lines`.

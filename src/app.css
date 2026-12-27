@@ -1,8 +1,14 @@
-/* Placeholder look. T-07a replaces these values with theme tokens. */
 body {
   margin: 0;
-  background: #14110c;
-  color: #f2e9d8;
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
+  background: var(--color-page);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  line-height: var(--line-height-body);
+}
+
+h1 {
+  color: var(--color-text-accent);
+  font-family: var(--font-heading);
+  font-size: var(--font-size-xl);
+  line-height: var(--line-height-heading);
 }

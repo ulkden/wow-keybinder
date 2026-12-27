@@ -14,6 +14,6 @@
   main {
     max-width: 40rem;
     margin: 0 auto;
-    padding: 2rem 1rem;
+    padding: var(--space-6) var(--space-4);
   }
 </style>

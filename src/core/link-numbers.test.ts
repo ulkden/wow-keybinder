@@ -25,7 +25,11 @@ it('gives every kind, class and modifier its fixed number', () => {
 });
 
 it('has the same keys in docs/link-format.md', () => {
-  const rows = [...description.matchAll(/^\| (\d+) \| ([A-Z]\w+(?:,| to) .+) \|$/gm)];
+  const section = description.slice(
+    description.indexOf('### Keys'),
+    description.indexOf('### Kinds'),
+  );
+  const rows = [...section.matchAll(/^\| (\d+) \| ([A-Z]\w+(?:(?:,| to) .+)?) \|$/gm)];
   const keys = rows.flatMap(([, from, names = '']) => {
     // "F1 to F12" stands for all twelve.
     const row = names.split(', ').flatMap((name) => {
@@ -39,10 +43,13 @@ it('has the same keys in docs/link-format.md', () => {
   expect(keys).toEqual([...KEY_ORDER.entries()]);
 });
 
-it('has the same kinds and classes in docs/link-format.md', () => {
+it('has the same kinds, classes and modifiers in docs/link-format.md', () => {
   for (const [kind, number] of Object.entries(KIND_NUMBERS)) {
     expect(description).toContain(`| ${number} | \`${kind}\` |`);
   }
   const classes = Object.entries(CLASS_IDS).map((entry) => entry.join(' '));
   expect(description.toLowerCase()).toContain(`: ${classes.join(', ')}.`);
+  const [, modifiers] = /^\*\*Layer\*\* is the sum .*?: (.+?)\./m.exec(description) ?? [];
+  const numbers = Object.entries(fixed.modifiers).map((entry) => entry.join(' '));
+  expect(modifiers?.toLowerCase()).toBe(numbers.join(', '));
 });

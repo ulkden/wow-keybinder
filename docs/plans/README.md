@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-06d. T-06b7b waits for the owner (question 5 of the T-06b spec, 2026-12-28 at the earliest). The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** T-06d2. Two wait for the owner: T-06b7b (question 5 of the T-06b spec, 2026-12-28 at the earliest) and T-06d3 (question 1 of the T-06d spec). The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -27,22 +27,24 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-06b7a | Data: Hunter and Warlock, without their pets | B | T-06b2 | merged | [#30](https://github.com/ulkden/wow-keybinder/pull/30) |
 | T-06b7b | Data: the abilities of the Hunter's and the Warlock's pets | B | T-06b7a, question 5 of the T-06b spec | todo | |
 | T-06c1 | Data: consumables | B | T-06a3 | merged | [#32](https://github.com/ulkden/wow-keybinder/pull/32) |
-| T-06c2 | Data: gear, the Rogue's poisons and the Warlock's stones | B | T-06c1 | in review | [#34](https://github.com/ulkden/wow-keybinder/pull/34) |
-| T-06d | Data: craftables/utility, game functions, raid markers | B | T-06b1, T-06c2 | todo | |
+| T-06c2 | Data: gear, the Rogue's poisons and the Warlock's stones | B | T-06c1 | merged | [#34](https://github.com/ulkden/wow-keybinder/pull/34) |
+| T-06d1 | Data: game functions with their fixed numbers, and raid markers | A | T-06c2 | in review | [#36](https://github.com/ulkden/wow-keybinder/pull/36) |
+| T-06d2 | Data: craftables/utility | B | T-06d1 | todo | |
+| T-06d3 | Data: the nine professions that open a window or fish | B | T-06d2, question 1 of the T-06d spec | todo | |
 | T-07a | Theme tokens and contrast tests | B | T-02 | todo | |
 | T-07b | Slot, button, panel and dialog styles | B | T-07a | todo | |
 | T-08 | Class page and non-affiliation notice | B | T-06b7a, T-07b | todo | |
 | T-09a | Keyboard | B | T-04b, T-07b | todo | |
 | T-09b | Modifier buttons and layers | B | T-03, T-09a | todo | |
 | T-09c | Mouse button row | B | T-09b | todo | |
-| T-10a | Bindables menu and lower-ranks toggle | B | T-06d, T-07b | todo | |
+| T-10a | Bindables menu and lower-ranks toggle | B | T-06d2, T-07b | todo | |
 | T-10b | Fuzzy search | B | T-10a | todo | |
 | T-11a | Assign by click and keyboard | B | T-09c, T-10a | todo | |
 | T-11b | Drag and drop | B | T-11a | todo | |
 | T-11c | Macro/Generic name dialog | B | T-11a | todo | |
 | T-12a | Layout in the page address | A | T-05c, T-11a | todo | |
 | T-12b | Copy link button, reminder and length warning | B | T-12a | todo | |
-| T-13a | Icon sheets | B | T-03, T-06d | todo | |
+| T-13a | Icon sheets | B | T-03, T-06d2 | todo | |
 | T-13b | Neutral icon set and its switch | B | T-13a | todo | |
 | T-14a | Phone view | B | T-12a | todo | |
 | T-14b | Accessibility and performance pass, manual tests, first release | B | all | todo | |
@@ -64,7 +66,8 @@ Each spec turns these into numbered criteria.
 - **T-06a3:** the script gives the same output for the same input, and CI fails when `src/data/` isn't what the curation gives.
 - **T-06b1:** the script reports a spell that nobody in its section learns, and a missing rank.
 - **T-06b3a:** the script accepts one name with an id for each class, and a spell in two groups named on purpose. Any other duplicate is still reported.
-- **T-06b2–b7b, T-06c1–c2, T-06d:** the script runs without a problem, and running it again changes nothing. Unclear categories have the owner's answer first. After T-06d the menu has every section and group of the brief, except the pets' if T-06b7b still waits.
+- **T-06b2–b7b, T-06c1–c2, T-06d1–d3:** the script runs without a problem, and running it again changes nothing. Unclear categories have the owner's answer first. After T-06d2 the menu has every section and group of the brief, except the pets' if T-06b7b still waits and the nine professions if T-06d3 does.
+- **T-06d1:** a test fails if a function's number changes, in the code or in the description, or if its name changes in the code.
 - **T-07a–b:** every token pair passes its contrast test, and each component has default, hover, focus, selected and disabled states.
 - **T-08:** a class is chosen by click or keyboard, and the notice is visible.
 - **T-09a–c:** each key is a named button; arrow keys move between keys; the 16 layers and the mouse count behave as the brief says.
@@ -80,7 +83,6 @@ Each spec turns these into numbered criteria.
 - From T-04a: the last property in `edits.test.ts` ("keeps an entry with any id or name…") is redundant; the same bugs were caught without it.
 - From T-04a: "needs-owner waits" and "closing: Escape" in `scripts/orchestrate-test.sh` fail at times on a loaded machine.
 - From T-04b: `geometry.test.ts:47` misses some wrong key heights in the function row, control pad and arrows. Adding the height to the groups in the gap test closes it.
-- For T-06d: links hold the number of each game function, so it's never changed or used again. Give the numbers a frozen copy and a test like `link-numbers.test.ts`. Markers are 1 to 8, and 0 clears.
 - For T-08 and T-10a: a link can hold a class or ids that the page doesn't know; they get a placeholder. If `layout.game` isn't `FOREVER`, don't look up any class, spell, item or function: the numbers mean something else in another game.
 - For T-09a: an assignment can have the kind `unknown`. Its key shows the same placeholder as an unknown id, and its name says 'unknown assignment'. It can be cleared, replaced and swapped like any other.
 - For T-09c: `mouseButtons` can be 21 to 63. Show 20 buttons and count from 20, not from that number, because `setMouseButtons` caps at 20.
@@ -88,7 +90,6 @@ Each spec turns these into numbered criteria.
 - For T-12a: `unknownParts(layout)` says what the page can't show. The message gives the number of assignments on unknown keys, says that they stay in the link and that reloading may bring a newer page, and allows for a damaged link. `newer` now means an unknown version only.
 - For T-12a: `unknownParts().kinds` also counts assignments on hidden mouse buttons, so the message could name more than the user can find.
 - For the next change to `CLAUDE.md`: N1 speaks only of unknown ids, while ADR 0004 now also covers unknown keys, kinds, games and mouse button counts.
-- For the next change to the fixed numbers: the test that compares `docs/link-format.md` with the code (`link-numbers.test.ts:28`) doesn't recognise a row with a single key, such as `| 126 | IntlBackslash |`. This pattern does: `([A-Z]\w+(?:(?:,| to) .+)?)`. The modifier numbers on that page aren't compared at all.
 - From T-05c: the comment at `link.ts:102` gives signed 32-bit operators as the reason for `* 2 +`, but no version 1 field reads more than 30 bits at once. The code is right.
 - For T-12a: treat an empty text as "no layout" before decoding. After a refusal, don't write to the address until the user has chosen to start a new layout, or their link is gone (section 8 of the T-05 spec).
 - From T-06a1: `docs/data-sources.md:45` and section 2 of the T-06a spec speak of one appearance that doesn't exist. It is id 0, on 13 rows, so it probably means "no appearance".
@@ -109,7 +110,12 @@ Each spec turns these into numbered criteria.
 - From T-06a3: any unrelated mistake in the curation also fails "an id listed twice in the committed data is reported" (`tools/data.test.ts`), without the hint about `npm run data`. `toContainEqual` closes it.
 - For the next change to `CLAUDE.md`: "Commands" lacks `npm run data`.
 - `playwright.config.ts:4`, `vite.config.ts:32` and `docs/ci.md:24` still speak of `/wow-keybinder/` as the current path. The page is at the root of `www.bindon.click` now. Testing under the old path stays useful, because it catches absolute asset paths; only the comments are out of date.
-- For T-06d: with Cooking's four ids (2550, 3102, 3413, 18260), the script reports four more of the same name (1240945, 1240956, 1240967, 1240980). Find out what they are before choosing.
+- For T-09a and T-11a: all functions of a group share one icon, so a key needs more than the icon to tell Action Button 1 from Action Button 2.
+- For T-12a: after it goes live, the function numbers are final. The owner's comparison with the game's Key Bindings window (section 10 of [the T-06d spec](T-06d-craftables-functions.md)) should come first. Then take out "until then this list can still be corrected" in `docs/link-format.md`.
+- From T-06d1, before T-12a: "These are the bindings of World of Warcraft: Forever" in `docs/link-format.md` is too wide, because `CAMERAORSELECTORMOVE` and `TURNORACTION` (the left and right mouse button) are bindings without a number. "The bindings that the game's Key Bindings window shows" would do.
+- From T-06d1, before T-12a: "What can be added later" in `docs/link-format.md` doesn't list functions.
+- From T-06d1: `tools/curation/functions.test.ts` and `src/core/link-numbers.test.ts` both have code that expands "X1 to X12". One helper could serve both.
+- For T-13a: the markers' icons are in `interface/targetingframe/`, not `interface/icons/`.
 - For T-06d, handed over by T-06c (section 8 of [its spec](T-06c-consumables-gear.md)): weapon oils (including Frost Oil and Shadow Oil), sharpening stones and weightstones, bombs, dynamite and grenades, anti-venoms, keys, bots, camp features, and engineering gadgets that aren't worn. Worn gadgets go in Gear with T-06c2. First Aid's poultices and tourniquets are like the anti-venoms, but the spec doesn't name them.
 - From T-06c1, for the owner: left out are food and drink, consumables without a recipe, some world items such as the Jujus and the Zanza potions (questions 3 to 5 in section 10 of [the spec](T-06c-consumables-gear.md)), and Lesser Arcane Elixir (217398 or 250342, section 6), until its id is confirmed in the game (issue #33).
 - From T-06c2, the owner decides first: the Insignias of the Alliance and the Horde, Atiesh, the Talisman of Arathor and the Defiler's Talisman are left out, because each name has several right item ids. They need a rule for that, which is a tier A change to the script (section 6 of [the spec](T-06c-consumables-gear.md)). Benediction, Anathema, Mirage Mirror and Infernal Lasso are left out until a player confirms the id (issue #35).

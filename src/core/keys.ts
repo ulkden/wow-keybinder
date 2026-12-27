@@ -1,8 +1,8 @@
 // Keys are named by physical position with the standard KeyboardEvent.code values, so another
 // keyboard layout doesn't change them (ADR 0004). https://www.w3.org/TR/uievents-code/
 // The groups are kinds of key, not places on the board. Their order means nothing, because links
-// have their own fixed numbers (link-numbers.ts). Only MOUSE_BUTTONS must stay in order: `isVisible`
-// counts on M1 to M20.
+// have their own fixed numbers (link-numbers.ts). Only MOUSE_BUTTONS must stay in order:
+// `isVisible` counts on M1 to M20.
 
 const LETTERS = [
   ['KeyA', 'KeyB', 'KeyC', 'KeyD', 'KeyE', 'KeyF', 'KeyG', 'KeyH', 'KeyI'],

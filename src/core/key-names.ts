@@ -1,5 +1,5 @@
-// What each keyboard key is called. The words are the game's own ("Page Up", "Num Pad 1").
-import type { KeyboardKey } from './geometry.ts';
+// What each key and mouse button is called. The words are the game's own ("Page Up", "Num Pad 1").
+import type { KeyId } from './keys.ts';
 
 export interface KeyName {
   /** For screen readers: all names differ, and words stand in for signs. */
@@ -9,10 +9,10 @@ export interface KeyName {
 }
 
 /** Keys whose name follows from their id. */
-type Regular = `Key${string}` | `Digit${number}` | `F${number}` | `Numpad${number}`;
+type Regular = `${'Digit' | 'F' | 'M' | 'Numpad'}${number}` | `Key${string}`;
 
 /** The name, and the label where it differs. */
-const NAMES: Record<Exclude<KeyboardKey, Regular>, string | readonly [string, string]> = {
+const NAMES: Record<Exclude<KeyId, Regular>, string | readonly [string, string]> = {
   Escape: 'Esc',
   PrintScreen: ['Print Screen', 'Print'],
   ScrollLock: 'Scroll Lock',
@@ -63,10 +63,14 @@ const NAMES: Record<Exclude<KeyboardKey, Regular>, string | readonly [string, st
   NumpadAdd: ['Num Pad Plus', '+'],
   NumpadEnter: ['Num Pad Enter', 'Enter'],
   NumpadDecimal: ['Num Pad Period', '.'],
+
+  // The sign first: an assigned key cuts its label off.
+  WheelUp: ['Wheel Up', '↑ Wheel'],
+  WheelDown: ['Wheel Down', '↓ Wheel'],
 };
 
-export function keyName(key: KeyboardKey): KeyName {
-  const names: Partial<Record<KeyboardKey, string | readonly [string, string]>> = NAMES;
+export function keyName(key: KeyId): KeyName {
+  const names: Partial<Record<KeyId, string | readonly [string, string]>> = NAMES;
   const entry = names[key];
   if (typeof entry === 'string') return { name: entry, label: entry };
   if (entry) return { name: entry[0], label: entry[1] };

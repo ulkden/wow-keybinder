@@ -188,7 +188,7 @@ A `<p>` after the toolbar, before the sentence.
 - For a key with nothing on it, and with neither pointer nor focus, it is empty. So nothing on today's page changes but an empty line.
 - `min-height: calc(1em * var(--line-height-body))`, so that nothing below it moves. `overflow-wrap: anywhere`.
 - It isn't a live region: the button's name already says it.
-- Use `pointermove` and `pointerleave` on the key, and count a move only if the position differs from the last one (corrected after review). Not `pointerenter`: it also fires when the arrow keys scroll a key under a resting mouse, and WebKit then sends a `pointermove` with the old position too. So after a scroll the key under the mouse isn't named until the mouse moves. The handlers change only state that the line reads, so no key is redrawn.
+- Use `pointermove` and `pointerleave` on the key, and count a move only if the position differs from the last one (corrected after review). The first position is only remembered (since T-09b1). Not `pointerenter`: it also fires when the arrow keys scroll a key under a resting mouse, and WebKit then sends a `pointermove` with the old position too. So after a scroll the key under the mouse isn't named until the mouse moves. The handlers change only state that the line reads, so no key is redrawn.
 
 ### Acceptance criteria
 

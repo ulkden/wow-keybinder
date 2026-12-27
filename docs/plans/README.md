@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-09c, then T-09b2. Two wait for the owner: T-06b7b (question 5 of the T-06b spec, 2026-12-28 at the earliest) and T-06d3 (question 1 of the T-06d spec). The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** T-09c2, then T-09b2. Two wait for the owner: T-06b7b (question 5 of the T-06b spec, 2026-12-28 at the earliest) and T-06d3 (question 1 of the T-06d spec). The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -39,12 +39,13 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-09a2 | Keyboard on the page | B | T-09a1, T-07b1 | merged | [#46](https://github.com/ulkden/wow-keybinder/pull/46) |
 | T-09a3a | What an assignment is called, and its short text | B | T-09a2, T-06d2 | merged | [#48](https://github.com/ulkden/wow-keybinder/pull/48) |
 | T-09a3b | Assigned keys on the page, and loading the data | B | T-09a3a | merged | [#49](https://github.com/ulkden/wow-keybinder/pull/49) |
-| T-09b1 | Modifier buttons and layers | B | T-03, T-09a2 | in review | [#52](https://github.com/ulkden/wow-keybinder/pull/52) |
-| T-09c | Mouse button row | B | T-09b1 | todo | |
-| T-09b2 | Marks on combinations that a system takes | B | T-09b1, T-09c | todo | |
+| T-09b1 | Modifier buttons and layers | B | T-03, T-09a2 | merged | [#52](https://github.com/ulkden/wow-keybinder/pull/52) |
+| T-09c1 | Mouse row in core, and room for it | B | T-09b1 | in review | [#53](https://github.com/ulkden/wow-keybinder/pull/53) |
+| T-09c2 | Mouse button row on the page | B | T-09c1 | todo | |
+| T-09b2 | Marks on combinations that a system takes | B | T-09b1, T-09c2 | todo | |
 | T-10a | Bindables menu and lower-ranks toggle | B | T-06d2, T-07b2 | todo | |
 | T-10b | Fuzzy search | B | T-10a | todo | |
-| T-11a | Assign by click and keyboard | B | T-09a3b, T-09c, T-10a | todo | |
+| T-11a | Assign by click and keyboard | B | T-09a3b, T-09c2, T-10a | todo | |
 | T-11b | Drag and drop | B | T-11a | todo | |
 | T-11c | Macro/Generic name dialog | B | T-11a | todo | |
 | T-12a | Layout in the page address | A | T-05c, T-11a | todo | |
@@ -91,7 +92,7 @@ Each spec turns these into numbered criteria.
 - From T-04b: `geometry.test.ts:47` misses some wrong key heights in the function row, control pad and arrows. Adding the height to the groups in the gap test closes it.
 - For T-10a and T-11a: an id that the data doesn't have gets a placeholder. If `layout.game` isn't `menu.game`, don't look up any spell, item or function: the numbers mean something else in another game. `classNameOf` already does this for the class, and `App.svelte` passes `NO_NAMES` to the keyboard then.
 - For T-11a: an assignment of the kind `unknown` can be cleared, replaced and swapped like any other.
-- For T-09c: `mouseButtons` can be 21 to 63. Show 20 buttons and count from 20, not from that number, because `setMouseButtons` caps at 20.
+- For T-09c2: `mouseButtons` can be 21 to 63. Show 20 buttons, and change the count with `stepMouseButtons`, which counts from 20.
 - For T-11a, the owner decides: can a layout of an unknown game be edited? Recommended: only looked at, like the phone view, because our menu's ids would be wrong in it.
 - For T-12a: `unknownParts(layout)` says what the page can't show. The message gives the number of assignments on unknown keys, says that they stay in the link and that reloading may bring a newer page, and allows for a damaged link. `newer` now means an unknown version only.
 - For T-12a: `unknownParts().kinds` also counts assignments on hidden mouse buttons, so the message could name more than the user can find.
@@ -172,7 +173,6 @@ Each spec turns these into numbered criteria.
 - For T-12a: hand the decoded layout to `App` as `start`. It is read once, so an address changed later needs its own way in. Test with real links that class 63 (`BB_BIAAA_____-A`) and game 2 (`BCIFFOEBQ`) show "Unknown class", and that "Change class" and then "Cancel" keeps class 63. The message explains the placeholder.
 - For T-13a: the class page needs each class's icon on the left (the brief). The numbers are in `menu.json`; `classesOf` doesn't return them yet.
 - For T-14b: take out "This page is being built." on the class page.
-- From T-08: "Change class" (`App.svelte:50`) and "Cancel" (`ClassPage.svelte:17`) sit in the same place, so a double click presses both and ends where it began. No work is lost.
 - For T-10a: at 1280 px the menu has about 240 px beside the keyboard. Widen `.editor` in `App.svelte`.
 - For T-11a: remove the sentence below the keyboard. The tick of a selected key covers the end of a long label, such as Delete. Keep `focus()` on a click, for older Safari: current WebKit focuses a clicked button that has a `tabindex`, as every key has. Test that one edit changes one key.
 - For the task that imports a keyboard: `neighbour` (`src/core/geometry.ts`) compares positions exactly, so rounding can skip a touching key. With a repeated key, such as a split space bar, an arrow can return the same key and get stuck. `ANSI_104` has neither problem.
@@ -183,7 +183,6 @@ Each spec turns these into numbered criteria.
 - For T-10a: `App.svelte` loads the 15 data files (about 28 KB gzipped) for a layout of another game too, though it never reads them. `!gameKnown ||` in the early return of its `$effect` avoids it.
 - For T-11a: a name with one long number loses the number in its short text, by rule 6 of the T-09a3 spec: "Snowmaster 9000" gives "S", and a macro "Arena 2026" gives "A". Look at it with the short texts in place.
 - For T-09b2: `docs/data-sources.md` says "T-09b" for the marking rule, for reading Apple's page and for the unconfirmed plain binding. T-09b2 does the first two; the third is [#51](https://github.com/ulkden/wow-keybinder/issues/51). Section 8 of [the T-09b spec](T-09b-modifier-layers.md) has what is known.
-- For T-09c: `App.svelte` holds the layer, and `withModifiers` names a button, as in "Shift+M1". At 1280 × 720 only about 35 px are left below the notice, and `class-page.spec.ts` wants it wholly visible, so the mouse row won't fit without a decision about that.
 - For T-12a: a browser test that opens a link must move the mouse twice before the line below the keyboard follows it. The layer isn't in the link, so a refresh shows the base layer.
 - For T-11a: if [#51](https://github.com/ulkden/wow-keybinder/issues/51) shows that an empty combination does what the plain key does, the line could say so.
 - From T-09a3b: after a zoom or a moved window the line can be wrong once (`pointerMoved` in `Keyboard.svelte`), until the focus or the pointer moves. By reasoning, not tested.

@@ -11,6 +11,7 @@ import {
   setClass,
   setMouseButtons,
   slotOf,
+  stepMouseButtons,
   swap,
   unknownParts,
   type Bindable,
@@ -157,6 +158,21 @@ it.each([
 
 it.each([NaN, Infinity, -Infinity, 2.5])('setMouseButtons(%d) changes nothing', (count) => {
   expect(setMouseButtons(layout, count)).toBe(layout);
+});
+
+it.each([
+  [5, 1, 6],
+  [5, -1, 4],
+  [1, -1, 1],
+  [20, 1, 20],
+  [21, 1, 21],
+  [21, -1, 19],
+  [63, 1, 63],
+] as const)('%d mouse buttons and a step of %d give %d', (mouseButtons, step, expected) => {
+  const before = { ...layout, mouseButtons };
+  const after = stepMouseButtons(before, step);
+  expect(after).toEqual({ ...before, mouseButtons: expected });
+  if (expected === mouseButtons) expect(after).toBe(before);
 });
 
 describe('an assignment of an unknown kind', () => {

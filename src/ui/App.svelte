@@ -50,9 +50,14 @@
 
 <main class={{ editor: !choosing }}>
   <h1>WoW Keybinder</h1>
-  <h2 bind:this={heading} tabindex="-1">
-    {choosing ? 'Choose your class' : (classNameOf(menu, layout) ?? 'Unknown class')}
-  </h2>
+  <div>
+    <h2 bind:this={heading} tabindex="-1">
+      {choosing ? 'Choose your class' : (classNameOf(menu, layout) ?? 'Unknown class')}
+    </h2>
+    {#if gameKnown && !choosing}
+      <button class="button" onclick={changeClass}>Change class</button>
+    {/if}
+  </div>
   {#if choosing}
     <ClassPage
       classes={classesOf(menu)}
@@ -61,9 +66,6 @@
       oncancel={changing ? cancel : undefined}
     />
   {:else}
-    {#if gameKnown}
-      <p><button class="button" onclick={changeClass}>Change class</button></p>
-    {/if}
     <Modifiers {layer} ontoggle={(modifier) => (layer = toggleModifier(layer, modifier))} />
     <Keyboard bindings={layout.bindings} {layer} names={gameKnown ? names : NO_NAMES} />
     <p>The list of abilities is still being built, so nothing can be put on a key yet.</p>
@@ -90,8 +92,16 @@
     color: var(--color-text-muted);
   }
 
+  div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+    margin-bottom: var(--space-4);
+  }
+
   h2 {
-    width: fit-content; /* the ring follows the text */
+    margin: 0;
   }
 
   h2:focus-visible {

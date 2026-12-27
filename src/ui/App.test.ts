@@ -13,7 +13,9 @@ it.each([
   const { body } = render(App, { props: { start: { ...EMPTY_LAYOUT, game, classId } } });
   expect(/<h2[^>]*>([^<]*)<\/h2>/.exec(body)?.[1]?.trim()).toBe(heading);
   expect(body.includes('Change class')).toBe(canChange);
-  expect(body.includes('role="toolbar"')).toBe(heading !== 'Choose your class');
+  const editor = heading !== 'Choose your class';
+  expect(body.includes('role="toolbar"')).toBe(editor);
+  expect(body.includes('aria-label="Modifiers"')).toBe(editor);
   expect(body).toMatch(/<footer[^>]*>[^<]*not associated with or endorsed by Blizzard/);
 });
 

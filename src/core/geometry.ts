@@ -1,23 +1,24 @@
 // Where each keyboard key sits and how big it is, apart from which keys exist (keys.ts). Links hold
 // no positions, so a geometry can change or be added without breaking one.
-import type { KEYBOARD_KEYS } from './keys.ts';
+import { MOUSE_BUTTONS, type KEYBOARD_KEYS, type KeyId } from './keys.ts';
 
 export type KeyboardKey = (typeof KEYBOARD_KEYS)[number];
+export type MouseKey = Exclude<KeyId, KeyboardKey>;
 
 /** In key units: 1 is the width of a letter key. `x` grows to the right and `y` downwards. */
-export interface KeyBox {
-  readonly key: KeyboardKey;
+export interface KeyBox<K extends KeyId = KeyboardKey> {
+  readonly key: K;
   readonly x: number;
   readonly y: number;
   readonly width: number;
   readonly height: number;
 }
 
-export interface Geometry {
+export interface Geometry<K extends KeyId = KeyboardKey> {
   readonly width: number;
   readonly height: number;
   /** Row by row from the top, and left to right within a row. An import may lack or repeat keys. */
-  readonly keys: readonly KeyBox[];
+  readonly keys: readonly KeyBox<K>[];
 }
 
 /** A key of 1 × 1, or its name, width and height. */
@@ -87,18 +88,30 @@ export const ANSI_104: Geometry = {
   ],
 };
 
+/** M1 to M`count`, then the wheel. With 20 buttons it is as wide as the keyboard. */
+export function mouseRow(count: number): Geometry<MouseKey> {
+  const buttons = MOUSE_BUTTONS.slice(0, count);
+  const box = (key: MouseKey, x: number) => ({ key, x, y: 0, width: 1, height: 1 });
+  const wheel = buttons.length + 0.5;
+  return {
+    width: wheel + 2,
+    height: 1,
+    keys: [...buttons.map(box), box('WheelUp', wheel), box('WheelDown', wheel + 1)],
+  };
+}
+
 export type Direction = 'left' | 'right' | 'up' | 'down';
 
 /** The nearest key in a direction, or undefined at the edge. */
-export function neighbour(
-  { keys }: Geometry,
-  from: KeyboardKey,
+export function neighbour<K extends KeyId>(
+  { keys }: Geometry<K>,
+  from: K,
   direction: Direction,
-): KeyboardKey | undefined {
+): K | undefined {
   const sideways = direction === 'left' || direction === 'right';
   const forwards = direction === 'right' || direction === 'down';
   /** `start` and `end` lie along the direction, `low` and `high` across it. */
-  const span = ({ x, y, width, height }: KeyBox) =>
+  const span = ({ x, y, width, height }: KeyBox<K>) =>
     sideways
       ? { start: x, end: x + width, low: y, high: y + height }
       : { start: y, end: y + height, low: x, high: x + width };

@@ -1,0 +1,83 @@
+// What an assignment is called: in full, and in a few characters for the key.
+import type { EntryId, SectionData } from './catalog.ts';
+import type { Bindable } from './layout.ts';
+
+/** Every entry of the data files, by kind and id. */
+export type Names = ReadonlyMap<string, EntryId & { readonly name: string }>;
+
+/** For a layout of another game: its ids mean something else, so none is known. */
+export const NO_NAMES: Names = new Map();
+
+export interface Description {
+  readonly name: string;
+  /** Fits on a key, beside the rank if there is one. */
+  readonly short: string;
+  readonly rank?: number | undefined;
+}
+
+/** Whatever an entry's `class`: assignments stay when the class changes. */
+export function namesOf(files: readonly SectionData[]): Names {
+  const entries = files.flatMap(({ groups }) => groups.flatMap((group) => group.entries));
+  return new Map(
+    entries.flatMap(({ kind, name, ids }) =>
+      ids.map((entryId) => [`${kind}:${entryId.id}`, { ...entryId, name }] as const),
+    ),
+  );
+}
+
+/** Spaces, control and format characters: a link can hold a name of nothing else. */
+const INVISIBLE = /[\p{Z}\p{C}]/gu;
+
+/** `names` is `undefined` as long as they aren't loaded. */
+export function describe(bindable: Bindable, names: Names | undefined): Description {
+  if (bindable.kind === 'macro') {
+    const isBlank = bindable.name.replace(INVISIBLE, '') === '';
+    if (isBlank) return { name: 'macro without a name', short: shortText('macro') };
+    return { name: `macro ${bindable.name}`, short: shortText(bindable.name) };
+  }
+  if (bindable.kind !== 'unknown') {
+    if (!names) return { name: 'name not loaded', short: '…' };
+    const entry = names.get(`${bindable.kind}:${bindable.id}`);
+    if (entry) {
+      const { name, rank } = entry;
+      if (rank === undefined) return { name, short: shortText(name) };
+      return { name: `${name} (Rank ${rank})`, short: shortText(name, 3), rank };
+    }
+  }
+  return { name: 'unknown assignment', short: '?' };
+}
+
+/** "Q", or "Q, Fireball (Rank 4)" */
+export function fullName(
+  key: string,
+  bindable: Bindable | undefined,
+  names: Names | undefined,
+): string {
+  return bindable ? `${key}, ${describe(bindable, names).name}` : key;
+}
+
+const WORDS = /\p{N}+|[\p{L}\p{M}'’]+/gu;
+const NUMBER = /^\p{N}/u;
+
+/** The first letters of the words, and numbers whole: "MotW", "AB1". One word: its start. */
+export function shortText(name: string, most = 4): string {
+  const words = name.match(WORDS) ?? [name.replace(INVISIBLE, '')];
+  if (words.length === 1) return cut(words[0] ?? '', most);
+
+  const numbers = words.filter((word) => NUMBER.test(word));
+  const start = numbers.length > 1 ? words.findIndex((word) => NUMBER.test(word)) : 0;
+  const parts = words.slice(start).map((word) => (NUMBER.test(word) ? word : firstLetter(word)));
+  // The first part says the most, and the last is often the number.
+  while (parts.length > 1 && [...parts.join('')].length > most) parts.splice(1, 1);
+  return cut(parts.join(''), most);
+}
+
+/** Of "'n'", the n. A word can also be only marks or apostrophes. */
+function firstLetter(word: string): string {
+  return /\p{L}/u.exec(word)?.[0] ?? cut(word, 1);
+}
+
+/** Counts code points, so that no character is cut in half. */
+function cut(text: string, most: number): string {
+  return [...text].slice(0, most).join('');
+}

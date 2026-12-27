@@ -179,3 +179,4 @@ Each spec turns these into numbered criteria.
 - For T-09a3b: when the button moves into `Key.svelte`, correct the comment at `Keyboard.svelte:44`. Only older Safari doesn't focus a key on a click.
 - For T-11a: a click in the 4 px gap between keys moves the focus to the toolbar (its `tabindex="-1"`). The arrows then move no key, and in a low window Down scrolls the page. Tab returns to the last key.
 - For the next change to `e2e/keyboard.spec.ts`: `RING = 6` doesn't say that it is three times `--size-ring`. The loop from F5 to F8 uses `toBeInViewport`; the stricter `room` would do for both checks.
+- For T-09a3b: the short text can cut a combining mark from its letter, in a macro name with decomposed accents (`cut` in `src/core/describe.ts`).

@@ -61,11 +61,11 @@ export function shortText(name: string, most?: number): string; // 4 by default
 | kind `unknown`, loaded or not | unknown assignment | ? | – |
 | any other kind while `names` is `undefined` | name not loaded | … | – |
 
-"Nothing visible": only characters of the Unicode groups Z (spaces) and C (control, format). A link can hold such a name, or an empty one.
+"Nothing visible": only characters of the Unicode groups Z (spaces) and C (control, format), those with the property `Default_Ignorable_Code_Point` (such as U+FE0F in many emoji, and U+3164), and U+2800, the blank braille. A link can hold such a name, or an empty one.
 
 ### The short text
 
-1. **Split the name into words:** runs of numbers (`\p{N}`), and runs of letters, marks and apostrophes (`[\p{L}\p{M}'’]`). So `Trinket1` is two words, and "Hunter's" is one.
+1. **Split the name into words:** runs of numbers (`\p{N}`), and a letter with the letters, marks and apostrophes after it (`\p{L}[\p{L}\p{M}'’]*`). First take out the characters with `Default_Ignorable_Code_Point`: some are letters or marks. So `Trinket1` is two words, and "Hunter's" is one.
 2. **No word** (a macro called `!!!` or an emoji): the name without its invisible characters, cut.
 3. **One word:** its start. Fireball is "Fire".
 4. **Several words:** the first letter of each, as it is written, and numbers whole. Mark of the Wild is "MotW".
@@ -116,7 +116,7 @@ So it is 4 without a rank and 3 with one. What is still too wide gets cut off at
 ### Tests
 
 - **Unit:** one for each of criteria 1 to 5, with the real data. Load it with `import.meta.glob(['../data/*.json', '!../data/menu.json'], { import: 'default', eager: true })`, and check that there are 15 files.
-- **Property:** criterion 6, over `fc.string({ unit: 'binary', maxLength: 16 })`. Await `fc.assert`. Test it through `describe`, not `shortText`: a name of a single space has no short text of its own.
+- **Property:** criterion 6, over strings of up to 16 characters, any of them, with some that draw nothing mixed in. Await `fc.assert`. Test it through `describe`, not `shortText`: a name of a single space has no short text of its own.
 - **Browser, person:** nothing.
 
 ## 3. T-09a3b: on the page

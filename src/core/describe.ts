@@ -25,8 +25,10 @@ export function namesOf(files: readonly SectionData[]): Names {
   );
 }
 
-/** Spaces, control and format characters: a link can hold a name of nothing else. */
-const INVISIBLE = /[\p{Z}\p{C}]/gu;
+/** Characters that draw nothing by themselves, such as U+FE0F in "❤️". Some are letters or marks. */
+const IGNORABLE = /\p{Default_Ignorable_Code_Point}/gu;
+/** Those, spaces, control characters and the blank braille: a link can hold a name of nothing else. */
+const INVISIBLE = /[\p{Z}\p{C}\p{Default_Ignorable_Code_Point}\u2800]/gu;
 
 /** `names` is `undefined` as long as they aren't loaded. */
 export function describe(bindable: Bindable, names: Names | undefined): Description {
@@ -56,25 +58,20 @@ export function fullName(
   return bindable ? `${key}, ${describe(bindable, names).name}` : key;
 }
 
-const WORDS = /\p{N}+|[\p{L}\p{M}'’]+/gu;
+const WORDS = /\p{N}+|\p{L}[\p{L}\p{M}'’]*/gu;
 const NUMBER = /^\p{N}/u;
 
 /** The first letters of the words, and numbers whole: "MotW", "AB1". One word: its start. */
 export function shortText(name: string, most = 4): string {
-  const words = name.match(WORDS) ?? [name.replace(INVISIBLE, '')];
+  const words = name.replace(IGNORABLE, '').match(WORDS) ?? [name.replace(INVISIBLE, '')];
   if (words.length === 1) return cut(words[0] ?? '', most);
 
   const numbers = words.filter((word) => NUMBER.test(word));
   const start = numbers.length > 1 ? words.findIndex((word) => NUMBER.test(word)) : 0;
-  const parts = words.slice(start).map((word) => (NUMBER.test(word) ? word : firstLetter(word)));
+  const parts = words.slice(start).map((word) => (NUMBER.test(word) ? word : cut(word, 1)));
   // The first part says the most, and the last is often the number.
   while (parts.length > 1 && [...parts.join('')].length > most) parts.splice(1, 1);
   return cut(parts.join(''), most);
-}
-
-/** Of "'n'", the n. A word can also be only marks or apostrophes. */
-function firstLetter(word: string): string {
-  return /\p{L}/u.exec(word)?.[0] ?? cut(word, 1);
 }
 
 /** Counts code points, so that no character is cut in half. */

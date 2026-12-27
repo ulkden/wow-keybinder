@@ -29,7 +29,7 @@ const FIREBALL = { name: 'Fireball (Rank 4)', short: 'Fir', rank: 4 };
 const itemIds = entries.flatMap(({ kind, ids }) =>
   kind === 'item' ? ids.map(({ id }) => id) : [],
 );
-const itemId = itemIds.find((id) => !names.has(`spell:${id}`)) ?? 0;
+const itemId = itemIds.find((id) => !names.has(`spell:${id}`)) ?? expect.fail('no such item');
 
 it.each<[string, Bindable, object, object, object]>([
   // what, assignment, loaded, not loaded, another game
@@ -48,6 +48,7 @@ it.each([
   ['Burst', 'macro Burst', 'Burs'],
   ['', 'macro without a name', 'macr'],
   [' \u00a0\u200b\u0007', 'macro without a name', 'macr'],
+  ['\u3164\u034f\ufe0f\u2800', 'macro without a name', 'macr'],
 ])('describes the macro %j, whatever is loaded', (macro, name, short) => {
   for (const known of [names, undefined, NO_NAMES]) {
     expect(describe({ kind: 'macro', name: macro }, known)).toEqual({ name, short });
@@ -70,6 +71,10 @@ it.each([
   ['Action Bar 2 Button 12', '2B12', '212'],
   ['Voice Chat: Toggle Mute Self', 'VTMS', 'VMS'],
   ["Rock 'n' Roll", 'RnR', 'RnR'],
+  ['\u3164Fire\u3164ball', 'Fire', 'Fir'],
+  ['❤\ufe0f', '❤', '❤'],
+  ['⚔\ufe0f Charge', 'Char', 'Cha'],
+  ['1\ufe0f\u20e3 Burst', '1B', '1B'],
   ['12345', '1234', '123'],
   ['!!!!!', '!!!!', '!!!'],
   ['🔥🔥🔥🔥🔥', '🔥🔥🔥🔥', '🔥🔥🔥'],
@@ -86,13 +91,19 @@ it('gives nearly every function a short text of its own', () => {
   expect(shared.length).toBeLessThanOrEqual(30);
 });
 
+// Characters that draw nothing, mixed in: among all others they are too rare.
+const character = fc.oneof(
+  { weight: 2, arbitrary: fc.string({ unit: 'binary', minLength: 1, maxLength: 1 }) },
+  fc.constantFrom('\u3164', '\u034f', '\ufe0f', '\u2800', ' ', 'a', '1'),
+);
+
 it('gives any macro one to four characters, and one that is visible', async () => {
   await fc.assert(
-    fc.property(fc.string({ unit: 'binary', maxLength: 16 }), (name) => {
+    fc.property(fc.string({ unit: character, maxLength: 16 }), (name) => {
       const { short } = describe({ kind: 'macro', name }, undefined);
       expect([...short].length).toBeGreaterThanOrEqual(1);
       expect([...short].length).toBeLessThanOrEqual(4);
-      expect(short).toMatch(/[^\p{Z}\p{C}]/u);
+      expect(short).toMatch(/[^\p{Z}\p{C}\p{Default_Ignorable_Code_Point}\u2800]/u);
     }),
   );
 });

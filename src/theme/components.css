@@ -1,22 +1,22 @@
 /*
-  The looks of native buttons: .button, and .slot for a key or mouse button. The state comes from the
-  element (aria-pressed, disabled, aria-disabled), never from a class, so that screen readers hear it
-  too. The states have equal specificity, and a later one wins.
+  The looks of native elements. Controls: .button, .slot for a key or mouse button, .row for a button
+  in a menu, and .field for an input. Boxes: .panel, also on a <dialog>.
+  The state comes from the element (aria-pressed, disabled, aria-disabled), never from a class, so
+  that screen readers hear it too. The states have equal specificity, and a later one wins.
   The focus ring reaches 6px beyond the control: a container that clips needs --space-2 of padding.
 */
-.button,
-.slot {
+:is(.button, .slot, .row, .field) {
   --ring: 0 0 transparent;
   --glow: 0 0 transparent;
+  --rim: inset 0 0 0 1px var(--color-well);
+  --edge: var(--color-border); /* the border at rest */
 
   position: relative;
   box-sizing: border-box;
-  border: var(--size-border) solid var(--color-border);
+  scroll-margin: var(--space-2); /* scrolled into view, it keeps room for the ring */
+  border: var(--size-border) solid var(--edge);
   border-radius: var(--size-radius);
-  box-shadow:
-    var(--ring),
-    var(--glow),
-    inset 0 0 0 1px var(--color-well);
+  box-shadow: var(--ring), var(--glow), var(--rim);
   font: inherit;
 }
 
@@ -40,9 +40,41 @@
   height: 100%;
 }
 
+/* Text and icon show where a row is, so it has no visible border or rim at rest. */
+.row {
+  --rim: 0 0 transparent;
+  --edge: transparent;
+
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-1) var(--space-5) var(--space-1) var(--space-2); /* on the right, the mark */
+  background: var(--color-panel);
+  color: var(--color-text);
+  text-align: start;
+}
+
+.row > img {
+  width: var(--size-icon);
+  height: var(--size-icon);
+}
+
+.field {
+  width: 100%;
+  padding: var(--space-1) var(--space-2);
+  appearance: none; /* Safari gives a search field its own shape */
+  background: var(--color-well);
+  color: var(--color-text);
+}
+
+.field::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1; /* Firefox makes it paler */
+}
+
 /* Hover */
-.button:hover,
-.slot:hover {
+:is(.button, .slot, .field):hover {
   border-color: var(--color-border-hover);
 }
 
@@ -51,9 +83,12 @@
   color: var(--color-text);
 }
 
+.row:hover {
+  background: var(--color-raised);
+}
+
 /* Selected: border, glow and a tick, which is the sign without colour */
-.button[aria-pressed='true'],
-.slot[aria-pressed='true'] {
+:is(.button, .slot, .row)[aria-pressed='true'] {
   --glow: 0 0 3px 1px var(--color-selected); /* reaches 4px, so not onto a neighbour */
 
   border-color: var(--color-selected);
@@ -63,8 +98,11 @@
   background: var(--color-button-hover);
 }
 
-.button[aria-pressed='true']::after,
-.slot[aria-pressed='true']::after {
+.row[aria-pressed='true'] {
+  background: var(--color-raised);
+}
+
+:is(.button, .slot, .row)[aria-pressed='true']::after {
   content: '✓';
   content: '✓' / ''; /* the empty text keeps it out of the control's name */
   position: absolute;
@@ -80,22 +118,29 @@
 }
 
 /* Disabled: aria-disabled is for a control that must keep the focus */
-.button:disabled,
-.button[aria-disabled='true'],
-.slot:disabled,
-.slot[aria-disabled='true'] {
-  border-color: var(--color-border);
+:is(.button, .slot, .row, .field):is(:disabled, [aria-disabled='true']) {
+  border-color: var(--edge);
   color: var(--color-text-disabled);
 }
 
-.button:disabled,
-.button[aria-disabled='true'] {
+.button:is(:disabled, [aria-disabled='true']) {
   background: var(--color-raised);
 }
 
+.row:is(:disabled, [aria-disabled='true']) {
+  background: var(--color-panel);
+}
+
+/* The browser greys out only :disabled by itself */
+@media (forced-colors: active) {
+  :is(.button, .slot, .row, .field):is(:disabled, [aria-disabled='true']) {
+    border-color: GrayText;
+    color: GrayText;
+  }
+}
+
 /* Focus adds to every state: the outline is drawn on the ring, with well on both sides of it */
-.button:focus-visible,
-.slot:focus-visible {
+:is(.button, .slot, .row, .field):focus-visible {
   --ring: 0 0 0 calc(3 * var(--size-ring)) var(--color-well);
 
   z-index: 1; /* above the neighbours */
@@ -104,8 +149,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .button[aria-pressed='true'],
-  .slot[aria-pressed='true'] {
+  :is(.button, .slot, .row)[aria-pressed='true'] {
     animation: flare 0.4s ease-out;
   }
 
@@ -115,7 +159,26 @@
       box-shadow:
         var(--ring),
         0 0 0 4px var(--color-selected),
-        inset 0 0 0 1px var(--color-well);
+        var(--rim);
     }
   }
+}
+
+/* A panel never sets `display`: that would show a closed dialog. Put flex or grid on a child. */
+.panel {
+  box-sizing: border-box;
+  padding: var(--space-4);
+  border: var(--size-border) solid var(--color-border);
+  border-radius: var(--size-radius);
+  box-shadow: inset 0 0 0 1px var(--color-well);
+  background: var(--color-panel);
+  color: var(--color-text);
+}
+
+dialog.panel {
+  width: 28rem; /* the browser's own max-width keeps it on a narrow screen */
+}
+
+dialog.panel::backdrop {
+  background: var(--color-backdrop);
 }

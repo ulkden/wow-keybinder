@@ -13,6 +13,12 @@ async function show(page: Page, markup: string) {
   }, markup);
 }
 
+/** One control with a name. The state is in its attributes. */
+const control = (kind: string, attributes = '', name = 'Q') =>
+  kind === 'field'
+    ? `<input class="field" aria-label="${name}" ${attributes}>`
+    : `<button class="${kind}" ${attributes}>${name}</button>`;
+
 /** The colour of a token as `toHaveCSS` sees it. */
 const colour = (page: Page, name: string) =>
   page.evaluate((token) => {
@@ -27,14 +33,20 @@ const colour = (page: Page, name: string) =>
   }, `--color-${name}`);
 
 const mark = (page: Page, id: string) =>
-  page.locator(`#${id}`).evaluate((control) => getComputedStyle(control, '::after').content);
+  page.locator(`#${id}`).evaluate((element) => {
+    const { content, backgroundColor, color, position, top, right } = getComputedStyle(
+      element,
+      '::after',
+    );
+    return { content, backgroundColor, color, position, top, right };
+  });
 
 const OFF = 'aria-disabled="true"';
 const ON = 'aria-pressed="true"';
 const HOVERED = true;
 
 const STATES: [
-  control: string,
+  kind: string,
   attributes: string,
   hovered: boolean,
   face: string,
@@ -57,52 +69,87 @@ const STATES: [
   ['slot', 'disabled', HOVERED, 'well', 'border', 'text-disabled'],
   ['slot', OFF, !HOVERED, 'well', 'border', 'text-disabled'],
   ['slot', OFF, HOVERED, 'well', 'border', 'text-disabled'],
+  ['row', '', !HOVERED, 'panel', 'none', 'text'],
+  ['row', '', HOVERED, 'raised', 'none', 'text'],
+  ['row', ON, !HOVERED, 'raised', 'selected', 'text'],
+  ['row', ON, HOVERED, 'raised', 'selected', 'text'],
+  ['row', 'disabled', !HOVERED, 'panel', 'none', 'text-disabled'],
+  ['row', 'disabled', HOVERED, 'panel', 'none', 'text-disabled'],
+  ['row', OFF, !HOVERED, 'panel', 'none', 'text-disabled'],
+  ['row', OFF, HOVERED, 'panel', 'none', 'text-disabled'],
+  ['field', '', !HOVERED, 'well', 'border', 'text'],
+  ['field', '', HOVERED, 'well', 'border-hover', 'text'],
+  ['field', 'disabled', !HOVERED, 'well', 'border', 'text-disabled'],
+  ['field', 'disabled', HOVERED, 'well', 'border', 'text-disabled'],
+];
+
+const ROWS = [
+  ['Default', ''],
+  ['Selected', ON],
+  ['Default', ''],
+  ['Disabled', 'disabled'],
+  ['Unavailable', OFF],
+  ['Hovered', 'id="row-hovered"'],
+  ['Default', ''],
+  ['Selected and focused', `id="row-focused" ${ON}`],
+  ['Default', ''],
 ];
 
 test('every state has its colours', async ({ page }) => {
-  await show(
-    page,
-    STATES.map(
-      ([control, attributes]) => `<button class="${control}" ${attributes}>Q</button>`,
-    ).join(''),
-  );
-  for (const [index, [control, attributes, hovered, face, border, text]] of STATES.entries()) {
-    await test.step(`${control} ${attributes} ${hovered ? 'hovered' : ''}`, async () => {
-      const element = page.locator('main button').nth(index);
+  await show(page, STATES.map(([kind, attributes]) => control(kind, attributes)).join(''));
+  const rim = `${await colour(page, 'well')} 0px 0px 0px 1px inset`;
+  for (const [index, [kind, attributes, hovered, face, border, text]] of STATES.entries()) {
+    await test.step(`${kind} ${attributes} ${hovered ? 'hovered' : ''}`, async () => {
+      const element = page.locator('main :is(button, input)').nth(index);
       await (hovered ? element.hover() : page.mouse.move(0, 0));
       await expect(element).toHaveCSS('background-color', await colour(page, face));
-      await expect(element).toHaveCSS('border-color', await colour(page, border));
+      await expect(element).toHaveCSS(
+        'border-color',
+        border === 'none' ? 'rgba(0, 0, 0, 0)' : await colour(page, border),
+      );
       await expect(element).toHaveCSS('color', await colour(page, text));
       await expect(element).toHaveCSS('transition-duration', '0s');
+      const shadow = await element.evaluate((node) => getComputedStyle(node).boxShadow);
+      expect(shadow.includes(rim), shadow).toBe(kind !== 'row');
     });
   }
 });
 
-for (const control of ['slot', 'button']) {
-  test(`${control}: selected is exposed and marked, and the mark is not in the name`, async ({
+test('a slot is 44 px wide and high', async ({ page }) => {
+  await show(page, control('slot'));
+  await expect(page.locator('.slot')).toHaveCSS('width', '44px');
+  await expect(page.locator('.slot')).toHaveCSS('height', '44px');
+});
+
+for (const kind of ['slot', 'button', 'row']) {
+  test(`${kind}: selected is exposed and marked, and the mark is not in the name`, async ({
     page,
   }) => {
-    await show(
-      page,
-      `<button class="${control}" id="on" ${ON}>Q</button><button class="${control}" id="off">E</button>`,
-    );
+    await show(page, control(kind, `id="on" ${ON}`, 'Q') + control(kind, 'id="off"', 'E'));
     const on = page.getByRole('button', { name: 'Q', exact: true, pressed: true });
     await expect(on).toHaveId('on');
-    expect(await mark(page, 'on')).toContain('✓');
-    expect(await mark(page, 'off')).not.toContain('✓');
+    expect(await mark(page, 'on')).toEqual({
+      content: expect.stringContaining('✓'),
+      backgroundColor: await colour(page, 'selected'),
+      color: await colour(page, 'well'),
+      position: 'absolute',
+      top: '0px',
+      right: '0px',
+    });
+    expect((await mark(page, 'off')).content).not.toContain('✓');
   });
+}
 
-  test(`${control}: focus adds a ring and changes nothing else`, async ({ page }) => {
+for (const kind of ['slot', 'button', 'row', 'field']) {
+  test(`${kind}: focus adds a ring and changes nothing else`, async ({ page }) => {
     await show(
       page,
-      `<button class="${control}" id="plain">Q</button><button class="${control}" id="on" ${ON}>E</button>`,
+      control(kind, 'id="plain"') + (kind === 'field' ? '' : control(kind, `id="on" ${ON}`, 'E')),
     );
     const well = await colour(page, 'well');
-    for (const [id, border] of [
-      ['plain', 'border'],
-      ['on', 'selected'],
-    ] as const) {
-      const element = page.locator(`#${id}`);
+    for (const element of await page.locator('main :is(button, input)').all()) {
+      const id = (await element.getAttribute('id'))!;
+      const border = await element.evaluate((node) => getComputedStyle(node).borderColor);
       const before = await mark(page, id);
       // Not with Tab: WebKit on macOS doesn't tab to buttons.
       await element.focus();
@@ -113,31 +160,128 @@ for (const control of ['slot', 'button']) {
       await expect(element).toHaveCSS('z-index', '1');
       const shadow = await element.evaluate((node) => getComputedStyle(node).boxShadow);
       expect(shadow.startsWith(`${well} 0px 0px 0px 6px,`), shadow).toBe(true);
-      await expect(element).toHaveCSS('border-color', await colour(page, border));
-      expect(await mark(page, id)).toBe(before);
+      await expect(element).toHaveCSS('border-color', border);
+      expect(await mark(page, id)).toEqual(before);
     }
   });
 }
 
 test('the glow flares up once, and is there without the animation', async ({ page }) => {
-  await show(page, `<button class="slot" ${ON}>Q</button><button class="button" ${ON}>On</button>`);
+  await show(page, ['slot', 'button', 'row'].map((kind) => control(kind, ON)).join(''));
   const gold = await colour(page, 'selected');
-  for (const control of await page.locator('main button').all()) {
+  for (const element of await page.locator('main button').all()) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await expect(control).toHaveCSS('animation-name', 'none');
-    expect(await control.evaluate((element) => getComputedStyle(element).boxShadow)).toContain(
-      gold,
-    );
+    await expect(element).toHaveCSS('animation-name', 'none');
+    expect(await element.evaluate((node) => getComputedStyle(node).boxShadow)).toContain(gold);
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     // Selected and read in one call, because a finished animation is no longer listed.
-    const running = await control.evaluate((element) => {
-      element.removeAttribute('aria-pressed');
-      const before = element.getAnimations().length;
-      element.setAttribute('aria-pressed', 'true');
-      return [before, element.getAnimations().length];
+    const running = await element.evaluate((node) => {
+      node.removeAttribute('aria-pressed');
+      const before = node.getAnimations().length;
+      node.setAttribute('aria-pressed', 'true');
+      return [before, node.getAnimations().length];
     });
     expect(running).toEqual([0, 1]);
-    await expect(control).toHaveCSS('animation-iteration-count', '1');
+    await expect(element).toHaveCSS('animation-iteration-count', '1');
+  }
+});
+
+test('forced colours grey out what is only aria-disabled', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  await show(page, '<i id="grey">Grey</i>');
+  const grey = await page.locator('#grey').evaluate((probe) => {
+    probe.style.color = 'GrayText';
+    return getComputedStyle(probe).color;
+  });
+  for (const kind of ['button', 'slot', 'row']) {
+    await show(page, control(kind, OFF, 'Off') + control(kind, '', 'On'));
+    const off = page.getByRole('button', { name: 'Off', exact: true });
+    await expect(off).toHaveCSS('color', grey);
+    await expect(off).toHaveCSS('border-color', grey);
+    await expect(page.getByRole('button', { name: 'On', exact: true })).not.toHaveCSS(
+      'color',
+      grey,
+    );
+  }
+});
+
+test('a row scrolled to the edge of a panel keeps room for its ring', async ({ page }) => {
+  await show(page, `<div class="panel">${control('row').repeat(10)}</div>`);
+  const [before, after] = await page.locator('.panel').evaluate((panel: HTMLElement) => {
+    panel.style.cssText = 'height: 10rem; overflow: auto';
+    const row = panel.querySelectorAll('.row')[6]!;
+    const room = () => panel.getBoundingClientRect().bottom - row.getBoundingClientRect().bottom;
+    const hidden = room();
+    // Not focus(): it centres the row.
+    row.scrollIntoView({ block: 'nearest' });
+    return [hidden, room()];
+  });
+  expect(before).toBeLessThan(0);
+  expect(after).toBeGreaterThanOrEqual(8); // the panel's border and the ring
+});
+
+test('field: the placeholder is muted, and a search field looks like a text field', async ({
+  page,
+}) => {
+  await show(
+    page,
+    ['text', 'search']
+      .map((type) => control('field', `type="${type}" placeholder="Name"`))
+      .join(''),
+  );
+  const [text, search] = await page.locator('.field').evaluateAll((fields) =>
+    fields.map((field) => {
+      const { backgroundColor, border, borderRadius, boxShadow, appearance } =
+        getComputedStyle(field);
+      const { color, opacity } = getComputedStyle(field, '::placeholder');
+      return { backgroundColor, border, borderRadius, boxShadow, appearance, color, opacity };
+    }),
+  );
+  expect(text).toMatchObject({ color: await colour(page, 'text-muted'), opacity: '1' });
+  expect(search).toEqual(text);
+});
+
+test('a dialog has the theme, fits a narrow screen, and is hidden until it opens', async ({
+  page,
+}, testInfo) => {
+  await show(
+    page,
+    `<button class="button">Behind</button>
+    <dialog class="panel" aria-labelledby="title">
+      <h2 id="title">Name of the macro</h2>
+      <p>Keys show this name when the macro has no icon.</p>
+      <p><label>Name <input class="field" type="text" placeholder="Burst"></label></p>
+      <button class="button">Save</button>
+    </dialog>`,
+  );
+  const dialog = page.locator('dialog');
+  await expect(dialog).toBeHidden();
+  await dialog.evaluate((element: HTMLDialogElement) => element.showModal());
+  await expect(page.getByRole('dialog', { name: 'Name of the macro' })).toBeVisible();
+
+  await expect(dialog).toHaveCSS('background-color', await colour(page, 'panel'));
+  await expect(dialog).toHaveCSS('border-color', await colour(page, 'border'));
+  await expect(dialog).toHaveCSS('color', await colour(page, 'text'));
+  await expect(dialog).toHaveCSS('width', '448px');
+  expect(
+    await dialog.evaluate((element) => getComputedStyle(element, '::backdrop').backgroundColor),
+  ).toBe(await colour(page, 'backdrop'));
+
+  const heading = dialog.locator('h2');
+  await expect(heading).toHaveCSS('color', await colour(page, 'text-accent'));
+  await expect(heading).toHaveCSS('font-size', '20px');
+  const font = await page.locator('h1').evaluate((h1) => getComputedStyle(h1).fontFamily);
+  await expect(heading).toHaveCSS('font-family', font);
+
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.screenshot({ path: testInfo.outputPath('dialog.png') });
+
+  await page.setViewportSize({ width: 320, height: 640 });
+  const box = (await dialog.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(320);
+  for (const element of [dialog, page.locator('html')]) {
+    expect(await element.evaluate((node) => node.scrollWidth - node.clientWidth)).toBe(0);
   }
 });
 
@@ -154,11 +298,24 @@ test('axe finds nothing on all the states', async ({ page }, testInfo) => {
       '<button class="button" id="hovered">Hovered</button>',
       ...['', ON, 'disabled', OFF].map((is) => `<button class="slot" ${is}>Q</button>`),
       ...['', ON, '', `id="focused" ${ON}`, ''].map(slot),
+      '<div class="panel"><h2>Panel</h2><div id="list">',
+      '<input class="field" type="search" aria-label="Search" placeholder="Search">',
+      ...ROWS.map(([name, is]) => `<button class="row" ${is}>${icon}${name}</button>`),
+      '</div></div>',
     ].join(''),
   );
-  await page.locator('#focused').focus();
-  await page.locator('#hovered').hover();
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.locator('#list').evaluate((list) => {
+    list.style.cssText = 'display: grid; gap: 4px; width: 20rem';
+  });
   // For the tester and the design review: a person judges the glow and the ring beside a neighbour.
-  await page.locator('main').screenshot({ path: testInfo.outputPath('states.png') });
+  // Only one control at a time has the focus or the pointer, so the rows get a picture of their own.
+  for (const [picture, prefix] of [
+    ['states.png', ''],
+    ['rows.png', 'row-'],
+  ] as const) {
+    await page.locator(`#${prefix}focused`).focus();
+    await page.locator(`#${prefix}hovered`).hover();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await page.locator('main').screenshot({ path: testInfo.outputPath(picture) });
+  }
 });

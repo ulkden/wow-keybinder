@@ -78,42 +78,46 @@ test('every state has its colours', async ({ page }) => {
   }
 });
 
-test('selected is exposed and marked, and the mark is not in the name', async ({ page }) => {
-  await show(
+for (const control of ['slot', 'button']) {
+  test(`${control}: selected is exposed and marked, and the mark is not in the name`, async ({
     page,
-    `<button class="slot" id="on" ${ON}>Q</button><button class="slot" id="off">E</button>`,
-  );
-  const on = page.getByRole('button', { name: 'Q', exact: true, pressed: true });
-  await expect(on).toHaveId('on');
-  expect(await mark(page, 'on')).toContain('✓');
-  expect(await mark(page, 'off')).not.toContain('✓');
-});
+  }) => {
+    await show(
+      page,
+      `<button class="${control}" id="on" ${ON}>Q</button><button class="${control}" id="off">E</button>`,
+    );
+    const on = page.getByRole('button', { name: 'Q', exact: true, pressed: true });
+    await expect(on).toHaveId('on');
+    expect(await mark(page, 'on')).toContain('✓');
+    expect(await mark(page, 'off')).not.toContain('✓');
+  });
 
-test('focus adds a ring and changes nothing else', async ({ page }) => {
-  await show(
-    page,
-    `<button class="slot" id="plain">Q</button><button class="slot" id="on" ${ON}>E</button>`,
-  );
-  const well = await colour(page, 'well');
-  for (const [id, border] of [
-    ['plain', 'border'],
-    ['on', 'selected'],
-  ] as const) {
-    const slot = page.locator(`#${id}`);
-    const before = await mark(page, id);
-    // Not with Tab: WebKit on macOS doesn't tab to buttons.
-    await slot.focus();
-    await expect(slot).toHaveCSS('outline-style', 'solid');
-    await expect(slot).toHaveCSS('outline-color', await colour(page, 'focus'));
-    await expect(slot).toHaveCSS('outline-width', '2px');
-    await expect(slot).toHaveCSS('outline-offset', '2px');
-    await expect(slot).toHaveCSS('z-index', '1');
-    const shadow = await slot.evaluate((element) => getComputedStyle(element).boxShadow);
-    expect(shadow.startsWith(`${well} 0px 0px 0px 6px,`), shadow).toBe(true);
-    await expect(slot).toHaveCSS('border-color', await colour(page, border));
-    expect(await mark(page, id)).toBe(before);
-  }
-});
+  test(`${control}: focus adds a ring and changes nothing else`, async ({ page }) => {
+    await show(
+      page,
+      `<button class="${control}" id="plain">Q</button><button class="${control}" id="on" ${ON}>E</button>`,
+    );
+    const well = await colour(page, 'well');
+    for (const [id, border] of [
+      ['plain', 'border'],
+      ['on', 'selected'],
+    ] as const) {
+      const element = page.locator(`#${id}`);
+      const before = await mark(page, id);
+      // Not with Tab: WebKit on macOS doesn't tab to buttons.
+      await element.focus();
+      await expect(element).toHaveCSS('outline-style', 'solid');
+      await expect(element).toHaveCSS('outline-color', await colour(page, 'focus'));
+      await expect(element).toHaveCSS('outline-width', '2px');
+      await expect(element).toHaveCSS('outline-offset', '2px');
+      await expect(element).toHaveCSS('z-index', '1');
+      const shadow = await element.evaluate((node) => getComputedStyle(node).boxShadow);
+      expect(shadow.startsWith(`${well} 0px 0px 0px 6px,`), shadow).toBe(true);
+      await expect(element).toHaveCSS('border-color', await colour(page, border));
+      expect(await mark(page, id)).toBe(before);
+    }
+  });
+}
 
 test('the glow flares up once, and is there without the animation', async ({ page }) => {
   await show(page, `<button class="slot" ${ON}>Q</button><button class="button" ${ON}>On</button>`);
@@ -125,7 +129,14 @@ test('the glow flares up once, and is there without the animation', async ({ pag
       gold,
     );
     await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await expect(control).toHaveCSS('animation-name', 'flare');
+    // Selected and read in one call, because a finished animation is no longer listed.
+    const running = await control.evaluate((element) => {
+      element.removeAttribute('aria-pressed');
+      const before = element.getAnimations().length;
+      element.setAttribute('aria-pressed', 'true');
+      return [before, element.getAnimations().length];
+    });
+    expect(running).toEqual([0, 1]);
     await expect(control).toHaveCSS('animation-iteration-count', '1');
   }
 });

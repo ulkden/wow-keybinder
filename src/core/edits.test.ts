@@ -63,6 +63,7 @@ function apply(layout: Layout, edit: Edit): Layout {
 const START: Layout = {
   ...model.EMPTY_LAYOUT,
   game: 2,
+  mouseButtons: 25,
   onUnknownKeys: new Map([[126, { kind: 'spell', id: 133 }]]),
 };
 const applyAll = (list: Edit[]) => list.reduce(apply, START);

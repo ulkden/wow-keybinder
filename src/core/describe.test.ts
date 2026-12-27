@@ -1,0 +1,113 @@
+import * as fc from 'fast-check';
+import { expect, it } from 'vitest';
+import type { SectionData } from './catalog.ts';
+import { describe, fullName, namesOf, NO_NAMES, shortText } from './describe.ts';
+import type { Bindable } from './layout.ts';
+
+const files = Object.values(
+  import.meta.glob<SectionData>(['../data/*.json', '!../data/menu.json'], {
+    import: 'default',
+    eager: true,
+  }),
+);
+const names = namesOf(files);
+const entries = files.flatMap(({ groups }) => groups.flatMap((group) => group.entries));
+
+it('finds every id of the data, whatever the class of its entry', () => {
+  expect(files).toHaveLength(15);
+  expect(entries.some((entry) => entry.class !== undefined)).toBe(true);
+  for (const { kind, name, ids } of entries) {
+    for (const id of ids) expect(names.get(`${kind}:${id.id}`)).toEqual({ ...id, name });
+  }
+});
+
+const UNKNOWN = { name: 'unknown assignment', short: '?' };
+const NOT_LOADED = { name: 'name not loaded', short: '…' };
+const ACTION_BUTTON = { name: 'Action Button 1', short: 'AB1' };
+const FIREBALL = { name: 'Fireball (Rank 4)', short: 'Fir', rank: 4 };
+// Some items have the same number as a spell.
+const itemIds = entries.flatMap(({ kind, ids }) =>
+  kind === 'item' ? ids.map(({ id }) => id) : [],
+);
+const itemId = itemIds.find((id) => !names.has(`spell:${id}`)) ?? expect.fail('no such item');
+
+it.each<[string, Bindable, object, object, object]>([
+  // what, assignment, loaded, not loaded, another game
+  ['an id', { kind: 'function', id: 32 }, ACTION_BUTTON, NOT_LOADED, UNKNOWN],
+  ['an id with a rank', { kind: 'spell', id: 3140 }, FIREBALL, NOT_LOADED, UNKNOWN],
+  ['an id that is missing', { kind: 'spell', id: 0 }, UNKNOWN, NOT_LOADED, UNKNOWN],
+  ["an item's id as a spell", { kind: 'spell', id: itemId }, UNKNOWN, NOT_LOADED, UNKNOWN],
+  ['an unknown kind', { kind: 'unknown', kindNumber: 5, bytes: [] }, UNKNOWN, UNKNOWN, UNKNOWN],
+])('describes %s', (_, bindable, loaded, notLoaded, otherGame) => {
+  expect(describe(bindable, names)).toEqual(loaded);
+  expect(describe(bindable, undefined)).toEqual(notLoaded);
+  expect(describe(bindable, NO_NAMES)).toEqual(otherGame);
+});
+
+it.each([
+  ['Burst', 'macro Burst', 'Burs'],
+  ['', 'macro without a name', 'macr'],
+  [' \u00a0\u200b\u0007', 'macro without a name', 'macr'],
+  ['\u3164\u034f\ufe0f\u2800', 'macro without a name', 'macr'],
+])('describes the macro %j, whatever is loaded', (macro, name, short) => {
+  for (const known of [names, undefined, NO_NAMES]) {
+    expect(describe({ kind: 'macro', name: macro }, known)).toEqual({ name, short });
+  }
+});
+
+it('puts the assignment after the key', () => {
+  expect(fullName('Q', undefined, names)).toBe('Q');
+  expect(fullName('Q', { kind: 'spell', id: 3140 }, names)).toBe('Q, Fireball (Rank 4)');
+});
+
+it.each([
+  ['Fireball', 'Fire', 'Fir'],
+  ['Mark of the Wild', 'MotW', 'MtW'],
+  ["Hunter's Mark", 'HM', 'HM'],
+  ['Re-Whisper', 'RW', 'RW'],
+  ['Trinket1', 'T1', 'T1'],
+  ['Special Action Button 10', 'SB10', 'S10'],
+  ['Action Bar 2 Button 1', '2B1', '2B1'],
+  ['Action Bar 2 Button 12', '2B12', '212'],
+  ['Voice Chat: Toggle Mute Self', 'VTMS', 'VMS'],
+  ["Rock 'n' Roll", 'RnR', 'RnR'],
+  ['\u3164Fire\u3164ball', 'Fire', 'Fir'],
+  ['❤\ufe0f', '❤', '❤'],
+  ['⚔\ufe0f Charge', 'Char', 'Cha'],
+  ['1\ufe0f\u20e3 Burst', '1B', '1B'],
+  ['Hunter’s Mark', 'HM', 'HM'],
+  ['Re\u0301mi Go', 'RG', 'RG'],
+  ['𝐁𝐮𝐫𝐬𝐭 𝐍𝐨𝐰 𝐀𝐥𝐥', '𝐁𝐍𝐀', '𝐁𝐍𝐀'],
+  ['12345', '1234', '123'],
+  ['12345 6', '1234', '123'],
+  ['!!!!!', '!!!!', '!!!'],
+  ['🔥🔥🔥🔥🔥', '🔥🔥🔥🔥', '🔥🔥🔥'],
+])('shortens %s to %s, or to %s', (name, four, three) => {
+  expect(shortText(name)).toBe(four);
+  expect(shortText(name, 3)).toBe(three);
+});
+
+it('gives nearly every function a short text of its own', () => {
+  const functions = entries.filter(({ kind }) => kind === 'function');
+  const shorts = functions.map(({ name }) => shortText(name));
+  const shared = shorts.filter((short) => shorts.indexOf(short) !== shorts.lastIndexOf(short));
+  expect(functions).toHaveLength(266);
+  expect(shared.length).toBeLessThanOrEqual(30);
+});
+
+// Characters that draw nothing, mixed in: among all others they are too rare.
+const character = fc.oneof(
+  { weight: 2, arbitrary: fc.string({ unit: 'binary', minLength: 1, maxLength: 1 }) },
+  fc.constantFrom('\u3164', '\u034f', '\ufe0f', '\u2800', ' ', 'a', '1'),
+);
+
+it('gives any macro one to four characters, and one that is visible', async () => {
+  await fc.assert(
+    fc.property(fc.string({ unit: character, maxLength: 16 }), (name) => {
+      const { short } = describe({ kind: 'macro', name }, undefined);
+      expect([...short].length).toBeGreaterThanOrEqual(1);
+      expect([...short].length).toBeLessThanOrEqual(4);
+      expect(short).toMatch(/[^\p{Z}\p{C}\p{Default_Ignorable_Code_Point}\u2800]/u);
+    }),
+  );
+});

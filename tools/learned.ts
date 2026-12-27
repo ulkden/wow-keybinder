@@ -44,23 +44,32 @@ export function checkLearned(
       groups.some((inMenu) => `${id}/${inMenu.id}` === group),
     );
     if (!section) continue; // buildCatalog reports it
-    const rows = section.class ? rowsFor(section.class, lines ?? [], learned) : learned;
+    const rowsOf = (classId?: number) =>
+      classId ? rowsFor(classId, lines ?? [], learned) : learned;
+    const rows = rowsOf(section.class);
+    // With an id for each class, the others are in entries of their own.
+    const listed = new Set(
+      curation.blocks
+        .filter((block) => block.group === group)
+        .flatMap((block) => block.entries)
+        .flatMap((entry) => (entry.kind === 'spell' ? entry.ids : [])),
+    );
 
-    for (const { kind, name, ids, leftOut = [], talentOnly } of entries) {
+    for (const { kind, name, class: classId, ids, leftOut = [], talentOnly } of entries) {
       if (kind !== 'spell') continue;
       const report = (problem: string, spells: readonly number[]) => {
         if (spells.length === 0) return;
         problems.push(`${group}, ${name}: ${problem} (spell ${spells.join(', ')})`);
       };
 
-      const own = rows.filter(({ spell }) => ids.includes(spell));
+      const own = rowsOf(section.class ?? classId).filter(({ spell }) => ids.includes(spell));
       const ownSpells = new Set(own.map(({ spell }) => spell));
       const ownLines = new Set(own.map(({ line }) => line));
       // No row leads to a talent's lines, so any line of the section may have the right id.
       const namesakes = new Set(
         rows
           .filter(({ line }) => talentOnly || ownLines.has(line))
-          .filter(({ spell }) => !ids.includes(spell))
+          .filter(({ spell }) => !listed.has(spell))
           .map(({ spell }) => spell)
           .filter((spell) => tables.spell.get(spell)?.name === name)
           .sort((a, b) => a - b),
@@ -74,13 +83,14 @@ export function checkLearned(
         );
       } else {
         report(
-          'nobody in this section learns it, so use another id, or set `lines` for the ability of a ' +
-            'pet, or `talentOnly` for a talent',
+          'nobody who sees this entry learns it, so use another id, or set `lines` for the ability ' +
+            'of a pet, or `talentOnly` for a talent',
           [...new Set(ids)].filter((id) => !isLearned(id)),
         );
       }
       report(
-        'the game also teaches this name, so add the id as a rank, or put it in `leftOut`',
+        `the game also teaches this name, so add the id ${classId ? 'with its `class`' : 'as a rank'}, ` +
+          'or put it in `leftOut`',
         [...namesakes].filter((id) => !leftOut.includes(id)),
       );
       report(
@@ -89,7 +99,8 @@ export function checkLearned(
       );
     }
   }
-  return problems;
+  // Each class's entry reports the same missing id.
+  return [...new Set(problems)];
 }
 
 /** The rows for a class, and those in `lines` whatever their class. */

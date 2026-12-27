@@ -1,7 +1,7 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import type { SectionData } from '../src/core/catalog.ts';
-import { MAX_ID } from '../src/core/link-numbers.ts';
+import { CLASS_IDS, MAX_ID } from '../src/core/link-numbers.ts';
 import {
   buildCatalog,
   tablesOf,
@@ -30,6 +30,8 @@ const TABLES: Tables = {
     [31, { name: 'Test Bite', icon: 506, rank: 1 }],
     [32, { name: 'Test Bite', icon: 506, rank: 2 }],
     [33, { name: 'Test Bite', icon: 506, rank: 3 }],
+    [41, { name: 'Test Gift', icon: 507 }],
+    [42, { name: 'Test Gift', icon: 508 }],
   ]),
   item: new Map<number, Row>([
     [21, { name: 'Test Potion', icon: 601 }],
@@ -141,6 +143,168 @@ ${boltLine}
     const { files } = buildCatalog(add('other/all', { ...trade, countRanks: true }), TABLES, BUILD);
     expect(files.get('other.json')).toContain(
       '"ids":[{"id":15,"icon":504,"rank":1},{"id":16,"icon":504,"rank":2},{"id":17,"icon":504,"rank":3}]',
+    );
+  });
+});
+
+describe('entries for one class, and spells in two groups', () => {
+  const groups = [
+    { id: 'elf', name: 'Elf' },
+    { id: 'orc', name: 'Orc' },
+  ];
+  const races = (...blocks: Block[]): Curation => ({
+    menu: [...MENU, { id: 'races', name: 'Races', groups }],
+    blocks: [
+      ...BLOCKS,
+      { group: 'races/elf', entries: [bite] },
+      { group: 'races/orc', entries: [{ ...trade, countRanks: true }] },
+      ...blocks,
+    ],
+  });
+  const elf = (...entries: CuratedEntry[]): Block => ({ group: 'races/elf', entries });
+  const orc = (...entries: CuratedEntry[]): Block => ({ group: 'races/orc', entries });
+  const both = (...entries: CuratedEntry[]): Block => ({ ...elf(...entries), alsoIn: 'races/orc' });
+  const gift: CuratedEntry = { kind: 'spell', name: 'Test Gift', ids: [41] };
+  const gift2: CuratedEntry = { ...gift, ids: [42] };
+  const forWarrior: CuratedEntry = { ...gift, class: 1 };
+  const forMage: CuratedEntry = { ...gift2, class: 8 };
+
+  it('writes the class after the name, and the entry in both groups', () => {
+    const { menu } = races();
+    const blocks = [...BLOCKS, elf({ ...forWarrior, tags: ['luck'] }, forMage), both(bite)];
+    const biteLine =
+      '{"kind":"spell","name":"Test Bite","ids":[{"id":31,"icon":506,"rank":1},{"id":32,"icon":506,"rank":2},{"id":33,"icon":506,"rank":3}]}';
+    const { files, problems } = buildCatalog({ menu, blocks }, TABLES, BUILD);
+    expect(problems).toEqual([]);
+    expect(files.get('races.json')).toBe(`{"game":1,"build":"1.2.3.4","groups":[
+{"id":"elf","name":"Elf","entries":[
+{"kind":"spell","name":"Test Gift","class":1,"tags":["luck"],"ids":[{"id":41,"icon":507}]},
+{"kind":"spell","name":"Test Gift","class":8,"ids":[{"id":42,"icon":508}]},
+${biteLine}
+]},
+{"id":"orc","name":"Orc","entries":[
+${biteLine}
+]}
+]}
+`);
+  });
+
+  it.each<[string, Block[]]>([
+    ['one name for two classes', [elf(forWarrior, forMage)]],
+    ['one id for two classes', [elf(forWarrior, { ...gift, class: 8 })]],
+    ["an id of another class's section", [elf({ ...roar, class: 1 })]],
+    ['a spell in two groups', [both(gift)]],
+    [
+      'a spell in two groups of a class',
+      [{ group: 'mage/frost', alsoIn: 'mage/fire', entries: [gift] }],
+    ],
+    ['a function with the name of an item', [elf({ ...jump, name: potion.name, ids: [2] })]],
+  ])('accepts %s', (_, blocks) => {
+    expect(problemsOf(races(...blocks))).toEqual([]);
+  });
+
+  // Each problem is about the last entry.
+  const sameName = 'another spell in races/orc has this name';
+  const already = "already in races/elf as 'Test Gift' (spell 41)";
+  const things = [
+    { kind: 'item', name: 'Test Scroll', ids: [24], icon: 703 },
+    { ...jump, name: 'Test Sit', ids: [2] },
+    { ...star, name: 'Test Moon', ids: [2] },
+  ] as const;
+  it.each<[string, Block[], string]>([
+    ['one name twice for a class', [orc(forWarrior, { ...gift2, class: 1 })], sameName],
+    ['one name for a class and then for all', [orc(forWarrior, gift2)], sameName],
+    ['one name for all and then for a class', [orc(gift, forMage)], sameName],
+    ['a name of the second class', [orc(forWarrior, forMage, { ...gift, class: 8 })], sameName],
+    ['an id twice for a class', [elf(forWarrior), orc(forWarrior)], already],
+    ['a spell in two groups by accident', [elf(gift), orc(gift)], already],
+    ['a third group', [both(gift), { group: 'other/all', entries: [gift] }], already],
+    ['the first group again', [both(gift), elf(gift)], already],
+    ['the second group again', [both(gift), orc(gift)], already],
+    ['another id in the second group', [both(gift), orc(gift2)], sameName],
+    ['another id in the second group, listed first', [orc(gift2), both(gift)], sameName],
+    [
+      "an id of its class's section",
+      [elf({ ...roar, class: 8 })],
+      "already in mage/fire as 'Test Roar' (spell 14)",
+    ],
+    [
+      "a class in a class's section",
+      [{ group: 'mage/fire', entries: [forMage] }],
+      'its section is for one class, so it has no `class` of its own',
+    ],
+    ...things.flatMap((thing): [string, Block[], string][] => {
+      const { kind, name, ids } = thing;
+      const first = elf({ ...thing, class: 1 });
+      const again = `already in races/elf as '${name}' (${kind} ${ids[0]})`;
+      const other = orc({ ...thing, ids: [ids[0] + 1], class: 8 });
+      return [
+        [`one ${kind} for two classes`, [first, orc({ ...thing, class: 8 })], again],
+        [`two of kind ${kind}`, [first, other], `another ${kind} in races/elf has this name`],
+        [`${kind} in two groups`, [both(thing)], 'only a spell can be in two groups'],
+      ];
+    }),
+  ])('reports %s', (_, blocks, problem) => {
+    const { group, entries } = blocks.at(-1)!;
+    const expected = [`${group}, ${entries.at(-1)!.name}: ${problem}`];
+    expect(problemsOf(races(...blocks))).toEqual(expected);
+  });
+
+  const misplaced = 'races/elf: its `alsoIn` must be another group of the same section';
+  it.each([
+    ['races/elf', 'races/elf', misplaced],
+    ['races/elf', 'other/all', misplaced],
+    ['races/elf', 'races/cat', 'races/cat: the menu has no such group'],
+    ['races/cat', 'races/elf', 'races/cat: the menu has no such group'],
+  ])('reports a block in %s and %s', (group, alsoIn, problem) => {
+    expect(problemsOf(races({ group, alsoIn, entries: [gift] }))).toEqual([problem]);
+  });
+
+  it('reports exactly what a class would see twice', async () => {
+    const classOf = { one: 1, two: 2, all: undefined } as const;
+    const listing = fc
+      .record({
+        section: fc.constantFrom('one' as const, 'two' as const, 'all' as const),
+        groups: fc.constantFrom(['a'], ['b'], ['a', 'b'], ['b', 'a']),
+        id: fc.constantFrom(1, 2, 3, 4),
+        own: fc.constantFrom(undefined, 1 as const, 2 as const),
+      })
+      .map(({ own, ...rest }) => ({ ...rest, own: rest.section === 'all' ? own : undefined }));
+    const nameOf = (id: number) => (id < 3 ? 'Test Hop' : 'Test Skip');
+    const spell = new Map([1, 2, 3, 4].map((id) => [id, { name: nameOf(id), icon: 501 }]));
+
+    await fc.assert(
+      fc.property(fc.array(listing, { maxLength: 5 }), (listings) => {
+        const blocks = listings.map(({ section, groups: [first, second], id, own }): Block => {
+          const entry = { kind: 'spell' as const, name: nameOf(id), ids: [id] };
+          return {
+            group: `${section}/${first}`,
+            ...(second && { alsoIn: `${section}/${second}` }),
+            entries: [{ ...entry, ...(own && { class: own }) }],
+          };
+        });
+        const menu = (['one', 'two', 'all'] as const).flatMap((id): MenuSection[] => {
+          const used = listings.filter(({ section }) => section === id).flatMap((l) => l.groups);
+          const groups = [...new Set(used)].map((group) => ({ id: group, name: group }));
+          const classId = classOf[id];
+          return used.length > 0
+            ? [{ id, name: id, ...(classId && { class: classId }), groups }]
+            : [];
+        });
+
+        const isTwice = [1, 2].some((player) => {
+          const seen = listings.filter(({ section, own }) =>
+            [classOf[section], own].every((only) => only === undefined || only === player),
+          );
+          const ids = seen.map(({ id }) => id);
+          const names = seen.flatMap(({ section, groups, id }) =>
+            groups.map((group) => `${section}/${group}/${nameOf(id)}`),
+          );
+          return [ids, names].some((list) => new Set<unknown>(list).size < list.length);
+        });
+        const { problems } = buildCatalog({ menu, blocks }, { spell, item: new Map() }, BUILD);
+        expect(problems.length > 0).toBe(isTwice);
+      }),
     );
   });
 });
@@ -341,6 +505,7 @@ describe('buildCatalog reports', () => {
     ],
 
     ['an entry without an id', { ...bite, ids: [] }, 'it has no id'],
+    ['an entry without an id but with a name in use', { ...roar, ids: [] }, 'it has no id'],
 
     [
       'no icon for a spell',
@@ -515,7 +680,12 @@ describe('any valid curation', () => {
   /** A spell can be in one section of each class, everything else is in one place. */
   const spellHomes = fc.constantFrom(['all'], ['one'], ['two'], ['one', 'two'], ['pets', 'one']);
   const homes = fc.constantFrom(['all'], ['one'], ['two'], ['pets']);
-  const about = { group: fc.constantFrom(...groupIds), tags: option(fc.array(text)) };
+  const about = {
+    group: fc.constantFrom(...groupIds),
+    tags: option(fc.array(text)),
+    /** Used in the section without a class. */
+    class: option(fc.constantFrom(...Object.values(CLASS_IDS))),
+  };
   const things = fc.uniqueArray(
     fc.oneof(
       fc.record({
@@ -527,6 +697,7 @@ describe('any valid curation', () => {
         // For each rank, its icon and whether the game numbers it.
         ranks: fc.array(fc.tuple(icon, fc.boolean()), { minLength: 1, maxLength: 4 }),
         countRanks: fc.boolean(),
+        isInBoth: fc.boolean(),
       }),
       fc.record({
         ...about,
@@ -536,6 +707,7 @@ describe('any valid curation', () => {
         icon,
         ranks: fc.constant([[0, false] as [number, boolean]]),
         countRanks: fc.boolean(),
+        isInBoth: fc.constant(false),
       }),
     ),
     { selector: ({ name }) => name, maxLength: 8 },
@@ -563,9 +735,14 @@ describe('any valid curation', () => {
         ...(tags && { tags }),
         ...(thing.icon !== undefined && { icon: thing.icon }),
       };
-      return thing.homes.map((home) => ({ group: `${home}/${thing.group}`, entries: [entry] }));
+      const other = thing.group === 'a' ? 'b' : 'a';
+      return thing.homes.map((home) => ({
+        group: `${home}/${thing.group}`,
+        ...(thing.isInBoth && { alsoIn: `${home}/${other}` }),
+        entries: [{ ...entry, ...(home === 'all' && thing.class && { class: thing.class }) }],
+      }));
     });
-    const used = new Set(blocks.map(({ group }) => group));
+    const used = new Set(blocks.flatMap(({ group, alsoIn }) => [group, alsoIn]));
     const menu = SECTIONS.map((section): MenuSection => {
       const groups = groupIds.filter((id) => used.has(`${section.id}/${id}`));
       return { ...section, name: section.id, groups: groups.map((id) => ({ id, name: id })) };
@@ -615,6 +792,10 @@ it('has types that refuse mistakes', () => {
     { kind: 'spell', name: 'Test Bolt', ids: [11], talentsOnly: true },
     // @ts-expect-error an unknown kind
     { kind: 'pet', name: 'Test Bolt', ids: [11] },
+    // @ts-expect-error a misspelt field
+    { kind: 'spell', name: 'Test Bolt', ids: [11], clas: 8 },
+    // @ts-expect-error a class that the game doesn't have
+    { kind: 'spell', name: 'Test Bolt', ids: [11], class: 10 },
   ];
   const menu: MenuSection[] = [
     // @ts-expect-error a misspelt field
@@ -625,6 +806,8 @@ it('has types that refuse mistakes', () => {
   const blocks: Block[] = [
     // @ts-expect-error a misspelt field
     { group: 'mage/frost', line: [61], entries: [] },
+    // @ts-expect-error a misspelt field
+    { group: 'mage/frost', alsoin: 'mage/fire', entries: [] },
   ];
-  expect([...entries, ...menu, ...blocks]).toHaveLength(7);
+  expect([...entries, ...menu, ...blocks]).toHaveLength(10);
 });

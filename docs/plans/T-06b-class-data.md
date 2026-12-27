@@ -4,13 +4,14 @@
 
 Every ability that a class, its pets or its race can press gets into the menu, with the id that the player really has and with every rank.
 
-The row becomes seven PRs, all from this spec. The nine classes alone have about 480 entries with about 1,550 ids, before pets and races, too many for one PR to be checked with care.
+The row becomes eight PRs. T-06b3a and T-06b3b have [a spec of their own](T-06b3-racials.md); the rest come from this one. The nine classes alone have about 480 entries with about 1,550 ids, before pets and races, too many for one PR to be checked with care.
 
 | ID | Task | Tier | Needs | Lines, about |
 |---|---|---|---|---|
 | **T-06b1** | The script checks each spell against the game's list of who learns what | **A** | T-06a3 | 300 |
 | T-06b2 | Data: Mage | B | T-06b1 | 160 |
-| T-06b3 | Data: racials | A | T-06b1 | 80, or more with question 3 |
+| T-06b3a | The data script allows an entry for one class, and a spell in two groups | **A** | T-06b1 | 290 |
+| T-06b3b | Data: racials | B | T-06b3a | 110 |
 | T-06b4 | Data: Warrior and Rogue | B | T-06b2 | 200 |
 | T-06b5 | Data: Paladin and Shaman | B | T-06b2 | 260 |
 | T-06b6 | Data: Priest and Druid | B | T-06b2 | 290 |
@@ -174,14 +175,14 @@ Tests:
 
 These rules hold for T-06b2 to b7. The implementer finds the candidates with a throwaway script outside the repo.
 
-1. **Candidates:** every spell that somebody learns in one of the class's three own skill lines (the ones named after its talent tabs), every spell elsewhere in `SkillLineAbility` whose `ClassMask` names the class, and the active talents (`Talent.SpellRank`, by `TabID`). Leave out the lines of professions, "Engraving" and "Runes": the last two are leftovers. Take out the passive ones and those that the game hides (`SpellMisc`, the row with `DifficultyID` 0, first number of `Attributes`: `0x40` and `0x80`). A passive ability can't be pressed.
+1. **Candidates:** every spell that somebody learns in one of the class's three own skill lines (the ones named after its talent tabs), every spell elsewhere in `SkillLineAbility` whose `ClassMask` names the class, and the active talents (`Talent.SpellRank`, by `TabID`). Leave out the lines of professions, "Engraving" and "Runes": the last two are leftovers. In a class slice, also leave out the racial lines, which T-06b3b covers. Take out the passive ones and those that the game hides (`SpellMisc`, the row with `DifficultyID` 0, first number of `Attributes`: `0x40` and `0x80`). A passive ability can't be pressed.
 2. **In:** what a player presses. **Out:** effects that another spell sets off. Most have no description in `Spell`, or one that speaks only of the effect. For the Mage these are Chilled, Clearcasting, Fire Vulnerability, Frostbite, Impact, Magic Absorption and Master of Elements.
 3. **Every candidate that stays out is listed in the PR with its reason,** so that a reviewer can check that nothing is missing.
 4. **Several ids for one rank:** take the one that the player casts, which is the one whose description tells what casting it does. The others go in `leftOut` with a comment. The table below lists those we found. If the descriptions don't settle it, the entry waits for the owner.
 5. **The top rank** is the highest one that the class learns; the script now reports it if it is missing. A higher rank of the same name that nobody learns stays out. Two of those have a real description, so a patch may bring them: Vanish rank 3 (1285372) and Primal Bite rank 4 (1238073). The script will report them then.
 6. **`countRanks` isn't used in any class, pet or racial entry.** The tables give every rank there. If one seems to need it, an id is wrong.
-7. **Group:** an active talent goes in its talent tab, everything else in the tab of its skill line. They differ only for Insect Swarm (5570): its tab is Restoration, its line is Balance, so it goes in Restoration.
-8. **Order:** groups as in `TalentTab.OrderIndex`, then pets; entries by name.
+7. **Group:** an active talent goes in its talent tab, everything else in the tab of its skill line. They differ only for Insect Swarm (5570): its tab is Restoration, its line is Balance, so it goes in Restoration. What belongs to no talent tab goes in a group "General" (id `general`), as in `tools/curation/mage.ts`.
+8. **Order:** groups as in `TalentTab.OrderIndex`, then pets, and General last; entries by name.
 9. **Names** of groups are those of the talent tabs ("Shadow", not "Shadow Magic").
 10. **Section icon,** from `ChrClasses.IconFileDataID`: Warrior 626008, Paladin 626003, Hunter 626000, Rogue 626005, Priest 626004, Shaman 626006, Mage 626001, Warlock 626007, Druid 625999.
 11. An unclear entry stays out until the owner has answered. It can be added later without harm; a wrong id in a link can't be taken back.
@@ -220,35 +221,20 @@ These rules hold for T-06b2 to b7. The implementer finds the candidates with a t
 - An ability that several kinds of pet have is one entry.
 - From line 261 only Beast Training itself (5149) goes in, under Beast Mastery.
 
-### Racials (T-06b3)
+### Racials (T-06b3b)
 
-Active ones only, in the order of the brief:
-
-| Group | Entries |
-|---|---|
-| Human | Perception 20600, Will to Survive 1259718 |
-| Dwarf | Find Treasure 2481, Stoneform 20594 |
-| Night Elf | Elune's Light 1259799, Shadowmeld 20580 |
-| Gnome | Escape Artist 20589, and Eureka!: question 3 |
-| High Order Skyborne | Read Leyline 1259705, and Walk on Air 1259416: question 3 |
-| Orc | Blood Fury 20572, Shatter Curse 1299026 |
-| Undead | Cannibalize 20577, Will of the Forsaken 7744 |
-| Tauren | Cultivation 20552, War Stomp 20549 |
-| Troll | Berserking 20554, Rapid Regeneration 1260270 |
-| Windshaper Skyborne | Skysight 1259686, and Walk on Air: question 3 |
-
-Which Skyborne has which comes from `RaceMasks`, whose second number stands for the races from bit 32 up (`ChrRaces.PlayableRaceBit`: High Order 32, Windshaper 33).
+The list, what stays out, and why: [T-06b3-racials.md](T-06b3-racials.md), section 5.
 
 ## 6. The data slices: acceptance criteria and tests
 
 1. `npm run data -- tools/raw/client/1.60.1.71619` exits 0 without a problem, and `git status` stays clean.
-2. Each talent tab of the class is a group with its name, in the order of rule 8. Pets have theirs in T-06b7. In T-06b3, all ten races do.
+2. Each talent tab of the class is a group with its name, in the order of rule 8. Pets have theirs in T-06b7. In T-06b3b, the groups are the ten races, in the order of the brief.
 3. **Nothing is missing:** every candidate of rule 1 is in the curation, in a `leftOut`, or in the PR's list with its reason. The tester makes the list of candidates again, without looking at the implementer's script.
 4. **Each `leftOut` has a comment** with the reason, and reviewer 1 checks every one against the descriptions in `Spell`.
 5. `countRanks` doesn't occur in `tools/curation/` for a class, pet or race.
 6. Each class section has the icon of rule 10.
 7. Nothing that waits for the owner was added, and every answer is in this spec's section 8.
-8. Only files in `tools/curation/`, `src/data/` and `docs/plans/` change, unless an answer needs the tool. Then the slice is tier A. `./scripts/gate.sh` passes.
+8. Only files in `tools/curation/`, `src/data/` and `docs/plans/` change, unless an answer needs the tool. Then the tool changes first, in a tier A PR of its own. `./scripts/gate.sh` passes.
 
 Tests: `tools/data.test.ts` already covers the committed files, so the data needs no new tests. No browser tests, because no page reads the data before T-08.
 
@@ -256,7 +242,7 @@ Tests: `tools/data.test.ts` already covers the committed files, so the data need
 
 - Mage, or any other new entry, in T-06b1. Its fields `leftOut`, `lines` and `talentOnly` are used from T-06b2, T-06b7 and T-06b5 on.
 - A check that every candidate is in the menu. Rule 3 does it by hand; which effects aren't pressed needs judgement.
-- A table check for class icons, talent tabs or races.
+- A table check for class icons, talent tabs or races. (T-06b3a checks the class of an entry, but not its race.)
 - Consumables, gear, poisons as items, professions, Attack and raid markers (T-06c, T-06d).
 - Showing ranks and the lower-ranks toggle (T-10a), and pictures for the icons (T-13a).
 - Changing the comments about the old path. The nit records it.
@@ -282,7 +268,7 @@ The owner answered 1 to 4 on 2026-12-26. **5 and 6 are open;** each blocks only 
    - **Eureka!** (Gnome) has a different id for each of the five classes a Gnome can be. a) One entry under Gnome for each class, shown only to that class. This changes the tool and the data format, not links. **Recommended:** a Gnome looks there. b) In each class's own section, with the tag "gnome". The tool allows it today.
    - **Walk on Air** belongs to both Skyborne races. a) In both groups, as an exception in the tool. **Recommended:** then each race's list is complete. b) One group "Skyborne" for both races, unlike the brief. c) In one group only.
 
-   **Answer: a for both.** Eureka! goes under Gnome, one entry per class, shown only to that class. Walk on Air goes in both Skyborne groups, as an exception in the tool. So T-06b3 changes the tool and is tier A.
+   **Answer: a for both.** Eureka! goes under Gnome, one entry per class, shown only to that class. Walk on Air goes in both Skyborne groups, as an exception in the tool. So the tool changes first, in T-06b3a (tier A).
 4. **Priest spells that only one race has** (T-06b6), such as Starshards (Night Elf), Desperate Prayer (Dwarf) and Hex of Weakness (Troll).
    - a) In the Priest's tabs, with the race as a tag. **Recommended:** the game puts them there, and only Priests have them.
    - b) Under Racials, where every class would see them.

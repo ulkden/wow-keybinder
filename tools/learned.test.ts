@@ -7,7 +7,7 @@ import type { Tables } from './tables.ts';
 
 // Made up, never copied from an export. In ClassMask, 1 is the warrior and 128 the mage. The skill
 // lines are the mage's (61), the warrior's (62), a pet's (63), one for all (64), one of two classes
-// (65) and a race's (66).
+// (65), a race's (66), and one with a spell for each of three classes (67).
 const HEADER = 'ID;SkillLine;Spell;ClassMask;AcquireMethod';
 const ROWS = [
   '1;61;13;128;2',
@@ -28,6 +28,9 @@ const ROWS = [
   '16;66;51;0;0',
   '17;61;99;128;0', // SpellName lacks it
   '18;61;53;128;3',
+  '19;67;71;1;0',
+  '20;67;72;16;0',
+  '21;67;73;128;0',
 ];
 const NAMES: Record<string, readonly number[]> = {
   'Test Bolt': [11, 12, 13, 14, 15],
@@ -39,6 +42,7 @@ const NAMES: Record<string, readonly number[]> = {
   'Test Stomp': [51],
   'Test Aura': [52], // no row
   'Test Charge': [53], // nobody learns it
+  'Test Gift': [71, 72, 73], // the warrior's, the priest's and the mage's
 };
 const TABLES: Tables = {
   spell: new Map(
@@ -51,8 +55,8 @@ const textOf = (rows: readonly string[]) => rows.map((row) => `${row}\n`).join('
 const TEXT = textOf([HEADER, ...ROWS]);
 
 const NOT_LEARNED =
-  'nobody in this section learns it, so use another id, or set `lines` for the ability of a pet, ' +
-  'or `talentOnly` for a talent';
+  'nobody who sees this entry learns it, so use another id, or set `lines` for the ability of a ' +
+  'pet, or `talentOnly` for a talent';
 const MISSING = 'the game also teaches this name, so add the id as a rank, or put it in `leftOut`';
 const LEFT_OUT = "its `leftOut` isn't needed";
 const TALENT_ONLY = "its `talentOnly` isn't needed, because SkillLineAbility has it";
@@ -164,6 +168,39 @@ describe('checkLearned', () => {
     expect(check([inSection(home, { entries: [entry], ...(lines && { lines }) })])).toEqual(
       problems.map((problem) => `${home}/all, ${entry.name}: ${problem}`),
     );
+  });
+
+  describe('entries for one class', () => {
+    const { warrior, priest, mage, druid } = CLASS_IDS;
+    const gift = (id: number, classId: NonNullable<CuratedEntry['class']>) =>
+      spell('Test Gift', [id], { class: classId });
+    const missing = MISSING.replace('as a rank', 'with its `class`');
+
+    it.each<[string, CuratedEntry[], string[]]>([
+      ['nothing with all classes', [gift(71, warrior), gift(72, priest), gift(73, mage)], []],
+      ['a forgotten class once', [gift(71, warrior), gift(73, mage)], [`${missing} (spell 72)`]],
+      [
+        'two swapped classes',
+        [gift(71, warrior), gift(73, priest), gift(72, mage)],
+        [`${NOT_LEARNED} (spell 73)`, `${NOT_LEARNED} (spell 72)`],
+      ],
+      [
+        "a class that doesn't learn it",
+        [gift(71, warrior), gift(72, priest), gift(73, druid)],
+        [`${NOT_LEARNED} (spell 73)`],
+      ],
+    ])('reports %s', (_, entries, problems) => {
+      const expected = problems.map((problem) => `racials/all, Test Gift: ${problem}`);
+      expect(check([inSection('racials', { entries })])).toEqual(expected);
+      // In blocks of their own, they still are in one group.
+      const blocks = entries.map((entry) => inSection('racials', { entries: [entry] }));
+      expect(check(blocks)).toEqual(expected);
+    });
+
+    it('accepts a spell that another class learns too', () => {
+      const entries = [spell('Test Shout', [43], { class: mage })];
+      expect(check([inSection('racials', { entries })])).toEqual([]);
+    });
   });
 
   it('leaves an unknown group to buildCatalog', () => {

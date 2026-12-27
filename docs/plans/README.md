@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-06b3. The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** T-06b3b. The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -18,8 +18,9 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-06a2 | The curation's format, its validation, and the text of the data files | A | T-06a1 | merged | [#15](https://github.com/ulkden/wow-keybinder/pull/15) |
 | T-06a3 | The script, the first real entries, and the check in CI | A | T-06a2 | merged | [#16](https://github.com/ulkden/wow-keybinder/pull/16) |
 | T-06b1 | The script checks each spell against the game's list of who learns what | A | T-06a3 | merged | [#18](https://github.com/ulkden/wow-keybinder/pull/18) |
-| T-06b2 | Data: Mage | B | T-06b1 | in review | [#19](https://github.com/ulkden/wow-keybinder/pull/19) |
-| T-06b3 | Data: racials | A | T-06b1 | todo | |
+| T-06b2 | Data: Mage | B | T-06b1 | merged | [#19](https://github.com/ulkden/wow-keybinder/pull/19) |
+| T-06b3a | The data script allows an entry for one class, and a spell in two groups | A | T-06b1 | in review | [#21](https://github.com/ulkden/wow-keybinder/pull/21) |
+| T-06b3b | Data: racials | B | T-06b3a | todo | |
 | T-06b4 | Data: Warrior and Rogue | B | T-06b2 | todo | |
 | T-06b5 | Data: Paladin and Shaman | B | T-06b2 | todo | |
 | T-06b6 | Data: Priest and Druid | B | T-06b2 | todo | |
@@ -60,6 +61,7 @@ Each spec turns these into numbered criteria.
 - **T-06a2:** validation catches duplicate ids, missing icons, unknown categories and items with two homes.
 - **T-06a3:** the script gives the same output for the same input, and CI fails when `src/data/` isn't what the curation gives.
 - **T-06b1:** the script reports a spell that nobody in its section learns, and a missing rank.
+- **T-06b3a:** the script accepts one name with an id for each class, and a spell in two groups named on purpose. Any other duplicate is still reported.
 - **T-06b2–b7, T-06c, T-06d:** the script runs without a problem, and running it again changes nothing. Unclear categories have the owner's answer first. After T-06d the menu has every section and group of the brief.
 - **T-07a–b:** every token pair passes its contrast test, and each component has default, hover, focus, selected and disabled states.
 - **T-08:** a class is chosen by click or keyboard, and the notice is visible.
@@ -97,13 +99,12 @@ Each spec turns these into numbered criteria.
 - For T-10a: load only `src/data/menu.json` at the start and the sections with a dynamic import. A static import counts towards the JavaScript budget.
 - For T-13a: the icons to export are the `icon` numbers in `src/data/`. 136235 stands for "no icon" in the game's tables.
 - From T-06a2: `countRanks` on anything but a spell is ignored without a problem, and no test covers it (`toEntry` in `tools/catalog.ts`).
-- From T-06a2: no test holds the kind in `nameKey` (`tools/catalog.ts`), or a spell in both an unknown and a known group.
+- From T-06a2: no test holds a spell in both an unknown and a known group (`tools/catalog.ts`).
 - From T-06a2: `tools/catalog.test.ts` could be shorter. "counts ranks by place if told to" repeats an accepted case, the `JSON.parse` line adds nothing, and the two properties build the same input. The cut-table tests stay.
 - From T-06a2: `buildCatalog` checks and writes in one function; the writing could be its own.
 - From T-06a3: `tools/build-data.ts:33-37` deletes first and then writes file by file, so a write that fails partway leaves files from two builds, and a stack trace. It exits 1, and git has the old files.
 - From T-06a3: a gitignored `.DS_Store` in `src/data/` makes all of `tools/data.test.ts` fail with a JSON error. Reading only `.json` files closes it.
 - From T-06a3: a `rank` added by hand to an item in `src/data/` passes CI (`toEntry` in `tools/catalog.ts`).
-- From T-06a3: `clashes.length === 0 ||` in `buildCatalog` (`tools/catalog.ts`) can go. It only adds a second line for an entry that is already reported as having no id.
 - From T-06a3: some rows in `tools/catalog.test.ts` repeat others: "an unknown category", "a wrong name", "no icon for a spell", and five of the six bad group ids.
 - From T-06a3: any unrelated mistake in the curation also fails "an id listed twice in the committed data is reported" (`tools/data.test.ts`), without the hint about `npm run data`. `toContainEqual` closes it.
 - For the next change to `CLAUDE.md`: "Commands" lacks `npm run data`.
@@ -117,3 +118,6 @@ Each spec turns these into numbered criteria.
 - From T-06b1: `[...new Set(ids)]` at `tools/learned.ts:79` is needless and untested; `ids.filter((id) => !isLearned(id))` would do.
 - From T-06b2: Comprehend Scroll is left out. Add it to `mage/general` once its id is confirmed in the game (question 6 of the T-06b spec).
 - For T-10a at the latest: the menu table in `docs/brief.md` doesn't mention the "General" group of a class yet.
+- For T-10a: an entry can have a `class`, like a section. Show it only if that is the layout's class; without a class, or with an unknown one, it stays hidden. Walk on Air is in two groups, so its id is unique in a group but not in a section: a keyed `{#each}` over a whole section would fail.
+- For T-10b: leave out entries of another class, and show a spell that is in two groups once.
+- For T-09a and T-11a: find the name and icon of an assigned id among all entries, whatever their `class`. Changing the class keeps assignments, so a key can hold another class's Eureka!.

@@ -21,9 +21,12 @@ const SLOTS = layers.flatMap((layer) => keys.map((key) => model.slotOf(layer, ke
 
 const slot = fc.constantFrom(...SLOTS);
 const name = fc.oneof(fc.string({ unit: 'binary' }), fc.constantFrom('', '__proto__', '🔥'));
+// Few values, so that equal ones meet.
+const bytes = fc.array(fc.constantFrom(0, 255), { maxLength: 4 });
 const bindable: fc.Arbitrary<Bindable> = fc.oneof(
   fc.record({ kind: fc.constantFrom('spell', 'item', 'function', 'marker'), id: fc.nat() }),
   fc.record({ kind: fc.constant('macro'), name }),
+  fc.record({ kind: fc.constant('unknown'), kindNumber: fc.integer({ min: 5, max: 7 }), bytes }),
 );
 const count = fc.oneof(fc.integer({ min: -2, max: 23 }), fc.constantFrom(NaN, Infinity, 2.5));
 const classId = fc.oneof(fc.integer({ min: -1, max: 64 }), fc.constant(NaN));
@@ -56,7 +59,14 @@ function apply(layout: Layout, edit: Edit): Layout {
   }
 }
 
-const applyAll = (list: Edit[]) => list.reduce(apply, model.EMPTY_LAYOUT);
+/** From a newer link: no edit but `reset` may change its game or its unknown key. */
+const START: Layout = {
+  ...model.EMPTY_LAYOUT,
+  game: 2,
+  mouseButtons: 25,
+  onUnknownKeys: new Map([[126, { kind: 'spell', id: 133 }]]),
+};
+const applyAll = (list: Edit[]) => list.reduce(apply, START);
 const copy = (layout: Layout) => structuredClone(layout);
 
 /** What the edit should leave in the slots it names. */
@@ -98,7 +108,7 @@ it('generates long lists of edits', async () => {
 it('each edit does what it says, keeps every other entry and leaves its input alone', async () => {
   await fc.assert(
     fc.property(edits, (list) => {
-      let before = model.EMPTY_LAYOUT;
+      let before = START;
       for (const edit of list) {
         const untouched = copy(before);
         const changes = expectedChanges(before, edit);
@@ -106,6 +116,9 @@ it('each edit does what it says, keeps every other entry and leaves its input al
         expect(before).toEqual(untouched);
         expect(after.mouseButtons).toBe(expectedCount(before, edit));
         expect(after.classId).toBe(expectedClass(before, edit));
+        expect(after.game).toBe(2);
+        if (edit.type === 'reset') expect(after.onUnknownKeys.size).toBe(0);
+        else expect(after.onUnknownKeys).toBe(before.onUnknownKeys);
         for (const slot of SLOTS) {
           if (changes.has(slot)) expect(after.bindings.get(slot)).toEqual(changes.get(slot));
           else expect(after.bindings.get(slot)).toBe(before.bindings.get(slot));
@@ -139,7 +152,7 @@ it('lowering the mouse count hides buttons, and raising it gives everything back
 it('undo passes through every earlier layout in reverse, then stops', async () => {
   await fc.assert(
     fc.property(edits, (list) => {
-      const start = startHistory(model.EMPTY_LAYOUT);
+      const start = startHistory(START);
       const seen = [{ layout: start.present, copy: copy(start.present) }];
       let history = start;
       for (const edit of list) {
@@ -152,7 +165,7 @@ it('undo passes through every earlier layout in reverse, then stops', async () =
         expect(history.present).toEqual(copy);
         history = undo(history);
       }
-      expect(history.present).toBe(model.EMPTY_LAYOUT);
+      expect(history.present).toBe(START);
       expect(undo(history)).toBe(history);
     }),
   );

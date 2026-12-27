@@ -3,7 +3,13 @@ import type { Bindable } from './layout.ts';
 
 // The numbers that links hold (ADR 0004). One is never changed or used again, or old links would
 // open wrongly (N1). New ones go at the end, here and in fixtures/link-numbers.json.
-// The numbers of the modifiers are in layers.ts.
+// The numbers of the modifiers are in layers.ts. docs/link-format.md describes the whole format.
+
+/** World of Warcraft: Forever, the only game so far. */
+export const FOREVER = 1;
+
+/** The largest id that fits in a link. */
+export const MAX_ID = 2 ** 31 - 1;
 
 const KEY_ROWS: readonly (readonly KeyId[])[] = [
   ['Backquote', 'Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7'],
@@ -31,7 +37,8 @@ const KEY_ROWS: readonly (readonly KeyId[])[] = [
 /** A key's number is its place in this list. */
 export const KEY_ORDER: readonly KeyId[] = KEY_ROWS.flat();
 
-export const KIND_NUMBERS: Readonly<Record<Bindable['kind'], number>> = {
+/** An `unknown` bindable has its own number: 5 to 7. */
+export const KIND_NUMBERS: Readonly<Record<Exclude<Bindable['kind'], 'unknown'>, number>> = {
   spell: 0,
   item: 1,
   function: 2,

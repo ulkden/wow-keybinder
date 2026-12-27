@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-05b. The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** T-05c. The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -12,8 +12,9 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-04a | Core model: keys, modifiers, bindables, assign, swap, clear, undo | B | T-02 | merged | [#8](https://github.com/ulkden/wow-keybinder/pull/8) |
 | T-04b | Key geometry: where each key sits on the drawn keyboard | B | T-04a | merged | [#9](https://github.com/ulkden/wow-keybinder/pull/9) |
 | T-05a | Class in the layout, fixed numbers for links, and the nits from T-04a | A | T-04a | merged | [#10](https://github.com/ulkden/wow-keybinder/pull/10) |
-| T-05b | Link format: encode, decode, its description and fixtures | A | T-05a | todo | |
-| T-06a | Data script and validation | A | T-03, T-04a | todo | |
+| T-05b | Link format: its description, fixtures and ADR, and a place in the layout for what the page doesn't know | A | T-05a | in review | [#12](https://github.com/ulkden/wow-keybinder/pull/12) |
+| T-05c | Link format: encode and decode | A | T-05b | todo | |
+| T-06a | Data script and validation | A | T-03, T-04a, T-05b | todo | |
 | T-06b | Data: classes, pets, racials, ranks | B | T-06a | todo | |
 | T-06c | Data: consumables and gear | B | T-06a | todo | |
 | T-06d | Data: craftables/utility, game functions, raid markers | B | T-06a | todo | |
@@ -28,7 +29,7 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-11a | Assign by click and keyboard | B | T-09c, T-10a | todo | |
 | T-11b | Drag and drop | B | T-11a | todo | |
 | T-11c | Macro/Generic name dialog | B | T-11a | todo | |
-| T-12a | Layout in the page address | A | T-05b, T-11a | todo | |
+| T-12a | Layout in the page address | A | T-05c, T-11a | todo | |
 | T-12b | Copy link button, reminder and length warning | B | T-12a | todo | |
 | T-13a | Icon sheets | B | T-03, T-06d | todo | |
 | T-13b | Neutral icon set and its switch | B | T-13a | todo | |
@@ -45,7 +46,8 @@ Each spec turns these into numbered criteria.
 - **T-04a:** there are four modifiers (Shift, Ctrl, Alt, Command), so 16 layers. All edits are pure functions with undo, and property tests show that no sequence of edits loses or duplicates an assignment. Lowering the mouse count and raising it again restores what was hidden.
 - **T-04b:** key geometry is separate from key identity.
 - **T-05a:** the layout holds the class, and a test fails if a key, modifier, kind or class number changes.
-- **T-05b:** round trips hold for random layouts. Random and hostile input never throws or hangs. The format is documented well enough to write a Lua reader. Real lengths replace the estimates in ADR 0004.
+- **T-05b:** a Lua reader written from the description alone reads every fixture. The layout has a place for everything a link can hold, known or not. Real lengths replace the estimates in ADR 0004.
+- **T-05c:** round trips hold for random layouts, with unknown parts too. Random and hostile input never throws or hangs.
 - **T-06a–d:** the script gives the same output for the same input. Validation catches duplicate ids, missing icons, unknown categories and items with two homes. Unclear categories have the owner's answer first.
 - **T-07a–b:** every token pair passes its contrast test, and each component has default, hover, focus, selected and disabled states.
 - **T-08:** a class is chosen by click or keyboard, and the notice is visible.
@@ -63,3 +65,12 @@ Each spec turns these into numbered criteria.
 - From T-04a: "needs-owner waits" and "closing: Escape" in `scripts/orchestrate-test.sh` fail at times on a loaded machine.
 - From T-04b: `geometry.test.ts:47` misses some wrong key heights in the function row, control pad and arrows. Adding the height to the groups in the gap test closes it.
 - For T-06d: links hold the number of each game function, so it's never changed or used again. Give the numbers a frozen copy and a test like `link-numbers.test.ts`. Markers are 1 to 8, and 0 clears.
+- For T-08 and T-10a: a link can hold a class or ids that the page doesn't know; they get a placeholder. If `layout.game` isn't `FOREVER`, don't look up any class, spell, item or function: the numbers mean something else in another game.
+- For T-09a: an assignment can have the kind `unknown`. Its key shows the same placeholder as an unknown id, and its name says 'unknown assignment'. It can be cleared, replaced and swapped like any other.
+- For T-09c: `mouseButtons` can be 21 to 63. Show 20 buttons and count from 20, not from that number, because `setMouseButtons` caps at 20.
+- For T-11a, the owner decides: can a layout of an unknown game be edited? Recommended: only looked at, like the phone view, because our menu's ids would be wrong in it.
+- For T-12a: `unknownParts(layout)` says what the page can't show. The message gives the number of assignments on unknown keys, says that they stay in the link and that reloading may bring a newer page, and allows for a damaged link. `newer` now means an unknown version only.
+- For T-05c: the instructions for adding a number (`link-numbers.ts:5`, `link-numbers.test.ts:7-8`) don't mention the tables in `docs/link-format.md`, and no test compares them.
+- For T-05c: `docs/link-format.md` gives outside readers no texts for unknown parts or refused links. A link to the two tables in section 7 of the spec would do.
+- For T-12a: `unknownParts().kinds` also counts assignments on hidden mouse buttons, so the message could name more than the user can find.
+- For the next change to `CLAUDE.md`: N1 speaks only of unknown ids, while ADR 0004 now also covers unknown keys, kinds, games and mouse button counts.

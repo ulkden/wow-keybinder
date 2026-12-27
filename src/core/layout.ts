@@ -6,27 +6,44 @@ import {
   type KeyId,
 } from './keys.ts';
 import type { Layer } from './layers.ts';
+import { FOREVER } from './link-numbers.ts';
 
 /** Ids are never looked up here, so an id that the data doesn't know is kept (N1). */
 export type Bindable =
   | { readonly kind: 'spell' | 'item' | 'function' | 'marker'; readonly id: number }
-  | { readonly kind: 'macro'; readonly name: string };
+  | { readonly kind: 'macro'; readonly name: string }
+  | UnknownBindable;
+
+/** A kind of assignment from a newer link, kept as it came. */
+export interface UnknownBindable {
+  readonly kind: 'unknown';
+  /** 5 to 7 */
+  readonly kindNumber: number;
+  readonly bytes: readonly number[];
+}
 
 /** One key on one layer. Made only by `slotOf`. */
 export type Slot = `${Layer}:${KeyId}`;
 
 /** `bindings` also holds what is on hidden mouse buttons. Its order means nothing. */
 export interface Layout {
+  /** `FOREVER`, or a game that the page doesn't know. Class and ids belong to it. */
+  readonly game: number;
   /** The game's class number, 0 for none. It may be one that the page doesn't know (N1). */
   readonly classId: number;
+  /** Up to 63 from a link, though the page shows at most `MAX_MOUSE_BUTTONS`. */
   readonly mouseButtons: number;
   readonly bindings: ReadonlyMap<Slot, Bindable>;
+  /** Assignments on keys that the page doesn't know, by slot number. Only `reset` changes them. */
+  readonly onUnknownKeys: ReadonlyMap<number, Bindable>;
 }
 
 export const EMPTY_LAYOUT: Layout = {
+  game: FOREVER,
   classId: 0,
   mouseButtons: DEFAULT_MOUSE_BUTTONS,
   bindings: new Map(),
+  onUnknownKeys: new Map(),
 };
 
 /** The largest class number that fits in a link. */
@@ -38,7 +55,11 @@ export function slotOf(layer: Layer, key: KeyId): Slot {
 
 export function sameBindable(a: Bindable, b: Bindable): boolean {
   if (a.kind === 'macro') return b.kind === 'macro' && a.name === b.name;
-  return b.kind !== 'macro' && a.kind === b.kind && a.id === b.id;
+  if (a.kind === 'unknown') {
+    if (b.kind !== 'unknown' || a.kindNumber !== b.kindNumber) return false;
+    return a.bytes.length === b.bytes.length && a.bytes.every((byte, i) => byte === b.bytes[i]);
+  }
+  return a.kind === b.kind && a.id === b.id;
 }
 
 // Every edit returns a new layout, or the same object if nothing changes: undo relies on that.
@@ -88,14 +109,39 @@ export function setClass(layout: Layout, classId: number): Layout {
   return !fits || classId === layout.classId ? layout : { ...layout, classId };
 }
 
-/** Clears every layer, hidden assignments and the mouse count, but keeps the class. */
+/**
+ * Clears every layer, the mouse count, and assignments that are hidden or on unknown keys. Keeps
+ * the class, and the game that its number belongs to.
+ */
 export function reset(layout: Layout): Layout {
-  const isEmpty = layout.bindings.size === 0 && layout.mouseButtons === DEFAULT_MOUSE_BUTTONS;
-  return isEmpty ? layout : { ...EMPTY_LAYOUT, classId: layout.classId };
+  const { game, classId, mouseButtons, bindings, onUnknownKeys } = layout;
+  const isEmpty = bindings.size === 0 && onUnknownKeys.size === 0;
+  if (isEmpty && mouseButtons === DEFAULT_MOUSE_BUTTONS) return layout;
+  return { ...EMPTY_LAYOUT, game, classId };
 }
 
 /** False only for a mouse button above the count. */
 export function isVisible(layout: Layout, key: KeyId): boolean {
   const buttons: readonly KeyId[] = MOUSE_BUTTONS;
   return buttons.indexOf(key) < layout.mouseButtons;
+}
+
+/** What the page can't show. Unknown ids and classes aren't here: only the data files can tell. */
+export function unknownParts(layout: Layout): {
+  /** Not `FOREVER` */
+  game: boolean;
+  /** More than `MAX_MOUSE_BUTTONS` */
+  mouseButtons: boolean;
+  /** Assignments on unknown keys */
+  keys: number;
+  /** Assignments of an unknown kind on known keys */
+  kinds: number;
+} {
+  const bindables = [...layout.bindings.values()];
+  return {
+    game: layout.game !== FOREVER,
+    mouseButtons: layout.mouseButtons > MAX_MOUSE_BUTTONS,
+    keys: layout.onUnknownKeys.size,
+    kinds: bindables.filter(({ kind }) => kind === 'unknown').length,
+  };
 }

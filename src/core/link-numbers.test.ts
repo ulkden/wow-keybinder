@@ -4,8 +4,8 @@ import { KEYS } from './keys.ts';
 import { MODIFIERS, toggleModifier } from './layers.ts';
 import { CLASS_IDS, KEY_ORDER, KIND_NUMBERS } from './link-numbers.ts';
 
-// If one of these fails, links that people have shared would open wrongly. Correct the code, not
-// the fixture (N1).
+// If one of these fails, links that people have shared could open wrongly (N1). If a number changed,
+// correct the code. If one was added, add it at the end of the fixture too.
 
 it('gives every key its fixed number', () => {
   expect(KEY_ORDER).toEqual(fixed.keys.flatMap((row) => row.split(' ')));

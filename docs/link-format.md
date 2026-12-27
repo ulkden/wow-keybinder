@@ -188,3 +188,5 @@ More texts with their layouts are in [`src/core/fixtures/link-v1.json`](../src/c
 - **`layout`** has the `game`, the class number as `classId`, the number of mouse buttons as `mouseButtons`, and the assignments as `bindings`.
 - **`bindings`** goes from a place, written `layer:key`, to its assignment. So `1:KeyE` is Shift-E. An assignment has its `kind`, by name, and an `id`, or for a macro its `name`.
 - **`everyKey`** is one more text, without its layout: game 1, class 0, 20 mouse buttons, and an assignment on each of the 126 keys. Key number `i` is on layer `i mod 16` with id `i`, and its kind is `spell`, `item`, `function` or `marker` for `i mod 4` = 0 to 3.
+
+The plan for this format has two tables with more texts to test a reader: links that [open with something unknown](plans/T-05-link-format.md#t-05b-and-t-05c-opens-with-something-unknown) and links that are [refused](plans/T-05-link-format.md#t-05b-and-t-05c-refused). The first table can go out of date: when a new number comes into use, it's no longer unknown.

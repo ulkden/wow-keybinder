@@ -180,3 +180,5 @@ Each spec turns these into numbered criteria.
 - For T-11a: a click in the 4 px gap between keys moves the focus to the toolbar (its `tabindex="-1"`). The arrows then move no key, and in a low window Down scrolls the page. Tab returns to the last key.
 - For the next change to `e2e/keyboard.spec.ts`: `RING = 6` doesn't say that it is three times `--size-ring`. The loop from F5 to F8 uses `toBeInViewport`; the stricter `room` would do for both checks.
 - For T-09a3b: the short text can cut a combining mark from its letter, in a macro name with decomposed accents (`cut` in `src/core/describe.ts`).
+- For T-09a3b: the short text drops U+FE0F, so a system may draw ❤ or ⚔ as a plain black sign. Look at it in a browser.
+- For T-11a: a name with one long number loses the number in its short text, by rule 6 of the T-09a3 spec: "Snowmaster 9000" gives "S", and a macro "Arena 2026" gives "A". Look at it with the short texts in place.

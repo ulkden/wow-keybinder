@@ -24,14 +24,9 @@ export function readTables(read: (table: string) => string): Tables {
   /** One column by the ids in another. With `only`, just the rows that have 0 there. */
   function column(table: string, key: string, value: string, only?: string): Map<number, string> {
     const [header = [], ...rows] = parseTable(table, read(table));
-    const indexOf = (name: string) => {
-      const index = header.indexOf(name);
-      if (index < 0) throw new Error(`${table} has no column ${name}`);
-      return index;
-    };
-    const keyIndex = indexOf(key);
-    const valueIndex = indexOf(value);
-    const onlyIndex = only === undefined ? undefined : indexOf(only);
+    const keyIndex = indexIn(table, header, key);
+    const valueIndex = indexIn(table, header, value);
+    const onlyIndex = only === undefined ? undefined : indexIn(table, header, only);
 
     const cells = new Map<number, string>();
     for (const row of rows) {
@@ -87,7 +82,14 @@ export function readTables(read: (table: string) => string): Tables {
   return { spell, item };
 }
 
-function parseTable(table: string, text: string): string[][] {
+/** The place of a column in the table's header. */
+export function indexIn(table: string, header: readonly string[], column: string): number {
+  const index = header.indexOf(column);
+  if (index < 0) throw new Error(`${table} has no column ${column}`);
+  return index;
+}
+
+export function parseTable(table: string, text: string): string[][] {
   try {
     return parseCsv(text);
   } catch (error) {
@@ -95,7 +97,7 @@ function parseTable(table: string, text: string): string[][] {
   }
 }
 
-function toNumber(table: string, cell: string): number {
+export function toNumber(table: string, cell: string): number {
   if (!/^\d+$/.test(cell)) throw new Error(`${table} has '${cell}' instead of a whole number`);
   return Number(cell);
 }

@@ -17,6 +17,8 @@ export interface MenuSection extends Section {
 export interface Block {
   /** `<section id>/<group id>` */
   readonly group: string;
+  /** Skill lines besides the class's own, for the abilities of its pets. */
+  readonly lines?: readonly number[];
   readonly entries: readonly CuratedEntry[];
 }
 
@@ -31,6 +33,10 @@ export interface CuratedEntry {
    * first: with this set, another spell of the same name without a rank isn't noticed.
    */
   readonly countRanks?: boolean;
+  /** Spells of this name that the game also lists, left out on purpose. A comment says why. */
+  readonly leftOut?: readonly number[];
+  /** For a talent that SkillLineAbility lacks. */
+  readonly talentOnly?: boolean;
   /** File id, instead of the table's. Functions and markers have no table, so they need one. */
   readonly icon?: number;
   /** Extra words that the search finds the entry by, such as `mana` for a rune. */

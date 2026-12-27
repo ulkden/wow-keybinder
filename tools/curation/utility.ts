@@ -45,7 +45,9 @@ export const utility: Curation = {
         { kind: 'item', name: 'Explosive Sheep', ids: [4384] },
         { kind: 'item', name: 'EZ-Thro Copper Bomb XL', ids: [260795] },
         { kind: 'item', name: 'EZ-Thro Dark Bomb', ids: [260817] },
+        // Its recipe is EZ-Thro Dynamite 8339.
         { kind: 'item', name: 'Ez-Thro Dynamite', ids: [6714] },
+        // Its recipe is EZ-Thro Dynamite II 23069.
         { kind: 'item', name: 'Ez-Thro Dynamite II', ids: [18588] },
         { kind: 'item', name: 'EZ-Thro Grenade', ids: [260803] },
         { kind: 'item', name: 'EZ-Thro Mana Bomb', ids: [260818] },
@@ -92,6 +94,7 @@ export const utility: Curation = {
         { kind: 'item', name: 'Discombobulator Ray', ids: [4388] },
         { kind: 'item', name: 'Field Repair Bot 74A', ids: [18232] },
         { kind: 'item', name: 'Flame Deflector', ids: [4376] },
+        // Its recipe is Alarm-O-Bot 23096.
         { kind: 'item', name: 'Gnomish Alarm-O-Bot', ids: [18645] },
         { kind: 'item', name: 'Golden Skeleton Key', ids: [15870] },
         { kind: 'item', name: 'Harvester Override Signalcaster', ids: [277132] },
@@ -114,6 +117,7 @@ export const utility: Curation = {
         { kind: 'item', name: 'Truesilver Skeleton Key', ids: [15871] },
         { kind: 'item', name: 'Ultralight Goblin Glider', ids: [260825] },
         { kind: 'item', name: 'Ultrasafe Rechargeable Battery', ids: [260822] },
+        // Its recipe is Ultrasafe Transporter - Gadgetzan 23489.
         { kind: 'item', name: 'Ultrasafe Transporter: Gadgetzan', ids: [18986] },
         { kind: 'item', name: 'World Enlarger', ids: [18660] },
       ],
@@ -167,11 +171,13 @@ export const utility: Curation = {
         { kind: 'item', name: 'Anvil', ids: [279988] },
         { kind: 'item', name: 'Arcane Forge', ids: [279987] },
         { kind: 'item', name: 'Arcane Salvager', ids: [279985] },
+        // Its recipe is Basic Campfire 1229737.
         { kind: 'item', name: 'Basic Campfire Kit', ids: [279981] },
         { kind: 'item', name: 'Camp Chair', ids: [279979] },
         { kind: 'item', name: 'Camp Tent', ids: [279978] },
         { kind: 'item', name: "Cookie's Feast", ids: [279957] },
         { kind: 'item', name: 'Enchanted Lute', ids: [279976] },
+        // Its recipe is Expert Campfire 1291341.
         { kind: 'item', name: 'Expert Campfire Kit', ids: [279974] },
         { kind: 'item', name: 'Fermenter', ids: [279970] },
         { kind: 'item', name: 'Field Guide', ids: [279969] },
@@ -182,6 +188,7 @@ export const utility: Curation = {
         { kind: 'item', name: 'Greenhouse', ids: [279964] },
         { kind: 'item', name: 'Incense Candle', ids: [279962] },
         { kind: 'item', name: 'Iron Oven', ids: [279982] },
+        // Its recipe is Journeyman Campfire 1283400.
         { kind: 'item', name: 'Journeyman Campfire Kit', ids: [279961] },
         { kind: 'item', name: 'Lodestone', ids: [279960] },
         { kind: 'item', name: 'Loom', ids: [279959] },

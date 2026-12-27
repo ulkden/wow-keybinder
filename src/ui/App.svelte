@@ -1,10 +1,12 @@
 <script lang="ts">
   import { flushSync, untrack } from 'svelte';
   import { classesOf, classNameOf } from '../core/catalog.ts';
+  import { NO_NAMES, type Names } from '../core/describe.ts';
   import { EMPTY_LAYOUT, setClass, type Layout } from '../core/layout.ts';
   import menu from '../data/menu.json';
   import ClassPage from './ClassPage.svelte';
   import Keyboard from './Keyboard.svelte';
+  import { loadNames } from './load-names.ts';
 
   /** `start` is read once. */
   let { start = EMPTY_LAYOUT }: { start?: Layout } = $props();
@@ -16,6 +18,15 @@
   // In another game our class numbers would be wrong, so its class can't be chosen here.
   const gameKnown = $derived(layout.game === menu.game);
   const choosing = $derived(gameKnown && (layout.classId === 0 || changing));
+
+  let names = $state.raw<Names>();
+  $effect(() => {
+    if (choosing || names) return;
+    loadNames().then(
+      (loaded) => (names = loaded),
+      () => {}, // The keys say "name not loaded", and opening the editor again tries once more.
+    );
+  });
 
   /** The pressed button is gone after a change of screen, so the focus moves to the heading. */
   function changeScreen(change: () => void) {
@@ -49,7 +60,7 @@
     {#if gameKnown}
       <p><button class="button" onclick={changeClass}>Change class</button></p>
     {/if}
-    <Keyboard />
+    <Keyboard bindings={layout.bindings} names={gameKnown ? names : NO_NAMES} />
     <p>The list of abilities is still being built, so nothing can be put on a key yet.</p>
   {/if}
 </main>

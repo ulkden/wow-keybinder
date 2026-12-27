@@ -11,7 +11,7 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-03 | Spike: data source, icon source, modifier limits, longest link | C | T-02 | merged | [#7](https://github.com/ulkden/wow-keybinder/pull/7) |
 | T-04a | Core model: keys, modifiers, bindables, assign, swap, clear, undo | B | T-02 | merged | [#8](https://github.com/ulkden/wow-keybinder/pull/8) |
 | T-04b | Key geometry: where each key sits on the drawn keyboard | B | T-04a | merged | [#9](https://github.com/ulkden/wow-keybinder/pull/9) |
-| T-05a | Class in the layout, fixed numbers for links, and the nits from T-04a | A | T-04a | in review | [#10](https://github.com/ulkden/wow-keybinder/pull/10) |
+| T-05a | Class in the layout, fixed numbers for links, and the nits from T-04a | A | T-04a | merged | [#10](https://github.com/ulkden/wow-keybinder/pull/10) |
 | T-05b | Link format: encode, decode, its description and fixtures | A | T-05a | todo | |
 | T-06a | Data script and validation | A | T-03, T-04a | todo | |
 | T-06b | Data: classes, pets, racials, ranks | B | T-06a | todo | |
@@ -59,7 +59,6 @@ Each spec turns these into numbered criteria.
 ## Open nits
 
 - From T-01: the bundle budget doesn't count a dynamic `import()` that runs at startup. Settle it with the first one, at the latest in T-14b.
-- From T-03: `scripts/lint-rules.test.ts` "refuses document.title" can exceed its 5 s timeout on a heavily loaded machine.
 - From T-04a: the last property in `edits.test.ts` ("keeps an entry with any id or name…") is redundant; the same bugs were caught without it.
 - From T-04a: "needs-owner waits" and "closing: Escape" in `scripts/orchestrate-test.sh` fail at times on a loaded machine.
 - From T-04b: `geometry.test.ts:47` misses some wrong key heights in the function row, control pad and arrows. Adding the height to the groups in the gap test closes it.

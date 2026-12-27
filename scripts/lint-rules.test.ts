@@ -1,12 +1,20 @@
 // The lint rules that enforce CLAUDE.md. Later config blocks replace earlier ones, so gaps are easy to make.
 import { ESLint } from 'eslint';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 const eslint = new ESLint();
 const rules = async (filePath: string, code: string) => {
   const [result] = await eslint.lintText(code, { filePath });
   return result?.messages.map((message) => message.ruleId ?? message.message) ?? [];
 };
+
+// The first lint of TypeScript and of Svelte loads the config, parsers and plugins, which can outlast
+// a test's timeout on a slow machine.
+beforeAll(async () => {
+  await rules('src/core/a.ts', '');
+  await rules('src/core/a.svelte.ts', '');
+  await rules('src/core/A.svelte', '');
+}, 60_000);
 
 describe('src/core is pure', () => {
   it.each([

@@ -23,7 +23,7 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-06b3b | Data: racials | B | T-06b3a | merged | [#22](https://github.com/ulkden/wow-keybinder/pull/22) |
 | T-06b4 | Data: Warrior and Rogue | B | T-06b2 | merged | [#24](https://github.com/ulkden/wow-keybinder/pull/24) |
 | T-06b5 | Data: Paladin and Shaman | B | T-06b2 | merged | [#26](https://github.com/ulkden/wow-keybinder/pull/26) |
-| T-06b6 | Data: Priest and Druid | B | T-06b2 | todo | |
+| T-06b6 | Data: Priest and Druid | B | T-06b2 | in review | [#28](https://github.com/ulkden/wow-keybinder/pull/28) |
 | T-06b7 | Data: Hunter and Warlock, with their pets | B | T-06b2 | todo | |
 | T-06c | Data: consumables and gear | B | T-06a3 | todo | |
 | T-06d | Data: craftables/utility, game functions, raid markers | B | T-06b1 | todo | |

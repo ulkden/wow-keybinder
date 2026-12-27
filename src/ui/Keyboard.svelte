@@ -20,11 +20,15 @@
     if (!direction || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return;
     event.preventDefault(); // at the edge too, or the page would scroll
     const next = neighbour(ANSI_104, from, direction);
-    const button = next && buttons[next];
-    if (!button) return;
-    button.focus();
-    // Chrome and Safari don't scroll to a key that is partly in view.
-    button.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    if (next) buttons[next]?.focus();
+  }
+
+  function focused(button: HTMLButtonElement, key: KeyboardKey) {
+    tabStop = key;
+    // Browsers don't always scroll to a key that is partly in view. Not on a click: the key would
+    // move away under the pointer.
+    if (button.matches(':focus-visible'))
+      button.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
 </script>
 
@@ -47,7 +51,7 @@
         style:width="calc({width} * var(--size-slot) - var(--space-1))"
         style:height="calc({height} * var(--size-slot) - var(--space-1))"
         bind:this={buttons[key]}
-        onfocus={() => (tabStop = key)}
+        onfocus={(event) => focused(event.currentTarget, key)}
         onclick={(event) => event.currentTarget.focus()}
         onkeydown={(event) => move(event, key)}
       >
@@ -74,5 +78,7 @@
     font-size: var(--font-size-xs);
     line-height: var(--line-height-heading);
     text-align: start;
+    /* Room for the ring. With more, the space bar wouldn't fit at 320 px. */
+    scroll-margin-inline: var(--space-2);
   }
 </style>

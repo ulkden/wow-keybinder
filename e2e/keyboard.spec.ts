@@ -17,6 +17,20 @@ const KEYS = [
 const keyboard = (page: Page) => page.getByRole('toolbar', { name: 'Keyboard', exact: true });
 const key = (page: Page, name: string) => keyboard(page).getByRole('button', { name, exact: true });
 
+/** The space around a key that the keyboard doesn't cut off, on its narrowest side. */
+const room = (page: Page, name: string) =>
+  key(page, name).evaluate((button) => {
+    const inner = button.getBoundingClientRect();
+    const outer = button.closest('[role=toolbar]')!.getBoundingClientRect();
+    return Math.min(
+      inner.left - outer.left,
+      inner.top - outer.top,
+      outer.right - inner.right,
+      outer.bottom - inner.bottom,
+    );
+  });
+const RING = 6;
+
 test.beforeEach(async ({ page }) => {
   await page.goto('./');
   await page.getByRole('button', { name: 'Mage', exact: true }).click();
@@ -62,17 +76,7 @@ test('arrow keys move the focus, and only they show the ring', async ({ page }) 
     await page.keyboard.press(`Arrow${arrow}`);
     await expect(key(page, name)).toBeFocused();
     await expect(key(page, name)).toHaveCSS('outline-style', 'solid');
-    const room = await key(page, name).evaluate((button) => {
-      const inner = button.getBoundingClientRect();
-      const outer = button.closest('[role=toolbar]')!.getBoundingClientRect();
-      return Math.min(
-        inner.left - outer.left,
-        inner.top - outer.top,
-        outer.right - inner.right,
-        outer.bottom - inner.bottom,
-      );
-    });
-    expect(room).toBeGreaterThanOrEqual(6);
+    expect(await room(page, name)).toBeGreaterThanOrEqual(RING);
   };
   await move('Right', 'W');
   await move('Down', 'S');
@@ -107,8 +111,11 @@ for (const width of [1280, 320]) {
     await expect(key(page, 'F1')).toBeFocused();
     await page.keyboard.press('Shift+Tab');
     await expect(before).toBeFocused();
+    // At 320 px, this cuts off half of F1.
+    await keyboard(page).evaluate((element) => (element.scrollLeft = 116));
     await page.keyboard.press('Tab');
     await expect(key(page, 'F1')).toBeFocused();
+    expect(await room(page, 'F1')).toBeGreaterThanOrEqual(RING);
     await page.keyboard.press('Tab');
     await expect(key(page, 'F1')).not.toBeFocused();
     await expect(keyboard(page).locator(':focus')).toHaveCount(0);
@@ -145,5 +152,15 @@ test('at 320 px a key that gets the focus by arrow scrolls into view', async ({ 
     await page.keyboard.press('ArrowRight');
     await expect(key(page, name)).toBeFocused();
     await expect(key(page, name)).toBeInViewport({ ratio: 1 });
+  }
+  // The widest key only just fits, with its ring.
+  for (const [from, arrow] of [
+    ['Left Alt', 'ArrowRight'],
+    ['Right Alt', 'ArrowLeft'],
+  ] as const) {
+    await key(page, from).click();
+    await page.keyboard.press(arrow);
+    await expect(key(page, 'Spacebar')).toBeFocused();
+    expect(await room(page, 'Spacebar'), `from ${from}`).toBeGreaterThanOrEqual(RING);
   }
 });

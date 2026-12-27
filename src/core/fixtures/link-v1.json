@@ -1,0 +1,101 @@
+{
+  "note": "Version 1 of the link format (docs/link-format.md). Never edited, because these texts have to give these layouts forever. They were copied from docs/plans/T-05-link-format.md and not generated from the code. In everyKey there is no class and there are 20 mouse buttons; key number i, from 0 to 125, is on layer i mod 16 with id i, and its kind is spell, item, function or marker for i mod 4 = 0 to 3.",
+  "links": [
+    {
+      "name": "empty",
+      "text": "BBAFA",
+      "layout": {
+        "game": 1,
+        "classId": 0,
+        "mouseButtons": 5,
+        "bindings": {}
+      }
+    },
+    {
+      "name": "one spell",
+      "text": "BBIFFOEBQ",
+      "layout": {
+        "game": 1,
+        "classId": 8,
+        "mouseButtons": 5,
+        "bindings": {
+          "0:KeyQ": { "kind": "spell", "id": 133 }
+        }
+      }
+    },
+    {
+      "name": "one macro",
+      "text": "BBIFGRGKoMroA",
+      "layout": {
+        "game": 1,
+        "classId": 8,
+        "mouseButtons": 5,
+        "bindings": {
+          "1:KeyE": { "kind": "macro", "name": "Pet" }
+        }
+      }
+    },
+    {
+      "name": "every kind",
+      "text": "BBIFPThAUTMfN6PoqjQPSUINAVkFhcwXfcahOrk5ug",
+      "layout": {
+        "game": 1,
+        "classId": 8,
+        "mouseButtons": 5,
+        "bindings": {
+          "0:KeyQ": { "kind": "spell", "id": 133 },
+          "0:KeyE": { "kind": "item", "id": 294110 },
+          "1:KeyQ": { "kind": "spell", "id": 1337374 },
+          "2:Space": { "kind": "function", "id": 1 },
+          "4:F1": { "kind": "marker", "id": 8 },
+          "8:M4": { "kind": "marker", "id": 0 },
+          "15:WheelDown": { "kind": "macro", "name": "Burst" }
+        }
+      }
+    },
+    {
+      "name": "hidden buttons",
+      "text": "BBDCK9YOWAX3WcQDT_g",
+      "layout": {
+        "game": 1,
+        "classId": 3,
+        "mouseButtons": 2,
+        "bindings": {
+          "0:M2": { "kind": "spell", "id": 75 },
+          "0:M3": { "kind": "spell", "id": 1978 },
+          "15:M20": { "kind": "spell", "id": 5118 }
+        }
+      }
+    },
+    {
+      "name": "unknown class, smallest and largest id",
+      "text": "BB_BIAAA_____-A",
+      "layout": {
+        "game": 1,
+        "classId": 63,
+        "mouseButtons": 1,
+        "bindings": {
+          "0:Backquote": { "kind": "spell", "id": 0 },
+          "0:Digit1": { "kind": "spell", "id": 2147483647 }
+        }
+      }
+    },
+    {
+      "name": "macro names",
+      "text": "BBBUNXYAj0dyw7bDn2UJwPCflKXwn5Sl8J-UpfCflKXwn5Sl8J-UpfCflKXwn5Sl8J-UpfCflKXwn5Sl8J-UpfCflKXwn5Sl8J-UpfCflKUJCvr7g5N7o3r6-Ed33d-eMR8A",
+      "layout": {
+        "game": 1,
+        "classId": 1,
+        "mouseButtons": 20,
+        "bindings": {
+          "0:KeyA": { "kind": "macro", "name": "" },
+          "0:KeyS": { "kind": "macro", "name": "Größe" },
+          "0:KeyD": { "kind": "macro", "name": "🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥" },
+          "0:KeyF": { "kind": "macro", "name": "__proto__" },
+          "0:KeyG": { "kind": "macro", "name": "\ufeff<b>" }
+        }
+      }
+    }
+  ],
+  "everyKey": "BBAUf4ABOCgnBgJwaCcHATg6CcHgTg-EECFOSinJgpyaKcnBTk6KcnhTk-MEEInRSTowk6NJOjhJ0dJOjxJ0fKCDFTspp2YadmmnZw07OmnZ407PnBADE4KicGInBqJwcRODqJweROD6QQI1OSqnJipyaqcnFTk6qcnlTk-sEEOTorJ0YydGsnRxk6OsnR5k6PtBBj07K6dmOnZrp2cdOzrp2edOz7wQBAnBYTgyE4NhODkJwdhOD0JwfiCBIU5LKcmSnJspyclOTspyelOT8wQREnRaToyk6NpOjlJ0dpOj1J0fqCDI07LadmWnZtp2ctOztp2etOz9wQBInBcTgzE4NxODmJwdxOD2JwfyCBJU5LqcmanJupyc1OTupye1OT-wQRMnReTozk6N5OjnJ0d5Oj3QgZOnZfTsz07N9Oznp2d9Oz3g"
+}

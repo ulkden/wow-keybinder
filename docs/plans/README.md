@@ -38,7 +38,7 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-09a1 | Key names, and the next key in a direction | B | T-04b | merged | [#45](https://github.com/ulkden/wow-keybinder/pull/45) |
 | T-09a2 | Keyboard on the page | B | T-09a1, T-07b1 | merged | [#46](https://github.com/ulkden/wow-keybinder/pull/46) |
 | T-09a3a | What an assignment is called, and its short text | B | T-09a2, T-06d2 | merged | [#48](https://github.com/ulkden/wow-keybinder/pull/48) |
-| T-09a3b | Assigned keys on the page, and loading the data | B | T-09a3a | in review | PRLINK |
+| T-09a3b | Assigned keys on the page, and loading the data | B | T-09a3a | in review | [#49](https://github.com/ulkden/wow-keybinder/pull/49) |
 | T-09b | Modifier buttons and layers | B | T-03, T-09a2 | todo | |
 | T-09c | Mouse button row | B | T-09b | todo | |
 | T-10a | Bindables menu and lower-ranks toggle | B | T-06d2, T-07b2 | todo | |

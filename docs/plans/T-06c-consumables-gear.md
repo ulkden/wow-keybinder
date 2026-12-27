@@ -40,7 +40,7 @@ The menu gets every consumable group of the brief, the gear that is used by pres
 
 **Order in a group:** families together, and in each family from the lowest tier to the highest. In Gear by name.
 
-**Tags** only where an item also belongs under another group and its name doesn't say so: `mana` on the five that restore both and on Demonic Rune, Dark Rune and Night Dragon's Breath; `health` on Whipper Root Tuber, Windblossom Berries and Night Dragon's Breath; `energy` on Thistle Tea.
+**Tags** only where an item also belongs under another group and its name doesn't say so: `mana` on the five that restore both, the four Mageblood elixirs, Demonic Rune and Dark Rune; `health` on the four Troll's Blood elixirs, Whipper Root Tuber and Windblossom Berries; `mana` and `health` on Elixir of Wicked Regeneration and Night Dragon's Breath; `energy` on Thistle Tea.
 
 ## 3. How items are chosen: both tasks
 
@@ -74,7 +74,7 @@ The implementer and the tester each find the candidates with a throwaway script 
 
 So the Discolored Healing Potions are in Health Restoration. The Mender's Potions are in Potions: they raise spell healing and restore nothing. Potion of Demon Slaying (9224), Potion of Predatory Senses (250327), Gift of Arthas (9088), Distilled Firewater (246948) and the Draughts are elixirs by subclass.
 
-**Exception:** the nine elixirs that restore over time stay in Elixirs: four Mageblood, four Troll's Blood and Elixir of Wicked Regeneration. They are drunk ahead of a fight, like the other elixirs (section 10, question 12).
+**Exception:** the nine elixirs that restore over time stay in Elixirs: four Mageblood, four Troll's Blood and Elixir of Wicked Regeneration. They are drunk ahead of a fight, like the other elixirs (section 10, question 12). Their tags find them under what they restore.
 
 ## 5. T-06c2: which gear and class items
 
@@ -194,10 +194,11 @@ T-06c2's PR:
 | 9 | Healthstones: the plain ids? | in, with a check in the game | Section 6 |
 | 10 | Insignias and other names with an id per class or level? | out | Needs a script change |
 | 11 | The Mage's own scrolls (Imbue, Familiar and others)? | out | A new kind that the brief doesn't name |
-| 12 | Elixirs that restore health or mana over time (nine)? | Elixirs | Section 4's exception. By the description alone they would be in Health or Power Restoration |
+| 12 | Elixirs that restore health or mana over time (nine)? | Elixirs | Section 4's exception. By the description alone they would be in Health or Power Restoration; the tags find them there |
 | 13 | Elixir of Coalesced Regret, probably a leftover? | in | Section 6, evidence 3. The id is clear, and an entry nobody has does no harm in a link |
+| 14 | Elixir of Sages (250338), perhaps a leftover? | in | It has the same effect text and level as Elixir of the Whale (250348). It isn't Elixir of the Sages (13447). Its id is clear, as in question 13 |
 
-**Ids to look up:** Lesser Arcane Elixir (probably 250342, otherwise 217398; section 6), whether Elixir of Coalesced Regret (210708) exists, the Insignia ids per class, one healthstone with and one without Improved Healthstone, Benediction and Anathema, Mirage Mirror, Infernal Lasso, Noggenfogger Elixir (8529 or 289081).
+**Ids to look up:** Lesser Arcane Elixir (probably 250342, otherwise 217398; section 6), whether Elixir of Coalesced Regret (210708) and Elixir of Sages (250338) exist, the Insignia ids per class, one healthstone with and one without Improved Healthstone, Benediction and Anathema, Mirage Mirror, Infernal Lasso, Noggenfogger Elixir (8529 or 289081).
 
 **One export would settle more:** `SpellEffect` shows which item a recipe or a Create spell makes. It isn't needed for these tasks.
 

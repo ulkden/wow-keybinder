@@ -1,6 +1,6 @@
 # 0003. Game data and icons
 
-Date: 2026-12-26 · Status: Accepted; T-03 decided the sources ([report](../data-sources.md)), its trial is pending
+Date: 2026-12-26 · Status: Accepted; T-03 decided the sources ([report](../data-sources.md))
 
 ## Context
 

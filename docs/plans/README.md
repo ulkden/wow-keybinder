@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-04. The supervisor (`scripts/orchestrate.sh`) takes over from here. T-03 needs the owner, so it is finished in an ordinary session: its trial ([#6](https://github.com/ulkden/wow-keybinder/issues/6)) is pending, and T-06a waits for it.
+**Resume here:** T-04. The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|

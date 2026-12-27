@@ -11,6 +11,7 @@ import { priest } from './priest.ts';
 import { racials } from './racials.ts';
 import { rogue } from './rogue.ts';
 import { shaman } from './shaman.ts';
+import { utility } from './utility.ts';
 import { warlock } from './warlock.ts';
 import { warrior } from './warrior.ts';
 
@@ -28,6 +29,7 @@ const PARTS: readonly Curation[] = [
   racials,
   consumables,
   gear,
+  utility,
   functions,
   markers,
 ];

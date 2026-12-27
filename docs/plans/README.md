@@ -58,3 +58,7 @@ Each spec turns these into numbered criteria.
 
 - From T-01: the bundle budget doesn't count a dynamic `import()` that runs at startup. Settle it with the first one, at the latest in T-14b.
 - From T-03: `scripts/lint-rules.test.ts` "refuses document.title" can exceed its 5 s timeout on a heavily loaded machine.
+- From T-04a: `Slot` accepts a layer above 15 as a type (`99:KeyQ`). `${Layer}:${KeyId}` would close it. T-05's decoder must check the layer itself or build slots only with `slotOf`.
+- From T-04a: `MOUSE_BUTTONS` is a mutable array, and `isVisible` depends on its order, although the header comment in `keys.ts` says that order means nothing. Make it readonly and correct the comment.
+- From T-04a: the last property in `edits.test.ts` ("keeps an entry with any id or name…") is redundant; the same bugs were caught without it.
+- From T-04a: the tests count the key names but don't check their spelling. Compare them with the `KeyboardEvent.code` standard before T-05 fixes their numbers.

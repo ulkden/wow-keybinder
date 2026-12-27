@@ -78,6 +78,10 @@ describe('an edit that changes nothing returns the same object', () => {
   });
 });
 
+it('resets a layout where only the mouse count changed', () => {
+  expect(reset(setMouseButtons(EMPTY_LAYOUT, 3))).toBe(EMPTY_LAYOUT);
+});
+
 it('tells kinds apart when their ids match', () => {
   const item: Bindable = { kind: 'item', id: 133 };
   expect(assign(layout, q, item).bindings.get(q)).toBe(item);

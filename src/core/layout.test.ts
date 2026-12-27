@@ -6,6 +6,7 @@ import {
   clear,
   EMPTY_LAYOUT,
   reset,
+  setClass,
   setMouseButtons,
   slotOf,
   swap,
@@ -63,6 +64,7 @@ describe('swap', () => {
 describe('an edit that changes nothing returns the same object', () => {
   const twice = assign(layout, shiftQ, { ...spell });
   const emptied = clear(assign(EMPTY_LAYOUT, q, spell), q);
+  const emptyMage = setClass(EMPTY_LAYOUT, 8);
   it.each([
     ['assigning the same spell', layout, assign(layout, q, { ...spell })],
     ['assigning the same macro', layout, assign(layout, m7, { ...macro })],
@@ -73,13 +75,33 @@ describe('an edit that changes nothing returns the same object', () => {
     ['setting the same mouse count', layout, setMouseButtons(layout, 5)],
     ['resetting the empty layout', EMPTY_LAYOUT, reset(EMPTY_LAYOUT)],
     ['resetting a layout that was emptied', emptied, reset(emptied)],
+    ['resetting an empty layout with a class', emptyMage, reset(emptyMage)],
+    ['setting the same class', emptyMage, setClass(emptyMage, 8)],
   ])('%s', (_, before, after) => {
     expect(after).toBe(before);
   });
 });
 
 it('resets a layout where only the mouse count changed', () => {
-  expect(reset(setMouseButtons(EMPTY_LAYOUT, 3))).toBe(EMPTY_LAYOUT);
+  expect(reset(setMouseButtons(EMPTY_LAYOUT, 3))).toEqual(EMPTY_LAYOUT);
+});
+
+it('resets everything but the class', () => {
+  const mage = setMouseButtons(setClass(layout, 8), 3);
+  expect(reset(mage)).toEqual({ classId: 8, mouseButtons: 5, bindings: new Map() });
+});
+
+it('starts without a class', () => {
+  expect(EMPTY_LAYOUT.classId).toBe(0);
+});
+
+it.each([0, 1, 6, 63])('setClass(%d) changes only the class', (classId) => {
+  const mage = setClass(layout, 8);
+  expect(setClass(mage, classId)).toEqual({ ...layout, classId });
+});
+
+it.each([-1, 64, 1.5, NaN, Infinity])('setClass(%d) changes nothing', (classId) => {
+  expect(setClass(layout, classId)).toBe(layout);
 });
 
 it('tells kinds apart when their ids match', () => {
@@ -105,10 +127,18 @@ describe('undo', () => {
   it('restores a reset completely, hidden assignments and mouse count included', () => {
     const before = setMouseButtons(layout, 3);
     const after = record(startHistory(before), reset(before));
-    expect(after.present).toEqual({ mouseButtons: 5, bindings: new Map() });
+    expect(after.present).toEqual({ classId: 0, mouseButtons: 5, bindings: new Map() });
     expect(undo(after).present).toBe(before);
     expect(before.mouseButtons).toBe(3);
     expect(before.bindings.get(m7)).toBe(macro);
+  });
+
+  it('brings back the earlier class with every assignment', () => {
+    const mage = setClass(layout, 8);
+    const after = record(startHistory(mage), setClass(mage, 5));
+    expect(after.present.classId).toBe(5);
+    expect(undo(after).present).toBe(mage);
+    expect(mage).toEqual({ ...layout, classId: 8 });
   });
 
   it('does nothing without a past', () => {

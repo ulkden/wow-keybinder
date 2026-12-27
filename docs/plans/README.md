@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-05. The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** T-05b. The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -10,8 +10,9 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-02 | CI, branch protection, live placeholder page (guardrail) | C | T-01 | merged | [#2](https://github.com/ulkden/wow-keybinder/pull/2) |
 | T-03 | Spike: data source, icon source, modifier limits, longest link | C | T-02 | merged | [#7](https://github.com/ulkden/wow-keybinder/pull/7) |
 | T-04a | Core model: keys, modifiers, bindables, assign, swap, clear, undo | B | T-02 | merged | [#8](https://github.com/ulkden/wow-keybinder/pull/8) |
-| T-04b | Key geometry: where each key sits on the drawn keyboard | B | T-04a | in review | [#9](https://github.com/ulkden/wow-keybinder/pull/9) |
-| T-05 | Link format | A | T-04a | todo | |
+| T-04b | Key geometry: where each key sits on the drawn keyboard | B | T-04a | merged | [#9](https://github.com/ulkden/wow-keybinder/pull/9) |
+| T-05a | Class in the layout, fixed numbers for links, and the nits from T-04a | A | T-04a | in review | [#10](https://github.com/ulkden/wow-keybinder/pull/10) |
+| T-05b | Link format: encode, decode, its description and fixtures | A | T-05a | todo | |
 | T-06a | Data script and validation | A | T-03, T-04a | todo | |
 | T-06b | Data: classes, pets, racials, ranks | B | T-06a | todo | |
 | T-06c | Data: consumables and gear | B | T-06a | todo | |
@@ -27,7 +28,7 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-11a | Assign by click and keyboard | B | T-09c, T-10a | todo | |
 | T-11b | Drag and drop | B | T-11a | todo | |
 | T-11c | Macro/Generic name dialog | B | T-11a | todo | |
-| T-12a | Layout in the page address | A | T-05, T-11a | todo | |
+| T-12a | Layout in the page address | A | T-05b, T-11a | todo | |
 | T-12b | Copy link button, reminder and length warning | B | T-12a | todo | |
 | T-13a | Icon sheets | B | T-03, T-06d | todo | |
 | T-13b | Neutral icon set and its switch | B | T-13a | todo | |
@@ -43,7 +44,8 @@ Each spec turns these into numbered criteria.
 - **T-03:** a short report in `docs/` answers: may we use wago.tools, or do we read the installed client; how to get icon images; which modifier combinations WoW, Windows and macOS block; whether a 1,900-character link stays clickable in Discord. The last two are manual-test issues for the owner. Updates ADR 0003.
 - **T-04a:** there are four modifiers (Shift, Ctrl, Alt, Command), so 16 layers. All edits are pure functions with undo, and property tests show that no sequence of edits loses or duplicates an assignment. Lowering the mouse count and raising it again restores what was hidden.
 - **T-04b:** key geometry is separate from key identity.
-- **T-05:** round trips hold for random layouts. Random and hostile input never throws or hangs. The format is documented well enough to write a Lua reader. Real lengths replace the estimates in ADR 0004.
+- **T-05a:** the layout holds the class, and a test fails if a key, modifier, kind or class number changes.
+- **T-05b:** round trips hold for random layouts. Random and hostile input never throws or hangs. The format is documented well enough to write a Lua reader. Real lengths replace the estimates in ADR 0004.
 - **T-06a–d:** the script gives the same output for the same input. Validation catches duplicate ids, missing icons, unknown categories and items with two homes. Unclear categories have the owner's answer first.
 - **T-07a–b:** every token pair passes its contrast test, and each component has default, hover, focus, selected and disabled states.
 - **T-08:** a class is chosen by click or keyboard, and the notice is visible.
@@ -58,8 +60,7 @@ Each spec turns these into numbered criteria.
 
 - From T-01: the bundle budget doesn't count a dynamic `import()` that runs at startup. Settle it with the first one, at the latest in T-14b.
 - From T-03: `scripts/lint-rules.test.ts` "refuses document.title" can exceed its 5 s timeout on a heavily loaded machine.
-- From T-04a: `Slot` accepts a layer above 15 as a type (`99:KeyQ`). `${Layer}:${KeyId}` would close it. T-05's decoder must check the layer itself or build slots only with `slotOf`.
-- From T-04a: `MOUSE_BUTTONS` is a mutable array, and `isVisible` depends on its order, although the header comment in `keys.ts` says that order means nothing. Make it readonly and correct the comment. Do it in T-05.
 - From T-04a: the last property in `edits.test.ts` ("keeps an entry with any id or name…") is redundant; the same bugs were caught without it.
-- From T-04a: the tests count the key names but don't check their spelling. Compare them with the `KeyboardEvent.code` standard before T-05 fixes their numbers.
 - From T-04a: "needs-owner waits" and "closing: Escape" in `scripts/orchestrate-test.sh` fail at times on a loaded machine.
+- From T-04b: `geometry.test.ts:47` misses some wrong key heights in the function row, control pad and arrows. Adding the height to the groups in the gap test closes it.
+- For T-06d: links hold the number of each game function, so it's never changed or used again. Give the numbers a frozen copy and a test like `link-numbers.test.ts`. Markers are 1 to 8, and 0 clears.

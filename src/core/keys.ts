@@ -1,7 +1,8 @@
 // Keys are named by physical position with the standard KeyboardEvent.code values, so another
 // keyboard layout doesn't change them (ADR 0004). https://www.w3.org/TR/uievents-code/
-// The groups are kinds of key, not places on the board. The order means nothing: the link format
-// keeps its own fixed numbering.
+// The groups are kinds of key, not places on the board. Their order means nothing, because links
+// have their own fixed numbers (link-numbers.ts). Only MOUSE_BUTTONS must stay in order: `isVisible`
+// counts on M1 to M20.
 
 const LETTERS = [
   ['KeyA', 'KeyB', 'KeyC', 'KeyD', 'KeyE', 'KeyF', 'KeyG', 'KeyH', 'KeyI'],
@@ -46,9 +47,9 @@ export const KEYBOARD_KEYS = [
 
 /** Numbered as in the game (left, right, middle, extra), unlike the browser's MouseEvent.button. */
 export const MOUSE_BUTTONS = [
-  ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10'] as const,
-  ['M11', 'M12', 'M13', 'M14', 'M15', 'M16', 'M17', 'M18', 'M19', 'M20'] as const,
-].flat();
+  ...(['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10'] as const),
+  ...(['M11', 'M12', 'M13', 'M14', 'M15', 'M16', 'M17', 'M18', 'M19', 'M20'] as const),
+] as const;
 
 export const KEYS = [...KEYBOARD_KEYS, ...MOUSE_BUTTONS, 'WheelUp', 'WheelDown'] as const;
 export type KeyId = (typeof KEYS)[number];

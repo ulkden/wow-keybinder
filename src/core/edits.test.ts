@@ -11,6 +11,7 @@ type Edit =
   | { type: 'clear'; slot: Slot }
   | { type: 'swap'; a: Slot; b: Slot }
   | { type: 'setMouseButtons'; count: number }
+  | { type: 'setClass'; classId: number }
   | { type: 'reset' };
 
 // Few slots, so that random edits meet: over all 2,016 a broken swap would pass.
@@ -25,11 +26,13 @@ const bindable: fc.Arbitrary<Bindable> = fc.oneof(
   fc.record({ kind: fc.constant('macro'), name }),
 );
 const count = fc.oneof(fc.integer({ min: -2, max: 23 }), fc.constantFrom(NaN, Infinity, 2.5));
+const classId = fc.oneof(fc.integer({ min: -1, max: 64 }), fc.constant(NaN));
 const edit: fc.Arbitrary<Edit> = fc.oneof(
   { weight: 8, arbitrary: fc.record({ type: fc.constant('assign'), slot, bindable }) },
   { weight: 2, arbitrary: fc.record({ type: fc.constant('clear'), slot }) },
   { weight: 5, arbitrary: fc.record({ type: fc.constant('swap'), a: slot, b: slot }) },
   { weight: 2, arbitrary: fc.record({ type: fc.constant('setMouseButtons'), count }) },
+  { weight: 2, arbitrary: fc.record({ type: fc.constant('setClass'), classId }) },
   { weight: 1, arbitrary: fc.record({ type: fc.constant('reset') }) },
 );
 // Without `size`, fast-check stops at 10 edits whatever the maximum is.
@@ -46,6 +49,8 @@ function apply(layout: Layout, edit: Edit): Layout {
       return model.swap(layout, edit.a, edit.b);
     case 'setMouseButtons':
       return model.setMouseButtons(layout, edit.count);
+    case 'setClass':
+      return model.setClass(layout, edit.classId);
     case 'reset':
       return model.reset(layout);
   }
@@ -67,6 +72,7 @@ function expectedChanges(before: Layout, edit: Edit): Map<Slot, Bindable | undef
         [edit.b, before.bindings.get(edit.a)],
       ]);
     case 'setMouseButtons':
+    case 'setClass':
       return new Map();
     case 'reset':
       return new Map(SLOTS.map((slot) => [slot, undefined]));
@@ -77,6 +83,11 @@ function expectedCount(before: Layout, edit: Edit): number {
   if (edit.type === 'reset') return 5;
   if (edit.type !== 'setMouseButtons' || !Number.isInteger(edit.count)) return before.mouseButtons;
   return Math.min(20, Math.max(1, edit.count));
+}
+
+function expectedClass(before: Layout, edit: Edit): number {
+  const fits = edit.type === 'setClass' && edit.classId >= 0 && edit.classId <= 63;
+  return fits ? edit.classId : before.classId;
 }
 
 it('generates long lists of edits', async () => {
@@ -94,6 +105,7 @@ it('each edit does what it says, keeps every other entry and leaves its input al
         const after = apply(before, edit);
         expect(before).toEqual(untouched);
         expect(after.mouseButtons).toBe(expectedCount(before, edit));
+        expect(after.classId).toBe(expectedClass(before, edit));
         for (const slot of SLOTS) {
           if (changes.has(slot)) expect(after.bindings.get(slot)).toEqual(changes.get(slot));
           else expect(after.bindings.get(slot)).toBe(before.bindings.get(slot));

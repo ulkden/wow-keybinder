@@ -1,0 +1,50 @@
+/*
+  The only place for raw colours, and the only source of the theme: tokens.test.ts reads this file.
+  Tokens are named after their role. That test also lists which colours may meet, with the contrast
+  they need: add a new combination there before using it.
+*/
+:root {
+  /* Surfaces */
+  --color-page: #14110c;
+  --color-panel: #211b13;
+  --color-raised: #30271a; /* a hovered or selected row; the face of a disabled button */
+  --color-well: #0a0806; /* sunken: empty slots, input fields, the backing of the focus ring */
+  --color-button: #5a120c;
+  --color-button-hover: #74190f; /* also a button that is switched on */
+  --color-backdrop: #000000b3; /* the dimmed page behind a dialog */
+
+  /* Text */
+  --color-text: #f2e9d8;
+  --color-text-muted: #b8ab92;
+  --color-text-accent: #ffd100; /* titles, button labels, and links, which are also underlined */
+  --color-text-disabled: #a0968a;
+  --color-text-warning: #ff9a5c; /* always with words or a sign */
+  --color-key-letter: #000000;
+  --color-key-outline: #ffffff; /* around the key letters */
+
+  /* Borders and states */
+  --color-border: #867658; /* every control has it */
+  --color-border-hover: #c9b58a;
+  --color-selected: #ffd100; /* border, mark and glow; never the only sign */
+  --color-focus: #8fd3ff; /* the ring, with well on both sides of it */
+  --color-line: #4d4130; /* decoration only: too faint to mean anything */
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+
+  /* Type: fonts of the operating system only, nothing is loaded */
+  --font-body: system-ui, sans-serif;
+  --font-heading: 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 1.75rem;
+  --line-height-body: 1.5;
+  --line-height-heading: 1.2;
+}

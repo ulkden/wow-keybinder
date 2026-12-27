@@ -56,3 +56,10 @@ test('has no accessibility problems that axe can find', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
+
+test('shows the colours of the theme', async ({ page }) => {
+  await page.goto('./');
+  // --color-page and --color-text-accent. Without the token file, axe would still pass.
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(20, 17, 12)');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('color', 'rgb(255, 209, 0)');
+});

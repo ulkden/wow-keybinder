@@ -44,7 +44,7 @@ export const hunter: Curation = {
           kind: 'spell',
           name: 'Intimidation',
           ids: [19577],
-          // What it does to the target. No description.
+          // The stun that it sets off.
           leftOut: [24394],
         },
         { kind: 'spell', name: 'Mend Pet', ids: [136, 3111, 3661, 3662, 13542, 13543, 13544] },
@@ -55,7 +55,7 @@ export const hunter: Curation = {
           kind: 'spell',
           name: 'Tame Beast',
           ids: [1515],
-          // Parts of the taming. No description.
+          // Of the same name, but without a description.
           leftOut: [13481, 13535],
         },
         { kind: 'spell', name: 'Tranquilizing Shot', ids: [19801] },

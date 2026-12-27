@@ -79,7 +79,13 @@ npm run data -- tools/raw/client/1.60.1.71619
 
 Links that hold an old id keep it and show a placeholder (N1).
 
-**What CI can't see:** it doesn't have the exports, so it checks `src/data/` against the curation only: the same entries, order, tags and format, no file too many or missing, one build. Whether names, ranks and icon ids are the game's, and whether somebody learns each spell, shows only locally: after running the script on the same build, `git status` is clean. Whoever tests or reviews a data PR does that.
+**Functions and raid markers aren't checked by the script.** It has no table for them and takes their names, numbers and icons as typed, so after a patch they are compared by hand:
+
+- **Functions:** which ones there are comes from the binding files in the public mirror [Gethe/wow-ui-source], branch `forever`: `Bindings_Camelot.xml`, and `Bindings.xml` of the group finder. Section 2 of [the T-06d spec](plans/T-06d-craftables-functions.md) has the paths and the commit. The names are `BINDING_NAME_<command>` in `GlobalStrings`, from our own export.
+- **Raid markers:** the names are `RAID_TARGET_1` to `RAID_TARGET_8` and `BINDING_NAME_RAIDTARGETNONE` in `GlobalStrings`. The same spec says where their icons come from.
+- **A new function** goes into three places: its group in `tools/curation/functions.ts`, the end of `src/core/fixtures/function-numbers.json`, and the end of the table in `docs/link-format.md`. It gets the next free number, and no number is changed or used again.
+
+**What CI can't see:** it doesn't have the exports, so it checks `src/data/` against the curation only: the same entries, order, tags and format, no file too many or missing, one build. Whether names, ranks and icon ids are the game's, and whether somebody learns each spell, shows only locally: after running the script on the same build, `git status` is clean. For functions and raid markers a clean `git status` shows nothing of the kind; compare them by hand, as above. Whoever tests or reviews a data PR does that.
 
 ## Trial
 
@@ -93,7 +99,7 @@ Run by the owner with cache collection off ([#6]).
 | `SpellName` and `SpellMisc` exported twice | byte-identical |
 | Fetched from a CDN | no `falling back to CDN` in the log; at startup the app does contact Blizzard's CDN hosts and downloads file lists from kruithne.net |
 
-- Raid markers: one single marker was exported (64×64), and there is a 256×256 sheet. The other single files weren't checked, and no icon was picked for "clear the marker" (for T-06d and T-13a).
+- Raid markers: one single marker was exported (64×64), and there is a 256×256 sheet. The other single files weren't checked (for T-13a). "Clear the marker" has the icon 135768, that of the spell Negative Charge.
 - Some items appear twice under different ids with the same name. Section 6 of [the T-06c spec](plans/T-06c-consumables-gear.md) says which id the menu uses.
 
 ## Without a tool
@@ -162,6 +168,7 @@ A 1,900-character link, from an account without Nitro ([#5]). The phone's system
 [#5]: https://github.com/ulkden/wow-keybinder/issues/5
 [#6]: https://github.com/ulkden/wow-keybinder/issues/6
 [wow.export]: https://github.com/Kruithne/wow.export/releases/tag/0.2.21
+[Gethe/wow-ui-source]: https://github.com/Gethe/wow-ui-source
 [wiki]: https://warcraft.wiki.gg/wiki/API_GetBindingByKey
 [Apple]: https://support.apple.com/en-us/102650
 [Spaces]: https://support.apple.com/guide/mac-help/work-in-multiple-spaces-mh14112/mac

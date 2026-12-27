@@ -67,7 +67,7 @@ Each spec turns these into numbered criteria.
 - **T-06b1:** the script reports a spell that nobody in its section learns, and a missing rank.
 - **T-06b3a:** the script accepts one name with an id for each class, and a spell in two groups named on purpose. Any other duplicate is still reported.
 - **T-06b2–b7b, T-06c1–c2, T-06d1–d3:** the script runs without a problem, and running it again changes nothing. Unclear categories have the owner's answer first. After T-06d2 the menu has every section and group of the brief, except the pets' if T-06b7b still waits and the nine professions if T-06d3 does.
-- **T-06d1:** a test fails if a function's number changes, in the code or in the description.
+- **T-06d1:** a test fails if a function's number changes, in the code or in the description, or if its name changes in the code.
 - **T-07a–b:** every token pair passes its contrast test, and each component has default, hover, focus, selected and disabled states.
 - **T-08:** a class is chosen by click or keyboard, and the notice is visible.
 - **T-09a–c:** each key is a named button; arrow keys move between keys; the 16 layers and the mouse count behave as the brief says.
@@ -113,6 +113,8 @@ Each spec turns these into numbered criteria.
 - For T-09a and T-11a: all functions of a group share one icon, so a key needs more than the icon to tell Action Button 1 from Action Button 2.
 - For T-12a: after it goes live, the function numbers are final. The owner's comparison with the game's Key Bindings window (section 10 of [the T-06d spec](T-06d-craftables-functions.md)) should come first. Then take out "until then this list can still be corrected" in `docs/link-format.md`.
 - From T-06d1, before T-12a: "These are the bindings of World of Warcraft: Forever" in `docs/link-format.md` is too wide, because `CAMERAORSELECTORMOVE` and `TURNORACTION` (the left and right mouse button) are bindings without a number. "The bindings that the game's Key Bindings window shows" would do.
+- From T-06d1, before T-12a: "What can be added later" in `docs/link-format.md` doesn't list functions.
+- From T-06d1: `tools/curation/functions.test.ts` and `src/core/link-numbers.test.ts` both have code that expands "X1 to X12". One helper could serve both.
 - For T-13a: the markers' icons are in `interface/targetingframe/`, not `interface/icons/`.
 - For T-06d, handed over by T-06c (section 8 of [its spec](T-06c-consumables-gear.md)): weapon oils (including Frost Oil and Shadow Oil), sharpening stones and weightstones, bombs, dynamite and grenades, anti-venoms, keys, bots, camp features, and engineering gadgets that aren't worn. Worn gadgets go in Gear with T-06c2. First Aid's poultices and tourniquets are like the anti-venoms, but the spec doesn't name them.
 - From T-06c1, for the owner: left out are food and drink, consumables without a recipe, some world items such as the Jujus and the Zanza potions (questions 3 to 5 in section 10 of [the spec](T-06c-consumables-gear.md)), and Lesser Arcane Elixir (217398 or 250342, section 6), until its id is confirmed in the game (issue #33).

@@ -250,6 +250,7 @@ T-06d3: 1 to 5; the ids are the set that a player saw; the other set is in `left
 **Unit, T-06d1** (`tools/curation/functions.test.ts`):
 
 - The curation's numbers, commands and names are exactly those of the frozen copy, in both directions, each number once.
+- The same for the number and name of every `function` entry in the section `functions`, from which `src/data/functions.json` is made.
 - The table in `docs/link-format.md`, read only from its section and with "to" expanded, has exactly the numbers and commands of the frozen copy.
 - The names of markers 1 to 8 are those in the sentence of `docs/link-format.md`, and there is a 0.
 

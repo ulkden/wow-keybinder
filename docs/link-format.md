@@ -3,7 +3,7 @@
 WoW Keybinder keeps a whole keybinding layout in the link itself, after the `#`:
 
 ```text
-https://ulkden.github.io/wow-keybinder/#BBIFFOEBQ
+https://www.bindon.click/#BBIFFOEBQ
 ```
 
 This page describes that text, version 1, for anyone who wants to read or write it, for example in a World of Warcraft addon. It needs no compression library. The same layout always gives the same text, and two different texts never mean the same thing.

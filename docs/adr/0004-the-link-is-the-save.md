@@ -18,7 +18,7 @@ Layouts must be shareable in a Discord message, which holds 2,000 characters wit
 
 ## Consequences
 
-- Measured, with the site address (40 characters), every id as large as today's largest spell id (1,337,374), and 18 macros with 16-letter names, spread evenly over all keys and layers: **120 binds take 1,099 characters and 250 take 1,805.** The most that fit in 1,900 are 266. Beyond that the layout gets the warning.
+- Measured, with the site address (26 characters with `https://` and `#`), every id as large as today's largest spell id (1,337,374), and 18 macros with 16-letter names, spread evenly over all keys and layers: **120 binds take 1,085 characters and 250 take 1,791.** The most that fit in 1,900 are 269. Beyond that the layout gets the warning.
 - Closing a tab without keeping its link loses the work, apart from what the browser's history holds. The page says so beside "Copy link".
 - Servers never see the part after `#`, so Discord shows the same preview for every layout.
 - A link is untrusted input. The decoder checks every length and never throws to the user.

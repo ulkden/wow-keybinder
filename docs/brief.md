@@ -5,7 +5,7 @@ What the first release does. It builds on `SEED.md`, settles its open points, an
 ## Scope
 
 - **Game:** World of Warcraft: Forever only. Classic and Retail are possible later.
-- **Where:** a static page at `ulkden.github.io/wow-keybinder`. A custom domain can come later; GitHub Pages then redirects the old address, and links keep working.
+- **Where:** a static page at `www.bindon.click`, on GitHub Pages. The old address, `ulkden.github.io/wow-keybinder`, redirects there, and its links keep working.
 - **Editing needs a large screen.** On a phone a layout is readable and its layers can be switched, but the menu and editing controls are hidden, with a note that says why.
 
 ## Flow

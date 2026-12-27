@@ -19,7 +19,7 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-06a3 | The script, the first real entries, and the check in CI | A | T-06a2 | merged | [#16](https://github.com/ulkden/wow-keybinder/pull/16) |
 | T-06b1 | The script checks each spell against the game's list of who learns what | A | T-06a3 | merged | [#18](https://github.com/ulkden/wow-keybinder/pull/18) |
 | T-06b2 | Data: Mage | B | T-06b1 | in review | [#19](https://github.com/ulkden/wow-keybinder/pull/19) |
-| T-06b3 | Data: racials | B, or A if the tool changes | T-06b1 | todo | |
+| T-06b3 | Data: racials | A | T-06b1 | todo | |
 | T-06b4 | Data: Warrior and Rogue | B | T-06b2 | todo | |
 | T-06b5 | Data: Paladin and Shaman | B | T-06b2 | todo | |
 | T-06b6 | Data: Priest and Druid | B | T-06b2 | todo | |
@@ -115,3 +115,5 @@ Each spec turns these into numbered criteria.
 - From T-06b1: not all abilities in the pets' lines have class mask 0 (`docs/data-sources.md`, section 2 of the T-06b spec). Eight hidden Natural Armor rows in line 270 name the Hunter, so Growl passes for the Hunter without `lines`.
 - From T-06b1: "The script reports a spell that nobody learns any more" (`docs/data-sources.md`) isn't true of entries with `talentOnly`, because the script doesn't read `Talent`. Check those by hand after a patch.
 - From T-06b1: `[...new Set(ids)]` at `tools/learned.ts:79` is needless and untested; `ids.filter((id) => !isLearned(id))` would do.
+- From T-06b2: Comprehend Scroll is left out. Add it to `mage/general` once its id is confirmed in the game (question 6 of the T-06b spec).
+- For T-10a at the latest: the menu table in `docs/brief.md` doesn't mention the "General" group of a class yet.

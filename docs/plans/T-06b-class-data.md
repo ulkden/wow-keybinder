@@ -10,7 +10,7 @@ The row becomes seven PRs, all from this spec. The nine classes alone have about
 |---|---|---|---|---|
 | **T-06b1** | The script checks each spell against the game's list of who learns what | **A** | T-06a3 | 300 |
 | T-06b2 | Data: Mage | B | T-06b1 | 160 |
-| T-06b3 | Data: racials | B, or A if the tool changes | T-06b1 | 80, or more with question 3 |
+| T-06b3 | Data: racials | A | T-06b1 | 80, or more with question 3 |
 | T-06b4 | Data: Warrior and Rogue | B | T-06b2 | 200 |
 | T-06b5 | Data: Paladin and Shaman | B | T-06b2 | 260 |
 | T-06b6 | Data: Priest and Druid | B | T-06b2 | 290 |
@@ -193,7 +193,7 @@ These rules hold for T-06b2 to b7. The implementer finds the candidates with a t
 | Slice | Spell | Cast | Other |
 |---|---|---|---|
 | b2 | Polymorph | 118, 12824, 12825, 12826 | 28271, 28272: question 2 |
-| b2 | Comprehend Scroll | 1296017: question 1 | 1309965, 1309973, 1310029, 1310030 |
+| b2 | Comprehend Scroll | **unclear:** all five descriptions are the same. Likely 1296017, the only one whose row names the Mage and has `AcquireMethod` 0; question 6 | 1309965, 1309973, 1310029, 1310030 |
 | b4 | Deadly Poison and the other poisons | only Poisons (2842), which opens the window: question 1 | the spells that make a poison stay out |
 | b5 | Seal of Righteousness, rank 1 | **unclear:** 20154 or 21084, question 6 | |
 | b5 | Lightning Shield | 324, 325, 905, 945, 8134, 10431, 10432 | 26363 to 26367, 26369, 26370 |
@@ -289,7 +289,7 @@ The owner answered 1 to 4 on 2026-12-26. **5 and 6 are open;** each blocks only 
 
    **Answer: a.** In the Priest's tabs, with the race as a tag.
 5. **Pet ability ids** (before T-06b7; needs the game). With a Hunter's pet out, type `/dump GetPetActionInfo(4)` for the slot with Growl, and tell us the spell id it shows. We expect 2649 or one of 14916 to 14921.
-6. **Which id the character has** (before T-06b5 and T-06b6; needs the game). Hover over Seal of Righteousness rank 1 in a Paladin's spellbook, and over the Druid's Feral Charge, with an addon that shows spell ids, or drag the spell to action slot 1 and type `/dump GetActionInfo(1)`. We expect 20154 or 21084, and 1238122 or 16979. The same goes for a Paladin's Summon Warhorse (13819 or 1279399). Without an answer, that one entry stays out.
+6. **Which id the character has** (before T-06b5 and T-06b6; needs the game). Hover over Seal of Righteousness rank 1 in a Paladin's spellbook, and over the Druid's Feral Charge, with an addon that shows spell ids, or drag the spell to action slot 1 and type `/dump GetActionInfo(1)`. We expect 20154 or 21084, and 1238122 or 16979. The same goes for a Paladin's Summon Warhorse (13819 or 1279399), and for the Mage's Comprehend Scroll (we expect 1296017), which doesn't hold up T-06b2. Without an answer, that one entry stays out.
 
 ## 9. What only a person can check
 

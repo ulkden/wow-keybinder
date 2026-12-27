@@ -1,3 +1,14 @@
+<script module lang="ts">
+  /**
+   * Where the pointer was last, anywhere in the window. From the start of the page, because the
+   * keyboard can appear under a pointer that rests since the click on a class.
+   */
+  let pointerAt: { x: number; y: number } | undefined;
+  // On the window, so that it runs after the handler of a key. The unit tests have none.
+  if (typeof window !== 'undefined')
+    window.addEventListener('pointermove', ({ clientX: x, clientY: y }) => (pointerAt = { x, y }));
+</script>
+
 <script lang="ts">
   import { fullName, type Names } from '../core/describe.ts';
   import { ANSI_104, neighbour, type Direction, type KeyboardKey } from '../core/geometry.ts';
@@ -39,9 +50,18 @@
     if (hasFocus) tabStop = key;
   }
 
-  function pointerChanged(key: KeyboardKey, hasPointer: boolean) {
-    withPointer = hasPointer ? key : undefined;
-    current = withPointer ?? withFocus;
+  /**
+   * Not on `pointerenter`: that also comes when the arrow keys scroll another key under a resting
+   * pointer. WebKit then sends a `pointermove` too, with the old position.
+   */
+  function pointerMoved(event: PointerEvent, key: KeyboardKey) {
+    if (event.clientX === pointerAt?.x && event.clientY === pointerAt.y) return;
+    current = withPointer = key;
+  }
+
+  function pointerLeft() {
+    withPointer = undefined;
+    current = withFocus;
   }
 
   function move(event: KeyboardEvent, from: KeyboardKey) {
@@ -70,7 +90,8 @@
         {names}
         isTabStop={box.key === tabStop}
         onfocuschange={(hasFocus) => focusChanged(box.key, hasFocus)}
-        onpointerchange={(hasPointer) => pointerChanged(box.key, hasPointer)}
+        onpointermove={(event) => pointerMoved(event, box.key)}
+        onpointerleave={pointerLeft}
         onkeydown={(event) => move(event, box.key)}
       />
     {/each}

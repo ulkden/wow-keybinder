@@ -13,11 +13,20 @@
     /** The one key that Tab reaches */
     isTabStop: boolean;
     onfocuschange: (hasFocus: boolean) => void;
-    onpointerchange: (hasPointer: boolean) => void;
+    onpointermove: (event: PointerEvent) => void;
+    onpointerleave: () => void;
     onkeydown: (event: KeyboardEvent) => void;
   }
-  let { box, bindable, names, isTabStop, onfocuschange, onpointerchange, onkeydown }: Props =
-    $props();
+  let {
+    box,
+    bindable,
+    names,
+    isTabStop,
+    onfocuschange,
+    onpointermove,
+    onpointerleave,
+    onkeydown,
+  }: Props = $props();
 
   const shown = $derived(bindable && describe(bindable, names));
   let button: HTMLButtonElement;
@@ -47,8 +56,8 @@
   bind:this={button}
   onfocus={focused}
   onblur={() => onfocuschange(false)}
-  onpointerenter={() => onpointerchange(true)}
-  onpointerleave={() => onpointerchange(false)}
+  {onpointermove}
+  {onpointerleave}
   onclick={focus}
   {onkeydown}
 >

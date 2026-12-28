@@ -43,9 +43,11 @@ A search box with fuzzy search on top, then foldable categories:
 | Craftables/Utility | Usable crafted items such as engineering gadgets, and profession abilities. Splits in two if it gets too long to scan |
 | Game Functions | Movement, targeting, action bars, interface panels and other built-in bindings |
 | Raid Markers | Star, Circle, Diamond, Triangle, Moon, Square, Cross and Skull, each with its name and in-game symbol, and one to clear the marker |
-| Macro/Generic | A plain icon. Choosing it opens a dialog for a short name, at most 12 characters. Also one basic "Food" and one basic "Water" entry |
+| Macro/Generic | A plain icon. Choosing it opens a dialog for a short name, at most 12 characters. |
 
 "World" means usable world drops that aren't gear, such as Demonic Rune, Dark Rune and Whipper Root Tuber, and things like the Jujus and the Zanza potions.
+
+Food and water have one basic entry each, "Food" and "Water", instead of the real items.
 
 **One home for each item**, with search tags so it can also be found under the others:
 

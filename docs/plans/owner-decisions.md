@@ -24,18 +24,19 @@ In:
 ### T-06e2: additions that need a group or a search for ids
 
 - The Mage's own scrolls (Imbue, Familiar and others). Players use them.
-- The Moose Mounts, black (1309377), white (1309379) and green (1309380). They drop from a raid boss, so they aren't the Druid's: every class sees them.
+- The Moose Mounts, black (1309377), white (1309379) and green (1309380). They drop from a raid boss, so they aren't the Druid's: every class sees them. The planner picks the group.
 
 ### T-06e3: items with several right ids under one name
 
-The Insignias of the Alliance and the Horde, Atiesh, the Talisman of Arathor, the Defiler's Talisman and the Faction Banner go in. The Insignias matter most, because of PvP. The script needs a rule for this. The Insignias also wait for one id from the game, which shows which of their two sets is right.
+Atiesh, the Talisman of Arathor, the Defiler's Talisman and the Faction Banner go in. The script needs a rule for this, which T-06e4 uses for the Insignias.
 
 ### T-06e4: waiting for ids
 
-These go in once an id is confirmed in the game. The candidates are in the ledger's notes and the T-06c spec.
+These go in once an id is confirmed in the game. Whatever is confirmed first can go first, in a PR of its own. The other candidates are in the ledger's notes and the T-06c spec.
 
+- The Insignias of the Alliance and the Horde, which matter most, because of PvP. One id, with its class, shows which of their two sets is right.
 - Paladin: Seal of Righteousness, Summon Warhorse, Divine Steed, Voice of Truth.
-- Shaman: Lava Burst. Priest: Binding Heal.
+- Shaman: Lava Burst (408490, 1238299, 1238300 or 1326047). Priest: Binding Heal (401937, 1240770 to 1240774). The script refuses these ids as it is, so it needs a change too.
 - Noggenfogger Elixir (8529 or 289081).
 
 Growl (T-06b7b) and Cooking (T-06d3) wait as before.
@@ -53,8 +54,8 @@ Growl (T-06b7b) and Cooking (T-06d3) wait as before.
 - **T-10c, racials:** a class sees only the races that can be that class. Waits for the owner's list of combinations. Until then, all ten show.
 - **T-11a:** a layout of an unknown game is only looked at. Undo, but no redo.
 - **T-11c, macros:** the dialog takes at most 12 characters, perhaps fewer. The link format keeps its limit of 16 (N1), and a longer name from a link still opens. A macro's short text is the start of its name, not first letters: "Arena 2026" gives "Aren".
-- **T-11c, food and water:** one basic "Food" entry and one basic "Water" entry, and no real items. Suggested: they assign the macro kind with that name, so the link format doesn't change. Its planner confirms this.
-- **T-11d, faded assignments:** a key with nothing on the current layer shows, faded, what the plain key does. Its text still has 4.5:1 (N6), it differs by more than fading (N5), and its name tells a screen reader. If issue #51 shows that the game doesn't fall back to the plain key, ask the owner again.
+- **T-11c, food and water:** one basic "Food" entry and one basic "Water" entry, and no real items. The planner picks their section. Suggested: they assign the macro kind with that name, so the link format doesn't change. Its planner confirms this.
+- **T-11d, faded assignments:** a key with nothing on the current layer shows, faded, what the plain key does. Its text still has 4.5:1 (N6), it differs by more than fading (N5), and its name tells a screen reader. The task doesn't wait for issue #51. If that shows that the game doesn't fall back to the plain key, ask the owner whether this stays.
 - **T-11d, hidden assignments:** when a lowered mouse count hides assignments, the row says so, such as "2 assignments hidden".
 - **T-14c, polish before the release:** the final choice of heading font (the system's serif until then); links to GitHub and Discord, and quick ways to report a problem on either; a privacy policy, which also covers what GitHub Pages logs; a more official non-affiliation notice, always reachable (N7). Plain links only, no embeds (N4). The owner gives the Discord address.
 

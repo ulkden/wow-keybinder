@@ -13,9 +13,9 @@ The player puts something on a key: choose a key and then an entry of the menu, 
 | **T-11a1** Choose a key and an entry, and undo | Assigning in both orders, a message that says what happens, the "Undo" button | T-09a3b, T-09c2, T-10a2 | 300 |
 | **T-11a2** Clear, swap and reset | The buttons "Clear key", "Swap" and "Reset"; Delete and Backspace on a key | T-11a1 | 290 |
 | **T-11a3** Quick by keyboard | One Tab stop for each list of entries, arrow keys, Enter and Down in the search field, Escape, Ctrl+Z | T-11a2 | 300 |
-| **T-11a4** Corrections on the keyboard, and the tests that waited | Clicks between keys, the line below, the tests of T-09a3, T-09b and T-09c that needed an assigned key | T-11a1 | 210 |
+| **T-11a4** Corrections on the keyboard, and the tests that waited | Split in two, T-11a4a and T-11a4b: see section 6 | T-11a3 | 375 |
 
-**T-11a1 to T-11a3 are built from this spec as it stands.** T-11a4 has its criteria and decisions here. Its planner checks them against the code first.
+**T-11a1 to T-11a3 are built from this spec as it stands.** So are T-11a4a and T-11a4b, whose section was written again after T-11a3.
 
 T-11b, T-11c and T-11d need T-11a1. T-11b also needs T-11a2, for the swap. T-12a needs all four.
 
@@ -424,21 +424,180 @@ No new issue: a comment on [#69](https://github.com/ulkden/wow-keybinder/issues/
 
 ## 6. T-11a4: corrections on the keyboard, and the tests that waited
 
-**Corrections**
+Checked against T-11a3's code on 2026-12-28, with a draft that was built and tried in three browsers on macOS and then thrown away. Both together come to about 375 changed lines, so there are **two PRs, both tier B, in this order:**
 
-- **A click in the 4 px between two keys** leaves the focus where it was: `preventDefault` on `mousedown` in a toolbar, if the target is the `.board` itself. Not for the toolbar element, whose scrollbar must work.
-- **`withPointer`** is forgotten when its mouse button goes, so the line doesn't name the button when it comes back (the ledger's note).
+| Row | What it brings | Needs | Lines, about |
+|---|---|---|---|
+| **T-11a4a** Corrections for clicks, keys and the line | Five small faults that a player can meet, each with its test | T-11a3 | 200: 75 of code, 125 of tests |
+| **T-11a4b** Tests for what already works | The tests that waited for an assigned key, and those from the review of PR #70. Nothing in `src/` changes | T-11a4a | 175, all tests |
 
-**Acceptance criteria**
+T-12a needs both: T-11a4b is its safety net in `App.svelte` and `Keyboard.svelte`.
 
-1. With the focus on Q, a click between Q and W leaves the focus on Q, and Right then moves to W. In a window of 640 px the keyboard can still be scrolled by its scrollbar.
-2. The case of the `withPointer` note: the line stays empty until the pointer or the focus moves.
-3. T-09a3, criterion 8: focus on E and pointer on W shows W; pointer gone, E; Right with the pointer still on E, the key to its right; empty for an empty key; the height of `<main>` never changes.
-4. T-09b, criteria 9 and 10, and the case at 640 px: arrow keys that scroll the keyboard under a resting mouse leave the line on the focused key, and a real move of the mouse then takes it over. Once more with the mouse resting since the click on a class.
-5. T-09c, criteria 11 and 12: the line for a removed button; which elements change.
-6. The notes of T-09a3 about names: one test puts a spell with a rank, a function, an item, a marker and, after a change of class, another class's "Eureka!" on keys and reads all their names.
+**Why tier B:** T-11a4a changes how the page behaves, and T-11a4b fixes in tests how it has to behave. Neither touches the link format or the data.
 
-**Tests:** all browser, in `names.spec.ts`, `layers.spec.ts`, `mouse.spec.ts` and `keyboard.spec.ts`. No tester's build is needed any more. **Unconfirmed:** that `preventDefault` on the board leaves scrollbars alone in all three browsers; criterion 1 settles it.
+### T-11a4a: corrections for clicks, keys and the line
+
+| File | Change |
+|---|---|
+| `src/ui/Keyboard.svelte` | A click between two keys; the line after a removed button |
+| `src/ui/App.svelte` | Double clicks; Backspace; `once` goes; `isUndo` moves out |
+| `src/ui/key-presses.ts`, `src/ui/key-presses.test.ts` (new) | `isUndo`, for letters that aren't Latin too |
+| `src/ui/Key.svelte` | One comment, nothing else |
+| `e2e/line.spec.ts` (new), `e2e/keyboard.spec.ts`, `e2e/assign.spec.ts`, `e2e/edit.spec.ts` | See "Tests" |
+
+`src/core/`, `src/data/`, `src/theme/` and the configuration don't change. There is nothing new to see: no new element, text, name, token or colour pair. The Tab order stays as in section 5.
+
+**1. A click between two keys** leaves the focus where it was. Today the toolbar takes it, and then no arrow key works. In `Keyboard.svelte`, `onmousedown` calls `preventDefault()` if `event.target` matches `.board`.
+
+- The handler sits on the toolbar (`.scroller`), not on the board: Svelte warns about a `mousedown` handler on a `div` without a role, and warnings are errors.
+- Pressing the scrollbar has the toolbar itself as its target, so it isn't touched.
+- The 8 px around the keys belong to the toolbar too. A click there still takes the focus away, as one beside the keyboard does.
+
+**2. The line forgets a mouse button that goes away under the pointer.** In the `$effect.pre`, after the line that hands on the focus: `if (withPointer && !isShown(withPointer)) pointerLeft();`. Emptying only `withPointer` isn't enough, because `current` names the button too. When the button comes back under a pointer that hasn't moved, the line stays empty until the pointer or the focus moves.
+
+**3. The second click of a double click does nothing if what the first one pressed is gone.** Today a double click on "Warlock" also presses "Add a mouse button" (1280 px) or "Remove a mouse button" (1440 and 1920 px), and one on "Cancel" also presses "Ctrl". `event.detail > 1` on − and + would be wrong: quick clicks there must all count. So one handler in `App.svelte`, `<svelte:window onclickcapture={…}>`, before all others:
+
+```ts
+/** What the first click of a double click has pressed */
+let firstPressed: Element | null = null;
+
+/** If that is gone, the next click was meant for it too, and not for what is in its place. */
+function ignoreStrayClick(event: MouseEvent) {
+  if (event.detail <= 1) {
+    firstPressed = event.target instanceof Element ? event.target.closest('button') : null;
+  } else if (firstPressed && !firstPressed.isConnected) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+}
+```
+
+- `closest('button')`, because what is inside a key is drawn again when its assignment changes.
+- The checks of `event.detail` in `Key.svelte`, `Bindables.svelte` and on "Swap" **stay**: they are for a double click on the same button. The comment in `Key.svelte` says the old reason; now it is that the second click would take back what the first one did.
+
+**4. `once` goes** (`App.svelte`). On "Clear key" and "Reset" it does nothing, because the first click leaves nothing to clear. "Swap" keeps its check, written out as in `Bindables.svelte`. This replaces what section 4 says about the second click on the first two: the result is the same, and now has a test.
+
+**5. Backspace never leaves the page, with Shift either.** In Playwright's WebKit, Shift+Backspace outside a text field goes forward a page. In `keyPressed`, the check for Backspace comes first and doesn't ask `isPlain` any more; "not in a text field" stays. Escape still needs `isPlain`. With Ctrl, Alt or Command the browser does nothing here, so there is nothing to take away from it. On a key, Shift+Backspace still doesn't clear.
+
+**6. Ctrl+Z on a keyboard with other letters.** On a Russian keyboard `event.key` is "я". `isUndo` moves to `key-presses.ts`, where a unit test can reach it, and "Z" becomes:
+
+```ts
+key.toLowerCase() === 'z' || (code === 'KeyZ' && /[^\p{Script=Latin}\p{Script=Common}]/u.test(key))
+```
+
+"Not a Latin letter", as the ledger's note has it, would be too wide: on a Dvorak keyboard that key is ";", and Ctrl+; isn't undo. The condition above leaves out signs, "à" (Bépo) and names such as "Dead". Ctrl and Command, Shift and Alt are checked as before.
+
+#### Acceptance criteria
+
+1. With the focus on Q, a click between Q and W leaves it there, and Right then moves to W. The same between Right Ctrl and Left Arrow. A click on a key still gives that key the focus.
+2. With Fireball on M5 and the pointer resting on it, M5 is removed by keyboard: the line is empty. After the pointer has left and M5 is back, it is still empty. With the pointer on M5 again, it names it.
+3. At 1280 × 720 a double click on "Warlock", from the first class page, leaves five mouse buttons and the message at its start, although the second click hits +. One on "Cancel" turns no modifier on, although it hits "Ctrl". Three quick clicks on + add three buttons.
+4. A double click on a key selects it. One on "Clear key" or "Reset" is one step to undo, and one on "Swap" leaves the swap waiting.
+5. Shift+Backspace on "Undo" and on a key leaves the page open when there is a page to go forward to, and the key as it was. Section 5's criterion 8 still holds.
+6. `isUndo` is true for Ctrl or Command with "z", "Z", "z" on the key Y (German), and "я", "ζ" and "ז" on the key Z. It is false for "y", "w", ";", "à" and "Dead" on the key Z, for "н" on the key Y, without Ctrl and Command, with both, and with Shift or Alt.
+7. By reading: `Key.svelte` changes only in its comment, and "Keep" in section 3 holds; no `Key` gets the layout or the map (N8); `put` and `swapKeys` are still the only callers of `assign` and `swap`; nothing is stored (N2).
+8. Each of these makes a test fail. In `npm test`: the part with `code` removed from `isUndo`. In `npm run e2e`, after a build: `keepFocus` prevents nothing; the new line in the `$effect.pre` removed; `onclickcapture` removed; `isConnected` not asked, so that every second click is stopped; the check of `event.detail` in `Key.svelte` removed; `isPlain` asked for Backspace again (WebKit).
+9. All existing tests pass unchanged, except for the lines added to "the second click of a double click does nothing". `./scripts/gate.sh` passes with the budgets as they are, and `npm run e2e` in three browsers. The ledger is as below.
+
+#### Tests
+
+- **Unit** (`src/ui/key-presses.test.ts`): criterion 6, one table.
+- **Property:** none. Core doesn't change.
+- **Browser:**
+  - `keyboard.spec.ts`: criterion 1, with `page.mouse.click` 2 px to the right of the key. Set the focus with `focus()`, not with a click, which would select the key.
+  - `line.spec.ts`: criterion 2. T-11a4b adds to this file. Its helper `put` works with `press('Enter')` only, so that the mouse stays where it is. For keys use a name that ends in "," or the end: `new RegExp(`^${name}(,|$)`)`.
+  - `assign.spec.ts`: criterion 3 in a new test, and in the existing one: a double click on Q selects it. Without that, no test would notice if the check in `Key.svelte` went.
+  - For criterion 3, load the page again first: after "Change class" the list is at another height. Measure "Add a mouse button" (or "Ctrl") and the button that goes away, click the middle of what the two have in common, and check that there is such a place. The middle of "Warlock" and "Cancel" works on macOS, but only by 5 px for "Cancel", so other fonts could miss it. For three quick clicks: `click({ clickCount: 3 })`.
+  - `edit.spec.ts`: criterion 4 for "Clear key" and "Reset", and criterion 5. Open `./?next` and go back first, so that there is a page to go forward to; wait 300 ms after each press. Playwright waits for ever for an `aria-disabled` button, so "Clear key" needs a key with something on it.
+
+#### Ledger, in T-11a4a's PR
+
+1. T-11a3 is `merged` ([#71](https://github.com/ulkden/wow-keybinder/pull/71)). The row T-11a4 becomes the two above: T-11a4a `in review` with its link, T-11a4b `todo`. T-12a needs T-11a4a and T-11a4b in place of T-11a4. No other row names it. "Resume here" names **T-11a4b**.
+2. Remove the six notes that are done: the click in the gap, `withPointer`, the double click on a class, `once`, `isUndo`, Shift+Backspace.
+3. Remove two more that the third correction settles: "After "Change class", a double click on "Cancel" also turns a modifier on", and "From T-09c1, from T-12a on: at 320 px with "Unknown class"…".
+4. The four that are left for T-11a4 say "For T-11a4b".
+
+#### What only a person can check
+
+No new issue: a comment on [#69](https://github.com/ulkden/wow-keybinder/issues/69), once the PR is open. It doesn't hold up the merge.
+
+> **More to check, with T-11a4a.** Once it is deployed:
+>
+> - [ ] With a Russian, Greek or other keyboard that isn't Latin, on Windows if you can: Ctrl+Z outside the search field takes back an edit
+> - [ ] In Safari: open another page, go back, choose a class, press Tab until "Undo" has the focus, then Shift+Backspace. The page stays open
+> - [ ] In Safari and Firefox, with scrollbars set to always show and the window about 640 px wide: the keyboard's scrollbar can be dragged
+
+#### Unconfirmed
+
+- **A real keyboard with other letters.** Tried only with made-up events. The comment settles it; nothing else depends on it.
+- **A scrollbar that is always there, in Firefox.** In Chromium and WebKit, dragging one that was drawn for the trial scrolled the keyboard just as far with the handler as without. Firefox showed only the kind that lies over the page; the press had the toolbar as its target and wasn't prevented. No committed test: Playwright shows no such scrollbar on macOS.
+- **Fonts on Linux** move − and + and "Ctrl" sideways. The way of measuring above allows for it, but CI has to show it.
+
+### T-11a4b: tests for what already works
+
+Only files in `e2e/` and the ledger change. **If one of these tests shows a fault, stop and report it:** correcting it is another task, and no test is bent to fit.
+
+**Already covered,** so not written again:
+
+| What waited | Test that has it |
+|---|---|
+| T-09a3, criterion 6: a spell with a rank, an item, a function, a marker | `assign.spec.ts`, "every kind of entry can be assigned…"; short text and rank in "key first and entry first…" and `Keyboard.test.ts` |
+| T-09a3, criteria 7, 10 and 11 | `assign.spec.ts`, "one assignment changes only…" and "axe finds nothing…"; `names.spec.ts`, "loading can be tried again" |
+| T-09b, criterion 8: the line reads the shown layer | `assign.spec.ts`, "a selected key follows the modifiers" |
+| T-09c, criterion 10: hidden buttons keep what is on them | `edit.spec.ts`, "reset clears every layer and hidden mouse buttons", and core's tests; the link is T-12a's |
+| T-09c, criterion 11: the line for a removed button | `line.spec.ts`, from T-11a4a |
+| T-09c, criterion 12, first half: M3 changes only itself | A mouse button is the same component in the same snippet as Q, which `assign.spec.ts` watches |
+
+#### Acceptance criteria
+
+1. **The line** (T-09a3, criterion 8; `line.spec.ts`), with something on W, E and R: focus on E, it names E. Pointer on W, it names W; on the empty T, it is empty; pointer gone, E again. Pointer on E and then Right: it names R. The height of `<main>` is the same each time.
+2. **Keys that scroll under a resting mouse** (T-09b, criterion 10, and the case at 640 px; `line.spec.ts`). After the arrow keys have scrolled the keyboard, another key is under the mouse and the line still names the focused one. A real move then takes it over. Three cases, each a test of its own:
+
+   | The mouse rests | Window | Moves until the line follows |
+   |---|---|---|
+   | over a key | 640 px | 1 |
+   | since the click on a class | 1024 px, where a key appears under it | 1 |
+   | since before the page's script ran | 640 px | 2: the first only sets the position |
+
+3. **A modifier** (T-09b, criterion 9; `layers.spec.ts`): with Fireball on F1 and the focus there, "Shift" changes its own `aria-pressed`, the names of all 111 keys, what stands on F1, the line, and the `class` of keys whose sign changes. Nothing else.
+4. **Removing a mouse button** (T-09c, criterion 12; `mouse.spec.ts`): from five to four, with M5 as the Tab stop, changes only the row's children and width, the places of the two wheel keys, the number, M4's `tabindex`, and "Reset", which is enabled now.
+5. **Another class's entry** (`names.spec.ts`): the Mage's "Eureka!" on Q is still "Q, Eureka!" after changing to Druid, which has none.
+6. **A swap of two keys with the same on them** (`edit.spec.ts`) says "Swapped Q and E.", ends, and adds no step.
+7. "What ends a waiting swap, and what does not" is three tests: what it waits through; a first key that goes and comes back; what ends it. **Every check that it has today is still in one of them.** Compare them one by one in the PR.
+8. Each of these makes a test fail, after a build: the comparison with `pointerAt` removed from `pointerMoved` (WebKit, all three cases); only `!pointerAt` removed there (WebKit, the third case); `pointerLeft` leaves `current` as it is; `focusChanged` prefers the pointer; `swapKeys` returns early when nothing changes.
+9. Nothing in `src/` differs from `main`. No existing test is loosened. `./scripts/gate.sh` passes, and `npm run e2e` in three browsers. The ledger is as below.
+
+#### Notes for the tests
+
+- **Criterion 2.** Use only the keyboard after the mouse has its place: `press('Enter')` and `focus()`. Put Fireball on Page Up, focus Esc and then Backspace, and press Right three times. Then check that `scrollLeft` has grown, wait 300 ms for a `pointermove` that nobody made, and check that exactly one `.slot:hover` is there. For the move, go to the middle of that key; the line becomes empty, because the key is.
+  - A window 1000 px high keeps the page itself from scrolling.
+  - Third case: open the editor once to measure D. Then hold `**/index-*.js` back with `page.route`, `goto` with `waitUntil: 'commit'`, move the mouse, let the file go, and choose the class with Enter. Go 4 px into D from its left edge, not to its middle: the browsers scroll by different amounts (382 and 191 px), and from the middle the mouse was between two keys afterwards.
+- **Criterion 3.** Press "Shift" with `element.click()` in a script, so that the focus stays on F1. The old text of T-09b's criterion 9 is out of date: since then the mouse row and the signs have come.
+- **Criteria 3 and 4** use `watchChanges` from `checks.ts`. The row itself has no name there, so it appears by its text, "M1M2M3M4↑ Wheel↓ Wheel".
+- **Criterion 7.** In the first test, + and then − with a button that isn't the first key both leave the swap waiting. Take the texts of `says` whole, not by a pattern.
+- **Unit and property:** none.
+
+#### Ledger, in T-11a4b's PR
+
+1. T-11a4a is `merged`, T-11a4b `in review` with its link. "Resume here" names **T-11b**.
+2. Remove the notes on T-09c's criteria 11 and 12, on the swap of two keys with the same on them, and on the test with four checks.
+3. The note that begins "For T-11a4: move criteria 6 and 8 in section 3 of the T-09a3 spec" goes, and two short ones stay from it:
+   - For T-11c: test that a key names a macro, and that at 320 px the page doesn't scroll sideways while the line shows one called `WWWWWWWWWWWW` (criteria 6 and 9 in section 3 of the T-09a3 spec).
+   - For T-12a: test the names with a link, as criterion 6 there says, also with a macro of 16 characters.
+
+   What it says about moving the mouse twice has its own note for T-12a.
+
+**What only a person can check:** nothing.
+
+**Unconfirmed:** Linux in CI. The scroll amounts were seen on macOS only. If `.slot:hover` isn't there in CI, move the mouse to another place on the key; don't drop the check.
+
+### Out of scope, for both
+
+Dragging (T-11b), the zoom and the moved window (the ledger's note from T-09a3b), the case with 40 buttons in `Keyboard.test.ts` (T-12a or sooner), other shortcuts than undo on keyboards that aren't Latin, and faults that these tests may find.
+
+### Where section 7's references are now
+
+Section 7 counts the criteria of an earlier draft of this section: 1 is T-11a4a's 1; 2 is T-11a4a's 2; 3 and 4 are T-11a4b's 1 to 3; 5 is T-11a4a's 2 and T-11a4b's 4; 6 is T-11a4b's 5 and the table of what is covered.
 
 ## 7. The ledger's notes for T-11a
 

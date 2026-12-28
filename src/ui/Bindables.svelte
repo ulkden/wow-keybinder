@@ -10,8 +10,10 @@
     data: ReadonlyMap<string, SectionData> | undefined;
     /** Loading didn't work. The page says so above. */
     failed: boolean;
+    selected: Pick<MenuRow, 'kind' | 'id'> | undefined;
+    onpress: (entry: Pick<MenuRow, 'kind' | 'id'>) => void;
   }
-  let { classId, data, failed }: Props = $props();
+  let { classId, data, failed, selected, onpress }: Props = $props();
 
   let lowerRanks = $state(false);
   /** What the user has opened or folded, by section id or "section/group" */
@@ -60,12 +62,21 @@
   </button>
 {/snippet}
 
-<!-- Text for now: a button that does nothing would mislead. -->
 {#snippet rows(all: readonly MenuRow[])}
   {#each all as { kind, id, name, rank } (`${kind}:${id}`)}
     <li>
-      {name}
-      {#if rank}<span>Rank {rank}</span>{/if}
+      <!-- Not on the second click of a double click: it would undo what the first one did. -->
+      <button
+        class="row"
+        aria-pressed={selected?.kind === kind && selected.id === id}
+        onclick={(event) => {
+          if (event.detail <= 1) onpress({ kind, id });
+        }}
+        {onfocus}
+      >
+        {name}
+        {#if rank}<span>Rank {rank}</span>{/if}
+      </button>
     </li>
   {/each}
 {/snippet}
@@ -91,19 +102,11 @@
     </button>
   </div>
   <p role="status">{status}</p>
-  <!-- With -1, Firefox doesn't make it a Tab stop of its own when it scrolls. Results are one, because
-       they hold no button that would scroll them by keyboard. -->
-  <!-- svelte-ignore a11y_no_noninteractive_tabindex (the results scroll by keyboard) -->
-  <div
-    class="list"
-    bind:this={list}
-    tabindex={results.length > 0 ? 0 : -1}
-    role={results.length > 0 ? 'group' : undefined}
-    aria-label={results.length > 0 ? 'Results' : undefined}
-  >
+  <!-- The tabindex keeps Firefox from making it a Tab stop of its own when it scrolls. -->
+  <div class="list" bind:this={list} tabindex="-1">
     <!-- Safari drops a list with `list-style: none`, unless it has the role. -->
     {#if searching}
-      <ul class="results" role="list">{@render rows(results)}</ul>
+      <ul class="results" role="list" aria-label="Results">{@render rows(results)}</ul>
     {:else}
       {#each sectionsFor(menu, classId) as section (section.id)}
         <!-- The class's own section starts open. -->
@@ -111,9 +114,9 @@
         <h3>{@render fold(section.id, section.name, isOpen)}</h3>
         {#if isOpen}
           {#each data?.get(section.id)?.groups as group (group.id)}
-            {const id = $derived(`${section.id}/${group.id}`)}
-            <h4>{@render fold(id, group.name, !!folds[id])}</h4>
-            {#if folds[id]}
+            {const foldId = $derived(`${section.id}/${group.id}`)}
+            <h4>{@render fold(foldId, group.name, !!folds[foldId])}</h4>
+            {#if folds[foldId]}
               <ul role="list">{@render rows(rowsFor(group, classId, lowerRanks))}</ul>
             {/if}
           {:else}
@@ -169,11 +172,6 @@
     overflow-y: auto;
   }
 
-  .list:focus-visible {
-    outline: var(--size-ring) solid var(--color-focus);
-    outline-offset: calc(-1 * var(--size-ring));
-  }
-
   h3,
   h4,
   p {
@@ -191,7 +189,7 @@
   }
 
   /* An arrow made of two borders, which forced colours keep */
-  .row::before {
+  .row[aria-expanded]::before {
     content: '';
     flex: none;
     box-sizing: border-box;
@@ -207,17 +205,18 @@
   }
 
   ul {
+    display: grid;
+    gap: var(--space-1); /* room for the glow of a selected row */
     margin: 0;
-    padding: 0 0 0 calc(var(--space-6) + var(--space-2)); /* below the name of the group */
+    padding: 0 0 0 calc(var(--space-6) - var(--space-1)); /* below the name of the group */
     list-style: none;
   }
 
   .results {
-    padding-inline-start: var(--space-3);
+    padding: 0;
   }
 
   li {
-    padding-block: var(--space-1);
     overflow-wrap: anywhere;
   }
 

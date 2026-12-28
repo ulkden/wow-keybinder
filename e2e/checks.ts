@@ -20,6 +20,21 @@ export function watchForProblems(page: Page, baseURL: string | undefined): strin
   return problems;
 }
 
+/** Collects what changes on the page, as "Q aria-pressed": the name of a button or the role, and what. */
+export const watchChanges = (page: Page) =>
+  page.locator('body').evaluateHandle((body) => {
+    const seen: string[] = [];
+    new MutationObserver((records) => {
+      for (const { type, target, attributeName } of records) {
+        const element = target instanceof Element ? target : target.parentElement!;
+        const owner = element.closest('button') ?? element;
+        const name = owner.ariaLabel ?? owner.getAttribute('role') ?? owner.textContent;
+        seen.push(`${name.trim().replace(/\s+/g, ' ')} ${attributeName ?? type}`);
+      }
+    }).observe(body, { subtree: true, attributes: true, childList: true, characterData: true });
+    return seen;
+  });
+
 /** Nothing in storage, databases, caches and cookies (N2). */
 export async function expectNothingStored(page: Page): Promise<void> {
   const stored = await page.evaluate(async () => ({

@@ -7,7 +7,7 @@ const field = (page: Page) =>
   page.getByRole('searchbox', { name: 'Search abilities, items and functions', exact: true });
 const status = (page: Page) => menu(page).getByRole('status');
 const entries = (page: Page) => menu(page).getByRole('listitem');
-const results = (page: Page) => page.getByRole('group', { name: 'Results', exact: true });
+const results = (page: Page) => page.getByRole('list', { name: 'Results', exact: true });
 const sections = (page: Page) => menu(page).getByRole('heading', { level: 3 });
 const list = (page: Page) => page.locator('.list');
 const top = (page: Page) => list(page).evaluate((element) => element.scrollTop);
@@ -110,12 +110,20 @@ test('Tab goes through the search in order, and Page Down scrolls the results', 
   await field(page).fill('a');
   await button(page, 'Change class').focus();
   const first = [field(page), button(page, 'Clear'), button(page, 'Show lower ranks')];
-  for (const stop of [...first, results(page)]) {
+  for (const stop of [...first, results(page).getByRole('button').first()]) {
     await page.keyboard.press('Tab');
     await expect(stop).toBeFocused();
   }
   await page.keyboard.press('PageDown');
   await expect.poll(() => top(page)).toBeGreaterThan(0);
+
+  await field(page).fill('mana');
+  await expect(status(page)).toHaveText(/^\d+ results$/);
+  await button(page, 'Show lower ranks').focus();
+  for (const result of await results(page).getByRole('button').all()) {
+    await page.keyboard.press('Tab');
+    await expect(result).toBeFocused();
+  }
   await page.keyboard.press('Tab');
   await expect(button(page, 'Shift')).toBeFocused();
 

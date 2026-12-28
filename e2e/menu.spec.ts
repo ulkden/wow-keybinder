@@ -113,7 +113,7 @@ test('Tab reaches every row with its ring, and Page Down scrolls', async ({
   }
   const top = () => page.locator('.list').evaluate((list) => list.scrollTop);
   const before = await top();
-  await page.keyboard.press('PageDown'); // a row that isn't a button can still be reached
+  await page.keyboard.press('PageDown');
   await expect.poll(top).toBeGreaterThan(before);
   await row(page, 'Raid Markers').focus();
   await page.keyboard.press('Tab');

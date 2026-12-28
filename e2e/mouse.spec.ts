@@ -13,7 +13,9 @@ async function expectRow(page: Page, count: number, prefix = '') {
   expect(await row.evaluateAll((all) => all.map((one) => one.ariaLabel))).toEqual(
     [...names, 'Wheel Up', 'Wheel Down'].map((name) => prefix + name),
   );
-  await expect(page.getByRole('status')).toHaveText(`Mouse buttons: ${count}`);
+  await expect(page.getByRole('status').filter({ hasText: 'Mouse' })).toHaveText(
+    `Mouse buttons: ${count}`,
+  );
 }
 
 test.beforeEach(async ({ page }) => {

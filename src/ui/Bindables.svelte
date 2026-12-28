@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { rowsFor, sectionsFor, type SectionData } from '../core/catalog.ts';
+  import { rowsFor, sectionsFor, type MenuRow, type SectionData } from '../core/catalog.ts';
+  import { search, searchables, wordsOf } from '../core/search.ts';
   import menu from '../data/menu.json';
 
   interface Props {
@@ -15,45 +16,112 @@
   let lowerRanks = $state(false);
   /** What the user has opened or folded, by section id or "section/group" */
   const folds = $state<Record<string, boolean>>({});
+
+  let query = $state('');
+  /** Spaces or "..." leave the menu as it is. */
+  const searching = $derived(wordsOf(query).length > 0);
+  // Prepared at the first letter, then kept until the data or the class changes
+  const entries = $derived(data ? searchables(menu, data, classId) : []);
+  const results = $derived(searching ? search(entries, query, lowerRanks) : []);
+  const status = $derived.by(() => {
+    if (!searching) return '';
+    if (!data) return failed ? 'Not loaded' : 'Loading…';
+    if (results.length === 0) return 'No results';
+    return results.length === 1 ? '1 result' : `${results.length} results`;
+  });
+
+  let field: HTMLInputElement;
+  let list: HTMLElement;
+
+  const toTop = () => (list.scrollTop = 0);
+
+  function clear() {
+    query = '';
+    toTop();
+    field.focus(); // the "Clear" button goes away
+  }
+
+  function onkeydown(event: KeyboardEvent) {
+    if (event.key !== 'Escape' || query === '') return;
+    event.preventDefault(); // Safari may leave full screen
+    clear();
+  }
+
+  function onfocus({ currentTarget }: FocusEvent & { currentTarget: HTMLElement }) {
+    // Firefox leaves a wrapped name partly outside the list. Not on a click: the row would move away
+    // under the pointer.
+    if (currentTarget.matches(':focus-visible')) currentTarget.scrollIntoView({ block: 'nearest' });
+  }
 </script>
 
 {#snippet fold(id: string, name: string, isOpen: boolean)}
-  <button class="row" aria-expanded={isOpen} onclick={() => (folds[id] = !isOpen)}>{name}</button>
+  <button class="row" aria-expanded={isOpen} onclick={() => (folds[id] = !isOpen)} {onfocus}>
+    {name}
+  </button>
+{/snippet}
+
+<!-- Text for now: a button that does nothing would mislead. -->
+{#snippet rows(all: readonly MenuRow[])}
+  {#each all as { kind, id, name, rank } (`${kind}:${id}`)}
+    <li>
+      {name}
+      {#if rank}<span>Rank {rank}</span>{/if}
+    </li>
+  {/each}
 {/snippet}
 
 <section class="panel" aria-label="Abilities, items and functions">
-  <div>
+  <div class="tools">
+    <input
+      class="field"
+      type="search"
+      aria-label="Search abilities, items and functions"
+      placeholder="Search"
+      maxlength="50"
+      autocomplete="off"
+      spellcheck="false"
+      bind:value={query}
+      bind:this={field}
+      oninput={toTop}
+      {onkeydown}
+    />
+    {#if query}<button class="button" onclick={clear}>Clear</button>{/if}
     <button class="button" aria-pressed={lowerRanks} onclick={() => (lowerRanks = !lowerRanks)}>
       Show lower ranks
     </button>
   </div>
-  <!-- The tabindex keeps Firefox from making it a Tab stop of its own when it scrolls. -->
-  <div class="list" tabindex="-1">
-    {#each sectionsFor(menu, classId) as section (section.id)}
-      <!-- The class's own section starts open. -->
-      {const isOpen = $derived(folds[section.id] ?? section.class !== undefined)}
-      <h3>{@render fold(section.id, section.name, isOpen)}</h3>
-      {#if isOpen}
-        {#each data?.get(section.id)?.groups as group (group.id)}
-          {const id = $derived(`${section.id}/${group.id}`)}
-          <h4>{@render fold(id, group.name, !!folds[id])}</h4>
-          {#if folds[id]}
-            <!-- Text for now: a button that does nothing would mislead. Safari drops the list with
-                 `list-style: none`, unless it has the role. -->
-            <ul role="list">
-              {#each rowsFor(group, classId, lowerRanks) as { kind, id, name, rank } (`${kind}:${id}`)}
-                <li>
-                  {name}
-                  {#if rank}<span>Rank {rank}</span>{/if}
-                </li>
-              {/each}
-            </ul>
-          {/if}
-        {:else}
-          <p>{failed ? 'Not loaded' : 'Loading…'}</p>
-        {/each}
-      {/if}
-    {/each}
+  <p role="status">{status}</p>
+  <!-- With -1, Firefox doesn't make it a Tab stop of its own when it scrolls. Results are one, because
+       they hold no button that would scroll them by keyboard. -->
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex (the results scroll by keyboard) -->
+  <div
+    class="list"
+    bind:this={list}
+    tabindex={results.length > 0 ? 0 : -1}
+    role={results.length > 0 ? 'group' : undefined}
+    aria-label={results.length > 0 ? 'Results' : undefined}
+  >
+    <!-- Safari drops a list with `list-style: none`, unless it has the role. -->
+    {#if searching}
+      <ul class="results" role="list">{@render rows(results)}</ul>
+    {:else}
+      {#each sectionsFor(menu, classId) as section (section.id)}
+        <!-- The class's own section starts open. -->
+        {const isOpen = $derived(folds[section.id] ?? section.class !== undefined)}
+        <h3>{@render fold(section.id, section.name, isOpen)}</h3>
+        {#if isOpen}
+          {#each data?.get(section.id)?.groups as group (group.id)}
+            {const id = $derived(`${section.id}/${group.id}`)}
+            <h4>{@render fold(id, group.name, !!folds[id])}</h4>
+            {#if folds[id]}
+              <ul role="list">{@render rows(rowsFor(group, classId, lowerRanks))}</ul>
+            {/if}
+          {:else}
+            <p>{failed ? 'Not loaded' : 'Loading…'}</p>
+          {/each}
+        {/if}
+      {/each}
+    {/if}
   </div>
 </section>
 
@@ -61,7 +129,7 @@
   section {
     display: flex;
     flex-direction: column;
-    max-height: 20rem;
+    height: 20rem; /* not the maximum: the keyboard below would move with the results */
     padding: 0;
   }
 
@@ -69,12 +137,27 @@
   @media (min-width: 64rem) {
     section {
       contain: size;
-      max-height: none;
+      height: auto;
     }
   }
 
   div {
     padding: var(--space-2); /* room for the focus ring */
+  }
+
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .field {
+    flex: 1 0 45%; /* leaves room for "Clear" on its line */
+  }
+
+  /* "Clear" does the same, and Tab reaches it. */
+  .field::-webkit-search-cancel-button {
+    display: none;
   }
 
   .list {
@@ -84,6 +167,11 @@
     min-height: 5rem; /* with less, a focused row and its ring don't fit */
     box-sizing: border-box;
     overflow-y: auto;
+  }
+
+  .list:focus-visible {
+    outline: var(--size-ring) solid var(--color-focus);
+    outline-offset: calc(-1 * var(--size-ring));
   }
 
   h3,
@@ -122,6 +210,10 @@
     margin: 0;
     padding: 0 0 0 calc(var(--space-6) + var(--space-2)); /* below the name of the group */
     list-style: none;
+  }
+
+  .results {
+    padding-inline-start: var(--space-3);
   }
 
   li {

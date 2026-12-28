@@ -247,20 +247,28 @@ test('the wheel scrolls the keyboard under a drag', async ({ page, browserName }
   expect(await targets(page)).toEqual(['T']);
   const { x, y, width, height } = (await key(page, 'KeyT').boundingBox())!;
   await page.mouse.wheel(300, 0);
-  if (browserName === 'webkit') {
-    // It scrolls, but sends no `pointerover` until the mouse moves.
-    const toTheEnd = (one: Element) => one.scrollWidth - one.clientWidth - one.scrollLeft;
-    const keyboard = page.getByRole('toolbar', { name: 'Keyboard' });
-    await expect.poll(() => keyboard.evaluate(toTheEnd)).toBeLessThan(1);
-    await page.mouse.move(x + width / 2, y + height / 2 + 1);
-  }
-  await expect.poll(() => targets(page)).not.toEqual(['T']);
-  const under = page.locator('.slot:hover');
-  await expect(under).toHaveClass(/target/);
-  const name = (await under.getAttribute('aria-label'))!;
+  const toTheEnd = (one: Element) => one.scrollWidth - one.clientWidth - one.scrollLeft;
+  const keyboard = page.getByRole('toolbar', { name: 'Keyboard' });
+  await expect.poll(() => keyboard.evaluate(toTheEnd)).toBeLessThan(1);
+  // After the scroll, WebKit doesn't always send a `pointerover`.
+  if (browserName === 'webkit') await page.mouse.move(x + width / 2, y + height / 2 + 1);
+  // Not `:hover`, which WebKit doesn't update while the button is down
+  const name = await page.evaluate(
+    (at) => document.elementFromPoint(...at)?.closest('.slot')?.ariaLabel,
+    [x + width / 2, y + height / 2] as [number, number],
+  );
+  expect(name).not.toBe('T');
+  await expect.poll(() => targets(page)).toEqual([name]);
   await expect(label(page)).toHaveText(`Fireball (Rank 12) on ${name}`);
   await page.mouse.up();
   await says(page, `Fireball (Rank 12) is on ${name}.`);
+});
+
+test('a `pointerover` without the button, as WebKit sends it after a scroll', async ({ page }) => {
+  await drag(page, entry(page, FIREBALL), key(page, 'KeyT'));
+  await key(page, 'KeyY').dispatchEvent('pointerover', { buttons: 0 });
+  await expect(label(page)).toHaveText('Fireball (Rank 12) on Y');
+  expect(await targets(page)).toEqual(['Y']);
 });
 
 test('the label is never cut off, and axe finds nothing', async ({ page }, testInfo) => {

@@ -46,7 +46,8 @@
   function moved(event: PointerEvent) {
     if (!held) return;
     const { clientX: x, clientY: y } = event;
-    if (!(event.buttons & 1)) return cancel(); // the page didn't see the release
+    // The page didn't see the release. WebKit's `pointerover` after a scroll says 0 in any case.
+    if (event.type === 'pointermove' && !(event.buttons & 1)) return cancel();
     if (!load && Math.hypot(x - held.x, y - held.y) < THRESHOLD) return;
     load = held.load;
     hasDragged = true;

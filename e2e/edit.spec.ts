@@ -416,6 +416,15 @@ test('the focus stays on the page when Ctrl+Z takes its element away', async ({ 
   await expect(heading).toBeFocused();
 });
 
+test('Ctrl+Z does nothing on the class page', async ({ page }) => {
+  await button(page, 'Change class').click();
+  await page.keyboard.press('Control+z');
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText('Choose your class');
+  await button(page, 'Cancel').click();
+  await says(page, START);
+  expect(await assigned(page)).toEqual(BOTH);
+});
+
 test('Escape ends a selection and a waiting swap', async ({ page }) => {
   for (const [start, text] of [
     [() => key(page, 'Q').click(), 'Q is selected. Choose what goes on it.'],

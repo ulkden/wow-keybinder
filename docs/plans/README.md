@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-11a. Read [the owner's decisions](owner-decisions.md) of 2026-12-27 before planning a task: where they differ from an older spec, they win. Waiting for ids from the game: T-06b7b (question 5 of the T-06b spec), T-06d3 (question 1 of the T-06d spec) and T-06e4. T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** T-11a2. Read [the owner's decisions](owner-decisions.md) of 2026-12-27 before planning a task: where they differ from an older spec, they win. Waiting for ids from the game: T-06b7b (question 5 of the T-06b spec), T-06d3 (question 1 of the T-06d spec) and T-06e4. T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -47,10 +47,13 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-10a2 | Bindables menu with folding and lower ranks | B | T-10a1, T-07b2 | merged | [#60](https://github.com/ulkden/wow-keybinder/pull/60) |
 | T-10b1 | Fuzzy search in core | B | T-10a2 | merged | [#62](https://github.com/ulkden/wow-keybinder/pull/62) |
 | T-10b2 | Search field in the menu | B | T-10b1 | merged | [#63](https://github.com/ulkden/wow-keybinder/pull/63) |
-| T-11a | Assign by click and keyboard | B | T-09a3b, T-09c2, T-10a2 | todo | |
-| T-11b | Drag and drop | B | T-11a | todo | |
-| T-11c | Macro/Generic name dialog | B | T-11a | todo | |
-| T-11d | Faded assignments of the plain key, and a note on hidden ones | B | T-11a | todo | |
+| T-11a1 | Choose a key and an entry, and undo | B | T-09a3b, T-09c2, T-10a2 | in review | |
+| T-11a2 | Clear, swap and reset | B | T-11a1 | todo | |
+| T-11a3 | Quick by keyboard: one Tab stop for each list, Enter in the search, Escape, Ctrl+Z | B | T-11a2 | todo | |
+| T-11a4 | Corrections on the keyboard, and the browser tests that waited | B | T-11a1 | todo | |
+| T-11b | Drag and drop | B | T-11a2 | todo | |
+| T-11c | Macro/Generic name dialog | B | T-11a1 | todo | |
+| T-11d | Faded assignments of the plain key, and a note on hidden ones | B | T-11a1 | todo | |
 | T-06e1 | Data: leftovers out, and simple additions | B | T-06d2 | todo | |
 | T-06e2 | Data: the Mage's scrolls and the Moose Mounts | B | T-06e1 | todo | |
 | T-06e3 | Data: items with several right ids under one name | A | T-06e1 | todo | |
@@ -58,7 +61,7 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-09d | Windows/Mac switch, and the middle mouse button's label | B | T-09b2, T-09c2 | todo | |
 | T-08b | Class names in class colours | B | T-07a, T-08 | todo | |
 | T-10c | Racials only for the races that the class can be | B | T-10a2, issue #65 | todo | |
-| T-12a | Layout in the page address | A | T-05c, T-11a, T-06e1 | todo | |
+| T-12a | Layout in the page address | A | T-05c, T-11a2, T-11a3, T-11a4, T-06e1 | todo | |
 | T-12b | Copy link button, reminder and length warning | B | T-12a | todo | |
 | T-13a | Icon sheets | B | T-03, T-06d2 | todo | |
 | T-13b | Neutral icon set and its switch | B | T-13a | todo | |
@@ -91,7 +94,7 @@ Each spec turns these into numbered criteria.
 - **T-09a3a–b:** a key's name says what is assigned to it. Whatever the page doesn't know shows a placeholder and stays in the layout.
 - **T-09b2:** a combination that the game refuses or a system takes is marked with the system's name, and can still be assigned.
 - **T-10a1–b2:** categories fold, ranks toggle, and search answers within 50 ms on the full data.
-- **T-11a–c:** all three ways of assigning give the same result, a cancelled drag changes nothing, and a drag redraws only the keys involved.
+- **T-11a1–c:** all three ways of assigning give the same result, a cancelled drag changes nothing, and a drag redraws only the keys involved.
 - **T-12a–b:** a refresh restores the layout, two tabs never affect each other, Back returns to a replaced layout, and no browser storage is used. The warning appears above 1,900 characters.
 - **T-13a–b:** only the chosen class's icons load at first. With the switch on, the build holds no Blizzard art and every entry still has an icon.
 - **T-14a–b:** axe is clean, a screen reader pass is done, the budgets hold, and every manual-test issue is closed or accepted by the owner.
@@ -103,9 +106,8 @@ Each spec turns these into numbered criteria.
 - From T-04a: the last property in `edits.test.ts` ("keeps an entry with any id or name…") is redundant; the same bugs were caught without it.
 - From T-04a: "needs-owner waits" and "closing: Escape" in `scripts/orchestrate-test.sh` fail at times on a loaded machine.
 - From T-04b: `geometry.test.ts:47` misses some wrong key heights in the function row, control pad and arrows. Adding the height to the groups in the gap test closes it.
-- For T-11a: an id that the data doesn't have gets a placeholder. If `layout.game` isn't `menu.game`, don't look up any spell, item or function: the numbers mean something else in another game. `classNameOf` already does this for the class, and `App.svelte` passes `NO_NAMES` to the keyboard then.
-- For T-11a: an assignment of the kind `unknown` can be cleared, replaced and swapped like any other.
-- For T-11a, decided by the owner: a layout of an unknown game is only looked at, like the phone view, because our menu's ids would be wrong in it. Undo, but no redo.
+- For T-12a, from T-11a: test with a link that an assignment of the kind `unknown` can be replaced, cleared and swapped like any other, and that an id that the data doesn't have shows its placeholder.
+- For T-11a2, decided by the owner: a layout of an unknown game is only looked at, like the phone view, because our menu's ids would be wrong in it. Undo, but no redo.
 - For T-12a: `unknownParts(layout)` says what the page can't show. The message gives the number of assignments on unknown keys, says that they stay in the link and that reloading may bring a newer page, and allows for a damaged link. `newer` now means an unknown version only.
 - For T-12a: `unknownParts().kinds` also counts assignments on hidden mouse buttons, so the message could name more than the user can find.
 - For the next change to `CLAUDE.md`: N1 speaks only of unknown ids, while ADR 0004 now also covers unknown keys, kinds, games and mouse button counts.
@@ -128,11 +130,10 @@ Each spec turns these into numbered criteria.
 - From T-06a3: any unrelated mistake in the curation also fails "an id listed twice in the committed data is reported" (`tools/data.test.ts`), without the hint about `npm run data`. `toContainEqual` closes it.
 - For the next change to `CLAUDE.md`: "Commands" lacks `npm run data`.
 - For the next change to `CLAUDE.md`: `src/theme/` also holds the component styles, which its row under "Layout" doesn't say.
-- For the first task that disables a slot (T-11a or T-14a): a disabled slot with an icon looks like a default one, because only the text colour changes.
+- For the first task that disables a slot (T-14a): a disabled slot with an icon looks like a default one, because only the text colour changes.
 - For T-13a: `.slot > img` would distort an icon on a wide key (`object-fit`).
 - From T-07b1: the token scan (`src/theme/tokens.test.ts`) misses an empty value (`--color-text:;`) and `VAR(--x)` in capitals.
 - For the first task with a link: links have no rule yet. The T-07a spec gives them text-accent and an underline; the browser's blue isn't in the theme.
-- For T-11a: when an entry of the menu is a button, give it the `onfocus` of the fold buttons in `src/ui/Bindables.svelte`, or Firefox leaves a wrapped name partly outside the list. Test it with Tab in Firefox. No test fails if its `:focus-visible` condition is removed: add one that clicks a partly hidden row and expects the list not to move.
 - For T-13a: in a row whose name wraps, the icon is 20 px wide instead of 24 until its image has loaded (Chromium, WebKit). `flex: none` on `.row > img` should prevent it; not tried on an unloaded image. The rows of the menu are in `src/ui/Bindables.svelte`.
 - From T-07b2: the browser tests don't notice a wrong icon size or padding in a row, or a missing dark rim on a panel.
 - For T-11c: a label directly above a `.field` needs `--space-2` below it, or the focus ring touches the label's text.
@@ -172,31 +173,28 @@ Each spec turns these into numbered criteria.
 - From T-06b3a: `docs/data-sources.md` calls `class` an exception to "A player sees each id once", but it's one to "one name in a group", which the page doesn't state. "What CI can't see" doesn't say that CI now also checks `class` and the second group.
 - From T-06b3a: `new Set(inBlock)` at `tools/catalog.ts:127` is needless; `inBlock` would do. The one in the check for names is needed.
 - From T-06b3a: no test holds `entry.kind === 'spell'` at `tools/learned.ts:55`. Without it, an item with the number of a missing spell in the same group hides that spell. One row with an item closes it.
-- For T-11a: `App.svelte` holds a layout, not a history yet. Record the class change too, because undo covers every edit; undoing the first choice then shows the class page. Test in the browser that changing the class keeps assignments.
 - For T-12a: hand the decoded layout to `App` as `start`. It is read once, so an address changed later needs its own way in. Test with real links that class 63 (`BB_BIAAA_____-A`) and game 2 (`BCIFFOEBQ`) show "Unknown class", and that "Change class" and then "Cancel" keeps class 63. The message explains the placeholder.
 - For T-13a: the class page needs each class's icon on the left (the brief). The numbers are in `menu.json`; `classesOf` doesn't return them yet.
 - For T-14b: if T-06b7b, T-06d3, T-06e4 or T-10c still waits for an answer from the game then, ask the owner whether the release waits too.
 - For T-14b: take out "This page is being built." on the class page.
-- For T-11a: remove the sentence below the keyboard. The tick of a selected key covers the end of a long label, such as Delete. Keep `focus()` on a click, for older Safari: current WebKit focuses a clicked button that has a `tabindex`, as every key has. Test that one edit changes one key.
 - For the task that imports a keyboard: `neighbour` (`src/core/geometry.ts`) compares positions exactly, so rounding can skip a touching key. With a repeated key, such as a split space bar, an arrow can return the same key and get stuck. `ANSI_104` has neither problem.
-- For T-11a: a click in the 4 px gap between keys moves the focus to the toolbar (its `tabindex="-1"`). The arrows then move no key, and in a low window Down scrolls the page. Tab returns to the last key.
+- For T-11a4: a click in the 4 px gap between keys moves the focus to the toolbar (its `tabindex="-1"`). The arrows then move no key, and in a low window Down scrolls the page. Tab returns to the last key.
 - From T-09a3b: the short text can still cut a combining mark from its letter where Unicode has no composed form (`cut` in `src/core/describe.ts`). It also cuts joined emoji apart: a family shows as a man and a woman.
-- For T-11a: the short text drops U+FE0F, so ❤ and ⚔ are small signs in the text colour instead of emoji. On macOS they are readable in all three browsers; put Windows into the `manual-test` issue.
-- For T-11a: move criteria 6 to 11 in section 3 of [the T-09a3 spec](T-09a3-assigned-keys.md) into browser tests, and put the points of its section 6 into the `manual-test` issue. Add a case at 640 px: arrow keys that scroll the keyboard under a resting mouse leave the line on the focused key, and a real move of the mouse then takes it over. Do it once more with the mouse resting since the click on a class: WebKit sends a `pointermove` without a move. Add criteria 8 to 10 in section 4 of [the T-09b spec](T-09b-modifier-layers.md), criterion 8 above all, because no test catches the line reading layer 0. A test that opens a link must move the mouse twice before the line follows it: the first move only sets the position.
+- For T-11c: the short text drops U+FE0F, so ❤ and ⚔ are small signs in the text colour instead of emoji. On macOS they are readable in all three browsers; put Windows into the `manual-test` issue of T-11c, because only a macro can have such a name.
+- For T-11a4: move criteria 6 and 8 in section 3 of [the T-09a3 spec](T-09a3-assigned-keys.md) into browser tests; the links of criterion 6 are for T-12a, and the macros of criteria 6 and 9 for T-11c. Add a case at 640 px: arrow keys that scroll the keyboard under a resting mouse leave the line on the focused key, and a real move of the mouse then takes it over. Do it once more with the mouse resting since the click on a class: WebKit sends a `pointermove` without a move. Add criteria 9 and 10 in section 4 of [the T-09b spec](T-09b-modifier-layers.md). A test that opens a link must move the mouse twice before the line follows it: the first move only sets the position.
 - For T-11c, decided by the owner: a macro's short text is the start of its name, so "Arena 2026" gives "Aren". Other names keep rule 6 of the T-09a3 spec, so "Snowmaster 9000" gives "S".
 - For T-12a: a browser test that opens a link must move the mouse twice before the line below the keyboard follows it. The layer isn't in the link, so a refresh shows the base layer.
 - For T-11d: [#51](https://github.com/ulkden/wow-keybinder/issues/51) shows whether an empty combination does what the plain key does. T-11d doesn't wait for the answer. If the game turns out not to do that, ask the owner whether the faded assignments stay.
 - From T-09a3b: after a zoom or a moved window the line can be wrong once (`pointerMoved` in `Keyboard.svelte`), until the focus or the pointer moves. By reasoning, not tested.
-- For T-11a: record `stepMouseButtons` in the history. Test in the browser that undo removes a focused mouse button and the last one left gets the focus. Taking out the sentence below the keyboard brings the whole notice back at 1280 × 720 with 15 mouse buttons or more: test it with 20.
+- For T-11a3: test in the browser that undo removes a focused mouse button and the last one left gets the focus.
 - For T-12a: test with the link `#BBIoA` (40 mouse buttons) that the row shows 20, that + leaves the address as it is, and that − gives 19.
 - For T-14a: without `onstep`, `Keyboard` shows no − and +.
 - After "Change class", a double click on "Cancel" also turns a modifier on (Ctrl at 1280 px, Shift at 1100 px). Harmless.
 - From T-09c1, from T-12a on: at 320 px with "Unknown class", "Change class" wraps below the heading (`App.svelte`), and a double click on it could still press "Cancel" too.
-- For T-11a: if a mouse button with an assignment is removed by keyboard under a resting pointer, the pointer then leaves, and the button is added back, the line below the keyboard names it again until the focus or the pointer moves (`withPointer` in `Keyboard.svelte`). Seen in all three browsers.
-- For T-11a: the tick of a selected key covers the "!" of a marked one. Look at it, and move the sign beside the tick if it is missed. Assigning to a marked key works like any other; add one to the browser tests.
+- For T-11a4: if a mouse button with an assignment is removed by keyboard under a resting pointer, the pointer then leaves, and the button is added back, the line below the keyboard names it again until the focus or the pointer moves (`withPointer` in `Keyboard.svelte`). Seen in all three browsers.
 - For T-13a: the "!" has a dark ground so that it can stand on an icon. Check it on the lightest one.
 - After the test in the game (section 8 of [the T-09b2 spec](T-09b2-system-marks.md), the second issue): if the game refuses the drawn modifier keys, say so on them. Correct rows that the test disproves, in `docs/data-sources.md` first.
-- From T-09c2, for T-11a: criteria 11 and 12 in section 4 of [the T-09c spec](T-09c-mouse-buttons.md) (the line for a removed button; which elements change) have no committed test.
+- From T-09c2, for T-11a4: criteria 11 and 12 in section 4 of [the T-09c spec](T-09c-mouse-buttons.md) (the line for a removed button; which elements change) have no committed test.
 - From T-09c2, for T-12a or sooner: the case with 40 buttons in `src/ui/Keyboard.test.ts` doesn't check the number beside the row or the limit on +. Pass `onstep`, and check the status and `aria-disabled`.
 - From T-09b2: Alt+Command+Space "opens a search in the Finder", which is closer to [Apple's Spotlight guide](https://support.apple.com/guide/mac-help/spotlight-keyboard-shortcuts-mh26783/mac) than "opens a Spotlight search". Add the guide as its source in `docs/data-sources.md`.
 - To correct soon, with the next change to `docs/data-sources.md`: from T-09b2, the reading rules in `docs/data-sources.md` don't explain some rows that are in. Apple says that some keyboard focus shortcuts must be enabled first, without saying which; Print Screen and the Win keys have no modifier; F10 on Microsoft's page is left out without a reason.
@@ -205,14 +203,16 @@ Each spec turns these into numbered criteria.
 - From T-09b2: the left padding of the "!" (`Key.svelte:123`) shaves the "t" of "Print". `padding: 0 3px 0 1px` leaves "Print" and "Num" whole, but cuts "Delete" in the middle of its "t".
 - From T-09b2: the comment at `Key.svelte:117`, "so the sign needs no text there", is unclear. It means that `aria-label` replaces the content, so the "!" needs no empty alternative text as the tick does.
 - For the task that draws another keyboard layout: the rows in `system-shortcuts.ts` go by physical key, but macOS goes by the character for letters. Command with Q, W, H or M would mark the wrong keys there.
-- For T-11a: the entries in `src/ui/Bindables.svelte` become `.row` buttons. A group can have more than 100 (Accessories: 129), so decide whether each is a Tab stop. A selected entry can be folded away or be a rank that is hidden again: say what happens to the selection. If undo changes the class, the menu stays open and must show the new class's section.
-- For T-11a: a double click on a class also hits what appears in its place: a key from 1024 px up, a row of the menu below. Harmless as long as a click on a key does nothing. Once it selects, look at it again.
+- For T-11a3: each entry of the menu is a Tab stop, and a group can have more than 100 (Accessories: 129). Make each list one stop.
 - For T-14a: below 1024 px the menu is above the keyboard. A desktop window of 1280 px at 200% zoom counts as 640 px, so hiding the menu by width alone takes it away from people who zoom (WCAG 1.4.4).
-- For T-11a, from the reviews of PR #60: `classId={layout.classId}` in `App.svelte` reads the whole layout, so every edit works out the rows of all open groups again (at most about 2 ms, and nothing on the page changes). Pass `const classId = $derived(layout.classId)` instead; measured, that brings it to none. In `src/ui/Bindables.svelte`, `id` is the fold's key outside and the entry's id inside the `{#each}`: call the outer one `foldId` before adding click handlers. While something is typed, the search's entries are prepared again too.
 - From T-10a2 and T-10b2: no test looks for "Loading…" while the data loads, neither in an open section of the menu nor in the search's status. None checks either that the browser's own cross in the search field is hidden.
 - From T-10a2: at 1280 × 720, the message about a failed load pushes the footer below the window, and the page scrolls.
 - From T-10b1: some slang isn't found, such as "snd" for Slice and Dice, or "mana gem" for the Mage's Mana Agate, Jade, Citrine and Ruby. A tag in `tools/curation/` would do it.
 - From T-10b1: "fireball r" and "fireball rank" find nothing, so the results vanish while someone types "fireball rank 4". "frostbolt r" shows the Frostwolf Insignias meanwhile.
 - From T-10b1: no test notices if the `Set` against duplicate rows in `search` (`src/core/search.ts`) is removed, because no ranked entry has a number in its name today. One made-up entry with a number in its name and a rank of that number would cover it.
-- For T-11a: when the results are buttons, `.list` is no Tab stop any more: remove `tabindex="0"`, `role`, `aria-label` and the `svelte-ignore` in `src/ui/Bindables.svelte`. Decide what Enter and the Down arrow do in the search field, and what happens to a selected entry that the search hides.
-- From T-10b2, best done in T-11a, which works on the same handler: Escape while text is being composed (an input method or the accent popup) clears the whole search, because `onkeydown` in `src/ui/Bindables.svelte` doesn't check `event.isComposing`. Add it to the early return. Seen with a synthetic event in three browsers, not with a real input method.
+- For T-11a3: decide what Enter and the Down arrow do in the search field (section 5 of [the T-11a spec](T-11a-assign.md)).
+- From T-10b2, for T-11a3, which works on the same handler: Escape while text is being composed (an input method or the accent popup) clears the whole search, because `onkeydown` in `src/ui/Bindables.svelte` doesn't check `event.isComposing`. Add it to the early return. Seen with a synthetic event in three browsers, not with a real input method.
+- For T-11a4, from T-11a1: add the tests of criteria 12 and 13 in section 3 of [the T-11a spec](T-11a-assign.md), left out for the size of the PR: the whole notice with 20 mouse buttons at 1280 × 720, and a click on an entry that is partly outside the list, which must not move it. Until then no test fails if `:focus-visible` is removed from `onfocus` in `src/ui/Bindables.svelte`. Both are written and passed in three browsers: `git show c58cbe1:e2e/assign.spec.ts`, or in the commits of the PR.
+- For T-12a: take out "and layouts can't be saved yet" on the class page.
+- For T-11b: `put` in `src/ui/App.svelte` is the one place that assigns.
+- For T-11c: Escape and Ctrl+Z are handled on the window (T-11a3). They must do nothing while the dialog is open.

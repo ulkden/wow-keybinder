@@ -13,7 +13,8 @@ export const gear: Curation = {
     },
   ],
   // Worn or held, and used by pressing it. Sections 5 and 6 of docs/plans/T-06c-consumables-gear.md
-  // say what is left out, and why.
+  // say what is left out, and why. Four trinkets that those rules left out are in all the same:
+  // docs/plans/T-06e1-leftovers-additions.md.
   blocks: [
     {
       group: 'gear/weapons',
@@ -78,6 +79,7 @@ export const gear: Curation = {
         { kind: 'item', name: 'Arena Grand Master', ids: [19024] },
         { kind: 'item', name: 'Badge of the Swarmguard', ids: [21670] },
         { kind: 'item', name: 'Bouquet of Red Roses', ids: [22206] },
+        { kind: 'item', name: 'Carved Ogre Idol', ids: [23716] },
         { kind: 'item', name: 'Celestial Orb', ids: [7515] },
         { kind: 'item', name: 'Cold Basilisk Eye', ids: [5079] },
         { kind: 'item', name: 'Defender of the Barkskin', ids: [268873] },
@@ -135,6 +137,7 @@ export const gear: Curation = {
         { kind: 'item', name: 'Hook of the Master Angler', ids: [19979] },
         { kind: 'item', name: 'Hunting Net', ids: [20084] },
         { kind: 'item', name: 'Hyper-Radiant Flame Reflector', ids: [18638] },
+        { kind: 'item', name: 'Infernal Lasso', ids: [219345] },
         { kind: 'item', name: 'Jom Gabbar', ids: [23570] },
         { kind: 'item', name: 'Kiss of the Spider', ids: [22954] },
         { kind: 'item', name: 'Ley Orb', ids: [7508] },
@@ -148,6 +151,7 @@ export const gear: Curation = {
         { kind: 'item', name: 'Mechanical Dragonling', ids: [4396] },
         { kind: 'item', name: 'Mind Quickening Gem', ids: [19339] },
         { kind: 'item', name: 'Minor Recombobulator', ids: [4381] },
+        { kind: 'item', name: 'Mirage Mirror', ids: [277844] },
         { kind: 'item', name: 'Mithril Mechanical Dragonling', ids: [10576] },
         { kind: 'item', name: 'Molten Heart of the Mountain', ids: [249470] },
         { kind: 'item', name: 'Mysticbloom Seed', ids: [277910] },
@@ -157,6 +161,7 @@ export const gear: Curation = {
         { kind: 'item', name: "Orb of Noh'Orahil", ids: [15107] },
         { kind: 'item', name: "Orb of Soran'ruk", ids: [6898] },
         { kind: 'item', name: 'Parachute-Priest Pager', ids: [274761] },
+        { kind: 'item', name: 'Perpetual Purple Firework', ids: [23714] },
         { kind: 'item', name: 'Petrified Scarab', ids: [21685] },
         { kind: 'item', name: "Renataki's Charm of Beasts", ids: [19953] },
         { kind: 'item', name: "Renataki's Charm of Trickery", ids: [19954] },

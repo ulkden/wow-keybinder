@@ -90,10 +90,10 @@ export const rogue: Curation = {
       ],
     },
     // The poisons themselves are items. The spells that make them are left out.
+    // Leftovers of other versions of the game are out: "T-06e1" in docs/plans/owner-decisions.md.
     {
       group: 'rogue/general',
       entries: [
-        { kind: 'item', name: 'Atrophic Poison', ids: [217347] },
         { kind: 'item', name: 'Crippling Poison', ids: [3775] },
         { kind: 'item', name: 'Crippling Poison II', ids: [3776] },
         { kind: 'item', name: 'Deadly Poison', ids: [2892] },
@@ -110,10 +110,6 @@ export const rogue: Curation = {
         { kind: 'item', name: 'Mind-numbing Poison', ids: [5237] },
         { kind: 'item', name: 'Mind-numbing Poison II', ids: [6951] },
         { kind: 'item', name: 'Mind-numbing Poison III', ids: [9186] },
-        { kind: 'item', name: 'Numbing Poison', ids: [217346] },
-        { kind: 'item', name: 'Occult Poison I', ids: [226374] },
-        { kind: 'item', name: 'Occult Poison II', ids: [234444] },
-        { kind: 'item', name: 'Sebacious Poison', ids: [217345] },
         { kind: 'item', name: 'Wound Poison', ids: [10918] },
         { kind: 'item', name: 'Wound Poison II', ids: [10920] },
         { kind: 'item', name: 'Wound Poison III', ids: [10921] },

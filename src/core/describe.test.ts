@@ -75,6 +75,20 @@ it('keeps the macros of the menu in a link', () => {
   }
 });
 
+// Leftovers of other versions of the game: "T-06e1" in docs/plans/owner-decisions.md.
+const REMOVED: Bindable[] = [
+  ...[469145, 415423, 409580].map((id) => ({ kind: 'spell', id }) as const),
+  ...[217347, 217346, 217345, 226374, 234444, 210708, 10719].map(
+    (id) => ({ kind: 'item', id }) as const,
+  ),
+];
+
+it.each(REMOVED)('keeps $kind $id in a link, though it left the menu', (bindable) => {
+  expect(describe(bindable, names)).toEqual(UNKNOWN);
+  const layout = assign(EMPTY_LAYOUT, '0:KeyQ', bindable);
+  expect(decodeLink(encodeLink(layout))).toEqual({ ok: true, layout });
+});
+
 it('puts the assignment after the key', () => {
   expect(fullName('Q', undefined, names)).toBe('Q');
   expect(fullName('Q', { kind: 'spell', id: 3140 }, names)).toBe('Q, Fireball (Rank 4)');

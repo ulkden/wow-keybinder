@@ -16,13 +16,13 @@ export const hunter: Curation = {
       ],
     },
   ],
+  // Leftovers of other versions of the game are out: "T-06e1" in docs/plans/owner-decisions.md.
   blocks: [
     {
       group: 'hunter/beast-mastery',
       entries: [
         { kind: 'spell', name: 'Aspect of the Beast', ids: [13161, 1299445, 1299446, 1299447] },
         { kind: 'spell', name: 'Aspect of the Cheetah', ids: [5118] },
-        { kind: 'spell', name: 'Aspect of the Falcon', ids: [469145] },
         {
           kind: 'spell',
           name: 'Aspect of the Hawk',
@@ -30,7 +30,6 @@ export const hunter: Curation = {
         },
         { kind: 'spell', name: 'Aspect of the Monkey', ids: [13163] },
         { kind: 'spell', name: 'Aspect of the Pack', ids: [13159] },
-        { kind: 'spell', name: 'Aspect of the Viper', ids: [415423] },
         { kind: 'spell', name: 'Aspect of the Wild', ids: [20043, 20190] },
         { kind: 'spell', name: 'Beast Lore', ids: [1462] },
         { kind: 'spell', name: 'Beast Training', ids: [5149] },
@@ -112,7 +111,6 @@ export const hunter: Curation = {
         { kind: 'spell', name: 'Feign Death', ids: [5384] },
         { kind: 'spell', name: 'Freezing Trap', ids: [1499, 14310, 14311] },
         { kind: 'spell', name: 'Frost Trap', ids: [13809] },
-        { kind: 'spell', name: 'Heart of the Lion', ids: [409580] },
         {
           kind: 'spell',
           name: 'Immolation Trap',

@@ -17,7 +17,8 @@ export const utility: Curation = {
   ],
   // What players make and use without wearing it, and what their professions let them press.
   // Section 3 of docs/plans/T-06d-craftables-functions.md says how these were chosen, why some
-  // names have this id and not another, and what is left out.
+  // names have this id and not another, and what is left out. Hearthstone and Holy Hand Grenade of
+  // Alterac aren't crafted: docs/plans/T-06e1-leftovers-additions.md says why they are in.
   blocks: [
     {
       group: 'utility/professions',
@@ -57,6 +58,7 @@ export const utility: Curation = {
         { kind: 'item', name: 'Goblin Sapper Charge', ids: [10646] },
         { kind: 'item', name: 'Heavy Dynamite', ids: [4378] },
         { kind: 'item', name: 'Hi-Explosive Bomb', ids: [10562] },
+        { kind: 'item', name: 'Holy Hand Grenade of Alterac', ids: [284868] },
         { kind: 'item', name: 'Iron Grenade', ids: [4390] },
         { kind: 'item', name: 'Large Copper Bomb', ids: [4370] },
         { kind: 'item', name: 'Large Seaforium Charge', ids: [4398] },
@@ -81,6 +83,7 @@ export const utility: Curation = {
         { kind: 'item', name: 'Unsanctified Grenade', ids: [284869] },
       ],
     },
+    // Leftovers of other versions of the game are out: "T-06e1" in docs/plans/owner-decisions.md.
     {
       group: 'utility/gadgets',
       entries: [
@@ -98,13 +101,13 @@ export const utility: Curation = {
         { kind: 'item', name: 'Gnomish Alarm-O-Bot', ids: [18645] },
         { kind: 'item', name: 'Golden Skeleton Key', ids: [15870] },
         { kind: 'item', name: 'Harvester Override Signalcaster', ids: [277132] },
+        { kind: 'item', name: 'Hearthstone', ids: [6948] },
         { kind: 'item', name: 'Heavy Leather Ball', ids: [18662] },
         { kind: 'item', name: 'Hoof-Shaped Foot Pedal', ids: [269902] },
         { kind: 'item', name: 'Ice Deflector', ids: [4386] },
         { kind: 'item', name: 'Loot-A-Rang', ids: [260812] },
         { kind: 'item', name: 'Masterwork Target Dummy', ids: [16023] },
         { kind: 'item', name: 'Mechanical Repair Kit', ids: [11590] },
-        { kind: 'item', name: 'Mobile Alarm', ids: [10719] },
         { kind: 'item', name: 'Ornate Spyglass', ids: [5507] },
         { kind: 'item', name: 'SAF-T Teleport', ids: [260830] },
         { kind: 'item', name: 'Salt Shaker', ids: [15846] },

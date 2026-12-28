@@ -36,6 +36,7 @@ Settled by the owner, so not decided here: a layout of an unknown game is view o
 - **A selected entry stays selected when its row isn't shown:** folded, not among the results, or a lower rank that is hidden again. The message still names it, and its row is pressed again when it is back. Compare by `kind` and `id`, so an entry in two groups is pressed in both.
 - **The selection ends** when it is used, when the same thing is pressed again, with "Change class", and with undo. A selected mouse button that is taken away isn't selected while it is gone.
 - **The second click of a double click does nothing** on a key or an entry (`event.detail > 1`). So a double click on a class can't select the key that appears under the pointer, and a double click on an entry doesn't select it, put it on a key and select it again.
+- **A held Enter presses only once** on a key, an entry and "Undo": its repeats (`event.repeat`) would flip the selection, or undo everything.
 - **The focus never moves by itself:** it stays on what was pressed.
 
 ## 3. T-11a1: choose a key and an entry, and undo

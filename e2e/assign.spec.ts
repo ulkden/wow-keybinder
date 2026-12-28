@@ -239,6 +239,29 @@ test('the second click of a double click does nothing', async ({ page }) => {
   expect(await selected(page)).toEqual([]);
 });
 
+test('a held Enter presses only once', async ({ page }) => {
+  const hold = async (control: Locator) => {
+    await control.focus();
+    for (let i = 0; i < 4; i++) await page.keyboard.down('Enter'); // all but the first are repeats
+    await page.keyboard.up('Enter');
+  };
+  await hold(button(page, 'Q'));
+  expect(await selected(page)).toEqual(['Q']);
+  await button(page, 'Q').press('Enter');
+  await hold(entry(page, 'Fireball Rank 12'));
+  expect(await selected(page)).toEqual(['Fireball Rank 12']);
+  for (const key of ['Q', 'W', 'E']) {
+    await button(page, key).click();
+    await entry(page, 'Fireball Rank 12').click();
+  }
+  await hold(undo(page));
+  await expect(message(page)).toHaveText('Undone. Steps left: 3.');
+
+  await button(page, 'A').focus();
+  for (let i = 0; i < 3; i++) await page.keyboard.down('ArrowRight'); // a held arrow goes on
+  await expect(button(page, 'F')).toBeFocused();
+});
+
 test('no message moves the page', async ({ page }) => {
   const box = async () => (await page.getByRole('main').boundingBox())!.height;
   await search(page, 'hyjal');

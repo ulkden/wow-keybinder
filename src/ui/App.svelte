@@ -112,6 +112,12 @@
     if (choosing) focusHeading(); // the first choice of a class was undone, so "Undo" is gone
   }
 
+  /** A held Enter presses again and again: it would undo everything, or select and deselect. */
+  function ignoreHeldEnter(event: KeyboardEvent) {
+    if (event.key !== 'Enter' || !event.repeat || !(event.target instanceof Element)) return;
+    if (event.target.matches('.slot, li > .row, .undo')) event.preventDefault();
+  }
+
   function focusHeading() {
     flushSync();
     heading.focus();
@@ -135,6 +141,8 @@
       changing = true;
     });
 </script>
+
+<svelte:window onkeydown={ignoreHeldEnter} />
 
 <main class={{ editor: !choosing }}>
   <h1>WoW Keybinder</h1>

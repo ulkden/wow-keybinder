@@ -216,3 +216,7 @@ Each spec turns these into numbered criteria.
 - For T-12a: take out "and layouts can't be saved yet" on the class page.
 - For T-11b: `put` in `src/ui/App.svelte` is the one place that assigns.
 - For T-11c: Escape and Ctrl+Z are handled on the window (T-11a3). They must do nothing while the dialog is open.
+- For T-11a4: a double click on a class can still change the number of mouse buttons, because its second click hits − or + (on "Warlock": 6 buttons at 1280 px, 4 at 1440 and 1920 px). It is an undo step now.
+- For T-11a2: the local type `Entry` in `src/ui/App.svelte` shares its name with one in `src/core/catalog.ts`, and `src/ui/Bindables.svelte` repeats its shape. Export it once, under a name of its own.
+- For T-12a, from T-11a1: no browser test presses "Undo" while it is `aria-disabled`, because no page can open with a class yet. A link can: test it there.
+- For a small tier C task: `scripts/orchestrate-test.sh` fails in a quiet session, because `KEYBINDER_ORCH_QUIET` leaks into the case "a normal run is not quiet". The test should unset it. Until then: `env -u KEYBINDER_ORCH_QUIET ./scripts/gate.sh`.

@@ -206,7 +206,7 @@ function grabKey(event: PointerEvent, from: KeyId) {
 6. **N8:** dragged from Tab over Q and W to E, only the `class` of the passed keys, the label and the line change. The drop changes only Tab and E, the message, the line and the label.
 7. By reading: `swapKeys` is the only caller of `swap`; section 3's "Keep" and "Don't touch"; another game passes no `ongrab`.
 8. Each of these makes a test fail, after a build: `swapKeys` gets the shown layer for the first key; `fits` isn't asked at the release.
-9. Existing tests pass unchanged, except that those of `drag.spec.ts` may gain cases. Gate and CI as in section 3.
+9. Existing tests pass unchanged, except in `drag.spec.ts`: tests may gain cases, and the two that send events for the mouse give them its `pointerId`, because a drag now ignores other pointers. Gate and CI as in section 3.
 
 ### Tests
 

@@ -282,15 +282,17 @@ test('the drop goes on the key of the release, not on the last target', async ({
   await says(page, 'Fireball (Rank 12) is on R.');
 });
 
-test("the browser's own drag is prevented only while something is held", async ({ page }) => {
-  const isAllowed = () =>
-    page.evaluate(() => dispatchEvent(new DragEvent('dragstart', { cancelable: true })));
-  expect(await isAllowed()).toBe(true);
-  await moveTo(page, entry(page, FIREBALL));
+test('with the whole page selected, a slow and shaky press selects an empty key', async ({
+  page,
+}) => {
+  await page.keyboard.press('ControlOrMeta+a');
+  await moveTo(page, key(page, 'KeyQ'));
+  const { x, y, width, height } = (await key(page, 'KeyQ').boundingBox())!;
   await page.mouse.down();
-  expect(await isAllowed()).toBe(false);
+  await page.waitForTimeout(600); // or macOS wouldn't drag the text
+  await page.mouse.move(x + width / 2 + 8, y + height / 2 + 4, { steps: 4 });
   await page.mouse.up();
-  expect(await isAllowed()).toBe(true);
+  await says(page, 'Q is selected. Choose what goes on it.');
 });
 
 test('a drag changes only the passed keys and the label', async ({ page }) => {

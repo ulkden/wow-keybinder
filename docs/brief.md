@@ -16,17 +16,19 @@ What the first release does. It builds on `SEED.md`, settles its open points, an
 ### Assigning
 
 - Drag an entry onto a key; or select a key and then an entry; or select an entry and then a key. All three also work from the keyboard.
-- A key can be cleared or replaced. Dragging one key onto another swaps them. Undo covers every edit. Reset clears every layer and goes back to five mouse buttons, but keeps the class.
+- A key can be cleared or replaced. Dragging one key onto another swaps them. Undo covers every edit; there is no redo. Reset clears every layer and goes back to five mouse buttons, but keeps the class.
 - An assigned key shows the entry's icon and keeps its own character, in black with a white outline.
 - Selected things glow gold, and also show it in a second way that doesn't depend on colour.
 
 ### Modifiers
 
-Shift, Ctrl, Alt and Command are toggle buttons, separate from the keyboard's own keys. None on shows the base layer, one shows that modifier's layer, and several show the combined layer: 16 layers in all. Command is shown to everyone and labelled as Mac only. A combination that the game refuses or an operating system takes is marked, with the system's name, and can still be assigned: players use different systems, and many shortcuts can be turned off. `docs/data-sources.md` lists them.
+Shift, Ctrl, Alt and Command are toggle buttons, separate from the keyboard's own keys. None on shows the base layer, one shows that modifier's layer, and several show the combined layer: 16 layers in all. A key with nothing on the current layer shows, faded, what the plain key does.
+
+A switch chooses Windows or Mac. The choice isn't stored. Command is labelled as Mac only, and hidden on Windows unless the layout uses it. On Mac the "Win" keys say "Cmd". A combination that the game refuses or an operating system takes is marked, with the system's name, and can still be assigned, because many shortcuts can be turned off. Only the chosen system's marks show. `docs/data-sources.md` lists them.
 
 ### Mouse
 
-A separate row: M1, M2 and so on, five by default, with a control to add or remove buttons, then wheel up and wheel down. They take assignments like keys, on every layer. The count is part of the link. Lowering it hides assignments and doesn't delete them.
+A separate row: M1, M2 and so on, five by default, with a control to add or remove buttons, then wheel up and wheel down. They take assignments like keys, on every layer. The count is part of the link. Lowering it hides assignments and doesn't delete them, and the row says how many are hidden. M3 is labelled as the middle mouse button.
 
 ## The menu
 
@@ -35,15 +37,15 @@ A search box with fuzzy search on top, then foldable categories:
 | Section | Holds |
 |---|---|
 | The class | One group per talent tab, "General" for what fits none of them, and pet abilities for Hunter and Warlock |
-| Racials | Human, Dwarf, Night Elf, Gnome, High Order Skyborne; Orc, Undead, Tauren, Troll, Windshaper Skyborne |
+| Racials | Human, Dwarf, Night Elf, Gnome, High Order Skyborne; Orc, Undead, Tauren, Troll, Windshaper Skyborne. Only the races that the class can be |
 | Consumables | Health Restoration, Power Restoration (rage, energy, mana), Elixirs, Potions, Flasks, World |
 | Gear | Weapons, armour and accessories with an on-use effect |
 | Craftables/Utility | Usable crafted items such as engineering gadgets, and profession abilities. Splits in two if it gets too long to scan |
 | Game Functions | Movement, targeting, action bars, interface panels and other built-in bindings |
 | Raid Markers | Star, Circle, Diamond, Triangle, Moon, Square, Cross and Skull, each with its name and in-game symbol, and one to clear the marker |
-| Macro/Generic | A plain icon. Choosing it opens a dialog for a short name |
+| Macro/Generic | A plain icon. Choosing it opens a dialog for a short name, at most 12 characters. Also one basic "Food" and one basic "Water" entry |
 
-"World" means usable world drops that aren't gear, such as Demonic Rune, Dark Rune and Whipper Root Tuber.
+"World" means usable world drops that aren't gear, such as Demonic Rune, Dark Rune and Whipper Root Tuber, and things like the Jujus and the Zanza potions.
 
 **One home for each item**, with search tags so it can also be found under the others:
 
@@ -63,7 +65,9 @@ A search box with fuzzy search on top, then foldable categories:
 
 ## Look
 
-Stock WoW: action bar squares for keys, and matching panels, buttons and dialogs, all drawn in our own CSS. Dark mode is the default. Contrast is designed in from the start (ADR 0005).
+Stock WoW: action bar squares for keys, and matching panels, buttons and dialogs, all drawn in our own CSS. Dark mode is the default. Contrast is designed in from the start (ADR 0005). The class page shows each class name in its class colour.
+
+Before the release, a polish step adds links to GitHub and Discord, ways to report a problem, a privacy policy and a more official non-affiliation notice.
 
 ## Later
 
@@ -73,3 +77,9 @@ Stock WoW: action bar squares for keys, and matching panels, buttons and dialogs
 - Editing on small screens.
 - A companion addon for import and export.
 - Classic and Retail.
+
+## Ideas to explore
+
+Not planned. Each needs a look before it becomes a task.
+
+- Search results grouped by section.

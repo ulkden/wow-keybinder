@@ -11,11 +11,11 @@ The player puts something on a key: choose a key and then an entry of the menu, 
 | Row | What it brings | Needs | Lines, about |
 |---|---|---|---|
 | **T-11a1** Choose a key and an entry, and undo | Assigning in both orders, a message that says what happens, the "Undo" button | T-09a3b, T-09c2, T-10a2 | 300 |
-| **T-11a2** Clear, swap and reset | The buttons "Clear key", "Swap" and "Reset"; Delete and Backspace on a key | T-11a1 | 220 |
+| **T-11a2** Clear, swap and reset | The buttons "Clear key", "Swap" and "Reset"; Delete and Backspace on a key | T-11a1 | 290 |
 | **T-11a3** Quick by keyboard | One Tab stop for each list of entries, arrow keys, Enter and Down in the search field, Escape, Ctrl+Z | T-11a2 | 220 |
 | **T-11a4** Corrections on the keyboard, and the tests that waited | Clicks between keys, the line below, the tests of T-09a3, T-09b and T-09c that needed an assigned key | T-11a1 | 210 |
 
-**Only T-11a1 is built from this spec as it stands.** The others have their criteria and decisions here. Their planner checks them against the code first.
+**Only T-11a1 and T-11a2 are built from this spec as it stands.** The others have their criteria and decisions here. Their planner checks them against the code first.
 
 T-11b, T-11c and T-11d need T-11a1. T-11b also needs T-11a2, for the swap. T-12a needs all four.
 
@@ -180,24 +180,117 @@ Keys keep their names ("Shift+Q, Fireball (Rank 12)") and become toggle buttons.
 
 ## 4. T-11a2: clear, swap and reset
 
-Three buttons after "Undo", in a group named "Edit" (`role="group"`): "Undo", "Clear key", "Swap", "Reset". All use `aria-disabled` when they can't do anything. If they don't fit beside the modifiers at 1280 px, "Undo" and "Reset" go into the bar of the heading.
+Checked against T-11a1's code on 2026-12-28, with a draft that was built and tried in three browsers and then thrown away. One PR, about 290 changed lines: 140 of code, 150 of tests.
 
-- **"Clear key"** empties the selected key on the current layer. The selection ends. Message: "Shift+Q is empty."
-- **Delete and Backspace** on a focused key do the same, selected or not. With a modifier held, the key press is the browser's.
-- **"Swap"** works if the selected key has something on it. Then the message says "Choose the key that swaps with Shift+Q.", and the next press on a key swaps the two. The first slot is remembered with its layer, so Q can swap with Shift+W. If the other is empty, the entry moves. Pressing the same key on the same layer, "Swap" again, or an entry ends it without a change. This is what dragging one key onto another does (the brief), for people who don't drag (N5).
-- **"Reset"** clears all layers and goes back to five mouse buttons. No question first, because undo brings everything back. Message: "Everything is cleared. Undo brings it back."
+| File | Change |
+|---|---|
+| `src/core/catalog.ts` | `export type EntryRef = Pick<MenuRow, 'kind' \| 'id'>`, after `MenuRow`: what an assignment keeps of a row. A type only |
+| `src/ui/App.svelte` | The swap's state, the three edits, the buttons. Its own type `Entry` goes: `EntryRef` |
+| `src/ui/Bindables.svelte` | `EntryRef` in its two props, nothing else |
+| `src/ui/Keyboard.svelte` | `onclear`, called on Delete and Backspace |
+| `src/ui/App.test.ts`, `e2e/edit.spec.ts` (new), `e2e/assign.spec.ts`, `e2e/keyboard.spec.ts` | See "Tests" |
 
-**Acceptance criteria**
+**`Key.svelte` doesn't change,** so what section 3 lists under "Keep" stays as it is. The rest of `src/core/`, `src/data/`, `src/theme/` and the configuration don't change either.
 
-1. Each of the three does what core's `clear`, `swap` and `reset` do, by click, Enter and Space, and one press of "Undo" takes it back whole.
-2. Delete and Backspace clear the focused key on the current layer only; on an empty key they do nothing and add no step.
-3. A swap works between two keys, between two layers, with an empty key, and between the keyboard and the mouse row. It changes only elements of the two keys.
-4. After "Reset" every layer is empty, there are five mouse buttons, the class and the current layer stay.
-5. Each button is `aria-disabled` when it would change nothing, and keeps the focus.
-6. In a layout of game 2 none of them is there, and Delete does nothing.
-7. At 1280 × 720 with 20 mouse buttons the notice is still wholly in view; axe finds nothing.
+### The buttons
 
-**Tests:** unit in `App.test.ts` for 6; browser in `e2e/edit.spec.ts` for the rest; no new property. **Files:** `App.svelte`, `Key.svelte`, `Keyboard.svelte`, tests. If `App.svelte` gets hard to read, the buttons become a component of their own.
+`<div class="edit" role="group" aria-label="Edit">` takes the place of "Undo" in the bar of the modifiers, under the same `{#if gameKnown}`. In this order: "Undo", "Clear key", "Swap", "Reset". It is a flex box that wraps, with `gap: var(--space-2)` and the `margin-inline-start: auto` that "Undo" had. All are `.button`, so there is no new token or colour pair.
+
+Measured: modifiers 467 px, group 419 px, so 902 of the 992 px at 1280. They stay on one line, and with 20 mouse buttons the notice ends at 709 of 720 px. In windows narrower than about 1175 px the group gets a line of its own at the right, and at 320 px it wraps.
+
+**The place** below is the selected key on the current layer, or, while a swap waits, on the layer where the swap began. It is always the one that the message names.
+
+| Button | `aria-disabled="true"` when | What it does | Message |
+|---|---|---|---|
+| Undo | as now | as now; also ends a waiting swap | as now |
+| Clear key | no key is selected, or nothing is on the place | `clear` on the place | "Shift+Q is empty." |
+| Swap | the same | starts a swap; pressed again, ends it, and the key stays selected | "Choose the key that swaps with Shift+Q." |
+| Reset | `reset(layout) === layout` | `reset`: all layers, hidden assignments, five mouse buttons | "Everything is cleared. Undo brings it back." |
+
+- A disabled button does nothing when it is pressed: no step, no message, and the selection stays.
+- **Clearing, swapping and "Reset" end any selection,** of a key or an entry, as assigning does. The mouse button count still doesn't. `put`, clearing, swapping and "Reset" share one small function for that (`edit`, `select(undefined)`, `done`). `put` stays the only caller of `assign`, and one function is the only caller of `swap`, for T-11b.
+- **The second click of a double click** (`event.detail > 1`) does nothing on "Clear key", "Swap" and "Reset". On "Undo" it still counts: two quick clicks take back two edits.
+- **A held Enter** presses each of the four only once: `.undo` in the selector of `ignoreHeldEnter` becomes the buttons of the group. A held Space needs nothing.
+- The focus stays on the pressed button, also when that becomes `aria-disabled`.
+
+### A swap that waits
+
+- **State:** `chosenKey` as before, and `swapLayer`, the layer where the swap began, or `undefined`. `select` empties `swapLayer`, so whatever ends the selection ends the swap. No second key is stored.
+- **How it shows:** "Swap" has `aria-pressed="true"` (border, glow and tick) and the message asks for the second key. The first key keeps its `aria-pressed="true"` while its layer is shown. On another layer no key has it, because the same key is a different place there and can be the second one. So still at most one thing is selected on the keyboard, in the mouse row and in the menu.
+- **`pressKey`:** the selected entry comes first, as now. With a swap waiting, the same key on the same layer ends it, and nothing is selected; any other place swaps: "Swapped Q and Shift+W." If the second place is empty, the entry moves there, with the same message. If both hold the same, core returns the same layout: the message comes, but no step.
+- **`pressEntry`:** with a swap waiting, the entry isn't put on the key. It is selected instead, and the swap ends.
+
+| Meanwhile | The swap |
+|---|---|
+| Undo (with a step to take back), Clear key, Reset, Change class, Delete on any key that has something | ends |
+| Shift, Ctrl, Alt, Command; folding, searching, lower ranks | waits on |
+| − or + | waits on, so that a button can be added and then chosen |
+| − takes away the first key | not there while the key is gone: "Swap" is disabled and not pressed. It is back with the key, as a selected key is, unless something was selected in between |
+
+### Delete and Backspace
+
+- `Keyboard` gets `onclear?: ((key: KeyId) => void) | undefined`; `App` passes it only when `gameKnown`. The handler that moves the focus checks the four modifiers first, as now, and then calls `onclear` for the two keys. It sits on the keys, so the search field, the menu and the other buttons aren't affected.
+- They clear the **focused** key on the current layer, selected or not, with the message of "Clear key". If something was there, any selection ends. If nothing was there, nothing changes, not even the message. A held key needs no check, because its repeats find an empty key.
+- **Always `preventDefault()` when `onclear` is there,** on an empty key too: in Playwright's WebKit, Backspace on a button goes back a page, and the layout would be lost.
+
+### Keyboard path and names
+
+Tab: the modifiers, "Undo", "Clear key", "Swap", "Reset", the keyboard. Screen readers hear the group "Edit", "Swap" as a toggle button, and the message as a status.
+
+### Acceptance criteria
+
+1. "Clear key", "Swap" and "Reset" do what the table says by click, Enter and Space, with their messages. The focus stays on the button after Enter and Space. One press of "Undo" takes each back whole.
+2. "Clear key" and "Swap" are `aria-disabled` with nothing selected, with an entry selected, and with an empty key selected, also when a modifier makes the selected key an empty one. "Reset" is `aria-disabled` when nothing is assigned and there are five mouse buttons; one assignment on another layer, or a sixth button alone, enables it. A press on a disabled one changes nothing.
+3. Delete and Backspace clear the focused key on the current layer only, and the focus stays on it. On an empty key they add no step, and the page stays open. With Shift, Ctrl, Alt or Command nothing is cleared. In the search field they edit the text, with a key selected too.
+4. A swap works between two keys, from Q to Shift+Q and to Shift+W, with an empty key, and between the keyboard and the mouse row.
+5. While a swap waits, "Swap" is pressed and has its tick, and the first key is pressed on its own layer only. The same key, "Swap" again, and an entry end it without a change to the layout; the state afterwards is as described above.
+6. The table "Meanwhile" holds. "Clear key" clears the first key also while another layer is shown.
+7. Between two keys of the current layer, the second press of a swap changes only those two keys, the message, "Clear key" and "Swap" (N8).
+8. After "Reset", every layer is empty, also what was on hidden mouse buttons, and there are five of them. The class and the current layer stay.
+9. A double click on "Swap" leaves the swap waiting. A held Enter on it does too.
+10. A layout of game 2 has no group "Edit", and `App` passes no `onclear` for it (by reading).
+11. At 1280 × 720 with 20 mouse buttons the group is on the line of the modifiers and the notice is wholly in view. At 1280 px, "Swapped Shift+Ctrl+Alt+Command+Num Pad Multiply and Shift+Ctrl+Alt+Command+Num Pad Period." doesn't change the height of `<main>`. (At 1024 px it took 740 of 760 px, so with another font it may need a second line there. That is accepted.) At 320 px the page doesn't scroll sideways.
+12. axe finds nothing while a swap waits.
+13. By reading: `Key.svelte` is unchanged and no `Key` gets the layout or the map; `<main>` has the only `h1` and the footer no control; nothing is stored (N2). `EntryRef` is the only type of its shape.
+14. Each of these makes a test fail in `npm run e2e`, after a build: `swapLayer` isn't kept (the swap uses the current layer for both); `pressEntry` doesn't look at the swap; the `event.detail` check on "Swap" removed; the modifier check moved below Delete; `preventDefault` for Backspace removed (WebKit).
+15. The initial JavaScript is under 30 KB gzipped. `./scripts/gate.sh` passes, and `npm run e2e` in three browsers. The ledger is as below.
+
+### Tests
+
+- **Unit** (`App.test.ts`): criterion 10, one line in the present table for the group. Rendering on the server can't press Delete, and no page can open game 2 yet; the test in the browser is for T-12a.
+- **Property:** none new. `edits.test.ts` has them for `clear`, `swap` and `reset`, with undo.
+- **Browser** (`e2e/edit.spec.ts`): criteria 1 to 9, 11 and 12, with small helpers of its own, as the other files have. For the notice, take "the notice stays in view with 20 mouse buttons" from `git show c58cbe1:e2e/assign.spec.ts`. Save pictures at 1280 px for the design review: a selected key that has something, and a waiting swap.
+- **Existing tests.** Two change, because there are new buttons. With the draft, all others passed as they are:
+  - `keyboard.spec.ts`, "is one Tab stop": the stop before the keyboard is "Reset".
+  - `assign.spec.ts`, "one assignment changes only…": the first assignment also enables "Reset", so `'Reset'` joins the first list. The second list stays.
+
+### Ledger, in this PR
+
+1. T-11a1 is `merged`, T-11a2 `in review` with its link. "Resume here" names **T-11a3**.
+2. Remove the two notes that begin "For T-11a2": the unknown game (`owner-decisions.md` has it) and the type `Entry`.
+3. Shorten the T-11a4 note on criteria 12 and 13 of section 3 to the click on an entry that is partly outside the list. The notice has its test now.
+4. The T-11b note on `put` also names the function that swaps.
+5. The T-12a note on "Undo" while `aria-disabled` gets: test with a link of game 2 that Delete and Backspace on a key do nothing.
+6. New, for T-11a3: in Playwright's WebKit, Backspace on any button that isn't a key goes back a page. If Safari does it too (issue #69), stop it outside text fields.
+
+### What only a person can check
+
+No new issue: a comment on [#69](https://github.com/ulkden/wow-keybinder/issues/69), once the PR is open. It doesn't hold up the merge.
+
+> **More to check, with T-11a2** ("Clear key", "Swap", "Reset", and Delete or Backspace on a key). Once it is deployed, clear a few keys, swap two keys, swap a key with one on another layer, reset, and undo each.
+>
+> - [ ] It is clear how a swap works: select a key, "Swap", then the other key. The message is noticed
+> - [ ] A swap with a key on another layer (press Shift in between) makes sense
+> - [ ] It is right that "Reset" doesn't ask first, and that undo brings everything back is noticed
+> - [ ] It is right that Delete clears the key with the focus even if it isn't selected
+> - [ ] In Safari: press Tab until "Undo" has the focus, then Backspace. The page stays open
+> - [ ] On Windows, in a window 1280 px wide, the four edit buttons are on the line of the modifiers
+> - [ ] VoiceOver or NVDA reads "Swap" as pressed while a swap waits, and reads each message
+
+### Unconfirmed
+
+- **Widths with other fonts.** Measured on macOS only. 90 px are free at 1280; criterion 11 settles it for Linux in CI, the comment on #69 for Windows. If the line is too long in CI, make the gap between the two groups `--space-2` first, and tell the orchestrator if that isn't enough.
+- **Backspace in the real Safari:** seen only in Playwright's WebKit. `preventDefault` is right either way.
 
 ## 5. T-11a3: quick by keyboard
 
@@ -318,7 +411,7 @@ Dragging (T-11b), macros, food and water (T-11c), faded and hidden assignments (
 
 ## 12. Confirmed and not
 
-By reading only: no draft was built, and no test was run.
+For T-11a1, by reading only: no draft was built, and no test was run. For T-11a2, see section 4.
 
 **Confirmed** in the code and in `node_modules`: Svelte 5.63.0's rule for `tabindex`; that no entry is named like a button of the page or a group; that the notes' points about `Bindables.svelte` and `App.svelte` still hold; that all colour pairs are in `tokens.test.ts`.
 

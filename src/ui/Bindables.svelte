@@ -19,8 +19,10 @@
     failed: boolean;
     selected: EntryRef | undefined;
     onpress: (entry: EntryRef) => void;
+    /** The button went down on an entry, which may become a drag. */
+    ongrab: (event: PointerEvent, entry: EntryRef) => void;
   }
-  let { classId, data, failed, selected, onpress }: Props = $props();
+  let { classId, data, failed, selected, onpress, ongrab }: Props = $props();
 
   let lowerRanks = $state(false);
   /** What the user has opened or folded, by section id or "section/group" */
@@ -114,6 +116,7 @@
         onclick={(event) => {
           if (event.detail <= 1) onpress({ kind, id });
         }}
+        onpointerdown={(event) => ongrab(event, { kind, id })}
         onkeydown={entryKeyPressed}
         onfocus={(event) => {
           tabStops[listId] = { kind, id };

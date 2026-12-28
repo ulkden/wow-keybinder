@@ -21,6 +21,7 @@
   import menu from '../data/menu.json';
   import Bindables from './Bindables.svelte';
   import ClassPage from './ClassPage.svelte';
+  import Drag from './Drag.svelte';
   import Keyboard from './Keyboard.svelte';
   import Modifiers from './Modifiers.svelte';
   import { isPlain, isUndo } from './key-presses.ts';
@@ -79,6 +80,8 @@
   /** What the last edit did, until something is selected */
   let done = $state('');
 
+  let drag = $state<Drag>();
+
   const nameOf = (key: KeyId, on = layer) => withModifiers(on, keyName(key).name);
   const message = $derived.by(() => {
     if (selectedKey) {
@@ -99,6 +102,7 @@
   }
 
   function edit(next: Layout) {
+    drag?.cancel(); // what is dragged may be gone
     edits = record(edits, next);
     done = '';
   }
@@ -149,8 +153,17 @@
     else select(undefined, isSame ? undefined : entry);
   }
 
+  function grabEntry(event: PointerEvent, entry: EntryRef) {
+    const name = () => describe(entry, data?.names).name;
+    drag?.grab(event, {
+      text: (key) => (key ? `${name()} on ${nameOf(key)}` : name()),
+      drop: (key) => put(key, entry),
+    });
+  }
+
   function undoEdit() {
     if (edits.past.length === 0) return;
+    drag?.cancel();
     const hadFocus = document.activeElement !== document.body;
     edits = undo(edits);
     select(undefined);
@@ -262,6 +275,7 @@
           {failed}
           selected={chosenEntry}
           onpress={pressEntry}
+          ongrab={grabEntry}
         />
       {/if}
       <div>
@@ -303,12 +317,14 @@
           {layer}
           names={gameKnown ? data?.names : NO_NAMES}
           selectedKey={selectedLayer === layer ? selectedKey : undefined}
+          dropKey={drag?.target()}
           onpress={gameKnown ? pressKey : undefined}
           onclear={gameKnown ? (key) => clearKey(key, layer) : undefined}
           onstep={gameKnown ? (step) => edit(stepMouseButtons(layout, step)) : undefined}
         />
       </div>
     </div>
+    {#if gameKnown}<Drag bind:this={drag} />{/if}
   {/if}
 </main>
 <footer class={{ editor: !choosing }}>

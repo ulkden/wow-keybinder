@@ -17,6 +17,8 @@
     names: Names | undefined;
     /** The one key that Tab reaches */
     isTabStop: boolean;
+    /** It would take what is dragged. */
+    isTarget: boolean;
     /** `undefined` when keys can't be selected */
     isSelected: boolean | undefined;
     onpress: () => void;
@@ -32,6 +34,7 @@
     bindable,
     names,
     isTabStop,
+    isTarget,
     isSelected,
     onpress,
     onfocuschange,
@@ -63,8 +66,9 @@
 </script>
 
 <button
-  class={['slot', { noted: note }]}
+  class={['slot', { noted: note, target: isTarget }]}
   aria-label={fullName(name, bindable, names, note)}
+  data-key={box.key}
   aria-pressed={isSelected}
   tabindex={isTabStop ? 0 : -1}
   style:left="calc({box.x} * var(--size-slot))"
@@ -96,6 +100,13 @@
     text-align: start;
     /* Room for the ring. With more, the space bar wouldn't fit at 320 px. */
     scroll-margin-inline: var(--space-2);
+  }
+
+  /* Dashed, unlike the ring of the focus, which it replaces */
+  .slot.target {
+    z-index: 1;
+    outline: var(--size-ring) dashed var(--color-text);
+    outline-offset: 1px;
   }
 
   .label,

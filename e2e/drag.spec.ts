@@ -51,7 +51,15 @@ async function expectNoDrag(page: Page) {
 const toggleShift = (page: Page) =>
   button(page, 'Shift').evaluate((one) => (one as HTMLElement).click());
 
+/** Its `pointerId`, which differs between the browsers. Known after the first press. */
+const mouseId = (page: Page) => page.evaluate(() => Number(document.documentElement.dataset.mouse));
+
 test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() =>
+    addEventListener('pointerdown', ({ pointerId }) => {
+      document.documentElement.dataset.mouse = `${pointerId}`;
+    }),
+  );
   await page.goto('./');
   await button(page, 'Mage').click();
   await button(page, 'Fire').click();
@@ -119,30 +127,37 @@ test('the label and one dashed outline show where the entry goes', async ({ page
 });
 
 /** Sends it to the window. The real mouse stays inside: outside, Playwright's Firefox reports no button. */
-const send = (page: Page, type: string) =>
-  page.evaluate((name) => window.dispatchEvent(new PointerEvent(name, { buttons: 0 })), type);
+const send = async (page: Page, type: string) =>
+  page.evaluate(
+    ([name, pointerId]) => window.dispatchEvent(new PointerEvent(name, { pointerId, buttons: 0 })),
+    [type, await mouseId(page)] as const,
+  );
 
-const ENDINGS: [name: string, end: (page: Page) => Promise<unknown>][] = [
-  ['Escape', (page) => page.keyboard.press('Escape')],
-  ['pointercancel', (page) => send(page, 'pointercancel')],
-  ['blur of the window', (page) => send(page, 'blur')],
-  ['a move without the button', (page) => send(page, 'pointermove')],
-  ...(
-    [
-      ['beside the keyboard', (page) => page.getByRole('heading', { level: 1 })],
-      ['on the entry itself', (page) => entry(page, FIREBALL)],
-    ] as [string, (page: Page) => Locator][]
-  ).map(([name, place]): (typeof ENDINGS)[number] => [
-    `a drop ${name}`,
-    async (page) => {
-      await moveTo(page, place(page));
-      await page.mouse.up();
-    },
-  ]),
-];
+async function dropOn(page: Page, place: Locator) {
+  await moveTo(page, place);
+  await page.mouse.up();
+}
 
-for (const [name, end] of ENDINGS) {
-  test(`${name} ends a drag, and nothing changes`, async ({ page }) => {
+type End = (page: Page, from: Locator) => Promise<unknown>;
+const ENDINGS: Record<string, End> = {
+  Escape: (page) => page.keyboard.press('Escape'),
+  pointercancel: (page) => send(page, 'pointercancel'),
+  'blur of the window': (page) => send(page, 'blur'),
+  'a move without the button': (page) => send(page, 'pointermove'),
+  'a drop beside the keyboard': (page) => dropOn(page, page.getByRole('heading', { level: 1 })),
+  'a drop where it began': dropOn,
+};
+const SOURCES = {
+  'an entry': (page: Page) => entry(page, FIREBALL),
+  'a key': (page: Page) => key(page, 'KeyQ'),
+};
+
+const CASES = Object.entries(SOURCES).flatMap(([what, from]) =>
+  Object.entries(ENDINGS).map(([name, end]) => ({ what, from, name, end })),
+);
+
+for (const { what, from, name, end } of CASES) {
+  test(`${name} ends the drag of ${what}, and nothing changes`, async ({ page }) => {
     const expectSame = async () => {
       await expectNoDrag(page);
       await says(page, 'W is selected. Choose what goes on it.');
@@ -152,9 +167,9 @@ for (const [name, end] of ENDINGS) {
     await key(page, 'KeyQ').click();
     await entry(page, FIREBALL).click();
     await key(page, 'KeyW').click();
-    await drag(page, entry(page, FIREBALL), key(page, 'KeyE'));
+    await drag(page, from(page), key(page, 'KeyE'));
     await expect(label(page)).toBeVisible();
-    await end(page);
+    await end(page, from(page));
     await expectSame();
     await moveTo(page, key(page, 'KeyR'));
     await expectSame();
@@ -173,7 +188,9 @@ test('Escape during a drag leaves the search text', async ({ page }) => {
   await field(page).fill('fireball');
   await drag(page, entry(page, FIREBALL), key(page, 'KeyE'));
   await field(page).focus();
-  await page.keyboard.press('Escape');
+  await page.keyboard.down('Escape');
+  await page.keyboard.down('Escape'); // held: it repeats
+  await page.keyboard.up('Escape');
   await expectNoDrag(page);
   await expect(field(page)).toHaveValue('fireball');
   expect(await selected(page)).toEqual(['W']);
@@ -185,6 +202,17 @@ test('Ctrl+Z during a drag takes back a step and ends the drag', async ({ page }
   await key(page, 'KeyQ').click();
   await entry(page, FIREBALL).click();
   await drag(page, entry(page, FIREBALL), key(page, 'KeyE'));
+  await page.keyboard.press('Control+z');
+  await expectNoDrag(page);
+  await page.mouse.up();
+  await says(page, 'Undone. Steps left: 1.');
+  expect(await assigned(page)).toEqual([]);
+});
+
+test('Ctrl+Z that takes away what is dragged ends the drag', async ({ page }) => {
+  await key(page, 'KeyQ').click();
+  await entry(page, FIREBALL).click();
+  await drag(page, key(page, 'KeyQ'), key(page, 'KeyE'));
   await page.keyboard.press('Control+z');
   await expectNoDrag(page);
   await page.mouse.up();
@@ -233,7 +261,39 @@ test('only the mouse drags', async ({ page }) => {
   }
 });
 
-test('a drag changes only the passed keys, the label and the line', async ({ page }) => {
+test('another pointer neither moves nor ends a drag', async ({ page }) => {
+  await drag(page, entry(page, FIREBALL), key(page, 'KeyE'));
+  const finger = { pointerId: (await mouseId(page)) + 1, pointerType: 'touch' };
+  for (const [type, buttons] of [
+    ['pointermove', 1],
+    ['pointerup', 0],
+  ] as const) {
+    await key(page, 'KeyP').dispatchEvent(type, { ...finger, buttons });
+    await expect(label(page)).toHaveText('Fireball (Rank 12) on E');
+    expect(await targets(page)).toEqual(['E']);
+  }
+  await page.mouse.up();
+  await says(page, 'Fireball (Rank 12) is on E.');
+});
+
+test('the drop goes on the key of the release, not on the last target', async ({ page }) => {
+  await drag(page, entry(page, FIREBALL), key(page, 'KeyE'));
+  await key(page, 'KeyR').dispatchEvent('pointerup', { pointerId: await mouseId(page) });
+  await says(page, 'Fireball (Rank 12) is on R.');
+});
+
+test("the browser's own drag is prevented only while something is held", async ({ page }) => {
+  const isAllowed = () =>
+    page.evaluate(() => dispatchEvent(new DragEvent('dragstart', { cancelable: true })));
+  expect(await isAllowed()).toBe(true);
+  await moveTo(page, entry(page, FIREBALL));
+  await page.mouse.down();
+  expect(await isAllowed()).toBe(false);
+  await page.mouse.up();
+  expect(await isAllowed()).toBe(true);
+});
+
+test('a drag changes only the passed keys and the label', async ({ page }) => {
   await drag(page, entry(page, FIREBALL), key(page, 'KeyQ'));
   const changes = await watchChanges(page);
   for (const id of ['KeyW', 'KeyE']) await moveTo(page, key(page, id));
@@ -279,7 +339,10 @@ test('the wheel scrolls the keyboard under a drag', async ({ page, browserName }
 
 test('a `pointerover` without the button, as WebKit sends it after a scroll', async ({ page }) => {
   await drag(page, entry(page, FIREBALL), key(page, 'KeyT'));
-  await key(page, 'KeyY').dispatchEvent('pointerover', { buttons: 0 });
+  await key(page, 'KeyY').dispatchEvent('pointerover', {
+    pointerId: await mouseId(page),
+    buttons: 0,
+  });
   await expect(label(page)).toHaveText('Fireball (Rank 12) on Y');
   expect(await targets(page)).toEqual(['Y']);
 });
@@ -322,4 +385,107 @@ test('dragging works with the whole page selected, and selects no text', async (
   await expect(label(page)).toHaveText('Fireball (Rank 12) on W');
   await page.mouse.up();
   await says(page, 'Fireball (Rank 12) is on W.');
+});
+
+/** By clicks */
+async function assign(page: Page, entries: Record<string, string>) {
+  for (const [id, name] of Object.entries(entries)) {
+    await key(page, id).click();
+    await entry(page, name).click();
+  }
+}
+
+test('a key dragged onto another gives the same as "Swap", in one step', async ({ page }) => {
+  await assign(page, { KeyQ: FIREBALL, M4: 'Scorch Rank 7' });
+  const before = ['Q, Fireball (Rank 12)', 'M4, Scorch (Rank 7)'];
+  const after = ['Q, Scorch (Rank 7)', 'M4, Fireball (Rank 12)'];
+  await key(page, 'KeyQ').click();
+  await button(page, 'Swap').click();
+  await key(page, 'M4').click();
+  await says(page, 'Swapped Q and M4.');
+  expect(await assigned(page)).toEqual(after);
+  await button(page, 'Undo').click();
+
+  await drag(page, key(page, 'KeyQ'), key(page, 'M4'));
+  await expect(label(page)).toHaveText('Swap Q and M4');
+  expect(await targets(page)).toEqual(['M4, Scorch (Rank 7)']);
+  await page.mouse.up();
+  await says(page, 'Swapped Q and M4.');
+  expect(await assigned(page)).toEqual(after);
+  expect(await selected(page)).toEqual([]);
+  await expectNoDrag(page);
+  await button(page, 'Undo').click();
+  await says(page, 'Undone. Steps left: 3.');
+  expect(await assigned(page)).toEqual(before);
+
+  await drag(page, key(page, 'KeyQ'), key(page, 'KeyE')); // an empty key
+  await page.mouse.up();
+  await says(page, 'Swapped Q and E.');
+  expect(await assigned(page)).toEqual(['E, Fireball (Rank 12)', 'M4, Scorch (Rank 7)']);
+});
+
+test('a key can go on another layer, on the same key too', async ({ page }) => {
+  await assign(page, { KeyE: FIREBALL });
+  for (const [id, name] of [
+    ['KeyW', 'Shift+W'],
+    ['KeyE', 'Shift+E'],
+  ] as const) {
+    await drag(page, key(page, 'KeyE'), key(page, 'KeyW'));
+    await moveTo(page, key(page, id));
+    await toggleShift(page); // the mouse rests
+    await expect(label(page)).toHaveText(`Swap E and ${name}`);
+    expect(await targets(page)).toEqual([name]);
+    await page.mouse.up();
+    await says(page, `Swapped E and ${name}.`);
+    expect(await assigned(page)).toEqual([`${name}, Fireball (Rank 12)`]);
+    await button(page, 'Undo').click();
+    await toggleShift(page);
+    expect(await assigned(page)).toEqual(['E, Fireball (Rank 12)']);
+  }
+});
+
+test('the place that a key comes from is no target', async ({ page }) => {
+  await assign(page, { KeyQ: FIREBALL });
+  await drag(page, key(page, 'KeyQ'), key(page, 'KeyE'));
+  await expect(label(page)).toHaveText('Swap Q and E');
+  await moveTo(page, key(page, 'KeyQ'));
+  await expect(label(page)).toHaveText('Fireball (Rank 12)');
+  expect(await targets(page)).toEqual([]);
+});
+
+test('an empty key is not dragged', async ({ page }) => {
+  await drag(page, key(page, 'KeyQ'), key(page, 'KeyE'));
+  await expectNoDrag(page);
+  await moveTo(page, key(page, 'KeyQ'));
+  await page.mouse.up();
+  await says(page, 'Q is selected. Choose what goes on it.');
+});
+
+test('dragging a key changes only the passed keys, the label and the line', async ({
+  page,
+}, testInfo) => {
+  await assign(page, { Tab: FIREBALL, KeyW: 'Scorch Rank 7' });
+  await drag(page, key(page, 'Tab'), key(page, 'KeyQ'));
+  await page.locator('.line').evaluate((one) => (one.ariaLabel = 'line'));
+  const changes = await watchChanges(page);
+  for (const id of ['KeyW', 'KeyE']) await moveTo(page, key(page, id));
+  await expect(label(page)).toHaveText('Swap Tab and E');
+  const seen = await changes.jsonValue();
+  const W = 'W, Scorch (Rank 7) class';
+  expect(seen.filter((one) => one.endsWith(' class'))).toEqual(['Q class', W, W, 'E class']);
+  const others = seen.filter((one) => !one.endsWith(' class') && !one.startsWith('Swap Tab and '));
+  expect(new Set(others)).toEqual(new Set(['line characterData']));
+
+  const dropped = await watchChanges(page);
+  await page.mouse.up();
+  await says(page, 'Swapped Tab and E.');
+  const names = (await dropped.jsonValue()).map((one) =>
+    one.startsWith('WoW Keybinder') ? 'main' : one.replace(/ [\w-]+$/, ''),
+  );
+  const expected = ['E, Fireball (Rank 12)', 'Tab', 'line', 'main', 'status'];
+  expect([...new Set(names)].sort()).toEqual(expected);
+
+  await assign(page, { NumpadEnter: FIREBALL });
+  await drag(page, key(page, 'NumpadEnter'), key(page, 'KeyW'));
+  await page.screenshot({ path: testInfo.outputPath('drag-key.png') });
 });

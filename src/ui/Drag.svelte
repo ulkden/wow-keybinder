@@ -5,6 +5,8 @@
   export interface Load {
     /** What letting go here would do, or without a key only what is dragged */
     text: (key: KeyId | undefined) => string;
+    /** False for the place that it comes from */
+    fits: (key: KeyId) => boolean;
     drop: (key: KeyId) => void;
   }
 </script>
@@ -14,18 +16,20 @@
   const THRESHOLD = 5;
 
   /** The main button is down on something that can be dragged. */
-  let held: { load: Load; x: number; y: number } | undefined;
+  let held: { load: Load; pointer: number; x: number; y: number } | undefined;
   /** Set once it is a drag */
   let load = $state.raw<Load>();
   let at = $state.raw({ x: 0, y: 0 });
+  /** The key under the mouse */
   let over = $state<KeyId>();
+  const goal = $derived(over && load?.fits(over) ? over : undefined);
   /** The last press became a drag, so its click must press nothing. */
   let hasDragged = false;
 
   /** For `onpointerdown`. A finger or a pen scrolls the menu instead. */
   export function grab(event: PointerEvent, what: Load) {
     if (event.pointerType !== 'mouse' || event.button !== 0) return;
-    held = { load: what, x: event.clientX, y: event.clientY };
+    held = { load: what, pointer: event.pointerId, x: event.clientX, y: event.clientY };
   }
 
   /** Ends a drag without a change. */
@@ -33,8 +37,8 @@
     held = load = over = undefined;
   }
 
-  /** The key under the mouse, during a drag */
-  export const target = () => over;
+  /** The key that would take what is dragged */
+  export const target = () => goal;
 
   function keyAt({ target }: Event) {
     // Outside the window, it is the document.
@@ -44,7 +48,7 @@
 
   /** Also on `pointerover`: it comes when the wheel scrolls another key under a resting mouse. */
   function moved(event: PointerEvent) {
-    if (!held) return;
+    if (event.pointerId !== held?.pointer) return; // a finger may rest on the screen
     const { clientX: x, clientY: y } = event;
     // The page didn't see the release. WebKit's `pointerover` after a scroll says 0 in any case.
     if (event.type === 'pointermove' && !(event.buttons & 1)) return cancel();
@@ -56,10 +60,11 @@
   }
 
   function released(event: PointerEvent) {
+    if (event.pointerId !== held?.pointer) return;
     const key = keyAt(event);
     const dropped = load;
     cancel();
-    if (key) dropped?.drop(key);
+    if (key && dropped?.fits(key)) dropped.drop(key);
   }
 
   /** Any pointer. Runs before the `onpointerdown` that calls `grab`. */
@@ -74,7 +79,8 @@
   }
 
   function keyPressed(event: KeyboardEvent) {
-    if (!load || event.key !== 'Escape') return;
+    // After the drag too, while the key is held: the repeats would clear the search text.
+    if (event.key !== 'Escape' || !(load || (event.repeat && hasDragged))) return;
     event.preventDefault(); // Safari may leave full screen
     event.stopPropagation(); // the search text and the selection stay
     cancel();
@@ -83,7 +89,7 @@
 
 <!-- On selected text, the browser would start a drag of its own, and end this one. -->
 <svelte:window
-  ondragstart={(event) => event.preventDefault()}
+  ondragstart={(event) => held && event.preventDefault()}
   onpointerdowncapture={pressed}
   onpointermove={moved}
   onpointerover={moved}
@@ -104,7 +110,7 @@
     style:translate="{at.x < innerWidth / 2 ? 'var(--space-3)' : '-100%'}
     {at.y < innerHeight / 2 ? 'var(--space-3)' : '-100%'}"
   >
-    {load.text(over)}
+    {load.text(goal)}
   </div>
 {/if}
 

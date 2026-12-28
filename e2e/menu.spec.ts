@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { watchChanges } from './checks.ts';
 
 const COMMON = [
   'Racials',
@@ -15,6 +16,17 @@ const menu = (page: Page) => page.getByRole('region', { name: 'Abilities, items 
 const row = (page: Page, name: string) => menu(page).getByRole('button', { name, exact: true });
 const names = (page: Page, level: number) => menu(page).getByRole('heading', { level });
 const entries = (page: Page) => menu(page).getByRole('listitem');
+/** The entries of an open group */
+const inGroup = (page: Page, name: string) =>
+  page.locator(`h4:has-text("${name}") + ul`).getByRole('button');
+const top = (page: Page) => page.locator('.list').evaluate((list) => list.scrollTop);
+/** The space around the focused row that the list doesn't cut off, above and below. */
+const room = (page: Page) =>
+  page.evaluate(() => {
+    const inner = document.activeElement!.getBoundingClientRect();
+    const outer = document.querySelector('.list')!.getBoundingClientRect();
+    return Math.min(inner.top - outer.top, outer.bottom - inner.bottom);
+  });
 
 test.beforeEach(async ({ page }) => {
   await page.goto('./');
@@ -85,37 +97,132 @@ for (const [width, height] of [
   });
 }
 
-test('Tab reaches every row with its ring, and Page Down scrolls', async ({
+test('Tab reaches every fold and one entry of each list with its ring, and Page Down scrolls', async ({
   page,
   browserName,
 }) => {
   test.skip(browserName === 'webkit', "WebKit on macOS doesn't tab to buttons");
   for (const name of ['Arcane', 'Frost', 'Racials', 'Gnome']) await row(page, name).click();
-  const stops = await menu(page).getByRole('button').allTextContents();
-  /** The space around the focused row that the list doesn't cut off, above and below. */
-  const room = () =>
-    page.evaluate(() => {
-      const inner = document.activeElement!.getBoundingClientRect();
-      const outer = document.querySelector('.list')!.getBoundingClientRect();
-      return Math.min(inner.top - outer.top, outer.bottom - inner.bottom);
-    });
+  // Of the entries, only the first of each list
+  const stops = await menu(page).locator('button:not(li + li > button)').allTextContents();
   await button(page, 'Change class').focus();
   await page.keyboard.press('Tab'); // onto the search field
   for (const name of stops) {
     await page.keyboard.press('Tab');
     await expect(page.locator(':focus')).toHaveText(name);
-    if (name !== stops[0]) expect(await room(), name).toBeGreaterThanOrEqual(6);
+    if (name !== stops[0]) expect(await room(page), name).toBeGreaterThanOrEqual(6);
   }
   for (const name of stops.slice(1, -1).reverse()) {
     await page.keyboard.press('Shift+Tab');
     await expect(page.locator(':focus')).toHaveText(name);
-    expect(await room(), name).toBeGreaterThanOrEqual(6);
+    expect(await room(page), name).toBeGreaterThanOrEqual(6);
   }
-  const top = () => page.locator('.list').evaluate((list) => list.scrollTop);
-  const before = await top();
+  const before = await top(page);
   await page.keyboard.press('PageDown');
-  await expect.poll(top).toBeGreaterThan(before);
+  await expect.poll(() => top(page)).toBeGreaterThan(before);
   await row(page, 'Raid Markers').focus();
   await page.keyboard.press('Tab');
   await expect(button(page, 'Shift')).toBeFocused();
+});
+
+test('Tab goes back to the entry that had the focus', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', "WebKit on macOS doesn't tab to buttons");
+  for (const name of ['Arcane', 'Fire']) await row(page, name).click();
+  await row(page, 'Arcane').focus();
+  await page.keyboard.press('Tab');
+  await expect(inGroup(page, 'Arcane').first()).toBeFocused();
+  for (let i = 0; i < 2; i++) await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Tab');
+  await expect(row(page, 'Fire')).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(inGroup(page, 'Arcane').nth(2)).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(row(page, 'Arcane')).toBeFocused();
+});
+
+test('arrow keys, Home and End move in one list', async ({ page }) => {
+  await row(page, 'Fire').click();
+  await row(page, 'Gear').click();
+  await row(page, 'Accessories').click();
+  const all = inGroup(page, 'Accessories');
+  await expect(all).toHaveCount(129);
+  /** Presses a key that has nothing to do, and checks that nothing moves or scrolls. */
+  const expectStill = async (press: string, index: number) => {
+    const before = await top(page);
+    await page.keyboard.press(press);
+    await page.waitForTimeout(300); // for a scroll that shouldn't come
+    await expect(all.nth(index), press).toBeFocused();
+    expect(await top(page), press).toBe(before);
+  };
+  await all.first().focus();
+  await expectStill('ArrowUp', 0);
+  await expectStill('Home', 0);
+  for (let index = 1; index < 129; index++) {
+    await page.keyboard.press('ArrowDown');
+    await expect(all.nth(index)).toBeFocused();
+    expect(await room(page), `entry ${index}`).toBeGreaterThanOrEqual(6);
+  }
+  await expectStill('ArrowDown', 128);
+  await expectStill('End', 128);
+  await page.keyboard.press('ArrowUp');
+  await expect(all.nth(127)).toBeFocused();
+  for (const [press, index] of [
+    ['Home', 0],
+    ['End', 128],
+  ] as const) {
+    await page.keyboard.press(press);
+    await expect(all.nth(index)).toBeFocused();
+    expect(await room(page), press).toBeGreaterThanOrEqual(6);
+  }
+  for (const modifier of ['Shift', 'Control', 'Alt', 'Meta']) {
+    await page.keyboard.press(`${modifier}+ArrowUp`);
+    await expect(all.nth(128), modifier).toBeFocused();
+  }
+  for (const name of ['Fire', 'Accessories'])
+    await expect(page.locator(`h4:has-text("${name}") + ul [tabindex="0"]`)).toHaveCount(1);
+});
+
+test('a list keeps its Tab stop while the entry is hidden', async ({ page }) => {
+  await row(page, 'Fire').click();
+  await row(page, 'Show lower ranks').click();
+  const stop = page.locator('li [tabindex="0"]');
+  await expect(stop).toHaveText((await inGroup(page, 'Fire').first().textContent())!);
+  await row(page, 'Fireball Rank 4').focus();
+  await expect(stop).toHaveText('Fireball Rank 4');
+  await row(page, 'Show lower ranks').click();
+  await expect(stop).toHaveText((await inGroup(page, 'Fire').first().textContent())!);
+  await row(page, 'Show lower ranks').click();
+  await expect(stop).toHaveText('Fireball Rank 4');
+  for (let i = 0; i < 2; i++) await row(page, 'Fire').click();
+  await expect(stop).toHaveText('Fireball Rank 4');
+});
+
+test('an arrow key goes on from a click, and changes only two Tab stops', async ({ page }) => {
+  await row(page, 'Fire').click();
+  const all = inGroup(page, 'Fire');
+  await all.nth(1).click();
+  await expect(all.nth(1)).toBeFocused();
+  await expect(all.nth(1)).toHaveCSS('outline-style', 'none');
+  const changes = await watchChanges(page);
+  await page.keyboard.press('ArrowDown');
+  await expect(all.nth(2)).toBeFocused();
+  await expect(all.nth(2)).toHaveCSS('outline-style', 'solid');
+  const texts = (await all.allTextContents()).map((text) => text.trim().replace(/\s+/g, ' '));
+  const expected = [`${texts[1]} tabindex`, `${texts[2]} tabindex`];
+  expect((await changes.jsonValue()).sort()).toEqual(expected.sort());
+});
+
+test('a click on an entry that is partly outside the list does not move it', async ({ page }) => {
+  await row(page, 'Fire').click();
+  const list = page.locator('.list');
+  const { y } = (await list.boundingBox())!;
+  const third = inGroup(page, 'Fire').nth(2);
+  const box = (await third.boundingBox())!;
+  const cut = Math.round(box.y + box.height / 2 - y);
+  await list.evaluate((element, by) => (element.scrollTop = by), cut);
+  expect(await top(page)).toBe(cut);
+  await page.mouse.click(box.x + 20, y + box.height / 4); // on the half that shows
+  await expect(third).toHaveAttribute('aria-pressed', 'true');
+  await expect(third).toBeFocused();
+  expect(await top(page)).toBe(cut);
 });

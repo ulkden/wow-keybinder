@@ -363,3 +363,101 @@ test('axe finds nothing while a swap waits', async ({ page }, testInfo) => {
   await page.screenshot({ path: testInfo.outputPath('waiting-swap.png') });
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
+
+test('Ctrl+Z and Command+Z take back one step', async ({ page }) => {
+  await key(page, 'E').click();
+  for (const press of ['Control+Shift+z', 'Control+Alt+z', 'Control+Meta+z', 'z'])
+    await page.keyboard.press(press);
+  await says(page, 'E is selected. Choose what goes on it.');
+  const field = page.getByRole('searchbox');
+  await field.pressSequentially('fire');
+  await field.press('Control+z');
+  await field.press('Meta+z');
+  await says(page, 'E is selected. Choose what goes on it.');
+  expect(await assigned(page)).toEqual(BOTH);
+
+  await key(page, 'E').focus();
+  await page.keyboard.press('Control+z');
+  await says(page, 'Undone. Steps left: 2.');
+  expect(await assigned(page)).toEqual(BOTH.slice(0, 1));
+  expect(await pressed(page)).toEqual([]);
+  await page.keyboard.press('Meta+Z'); // as with Caps Lock
+  await says(page, 'Undone. Steps left: 1.');
+
+  await button(page, 'Add a mouse button').click();
+  await button(page, 'Add a mouse button').click();
+  await page.keyboard.down('Control');
+  for (let i = 0; i < 3; i++) await page.keyboard.down('z'); // all but the first are repeats
+  await page.keyboard.up('z');
+  await page.keyboard.up('Control');
+  await says(page, 'Undone. Steps left: 2.');
+});
+
+test('the focus stays on the page when Ctrl+Z takes its element away', async ({ page }) => {
+  const heading = page.getByRole('heading', { level: 2 });
+  await button(page, 'Add a mouse button').click();
+  await key(page, 'M6').focus();
+  await page.keyboard.press('Control+z');
+  await expect(key(page, 'M6')).toHaveCount(0);
+  await expect(key(page, 'M5')).toBeFocused();
+
+  await button(page, 'Change class').click();
+  await button(page, 'Warrior').click();
+  await button(page, 'Arms').click();
+  await page.getByRole('listitem').getByRole('button').first().focus();
+  await page.keyboard.press('Control+z');
+  await expect(heading).toHaveText('Mage');
+  await expect(heading).toBeFocused();
+
+  await button(page, 'Fire').click();
+  await entry(page, 'Fireball Rank 12').focus();
+  for (let i = 0; i < 3; i++) await page.keyboard.press('Control+z');
+  await expect(heading).toHaveText('Choose your class');
+  await expect(heading).toBeFocused();
+});
+
+test('Escape ends a selection and a waiting swap', async ({ page }) => {
+  for (const [start, text] of [
+    [() => key(page, 'Q').click(), 'Q is selected. Choose what goes on it.'],
+    [
+      () => entry(page, 'Fireball Rank 12').click(),
+      'Fireball (Rank 12) is selected. Choose a key.',
+    ],
+    [() => startSwap(page, 'Q'), 'Choose the key that swaps with Q.'],
+  ] as const) {
+    await start();
+    await page.keyboard.press('Shift+Escape');
+    await says(page, text);
+    await page.keyboard.press('Escape');
+    await says(page, START);
+    expect(await pressed(page)).toEqual([]);
+    expect(await assigned(page)).toEqual(BOTH);
+  }
+  await button(page, 'Undo').click();
+  await page.keyboard.press('Escape'); // nothing is selected
+  await says(page, 'Undone. Steps left: 2.');
+});
+
+test('Backspace never leaves the page', async ({ page }) => {
+  const heading = page.getByRole('heading', { level: 2 });
+  const press = async (control: Locator) => {
+    await control.focus();
+    await page.keyboard.press('Backspace');
+    await page.waitForTimeout(300); // for a page that shouldn't go back
+    await expect(control).toBeFocused();
+  };
+  for (const name of ['Undo', 'Shift', 'Fire', 'Add a mouse button', 'Change class'])
+    await press(button(page, name));
+  await press(entry(page, 'Fireball Rank 12'));
+  await entry(page, 'Fireball Rank 12').blur();
+  await page.keyboard.press('Backspace');
+  await page.waitForTimeout(300);
+  await says(page, 'Scorch (Rank 7) is on W.');
+  expect(await assigned(page)).toEqual(BOTH);
+
+  await button(page, 'Change class').click();
+  await press(button(page, 'Druid'));
+  await expect(heading).toHaveText('Choose your class');
+  await button(page, 'Cancel').click();
+  expect(await assigned(page)).toEqual(BOTH);
+});

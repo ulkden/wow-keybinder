@@ -120,12 +120,10 @@ test('Tab goes through the search in order, and Page Down scrolls the results', 
   await field(page).fill('mana');
   await expect(status(page)).toHaveText(/^\d+ results$/);
   await button(page, 'Show lower ranks').focus();
-  for (const result of await results(page).getByRole('button').all()) {
+  for (const stop of [results(page).getByRole('button').first(), button(page, 'Shift')]) {
     await page.keyboard.press('Tab');
-    await expect(result).toBeFocused();
+    await expect(stop).toBeFocused();
   }
-  await page.keyboard.press('Tab');
-  await expect(button(page, 'Shift')).toBeFocused();
 
   await field(page).fill('zzz');
   for (const stop of [...first.slice(1), button(page, 'Shift')]) {
@@ -138,6 +136,90 @@ test('Tab goes through the search in order, and Page Down scrolls the results', 
     await page.keyboard.press('Tab');
     await expect(stop).toBeFocused();
   }
+});
+
+test('Enter in the field presses the first result', async ({ page }) => {
+  await openMage(page);
+  await loaded(page);
+  const says = (text: string) => expect(page.locator('.bar').getByRole('status')).toHaveText(text);
+  await button(page, 'Q').click();
+  await field(page).fill('zzz');
+  await field(page).press('Enter');
+  await says('Q is selected. Choose what goes on it.');
+
+  await field(page).fill('fireball 4');
+  await field(page).press('Enter');
+  await says('Fireball (Rank 4) is on Q.');
+  await expect(button(page, 'Q, Fireball (Rank 4)')).toBeVisible();
+  await expect(field(page)).toHaveValue('fireball 4');
+  await expect(field(page)).toBeFocused();
+
+  for (let i = 0; i < 4; i++) await page.keyboard.down('Enter'); // all but the first are repeats
+  await page.keyboard.up('Enter');
+  await says('Fireball (Rank 4) is selected. Choose a key.');
+  await expect(entries(page).getByRole('button')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('Down goes to the first result, and Up on it back to the field', async ({ page }) => {
+  await openMage(page);
+  await loaded(page);
+  await field(page).fill('zzz');
+  await field(page).press('ArrowDown');
+  await expect(field(page)).toBeFocused();
+
+  await field(page).fill('mana');
+  const all = results(page).getByRole('button');
+  const stop = results(page).locator('[tabindex="0"]');
+  const first = (await all.first().textContent())!;
+  const third = (await all.nth(2).textContent())!;
+  await field(page).press('ArrowDown');
+  await expect(all.first()).toBeFocused();
+  for (let i = 0; i < 2; i++) await page.keyboard.press('ArrowDown');
+  await expect(all.nth(2)).toBeFocused();
+  await expect(stop).toHaveText(third);
+  await field(page).press('ArrowDown'); // not to the third again
+  await expect(all.first()).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await expect(field(page)).toBeFocused();
+
+  await all.nth(2).focus();
+  await expect(stop).toHaveText(third);
+  await field(page).press('End');
+  await field(page).press('Space'); // the results stay the same
+  await expect(all.nth(2)).toHaveText(third);
+  await expect(stop).toHaveText(first);
+});
+
+test('keys that belong to an input method do nothing', async ({ page }) => {
+  await openMage(page);
+  await loaded(page);
+  await button(page, 'Q').click();
+  await field(page).fill('fireball 4');
+  await field(page).focus();
+  for (const composing of [{ isComposing: true }, { keyCode: 229 }]) {
+    for (const key of ['Escape', 'Enter', 'ArrowDown']) {
+      const init = { key, bubbles: true, cancelable: true, ...composing };
+      await field(page).dispatchEvent('keydown', init);
+      const name = JSON.stringify(init);
+      await expect(field(page), name).toHaveValue('fireball 4');
+      await expect(field(page), name).toBeFocused();
+      await expect(button(page, 'Q'), name).toHaveAttribute('aria-pressed', 'true');
+    }
+  }
+});
+
+test('Escape in the field clears the text first, then the selection', async ({ page }) => {
+  await openMage(page);
+  await loaded(page);
+  await button(page, 'Q').click();
+  await field(page).fill('fire');
+  for (let i = 0; i < 3; i++) await page.keyboard.down('Escape'); // all but the first are repeats
+  await page.keyboard.up('Escape');
+  await expect(field(page)).toHaveValue('');
+  await expect(button(page, 'Q')).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
+  await expect(button(page, 'Q')).toHaveAttribute('aria-pressed', 'false');
+  await expect(field(page)).toBeFocused();
 });
 
 test('new results start at the top', async ({ page }) => {

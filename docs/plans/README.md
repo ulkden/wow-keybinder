@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-11d. Read [the owner's decisions](owner-decisions.md) of 2026-12-27 before planning a task: where they differ from an older spec, they win. Waiting for ids from the game: T-06b7b (question 5 of the T-06b spec), T-06d3 (question 1 of the T-06d spec) and T-06e4. T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** T-06e1. The owner decided on 2026-12-28 that T-06e1, T-12a and T-12b come next, then T-11d and the rest. Read [the owner's decisions](owner-decisions.md) of 2026-12-27 before planning a task: where they differ from an older spec, they win. Waiting for ids from the game: T-06b7b (question 5 of the T-06b spec), T-06d3 (question 1 of the T-06d spec) and T-06e4. T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -56,16 +56,16 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-11b2 | Drag a key onto another | B | T-11b1 | merged | [#76](https://github.com/ulkden/wow-keybinder/pull/76) |
 | T-11c1 | Food and Water, and a macro's short text | B | T-11b2 | merged | [#77](https://github.com/ulkden/wow-keybinder/pull/77) |
 | T-11c2 | Macro/Generic name dialog | B | T-11c1 | in review | [#79](https://github.com/ulkden/wow-keybinder/pull/79) |
-| T-11d | Faded assignments of the plain key, and a note on hidden ones | B | T-11a1 | todo | |
 | T-06e1 | Data: leftovers out, and simple additions | B | T-06d2 | todo | |
+| T-12a | Layout in the page address | A | T-05c, T-11a2, T-11a3, T-11a4a, T-11a4b, T-06e1 | todo | |
+| T-12b | Copy link button, reminder and length warning | B | T-12a | todo | |
+| T-11d | Faded assignments of the plain key, and a note on hidden ones | B | T-11a1 | todo | |
 | T-06e2 | Data: the Mage's scrolls and the Moose Mounts | B | T-06e1 | todo | |
 | T-06e3 | Data: items with several right ids under one name | A | T-06e1 | todo | |
 | T-06e4 | Data: the Insignias, and spells and items whose ids wait for the game | A | T-06e3, ids from the game | todo | |
 | T-09d | Windows/Mac switch, and the middle mouse button's label | B | T-09b2, T-09c2 | todo | |
 | T-08b | Class names in class colours | B | T-07a, T-08 | todo | |
 | T-10c | Racials only for the races that the class can be | B | T-10a2, issue #65 | todo | |
-| T-12a | Layout in the page address | A | T-05c, T-11a2, T-11a3, T-11a4a, T-11a4b, T-06e1 | todo | |
-| T-12b | Copy link button, reminder and length warning | B | T-12a | todo | |
 | T-13a | Icon sheets | B | T-03, T-06d2 | todo | |
 | T-13b | Neutral icon set and its switch | B | T-13a | todo | |
 | T-14a | Phone view | B | T-12a | todo | |

@@ -385,6 +385,64 @@ test('the second click of a double click presses neither button', async ({ page 
   await isGone(page);
 });
 
+test('after a double click on "Macro", the focus is in the field, wherever it lands', async ({
+  page,
+}) => {
+  const width = 500;
+  await page.setViewportSize({ width, height: 800 });
+  await put(page, 'KeyW', 'Burst');
+  await key(page, 'KeyW').press('Enter');
+  const toTheEnd = () =>
+    page.evaluate(() => {
+      scrollTo(0, 0);
+      const list = document.querySelector('.list')!;
+      list.scrollTop = list.scrollHeight;
+    });
+  const middle = async (one: Locator) => {
+    const { x, y, width, height } = (await one.boundingBox())!;
+    return { x: x + width / 2, y: y + height / 2 };
+  };
+  const places = {
+    OK: button(page, 'OK'),
+    Cancel: button(page, 'Cancel'),
+    title: dialog(page).getByRole('heading'),
+    hint: hint(page),
+    field: field(page),
+  };
+  for (const [name, place] of Object.entries(places)) {
+    await toTheEnd();
+    await entry(page, 'Macro').press('Enter');
+    const goal = await middle(place);
+    await page.keyboard.press('Escape');
+    await isGone(page);
+    await toTheEnd();
+    // The dialog is in the middle of the window, so another height brings the place to the row.
+    const { y } = await middle(entry(page, 'Macro'));
+    const { height } = page.viewportSize()!;
+    await page.setViewportSize({ width, height: Math.round(height + 2 * (y - goal.y)) });
+    await toTheEnd();
+    await page.mouse.dblclick(goal.x, y);
+    await isOpen(page, 'Macro on W', 'Burst');
+    const after = (await place.boundingBox())!;
+    expect(Math.abs(after.y + after.height / 2 - y), `lands on ${name}`).toBeLessThan(8);
+    await page.keyboard.type('Peel');
+    await page.keyboard.press('Enter');
+    await isGone(page);
+    expect(await assigned(page), name).toEqual(['W, macro Peel']);
+    await button(page, 'Undo').press('Enter');
+    await key(page, 'KeyW').press('Enter');
+  }
+
+  await toTheEnd();
+  await page.setViewportSize({ width, height: 1600 }); // the row is above the dialog
+  const { x, y } = await middle(entry(page, 'Macro'));
+  await page.mouse.dblclick(x, y);
+  await isOpen(page, 'Macro on W', 'Burst');
+  expect((await dialog(page).boundingBox())!.y).toBeGreaterThan(y);
+  await field(page).dblclick(); // one that begins here works as ever
+  expect(await page.evaluate(() => getSelection()!.toString())).toBe('Burst');
+});
+
 test('it fits at 320 px, also with the longest names, and axe finds nothing', async ({
   page,
 }, testInfo) => {

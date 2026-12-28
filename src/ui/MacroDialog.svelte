@@ -42,11 +42,20 @@
     if (event.key === 'Enter' && event.repeat) event.preventDefault();
   }
 
-  /** The second click of a double click on the entry can land on a button here. */
+  /** A press began here, and not on the entry that opened the dialog. */
+  let hasPressed = false;
+
+  /** The second press of a double click on the entry must not take the focus from the field. */
+  function onmousedown(event: MouseEvent) {
+    if (event.detail <= 1) hasPressed = true;
+    else if (!hasPressed) event.preventDefault();
+  }
+
+  /** Its click can land on a button here. */
   const isStray = (event: MouseEvent) => event.detail > 1;
 </script>
 
-<dialog class="panel" aria-labelledby="{id}-title" bind:this={dialog} {onclose}>
+<dialog class="panel" aria-labelledby="{id}-title" bind:this={dialog} {onclose} {onmousedown}>
   <h2 id="{id}-title">{title}</h2>
   <!-- `novalidate`: a name from a link can be longer than the field takes, also after an edit. -->
   <form novalidate {onsubmit}>

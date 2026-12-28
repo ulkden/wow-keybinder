@@ -298,17 +298,22 @@ test('with the whole page selected, a slow and shaky press selects an empty key'
 test('a press on a button clears the selected text of the page, not that of the search field', async ({
   page,
 }) => {
-  const text = () => page.evaluate(() => getSelection()!.toString());
+  // On `pointerdown`, after our handler: on `mousedown`, WebKit itself clears that of the field.
+  await page.evaluate(() =>
+    addEventListener('pointerdown', () => {
+      document.documentElement.dataset.text = getSelection()!.toString();
+    }),
+  );
+  const root = page.locator('html');
   await moveTo(page, key(page, 'KeyQ'));
   await page.keyboard.press('ControlOrMeta+a');
   await page.mouse.down();
-  expect(await text()).toBe('');
+  await expect(root).toHaveAttribute('data-text', '');
   await page.mouse.up();
   await field(page).fill('fire');
   await field(page).selectText();
-  const before = await text();
   await page.mouse.down();
-  expect(await text()).toBe(before);
+  await expect(root).toHaveAttribute('data-text', 'fire');
 });
 
 test('a drag changes only the passed keys and the label', async ({ page }) => {

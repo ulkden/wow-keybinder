@@ -53,6 +53,8 @@ it.each([
   ['⚔\ufe0f Charge', 'macro ⚔\ufe0f Charge', '⚔ Ch'],
   ['abce\u0301', 'macro abce\u0301', 'abc\u00e9'],
   ['\u2800Burst', 'macro \u2800Burst', 'Burs'],
+  [' Burst', 'macro  Burst', 'Burs'],
+  ['\u0007Burst', 'macro \u0007Burst', 'Burs'],
   ['', 'macro without a name', 'macr'],
   [' \u00a0\u200b\u0007', 'macro without a name', 'macr'],
   ['\u3164\u034f\ufe0f\u2800', 'macro without a name', 'macr'],

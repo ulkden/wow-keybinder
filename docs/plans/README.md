@@ -223,3 +223,5 @@ Each spec turns these into numbered criteria.
 - From T-11a4b: in `e2e/names.spec.ts`, `toHaveCount(0)` for "Eureka!" also holds if the search never ran. The search's status text would show that it did.
 - For a small tier C task: `scripts/orchestrate-test.sh` fails in a quiet session, because `KEYBINDER_ORCH_QUIET` leaks into the case "a normal run is not quiet". The test should unset it. Until then: `env -u KEYBINDER_ORCH_QUIET ./scripts/gate.sh`.
 - For T-13a, from T-11c1: a link holds only a macro's name. A key whose macro is called "Food" or "Water" can show that entry's icon; every other macro has the question mark (134400).
+- For T-11c2, from T-11c1: `docs/data-sources.md:88` says that there is nothing to compare for entries of the kind `macro`. That is true of the name, but the icon number is typed by hand and must be compared with its source item.
+- For T-11c2, from T-11c1: the comment on `icon` at `tools/catalog.ts:46` ("Functions and markers have no table") leaves out macros.

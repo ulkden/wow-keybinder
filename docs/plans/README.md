@@ -54,7 +54,7 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-11a4b | Tests for what already works | B | T-11a4a | merged | [#73](https://github.com/ulkden/wow-keybinder/pull/73) |
 | T-11b1 | Drag an entry onto a key | B | T-11a4b | merged | [#74](https://github.com/ulkden/wow-keybinder/pull/74) |
 | T-11b2 | Drag a key onto another | B | T-11b1 | merged | [#76](https://github.com/ulkden/wow-keybinder/pull/76) |
-| T-11c1 | Food and Water, and a macro's short text | B | T-11b2 | in review | |
+| T-11c1 | Food and Water, and a macro's short text | B | T-11b2 | in review | [#77](https://github.com/ulkden/wow-keybinder/pull/77) |
 | T-11c2 | Macro/Generic name dialog | B | T-11c1 | todo | |
 | T-11d | Faded assignments of the plain key, and a note on hidden ones | B | T-11a1 | todo | |
 | T-06e1 | Data: leftovers out, and simple additions | B | T-06d2 | todo | |

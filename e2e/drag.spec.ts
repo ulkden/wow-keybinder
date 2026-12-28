@@ -176,6 +176,8 @@ for (const { what, from, name, end } of CASES) {
     await page.mouse.up();
     await expectSame();
 
+    await page.keyboard.press('Escape'); // works again, without another press of the mouse
+    expect(await selected(page)).toEqual([]);
     await key(page, 'KeyE').press('Enter');
     await says(page, 'E is selected. Choose what goes on it.');
     await button(page, 'Undo').click();

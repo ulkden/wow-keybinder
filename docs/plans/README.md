@@ -206,6 +206,9 @@ Each spec turns these into numbered criteria.
 - From T-10b1: "fireball r" and "fireball rank" find nothing, so the results vanish while someone types "fireball rank 4". "frostbolt r" shows the Frostwolf Insignias meanwhile.
 - From T-10b1: no test notices if the `Set` against duplicate rows in `search` (`src/core/search.ts`) is removed, because no ranked entry has a number in its name today. One made-up entry with a number in its name and a rank of that number would cover it.
 - For T-12a: take out "and layouts can't be saved yet" on the class page.
+- From T-11b2: `pointercancel` in `src/ui/Drag.svelte` doesn't check `pointerId`, so a resting finger that starts to scroll ends a drag with the mouse. Nothing in the layout changes.
+- From T-11b2: no test notices if the clearing of selected text (`pressed` in `src/ui/Drag.svelte`) loses its check for the mouse, for the main button or for a button as the target.
+- From T-11b2: whether a shaky press on selected text presses nothing in WebKit on the class page too, which has no `Drag`, is unknown.
 - From T-11b2: since a press on a button clears selected text, `e2e/drag.spec.ts` passes in Chromium and Firefox without preventing `dragstart`. It stays prevented, as T-11b1 decided.
 - From T-11b1: if WebKit sends no `pointerover` after the wheel scrolls, the label names the old key until the mouse moves. The drop is right.
 - For T-11c, from T-11b1: dropping the Macro entry on a key (`grabEntry` in `src/ui/App.svelte`) must open the dialog for that key, as pressing the entry with the key selected does. Until the dialog is confirmed, nothing changes. A "Food" or "Water" entry goes on the key at once. The drag must also end or not start while the dialog is open.

@@ -94,7 +94,10 @@ test('nor does one under a mouse that rests since the click on a class', async (
   await expect(line(page)).toHaveText('');
 });
 
-test('nor does one under a mouse that rests since before the page ran', async ({ page }) => {
+test('nor does one under a mouse that rests since before the page ran', async ({
+  page,
+  browserName,
+}) => {
   await page.setViewportSize({ width: 640, height: 1000 });
   const { x, y } = (await key(page, 'D').boundingBox())!;
   let release = () => {};
@@ -112,7 +115,8 @@ test('nor does one under a mouse that rests since before the page ran', async ({
   await scrollUnderMouse(page);
   const [toX, toY] = await middle(page.locator('.slot:hover'));
   await page.mouse.move(toX, toY); // the first move only sets the position
-  await expect(line(page)).toHaveText(PAGE_UP);
+  // In WebKit, the `pointermove` that it sends after a scroll has already set it.
+  if (browserName !== 'webkit') await expect(line(page)).toHaveText(PAGE_UP);
   await page.mouse.move(toX + 2, toY);
   await expect(line(page)).toHaveText('');
 });

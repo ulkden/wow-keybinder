@@ -23,6 +23,7 @@
   import ClassPage from './ClassPage.svelte';
   import Keyboard from './Keyboard.svelte';
   import Modifiers from './Modifiers.svelte';
+  import { isPlain } from './key-presses.ts';
   import { loadData, type GameData } from './load-data.ts';
 
   /** `start` is read once. */
@@ -155,10 +156,13 @@
 
   function undoEdit() {
     if (edits.past.length === 0) return;
+    const hadFocus = document.activeElement !== document.body;
     edits = undo(edits);
     select(undefined);
     done = `Undone. Steps left: ${edits.past.length}.`;
-    if (choosing) focusHeading(); // the first choice of a class was undone, so "Undo" is gone
+    flushSync();
+    // The first choice of a class was undone, or an entry with the focus went with its class.
+    if (choosing || (hadFocus && document.activeElement === document.body)) heading.focus();
   }
 
   /** A held Enter presses again and again: it would undo everything, or select and deselect. */
@@ -166,6 +170,29 @@
     if (event.key !== 'Enter' || !event.repeat || !(event.target instanceof Element)) return;
     if (event.target.matches('.slot, li > .row, .edit > .button')) event.preventDefault();
   }
+
+  /** Runs after the handlers of the controls, which prevent the default of what they have used. */
+  function keyPressed(event: KeyboardEvent) {
+    ignoreHeldEnter(event);
+    if (event.defaultPrevented) return;
+    const inField = event.target instanceof HTMLInputElement;
+    if (isPlain(event)) {
+      if (event.key === 'Backspace' && !inField) {
+        event.preventDefault(); // WebKit goes back a page, and the layout would be lost
+      } else if (event.key === 'Escape' && inEditor && (chosenKey || chosenEntry)) {
+        event.preventDefault(); // Safari may leave full screen
+        // A held Escape clears the search and leaves the selection.
+        if (!event.repeat) select(undefined);
+      }
+    } else if (isUndo(event) && inEditor && !inField) {
+      event.preventDefault(); // with nothing to undo too: Safari may open a closed tab again
+      if (!event.repeat) undoEdit();
+    }
+  }
+
+  /** Ctrl+Z or Command+Z on every system. With Caps Lock it is "Z". */
+  const isUndo = ({ key, ctrlKey, metaKey, shiftKey, altKey }: KeyboardEvent) =>
+    key.toLowerCase() === 'z' && ctrlKey !== metaKey && !shiftKey && !altKey;
 
   function focusHeading() {
     flushSync();
@@ -191,7 +218,7 @@
     });
 </script>
 
-<svelte:window onkeydown={ignoreHeldEnter} />
+<svelte:window onkeydown={keyPressed} />
 
 <main class={{ editor: !choosing }}>
   <h1>WoW Keybinder</h1>

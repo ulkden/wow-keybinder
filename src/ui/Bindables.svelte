@@ -8,6 +8,7 @@
   } from '../core/catalog.ts';
   import { search, searchables, wordsOf } from '../core/search.ts';
   import menu from '../data/menu.json';
+  import { isPlain } from './key-presses.ts';
 
   interface Props {
     /** The layout's class, also one that the menu doesn't have */
@@ -41,7 +42,17 @@
   let field: HTMLInputElement;
   let list: HTMLElement;
 
-  const toTop = () => (list.scrollTop = 0);
+  /** By list, the entry that had the focus last: Tab reaches only that one, or else the first. */
+  const tabStops = $state<Record<string, EntryRef | undefined>>({});
+  const RESULTS = 'results';
+
+  const isSame = (one: EntryRef, other: EntryRef | undefined) =>
+    one.kind === other?.kind && one.id === other.id;
+
+  function toTop() {
+    list.scrollTop = 0;
+    tabStops[RESULTS] = undefined;
+  }
 
   function clear() {
     query = '';
@@ -50,9 +61,32 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
-    if (event.key !== 'Escape' || query === '') return;
-    event.preventDefault(); // Safari may leave full screen
-    clear();
+    if (!isPlain(event)) return;
+    const [first] = results;
+    if (event.key === 'Escape' && query !== '') {
+      event.preventDefault(); // Safari may leave full screen
+      clear();
+    } else if (event.key === 'Enter' && first && !event.repeat) {
+      onpress({ kind: first.kind, id: first.id });
+    } else if (event.key === 'ArrowDown' && first) {
+      event.preventDefault();
+      list.querySelector<HTMLElement>('li > .row')?.focus();
+    }
+  }
+
+  /** The arrow keys, Home and End move the focus in the entry's own list. */
+  function entryKeyPressed(event: KeyboardEvent & { currentTarget: HTMLElement }) {
+    const item = event.currentTarget.parentElement;
+    if (!isPlain(event) || !item) return;
+    let next: Element | null | undefined;
+    if (event.key === 'ArrowUp') next = item.previousElementSibling;
+    else if (event.key === 'ArrowDown') next = item.nextElementSibling;
+    else if (event.key === 'Home') next = item.parentElement?.firstElementChild;
+    else if (event.key === 'End') next = item.parentElement?.lastElementChild;
+    else return;
+    event.preventDefault(); // at the ends too, or the list would scroll
+    if (next) next.querySelector('button')?.focus();
+    else if (event.key === 'ArrowUp' && searching) field.focus();
   }
 
   function onfocus({ currentTarget }: FocusEvent & { currentTarget: HTMLElement }) {
@@ -68,17 +102,23 @@
   </button>
 {/snippet}
 
-{#snippet rows(all: readonly MenuRow[])}
+{#snippet rows(listId: string, all: readonly MenuRow[])}
+  {const tabStop = $derived(all.find((row) => isSame(row, tabStops[listId])) ?? all[0])}
   {#each all as { kind, id, name, rank } (`${kind}:${id}`)}
     <li>
       <!-- Not on the second click of a double click: it would undo what the first one did. -->
       <button
         class="row"
-        aria-pressed={selected?.kind === kind && selected.id === id}
+        aria-pressed={isSame({ kind, id }, selected)}
+        tabindex={isSame({ kind, id }, tabStop) ? 0 : -1}
         onclick={(event) => {
           if (event.detail <= 1) onpress({ kind, id });
         }}
-        {onfocus}
+        onkeydown={entryKeyPressed}
+        onfocus={(event) => {
+          tabStops[listId] = { kind, id };
+          onfocus(event);
+        }}
       >
         {name}
         {#if rank}<span>Rank {rank}</span>{/if}
@@ -112,7 +152,7 @@
   <div class="list" bind:this={list} tabindex="-1">
     <!-- Safari drops a list with `list-style: none`, unless it has the role. -->
     {#if searching}
-      <ul class="results" role="list" aria-label="Results">{@render rows(results)}</ul>
+      <ul class="results" role="list" aria-label="Results">{@render rows(RESULTS, results)}</ul>
     {:else}
       {#each sectionsFor(menu, classId) as section (section.id)}
         <!-- The class's own section starts open. -->
@@ -123,7 +163,7 @@
             {const foldId = $derived(`${section.id}/${group.id}`)}
             <h4>{@render fold(foldId, group.name, !!folds[foldId])}</h4>
             {#if folds[foldId]}
-              <ul role="list">{@render rows(rowsFor(group, classId, lowerRanks))}</ul>
+              <ul role="list">{@render rows(foldId, rowsFor(group, classId, lowerRanks))}</ul>
             {/if}
           {:else}
             <p>{failed ? 'Not loaded' : 'Loading…'}</p>

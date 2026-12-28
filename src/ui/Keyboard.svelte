@@ -24,6 +24,7 @@
   import { isVisible, slotOf, type Layout } from '../core/layout.ts';
   import { systemNote } from '../core/system-shortcuts.ts';
   import Key from './Key.svelte';
+  import { isPlain } from './key-presses.ts';
 
   const ARROWS: Partial<Record<string, Direction>> = {
     ArrowLeft: 'left',
@@ -102,14 +103,13 @@
 
   function keyPressed(event: KeyboardEvent, geometry: Geometry<KeyId>, on: KeyId) {
     // With a modifier it is the browser's: Alt+Left goes back.
-    if (event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return;
+    if (!isPlain(event)) return;
     const direction = ARROWS[event.key];
     if (direction) {
       event.preventDefault(); // at the edge too, or the page would scroll
       const next = neighbour(geometry, on, direction);
       if (next) keys[next]?.focus();
     } else if (onclear && (event.key === 'Delete' || event.key === 'Backspace')) {
-      event.preventDefault(); // on an empty key too: in WebKit, Backspace goes back a page
       onclear(on);
     }
   }

@@ -327,6 +327,20 @@ test('a double click and a held Enter start one swap', async ({ page }) => {
   await says(page, 'Undone. Steps left: 1.');
 });
 
+test('a double click on "Clear key" or "Reset" is one step to undo', async ({ page }) => {
+  await key(page, 'Q').click();
+  for (const [name, text] of [
+    ['Clear key', 'Q is empty.'],
+    ['Reset', 'Everything is cleared. Undo brings it back.'],
+  ] as const) {
+    await button(page, name).dblclick();
+    await says(page, text);
+    await button(page, 'Undo').click();
+    await says(page, 'Undone. Steps left: 3.');
+    expect(await assigned(page)).toEqual(BOTH);
+  }
+});
+
 test('the buttons and the longest message fit', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   for (let count = 5; count < 20; count++) await button(page, 'Add a mouse button').click();
@@ -469,4 +483,21 @@ test('Backspace never leaves the page', async ({ page }) => {
   await expect(heading).toHaveText('Choose your class');
   await button(page, 'Cancel').click();
   expect(await assigned(page)).toEqual(BOTH);
+});
+
+test('Shift+Backspace does not go forward a page', async ({ page }) => {
+  await page.goto('./?next');
+  await page.goBack();
+  await page.reload(); // or the browser may show the page as it was left
+  await button(page, 'Mage').click();
+  await button(page, 'Fire').click();
+  await put(page, 'Q', 'Fireball Rank 12');
+  for (const control of [button(page, 'Undo'), key(page, 'Q')]) {
+    await control.focus();
+    await page.keyboard.press('Shift+Backspace');
+    await page.waitForTimeout(300); // for a page that shouldn't come
+    await expect(control).toBeFocused();
+    expect(await assigned(page)).toEqual(['Q, Fireball (Rank 12)']);
+  }
+  expect(page.url()).not.toContain('next');
 });

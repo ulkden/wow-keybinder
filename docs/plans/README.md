@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-11a4. Read [the owner's decisions](owner-decisions.md) of 2026-12-27 before planning a task: where they differ from an older spec, they win. Waiting for ids from the game: T-06b7b (question 5 of the T-06b spec), T-06d3 (question 1 of the T-06d spec) and T-06e4. T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** T-11a4b. Read [the owner's decisions](owner-decisions.md) of 2026-12-27 before planning a task: where they differ from an older spec, they win. Waiting for ids from the game: T-06b7b (question 5 of the T-06b spec), T-06d3 (question 1 of the T-06d spec) and T-06e4. T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -49,8 +49,9 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-10b2 | Search field in the menu | B | T-10b1 | merged | [#63](https://github.com/ulkden/wow-keybinder/pull/63) |
 | T-11a1 | Choose a key and an entry, and undo | B | T-09a3b, T-09c2, T-10a2 | merged | [#68](https://github.com/ulkden/wow-keybinder/pull/68) |
 | T-11a2 | Clear, swap and reset | B | T-11a1 | merged | [#70](https://github.com/ulkden/wow-keybinder/pull/70) |
-| T-11a3 | Quick by keyboard: one Tab stop for each list, Enter in the search, Escape, Ctrl+Z | B | T-11a2 | in review | [#71](https://github.com/ulkden/wow-keybinder/pull/71) |
-| T-11a4 | Corrections on the keyboard, and the browser tests that waited | B | T-11a1 | todo | |
+| T-11a3 | Quick by keyboard: one Tab stop for each list, Enter in the search, Escape, Ctrl+Z | B | T-11a2 | merged | [#71](https://github.com/ulkden/wow-keybinder/pull/71) |
+| T-11a4a | Corrections for clicks, keys and the line | B | T-11a3 | in review | [#72](https://github.com/ulkden/wow-keybinder/pull/72) |
+| T-11a4b | Tests for what already works | B | T-11a4a | todo | |
 | T-11b | Drag and drop | B | T-11a2 | todo | |
 | T-11c | Macro/Generic name dialog | B | T-11a1 | todo | |
 | T-11d | Faded assignments of the plain key, and a note on hidden ones | B | T-11a1 | todo | |
@@ -61,7 +62,7 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-09d | Windows/Mac switch, and the middle mouse button's label | B | T-09b2, T-09c2 | todo | |
 | T-08b | Class names in class colours | B | T-07a, T-08 | todo | |
 | T-10c | Racials only for the races that the class can be | B | T-10a2, issue #65 | todo | |
-| T-12a | Layout in the page address | A | T-05c, T-11a2, T-11a3, T-11a4, T-06e1 | todo | |
+| T-12a | Layout in the page address | A | T-05c, T-11a2, T-11a3, T-11a4a, T-11a4b, T-06e1 | todo | |
 | T-12b | Copy link button, reminder and length warning | B | T-12a | todo | |
 | T-13a | Icon sheets | B | T-03, T-06d2 | todo | |
 | T-13b | Neutral icon set and its switch | B | T-13a | todo | |
@@ -177,22 +178,18 @@ Each spec turns these into numbered criteria.
 - For T-14b: if T-06b7b, T-06d3, T-06e4 or T-10c still waits for an answer from the game then, ask the owner whether the release waits too.
 - For T-14b: take out "This page is being built." on the class page.
 - For the task that imports a keyboard: `neighbour` (`src/core/geometry.ts`) compares positions exactly, so rounding can skip a touching key. With a repeated key, such as a split space bar, an arrow can return the same key and get stuck. `ANSI_104` has neither problem.
-- For T-11a4: a click in the 4 px gap between keys moves the focus to the toolbar (its `tabindex="-1"`). The arrows then move no key, and in a low window Down scrolls the page. Tab returns to the last key.
 - From T-09a3b: the short text can still cut a combining mark from its letter where Unicode has no composed form (`cut` in `src/core/describe.ts`). It also cuts joined emoji apart: a family shows as a man and a woman.
 - For T-11c: the short text drops U+FE0F, so ❤ and ⚔ are small signs in the text colour instead of emoji. On macOS they are readable in all three browsers; put Windows into the `manual-test` issue of T-11c, because only a macro can have such a name.
-- For T-11a4: move criteria 6 and 8 in section 3 of [the T-09a3 spec](T-09a3-assigned-keys.md) into browser tests; the links of criterion 6 are for T-12a, and the macros of criteria 6 and 9 for T-11c. Add a case at 640 px: arrow keys that scroll the keyboard under a resting mouse leave the line on the focused key, and a real move of the mouse then takes it over. Do it once more with the mouse resting since the click on a class: WebKit sends a `pointermove` without a move. Add criteria 9 and 10 in section 4 of [the T-09b spec](T-09b-modifier-layers.md). A test that opens a link must move the mouse twice before the line follows it: the first move only sets the position.
+- For T-11a4b: move criteria 6 and 8 in section 3 of [the T-09a3 spec](T-09a3-assigned-keys.md) into browser tests; the links of criterion 6 are for T-12a, and the macros of criteria 6 and 9 for T-11c. Add a case at 640 px: arrow keys that scroll the keyboard under a resting mouse leave the line on the focused key, and a real move of the mouse then takes it over. Do it once more with the mouse resting since the click on a class: WebKit sends a `pointermove` without a move. Add criteria 9 and 10 in section 4 of [the T-09b spec](T-09b-modifier-layers.md). A test that opens a link must move the mouse twice before the line follows it: the first move only sets the position.
 - For T-11c, decided by the owner: a macro's short text is the start of its name, so "Arena 2026" gives "Aren". Other names keep rule 6 of the T-09a3 spec, so "Snowmaster 9000" gives "S".
 - For T-12a: a browser test that opens a link must move the mouse twice before the line below the keyboard follows it. The layer isn't in the link, so a refresh shows the base layer.
 - For T-11d: [#51](https://github.com/ulkden/wow-keybinder/issues/51) shows whether an empty combination does what the plain key does. T-11d doesn't wait for the answer. If the game turns out not to do that, ask the owner whether the faded assignments stay.
 - From T-09a3b: after a zoom or a moved window the line can be wrong once (`pointerMoved` in `Keyboard.svelte`), until the focus or the pointer moves. By reasoning, not tested.
 - For T-12a: test with the link `#BBIoA` (40 mouse buttons) that the row shows 20, that + leaves the address as it is, and that − gives 19.
 - For T-14a: without `onstep`, `Keyboard` shows no − and +.
-- After "Change class", a double click on "Cancel" also turns a modifier on (Ctrl at 1280 px, Shift at 1100 px). Harmless.
-- From T-09c1, from T-12a on: at 320 px with "Unknown class", "Change class" wraps below the heading (`App.svelte`), and a double click on it could still press "Cancel" too.
-- For T-11a4: if a mouse button with an assignment is removed by keyboard under a resting pointer, the pointer then leaves, and the button is added back, the line below the keyboard names it again until the focus or the pointer moves (`withPointer` in `Keyboard.svelte`). Seen in all three browsers.
 - For T-13a: the "!" has a dark ground so that it can stand on an icon. Check it on the lightest one.
 - After the test in the game (section 8 of [the T-09b2 spec](T-09b2-system-marks.md), the second issue): if the game refuses the drawn modifier keys, say so on them. Correct rows that the test disproves, in `docs/data-sources.md` first.
-- From T-09c2, for T-11a4: criteria 11 and 12 in section 4 of [the T-09c spec](T-09c-mouse-buttons.md) (the line for a removed button; which elements change) have no committed test.
+- From T-09c2, for T-11a4b: criteria 11 and 12 in section 4 of [the T-09c spec](T-09c-mouse-buttons.md) (the line for a removed button; which elements change) have no committed test.
 - From T-09c2, for T-12a or sooner: the case with 40 buttons in `src/ui/Keyboard.test.ts` doesn't check the number beside the row or the limit on +. Pass `onstep`, and check the status and `aria-disabled`.
 - From T-09b2: Alt+Command+Space "opens a search in the Finder", which is closer to [Apple's Spotlight guide](https://support.apple.com/guide/mac-help/spotlight-keyboard-shortcuts-mh26783/mac) than "opens a Spotlight search". Add the guide as its source in `docs/data-sources.md`.
 - To correct soon, with the next change to `docs/data-sources.md`: from T-09b2, the reading rules in `docs/data-sources.md` don't explain some rows that are in. Apple says that some keyboard focus shortcuts must be enabled first, without saying which; Print Screen and the Win keys have no modifier; F10 on Microsoft's page is left out without a reason.
@@ -210,11 +207,7 @@ Each spec turns these into numbered criteria.
 - For T-12a: take out "and layouts can't be saved yet" on the class page.
 - For T-11b: `put` in `src/ui/App.svelte` is the one place that assigns, and `swapKeys` the one that swaps.
 - For T-11c: Escape and Ctrl+Z are handled on the window (T-11a3). They must do nothing while the dialog is open. Backspace is handled there too, and Enter in the search field calls `onpress`, so on the Macro entry it must open the dialog as a click does.
-- For T-11a4: a double click on a class can still change the number of mouse buttons, because its second click hits − or + (on "Warlock": 6 buttons at 1280 px, 4 at 1440 and 1920 px). It is an undo step now.
-- For T-11a4, from the review of PR #70: no test covers a swap of two keys that hold the same thing. The message comes, no step is added, and the swap ends (`swapKeys` in `src/ui/App.svelte`).
-- For T-11a4, from the review of PR #70: `once` has no effect on "Clear key" and "Reset" (`src/ui/App.svelte`), because the first click already disables them. Section 4 of [the T-11a spec](T-11a-assign.md) asks for it, so either take it out or leave it as a safeguard and say so.
-- For T-11a4, from the review of PR #70: "what ends a waiting swap, and what does not" (`e2e/edit.spec.ts`) checks four things in one test. Three tests would say more.
-- For T-11a4, from the review of PR #71: `isUndo` in `src/ui/App.svelte` goes by `event.key`, so with a keyboard layout that isn't Latin (Russian: "я") Ctrl+Z does nothing on Windows and Linux. Falling back to `event.code === 'KeyZ'` when `key` isn't a Latin letter would cover it. Seen with a synthetic event.
-- For T-11a4, from the review of PR #71: in Playwright's WebKit, Shift+Backspace on a button goes forward a page, if there is one, and the layout is lost. It was so before that PR.
+- For T-11a4b, from the review of PR #70: no test covers a swap of two keys that hold the same thing. The message comes, no step is added, and the swap ends (`swapKeys` in `src/ui/App.svelte`).
+- For T-11a4b, from the review of PR #70: "what ends a waiting swap, and what does not" (`e2e/edit.spec.ts`) checks four things in one test. Three tests would say more.
 - For T-12a, from T-11a1: no browser test presses "Undo" while it is `aria-disabled`, because no page can open with a class yet. A link can: test it there, and the same for Ctrl+Z with nothing to take back. Test with a link of game 2, too, that Delete and Backspace on a key do nothing.
 - For a small tier C task: `scripts/orchestrate-test.sh` fails in a quiet session, because `KEYBINDER_ORCH_QUIET` leaks into the case "a normal run is not quiet". The test should unset it. Until then: `env -u KEYBINDER_ORCH_QUIET ./scripts/gate.sh`.

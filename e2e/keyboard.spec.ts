@@ -118,7 +118,7 @@ for (const width of [1280, 320]) {
   test(`is one Tab stop at ${width} px`, async ({ page, browserName }) => {
     test.skip(browserName === 'webkit', "WebKit on macOS doesn't tab to buttons");
     await page.setViewportSize({ width, height: 720 });
-    const before = page.getByRole('button', { name: 'Undo' });
+    const before = page.getByRole('button', { name: 'Reset' });
     await before.focus();
     await page.keyboard.press('Tab');
     await expect(key(page, 'Esc')).toBeFocused();

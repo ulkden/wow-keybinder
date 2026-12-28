@@ -80,6 +80,9 @@ export function sectionsFor(menu: Menu, classId: number): Section[] {
 /** One line of the menu: an entry, or one of its ranks. */
 export interface MenuRow extends EntryId, Pick<Entry, 'kind' | 'name'> {}
 
+/** What an assignment keeps of a row. */
+export type EntryRef = Pick<MenuRow, 'kind' | 'id'>;
+
 /** The entries of a group that this class sees. */
 export function entriesFor(group: Group, classId: number): Entry[] {
   return group.entries.filter((entry) => isFor(entry, classId));

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { flushSync, untrack } from 'svelte';
-  import { classesOf, classNameOf, type MenuRow } from '../core/catalog.ts';
+  import { classesOf, classNameOf, type EntryRef } from '../core/catalog.ts';
   import { describe, NO_NAMES } from '../core/describe.ts';
   import { record, startHistory, undo } from '../core/history.ts';
   import { keyName } from '../core/key-names.ts';
@@ -8,11 +8,14 @@
   import { toggleModifier, withModifiers, type Layer } from '../core/layers.ts';
   import {
     assign,
+    clear,
     EMPTY_LAYOUT,
     isVisible,
+    reset,
     setClass,
     slotOf,
     stepMouseButtons,
+    swap,
     type Layout,
   } from '../core/layout.ts';
   import menu from '../data/menu.json';
@@ -21,8 +24,6 @@
   import Keyboard from './Keyboard.svelte';
   import Modifiers from './Modifiers.svelte';
   import { loadData, type GameData } from './load-data.ts';
-
-  type Entry = Pick<MenuRow, 'kind' | 'id'>;
 
   /** `start` is read once. */
   let { start = EMPTY_LAYOUT }: { start?: Layout } = $props();
@@ -62,22 +63,37 @@
 
   // At most one of the two is set.
   let chosenKey = $state<KeyId>();
-  let chosenEntry = $state.raw<Entry>();
+  let chosenEntry = $state.raw<EntryRef>();
   /** A mouse button that is taken away isn't selected while it is gone. */
   const selectedKey = $derived(chosenKey && isVisible(layout, chosenKey) ? chosenKey : undefined);
+  /** The layer where a swap began that waits for its second key */
+  let swapLayer = $state<Layer>();
+  const swapping = $derived(!!selectedKey && swapLayer !== undefined);
+  /** The layer of the selected key: the shown one, unless a swap waits */
+  const selectedLayer = $derived(swapLayer ?? layer);
+  /** Something is on the selected key, so it can be cleared and swapped. */
+  const isFilled = $derived(
+    !!selectedKey && layout.bindings.has(slotOf(selectedLayer, selectedKey)),
+  );
   /** What the last edit did, until something is selected */
   let done = $state('');
 
-  const nameOf = (key: KeyId) => withModifiers(layer, keyName(key).name);
+  const nameOf = (key: KeyId, on = layer) => withModifiers(on, keyName(key).name);
   const message = $derived.by(() => {
-    if (selectedKey) return `${nameOf(selectedKey)} is selected. Choose what goes on it.`;
+    if (selectedKey) {
+      const name = nameOf(selectedKey, selectedLayer);
+      return swapping
+        ? `Choose the key that swaps with ${name}.`
+        : `${name} is selected. Choose what goes on it.`;
+    }
     if (chosenEntry) return `${describe(chosenEntry, data?.names).name} is selected. Choose a key.`;
     return done || 'Choose a key, then what goes on it, or the other way round.';
   });
 
-  function select(key: KeyId | undefined, entry?: Entry) {
+  function select(key: KeyId | undefined, entry?: EntryRef) {
     chosenKey = key;
     chosenEntry = entry;
+    swapLayer = undefined;
     done = '';
   }
 
@@ -86,21 +102,54 @@
     done = '';
   }
 
-  /** The only place that assigns, so that every way gives the same result */
-  function put(key: KeyId, entry: Entry) {
-    edit(assign(layout, slotOf(layer, key), entry));
+  /** An edit that ends any selection, and what the message says about it */
+  function finish(next: Layout, text: string) {
+    edit(next);
     select(undefined);
-    done = `${describe(entry, data?.names).name} is on ${nameOf(key)}.`;
+    done = text;
   }
+
+  /** The only place that assigns, so that every way gives the same result */
+  function put(key: KeyId, entry: EntryRef) {
+    const name = describe(entry, data?.names).name;
+    finish(assign(layout, slotOf(layer, key), entry), `${name} is on ${nameOf(key)}.`);
+  }
+
+  /** The only place that swaps: a key of any layer with one of the shown layer */
+  function swapKeys(key: KeyId, on: Layer, other: KeyId) {
+    const next = swap(layout, slotOf(on, key), slotOf(layer, other));
+    finish(next, `Swapped ${nameOf(key, on)} and ${nameOf(other)}.`);
+  }
+
+  function clearKey(key: KeyId, on: Layer) {
+    const next = clear(layout, slotOf(on, key));
+    if (next !== layout) finish(next, `${nameOf(key, on)} is empty.`);
+  }
+
+  function resetAll() {
+    const next = reset(layout);
+    if (next !== layout) finish(next, 'Everything is cleared. Undo brings it back.');
+  }
+
+  function pressSwap() {
+    if (isFilled) swapLayer = swapping ? undefined : layer;
+  }
+
+  /** Not on the second click of a double click */
+  const once = (press: () => void) => (event: MouseEvent) => {
+    if (event.detail <= 1) press();
+  };
 
   function pressKey(key: KeyId) {
-    if (chosenEntry) put(key, chosenEntry);
-    else select(key === selectedKey ? undefined : key);
+    if (chosenEntry) return put(key, chosenEntry);
+    const isSame = key === selectedKey && layer === selectedLayer;
+    if (selectedKey && swapping && !isSame) swapKeys(selectedKey, selectedLayer, key);
+    else select(isSame ? undefined : key);
   }
 
-  function pressEntry(entry: Entry) {
+  function pressEntry(entry: EntryRef) {
     const isSame = chosenEntry?.kind === entry.kind && chosenEntry.id === entry.id;
-    if (selectedKey) put(selectedKey, entry);
+    if (selectedKey && !swapping) put(selectedKey, entry);
     else select(undefined, isSame ? undefined : entry);
   }
 
@@ -115,7 +164,7 @@
   /** A held Enter presses again and again: it would undo everything, or select and deselect. */
   function ignoreHeldEnter(event: KeyboardEvent) {
     if (event.key !== 'Enter' || !event.repeat || !(event.target instanceof Element)) return;
-    if (event.target.matches('.slot, li > .row, .undo')) event.preventDefault();
+    if (event.target.matches('.slot, li > .row, .edit > .button')) event.preventDefault();
   }
 
   function focusHeading() {
@@ -188,9 +237,33 @@
           <Modifiers {layer} ontoggle={(modifier) => (layer = toggleModifier(layer, modifier))} />
           {#if gameKnown}
             <!-- aria-disabled, so that the last press doesn't lose the focus -->
-            <button class="button undo" aria-disabled={edits.past.length === 0} onclick={undoEdit}>
-              Undo
-            </button>
+            <div class="edit" role="group" aria-label="Edit">
+              <button class="button" aria-disabled={edits.past.length === 0} onclick={undoEdit}>
+                Undo
+              </button>
+              <button
+                class="button"
+                aria-disabled={!isFilled}
+                onclick={once(() => selectedKey && clearKey(selectedKey, selectedLayer))}
+              >
+                Clear key
+              </button>
+              <button
+                class="button"
+                aria-pressed={swapping}
+                aria-disabled={!isFilled}
+                onclick={once(pressSwap)}
+              >
+                Swap
+              </button>
+              <button
+                class="button"
+                aria-disabled={reset(layout) === layout}
+                onclick={once(resetAll)}
+              >
+                Reset
+              </button>
+            </div>
           {/if}
         </div>
         <Keyboard
@@ -198,8 +271,9 @@
           mouseButtons={layout.mouseButtons}
           {layer}
           names={gameKnown ? data?.names : NO_NAMES}
-          {selectedKey}
+          selectedKey={selectedLayer === layer ? selectedKey : undefined}
           onpress={gameKnown ? pressKey : undefined}
+          onclear={gameKnown ? (key) => clearKey(key, layer) : undefined}
           onstep={gameKnown ? (step) => edit(stepMouseButtons(layout, step)) : undefined}
         />
       </div>
@@ -241,7 +315,10 @@
     margin: 0;
   }
 
-  .undo {
+  .edit {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2); /* room for the focus ring */
     margin-inline-start: auto;
   }
 

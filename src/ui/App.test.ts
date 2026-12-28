@@ -23,6 +23,7 @@ it.each([
   // Another game is view only: no "Undo", no message, and keys that can't be selected
   expect(/<button[^>]*aria-disabled="true"[^>]*>\s*Undo/.test(body)).toBe(canChange);
   expect(body.includes('Undo')).toBe(canChange);
+  expect(body.includes('aria-label="Edit"')).toBe(canChange);
   expect(body.includes('Choose a key')).toBe(canChange);
   expect(/aria-label="Q"[^>]*aria-pressed="false"/.test(body)).toBe(canChange);
   expect(/aria-label="Q"[^>]*aria-pressed/.test(body)).toBe(canChange);

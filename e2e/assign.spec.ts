@@ -212,7 +212,7 @@ test('one assignment changes only its key, the message and what was selected', a
   };
   await button(page, 'Q').click(); // an empty key
   const first = await changedBy(entry(page, 'Fireball Rank 12'));
-  expect(first).toEqual(['Q, Fireball (Rank 12)', 'status']);
+  expect(first).toEqual(['Q, Fireball (Rank 12)', 'Reset', 'status']);
 
   await entry(page, 'Scorch Rank 7').click();
   const second = await changedBy(button(page, 'Q, Fireball (Rank 12)'));

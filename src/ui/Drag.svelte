@@ -68,9 +68,13 @@
   }
 
   /** Any pointer. Runs before the `onpointerdown` that calls `grab`. */
-  function pressed() {
+  function pressed({ target, pointerType, button }: PointerEvent) {
     cancel();
     hasDragged = false;
+    // On selected text, WebKit would try a drag of its own, and then send no click. While the search
+    // field has the focus, the selection is its own.
+    if (pointerType !== 'mouse' || button !== 0 || document.activeElement?.matches('input')) return;
+    if (target instanceof Element && target.closest('button')) getSelection()?.removeAllRanges();
   }
 
   /** `detail` is 0 for Enter and Space, which work after a drag too. */

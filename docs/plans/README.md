@@ -206,7 +206,7 @@ Each spec turns these into numbered criteria.
 - From T-10b1: "fireball r" and "fireball rank" find nothing, so the results vanish while someone types "fireball rank 4". "frostbolt r" shows the Frostwolf Insignias meanwhile.
 - From T-10b1: no test notices if the `Set` against duplicate rows in `search` (`src/core/search.ts`) is removed, because no ranked entry has a number in its name today. One made-up entry with a number in its name and a rank of that number would cover it.
 - For T-12a: take out "and layouts can't be saved yet" on the class page.
-- From T-11b2: preventing `dragstart` only while something is held was tried and rejected: after Ctrl+A, Chromium then drags the text on a slow press on an empty key.
+- From T-11b2: since a press on a button clears selected text, `e2e/drag.spec.ts` passes in Chromium and Firefox without preventing `dragstart`. It stays prevented, as T-11b1 decided.
 - From T-11b1: if WebKit sends no `pointerover` after the wheel scrolls, the label names the old key until the mouse moves. The drop is right.
 - For T-11c, from T-11b1: dropping the Macro entry on a key (`grabEntry` in `src/ui/App.svelte`) must open the dialog for that key, as pressing the entry with the key selected does. Until the dialog is confirmed, nothing changes. A "Food" or "Water" entry goes on the key at once. The drag must also end or not start while the dialog is open.
 - For T-13a, from T-11b1: an icon in a row or on a key needs `draggable="false"`, or the browser drags the picture and sends `pointercancel`. `Drag.svelte` now prevents every `dragstart`, so that may do instead; not tried with a picture. Test a drag that starts on the icon.

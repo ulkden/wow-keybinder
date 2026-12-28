@@ -35,6 +35,7 @@ Checked against `main` at `1a9a938` on 2026-12-28, with a draft of both parts th
 | Undo | One step for each drop, none if nothing changed | `record` does it |
 | Selection before a drag | Stays during the drag, and after a cancelled one, a waiting swap too | |
 | Selection after a drop | Nothing is selected, a waiting swap ends | `finish` does it, as for a click |
+| Selected text | A press of the main mouse button on any button clears it (T-11b2), except while the search field has the focus. Otherwise WebKit tries a drag of the text and sends no click |
 | Focus | Stays where the press put it. It never moves to the target | As in T-11a |
 | The key isn't in view | The wheel or trackpad scrolls during the drag, and the key that comes under the mouse becomes the target. No scrolling at the edges | From 1280 px the whole keyboard is in view. Below that, the keyboard can be scrolled first, because the menu stays beside or above it |
 | Screen readers | The message after a drop is the one of a click: "Fireball (Rank 12) is on Q." or "Swapped Q and W." Nothing is announced during the drag or when it is cancelled | A text for each key that is passed would be noise. Dragging needs a mouse; the other two ways don't |

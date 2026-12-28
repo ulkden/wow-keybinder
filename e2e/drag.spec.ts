@@ -295,6 +295,22 @@ test('with the whole page selected, a slow and shaky press selects an empty key'
   await says(page, 'Q is selected. Choose what goes on it.');
 });
 
+test('a press on a button clears the selected text of the page, not that of the search field', async ({
+  page,
+}) => {
+  const text = () => page.evaluate(() => getSelection()!.toString());
+  await moveTo(page, key(page, 'KeyQ'));
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.mouse.down();
+  expect(await text()).toBe('');
+  await page.mouse.up();
+  await field(page).fill('fire');
+  await field(page).selectText();
+  const before = await text();
+  await page.mouse.down();
+  expect(await text()).toBe(before);
+});
+
 test('a drag changes only the passed keys and the label', async ({ page }) => {
   await drag(page, entry(page, FIREBALL), key(page, 'KeyQ'));
   const changes = await watchChanges(page);

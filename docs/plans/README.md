@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-11b2. Read [the owner's decisions](owner-decisions.md) of 2026-12-27 before planning a task: where they differ from an older spec, they win. Waiting for ids from the game: T-06b7b (question 5 of the T-06b spec), T-06d3 (question 1 of the T-06d spec) and T-06e4. T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** T-11c. Read [the owner's decisions](owner-decisions.md) of 2026-12-27 before planning a task: where they differ from an older spec, they win. Waiting for ids from the game: T-06b7b (question 5 of the T-06b spec), T-06d3 (question 1 of the T-06d spec) and T-06e4. T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -52,8 +52,8 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-11a3 | Quick by keyboard: one Tab stop for each list, Enter in the search, Escape, Ctrl+Z | B | T-11a2 | merged | [#71](https://github.com/ulkden/wow-keybinder/pull/71) |
 | T-11a4a | Corrections for clicks, keys and the line | B | T-11a3 | merged | [#72](https://github.com/ulkden/wow-keybinder/pull/72) |
 | T-11a4b | Tests for what already works | B | T-11a4a | merged | [#73](https://github.com/ulkden/wow-keybinder/pull/73) |
-| T-11b1 | Drag an entry onto a key | B | T-11a4b | in review | [#74](https://github.com/ulkden/wow-keybinder/pull/74) |
-| T-11b2 | Drag a key onto another | B | T-11b1 | todo | |
+| T-11b1 | Drag an entry onto a key | B | T-11a4b | merged | [#74](https://github.com/ulkden/wow-keybinder/pull/74) |
+| T-11b2 | Drag a key onto another | B | T-11b1 | in review | [#76](https://github.com/ulkden/wow-keybinder/pull/76) |
 | T-11c | Macro/Generic name dialog | B | T-11a1 | todo | |
 | T-11d | Faded assignments of the plain key, and a note on hidden ones | B | T-11a1 | todo | |
 | T-06e1 | Data: leftovers out, and simple additions | B | T-06d2 | todo | |
@@ -206,13 +206,10 @@ Each spec turns these into numbered criteria.
 - From T-10b1: "fireball r" and "fireball rank" find nothing, so the results vanish while someone types "fireball rank 4". "frostbolt r" shows the Frostwolf Insignias meanwhile.
 - From T-10b1: no test notices if the `Set` against duplicate rows in `search` (`src/core/search.ts`) is removed, because no ranked entry has a number in its name today. One made-up entry with a number in its name and a rank of that number would cover it.
 - For T-12a: take out "and layouts can't be saved yet" on the class page.
-- For T-11b: `put` in `src/ui/App.svelte` is the one place that assigns, and `swapKeys` the one that swaps.
-- For T-11b2, from T-11b1: a held Escape ends the drag, and its repeats then clear the search text if the field has the focus. Review 1 of [#74](https://github.com/ulkden/wow-keybinder/pull/74) has a fix of one line for `keyPressed` in `src/ui/Drag.svelte`.
-- For T-11b2, from T-11b1: `dragstart` need only be prevented while something is held (`held && event.preventDefault()` in `src/ui/Drag.svelte`). Now selected text can't be dragged at all in the editor. Tried in Chromium and Firefox, not in WebKit. The note for T-13a on `draggable="false"` then changes too.
-- For T-11b2, from T-11b1: `Drag.svelte` doesn't check `pointerId`. A finger that already rests on a key and lifts during a drag with the mouse drops the entry there.
-- For T-11b2, from T-11b1: no test notices if the release in `Drag.svelte` uses the last target instead of the key from its own event.
-- For T-11b2: section 3 of [the T-11b spec](T-11b-drag-and-drop.md) asks `buttons` on `pointerover` too. That is wrong in WebKit, which can send 0 there after a scroll: ask only on `pointermove`, as the code does.
-- For T-11b2, from T-11b1: in `e2e/drag.spec.ts`, the title "a drag changes only the passed keys, the label and the line" names the line, which stays empty there because the passed keys are empty. The type of `ENDINGS` is needlessly hard to read.
+- From T-11b2: `pointercancel` in `src/ui/Drag.svelte` doesn't check `pointerId`, so a resting finger that starts to scroll ends a drag with the mouse. Nothing in the layout changes.
+- From T-11b2: no test notices if the clearing of selected text (`pressed` in `src/ui/Drag.svelte`) loses its check for the mouse, for the main button or for a button as the target.
+- From T-11b2: whether a shaky press on selected text presses nothing in WebKit on the class page too, which has no `Drag`, is unknown.
+- From T-11b2: since a press on a button clears selected text, `e2e/drag.spec.ts` passes in Chromium and Firefox without preventing `dragstart`. It stays prevented, as T-11b1 decided.
 - From T-11b1: if WebKit sends no `pointerover` after the wheel scrolls, the label names the old key until the mouse moves. The drop is right.
 - For T-11c, from T-11b1: dropping the Macro entry on a key (`grabEntry` in `src/ui/App.svelte`) must open the dialog for that key, as pressing the entry with the key selected does. Until the dialog is confirmed, nothing changes. A "Food" or "Water" entry goes on the key at once. The drag must also end or not start while the dialog is open.
 - For T-13a, from T-11b1: an icon in a row or on a key needs `draggable="false"`, or the browser drags the picture and sends `pointercancel`. `Drag.svelte` now prevents every `dragstart`, so that may do instead; not tried with a picture. Test a drag that starts on the icon.

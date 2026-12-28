@@ -35,6 +35,7 @@ Checked against `main` at `1a9a938` on 2026-12-28, with a draft of both parts th
 | Undo | One step for each drop, none if nothing changed | `record` does it |
 | Selection before a drag | Stays during the drag, and after a cancelled one, a waiting swap too | |
 | Selection after a drop | Nothing is selected, a waiting swap ends | `finish` does it, as for a click |
+| Selected text | A press of the main mouse button on a button of the editor clears it (T-11b2), except while the search field has the focus. The class page has no `Drag`, so nothing changes there | Otherwise WebKit tries a drag of the text and sends no click |
 | Focus | Stays where the press put it. It never moves to the target | As in T-11a |
 | The key isn't in view | The wheel or trackpad scrolls during the drag, and the key that comes under the mouse becomes the target. No scrolling at the edges | From 1280 px the whole keyboard is in view. Below that, the keyboard can be scrolled first, because the menu stays beside or above it |
 | Screen readers | The message after a drop is the one of a click: "Fireball (Rank 12) is on Q." or "Swapped Q and W." Nothing is announced during the drag or when it is cancelled | A text for each key that is passed would be noise. Dragging needs a mouse; the other two ways don't |
@@ -72,7 +73,7 @@ export const target = () => over; // the key under the mouse, during a drag
 ```
 
 - **State:** `held` (the load and where the button went down; not reactive), `load` and `at` (`$state.raw`, set once it is a drag), `over`, and `hasDragged` (not reactive). `cancel` empties the first, second and fourth, not `hasDragged`.
-- **`moved`**, on the window's `pointermove` **and `pointerover`**. The second comes when the wheel scrolls another key under a mouse that rests. In this order: nothing held, return; main button not in `buttons`, `cancel()`; not yet a drag and less than 5 px (`Math.hypot`), return; otherwise set `load`, `hasDragged`, `at` and `over`.
+- **`moved`**, on the window's `pointermove` **and `pointerover`**. The second comes when the wheel scrolls another key under a mouse that rests. In this order: nothing held, return; on `pointermove` only, main button not in `buttons`, `cancel()` (WebKit can send 0 on `pointerover` after a scroll); not yet a drag and less than 5 px (`Math.hypot`), return; otherwise set `load`, `hasDragged`, `at` and `over`.
 - **The key** is `event.target.closest('[data-key]')?.dataset.key`, if the target is an `Element`. Outside the window the target is the document, so there is none.
 - **`pointerup`:** read the key from this event, `cancel()`, then `drop(key)` if there was a drag and a key.
 - **`onpointerdowncapture`:** `cancel()` and `hasDragged = false`, for every pointer. It runs before the `onpointerdown` of an entry, which calls `grab`.
@@ -206,7 +207,7 @@ function grabKey(event: PointerEvent, from: KeyId) {
 6. **N8:** dragged from Tab over Q and W to E, only the `class` of the passed keys, the label and the line change. The drop changes only Tab and E, the message, the line and the label.
 7. By reading: `swapKeys` is the only caller of `swap`; section 3's "Keep" and "Don't touch"; another game passes no `ongrab`.
 8. Each of these makes a test fail, after a build: `swapKeys` gets the shown layer for the first key; `fits` isn't asked at the release.
-9. Existing tests pass unchanged, except that those of `drag.spec.ts` may gain cases. Gate and CI as in section 3.
+9. Existing tests pass unchanged, except in `drag.spec.ts`: tests may gain cases, and the two that send events for the mouse give them its `pointerId`, because a drag now ignores the moves and releases of other pointers. Gate and CI as in section 3.
 
 ### Tests
 

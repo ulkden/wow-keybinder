@@ -157,7 +157,21 @@
     const name = () => describe(entry, data?.names).name;
     drag?.grab(event, {
       text: (key) => (key ? `${name()} on ${nameOf(key)}` : name()),
+      fits: () => true,
       drop: (key) => put(key, entry),
+    });
+  }
+
+  /** A key with something on it. It is taken from the layer that shows now. */
+  function grabKey(event: PointerEvent, from: KeyId) {
+    const on = layer;
+    const bindable = layout.bindings.get(slotOf(on, from));
+    if (!bindable) return;
+    drag?.grab(event, {
+      text: (key) =>
+        key ? `Swap ${nameOf(from, on)} and ${nameOf(key)}` : describe(bindable, data?.names).name,
+      fits: (key) => key !== from || layer !== on,
+      drop: (key) => swapKeys(from, on, key),
     });
   }
 
@@ -319,6 +333,7 @@
           selectedKey={selectedLayer === layer ? selectedKey : undefined}
           dropKey={drag?.target()}
           onpress={gameKnown ? pressKey : undefined}
+          ongrab={gameKnown ? grabKey : undefined}
           onclear={gameKnown ? (key) => clearKey(key, layer) : undefined}
           onstep={gameKnown ? (step) => edit(stepMouseButtons(layout, step)) : undefined}
         />

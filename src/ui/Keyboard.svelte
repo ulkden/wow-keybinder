@@ -48,6 +48,8 @@
     dropKey?: KeyId | undefined;
     /** Without it, the keys can only be looked at. */
     onpress?: ((key: KeyId) => void) | undefined;
+    /** A press that may become a drag */
+    ongrab?: ((event: PointerEvent, key: KeyId) => void) | undefined;
     /** Delete or Backspace on a key. Without it, they do nothing. */
     onclear?: ((key: KeyId) => void) | undefined;
     /** One mouse button more or less. Without it, the count can't be changed. */
@@ -61,6 +63,7 @@
     selectedKey,
     dropKey,
     onpress,
+    ongrab,
     onclear,
     onstep,
   }: Props = $props();
@@ -154,6 +157,7 @@
           isTarget={dropKey === box.key}
           isSelected={onpress ? selectedKey === box.key : undefined}
           onpress={() => onpress?.(box.key)}
+          onpointerdown={(event) => ongrab?.(event, box.key)}
           onfocuschange={(hasFocus) => focusChanged(toolbar, box.key, hasFocus)}
           onpointermove={(event) => pointerMoved(event, box.key)}
           onpointerleave={pointerLeft}

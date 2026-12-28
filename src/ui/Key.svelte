@@ -23,6 +23,7 @@
     isSelected: boolean | undefined;
     onpress: () => void;
     onfocuschange: (hasFocus: boolean) => void;
+    onpointerdown: (event: PointerEvent) => void;
     onpointermove: (event: PointerEvent) => void;
     onpointerleave: () => void;
     onkeydown: (event: KeyboardEvent) => void;
@@ -38,6 +39,7 @@
     isSelected,
     onpress,
     onfocuschange,
+    onpointerdown,
     onpointermove,
     onpointerleave,
     onkeydown,
@@ -78,6 +80,7 @@
   bind:this={button}
   onfocus={focused}
   onblur={() => onfocuschange(false)}
+  {onpointerdown}
   {onpointermove}
   {onpointerleave}
   onclick={clicked}

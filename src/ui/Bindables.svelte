@@ -1,5 +1,11 @@
 <script lang="ts">
-  import { rowsFor, sectionsFor, type MenuRow, type SectionData } from '../core/catalog.ts';
+  import {
+    rowsFor,
+    sectionsFor,
+    type EntryRef,
+    type MenuRow,
+    type SectionData,
+  } from '../core/catalog.ts';
   import { search, searchables, wordsOf } from '../core/search.ts';
   import menu from '../data/menu.json';
 
@@ -10,8 +16,8 @@
     data: ReadonlyMap<string, SectionData> | undefined;
     /** Loading didn't work. The page says so above. */
     failed: boolean;
-    selected: Pick<MenuRow, 'kind' | 'id'> | undefined;
-    onpress: (entry: Pick<MenuRow, 'kind' | 'id'>) => void;
+    selected: EntryRef | undefined;
+    onpress: (entry: EntryRef) => void;
   }
   let { classId, data, failed, selected, onpress }: Props = $props();
 

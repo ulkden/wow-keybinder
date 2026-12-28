@@ -45,10 +45,13 @@
     selectedKey?: KeyId | undefined;
     /** Without it, the keys can only be looked at. */
     onpress?: ((key: KeyId) => void) | undefined;
+    /** Delete or Backspace on a key. Without it, they do nothing. */
+    onclear?: ((key: KeyId) => void) | undefined;
     /** One mouse button more or less. Without it, the count can't be changed. */
     onstep?: ((step: 1 | -1) => void) | undefined;
   }
-  let { bindings, mouseButtons, layer, names, selectedKey, onpress, onstep }: Props = $props();
+  let { bindings, mouseButtons, layer, names, selectedKey, onpress, onclear, onstep }: Props =
+    $props();
 
   const count = $derived(Math.min(MAX_MOUSE_BUTTONS, mouseButtons));
   const lastButton = $derived(MOUSE_BUTTONS[count - 1]);
@@ -97,13 +100,18 @@
     current = withFocus;
   }
 
-  function move(event: KeyboardEvent, geometry: Geometry<KeyId>, from: KeyId) {
-    const direction = ARROWS[event.key];
+  function keyPressed(event: KeyboardEvent, geometry: Geometry<KeyId>, on: KeyId) {
     // With a modifier it is the browser's: Alt+Left goes back.
-    if (!direction || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return;
-    event.preventDefault(); // at the edge too, or the page would scroll
-    const next = neighbour(geometry, from, direction);
-    if (next) keys[next]?.focus();
+    if (event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return;
+    const direction = ARROWS[event.key];
+    if (direction) {
+      event.preventDefault(); // at the edge too, or the page would scroll
+      const next = neighbour(geometry, on, direction);
+      if (next) keys[next]?.focus();
+    } else if (onclear && (event.key === 'Delete' || event.key === 'Backspace')) {
+      event.preventDefault(); // on an empty key too: in WebKit, Backspace goes back a page
+      onclear(on);
+    }
   }
 </script>
 
@@ -130,7 +138,7 @@
           onfocuschange={(hasFocus) => focusChanged(toolbar, box.key, hasFocus)}
           onpointermove={(event) => pointerMoved(event, box.key)}
           onpointerleave={pointerLeft}
-          onkeydown={(event) => move(event, geometry, box.key)}
+          onkeydown={(event) => keyPressed(event, geometry, box.key)}
         />
       {/each}
     </div>

@@ -104,6 +104,23 @@ test('arrow keys move the focus, and only they show the ring', async ({ page }) 
   await move('Right', 'Num Pad Enter');
 });
 
+test('a click between two keys leaves the focus where it was', async ({ page }) => {
+  for (const [from, to] of [
+    ['Q', 'W'],
+    ['Right Ctrl', 'Left Arrow'],
+  ] as const) {
+    await key(page, from).focus(); // a click would select it
+    const { x, y, width, height } = (await key(page, from).boundingBox())!;
+    await page.mouse.click(x + width + 2, y + height / 2);
+    await expect(key(page, from)).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect(key(page, to)).toBeFocused();
+  }
+  await expect(keyboard(page).locator('[aria-pressed="true"]')).toHaveCount(0);
+  await key(page, 'S').click();
+  await expect(key(page, 'S')).toBeFocused();
+});
+
 test('an arrow key at the edge does not scroll the page', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 300 });
   await key(page, 'Esc').click();

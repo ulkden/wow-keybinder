@@ -49,7 +49,7 @@
 
   function clicked(event: MouseEvent) {
     focus(); // older Safari doesn't do it, and the arrow keys need the focus
-    // The second click of a double click may have been meant for what was here before.
+    // The second click of a double click would take back what the first one did.
     if (event.detail <= 1) onpress();
   }
 

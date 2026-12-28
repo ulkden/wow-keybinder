@@ -237,6 +237,42 @@ test('the second click of a double click does nothing', async ({ page }) => {
   await entry(page, 'Fireball Rank 12').dblclick();
   await expect(button(page, 'Q, Fireball (Rank 12)')).toBeVisible();
   expect(await selected(page)).toEqual([]);
+  await button(page, 'W').dblclick();
+  expect(await selected(page)).toEqual(['W']);
+});
+
+test('the second click does nothing if the first one took its button away', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  /** Double-clicks `first` where `then` appears after the first click. `open` shows `first`. */
+  const doubleClick = async (open: () => Promise<unknown>, first: string, then: string) => {
+    await open();
+    const a = (await button(page, first).boundingBox())!;
+    await button(page, first).click();
+    const b = (await button(page, then).boundingBox())!;
+    const left = Math.max(a.x, b.x);
+    const right = Math.min(a.x + a.width, b.x + b.width);
+    const top = Math.max(a.y, b.y);
+    const bottom = Math.min(a.y + a.height, b.y + b.height);
+    expect(right - left, `${first} and ${then}, sideways`).toBeGreaterThan(2);
+    expect(bottom - top, `${first} and ${then}, up and down`).toBeGreaterThan(2);
+    await open();
+    await page.mouse.dblclick((left + right) / 2, (top + bottom) / 2);
+  };
+  const count = page.getByRole('status').filter({ hasText: 'Mouse buttons' });
+
+  // Loaded again each time: after "Change class" the list is at another height.
+  await doubleClick(() => page.goto('./'), 'Warlock', 'Add a mouse button');
+  await expect(heading(page)).toHaveText('Warlock');
+  await expect(count).toHaveText('Mouse buttons: 5');
+  await expect(message(page)).toHaveText(START);
+
+  await doubleClick(() => button(page, 'Change class').click(), 'Cancel', 'Ctrl');
+  await expect(heading(page)).toHaveText('Warlock');
+  const modifiers = page.getByRole('group', { name: 'Modifiers' });
+  await expect(modifiers.locator('[aria-pressed="false"]')).toHaveCount(4);
+
+  await button(page, 'Add a mouse button').click({ clickCount: 3 }); // here every click counts
+  await expect(count).toHaveText('Mouse buttons: 8');
 });
 
 test('a held Enter presses only once', async ({ page }) => {

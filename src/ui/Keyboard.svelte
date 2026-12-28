@@ -77,6 +77,8 @@
   // Before the page changes: a button that goes hands its focus to the last one that stays.
   $effect.pre(() => {
     if (lastButton && withFocus && !isShown(withFocus)) keys[lastButton]?.focus();
+    // It may come back under a pointer that hasn't moved.
+    if (withPointer && !isShown(withPointer)) pointerLeft();
   });
 
   function focusChanged(toolbar: Toolbar, key: KeyId, hasFocus: boolean) {
@@ -101,6 +103,11 @@
     current = withFocus;
   }
 
+  /** A click between two keys leaves the focus where it was, or the arrow keys would move nothing. */
+  function keepFocus(event: MouseEvent) {
+    if (event.target instanceof Element && event.target.matches('.board')) event.preventDefault();
+  }
+
   function keyPressed(event: KeyboardEvent, geometry: Geometry<KeyId>, on: KeyId) {
     // With a modifier it is the browser's: Alt+Left goes back.
     if (!isPlain(event)) return;
@@ -117,7 +124,7 @@
 
 {#snippet board(toolbar: Toolbar, geometry: Geometry<KeyId>)}
   <!-- The tabindex keeps Firefox from making it a Tab stop of its own when it scrolls. -->
-  <div class="scroller" role="toolbar" aria-label={toolbar} tabindex="-1">
+  <div class="scroller" role="toolbar" aria-label={toolbar} tabindex="-1" onmousedown={keepFocus}>
     <!-- The content security policy blocks a `style` attribute, but not these directives. -->
     <div
       class="board"

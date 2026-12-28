@@ -23,7 +23,7 @@
   import ClassPage from './ClassPage.svelte';
   import Keyboard from './Keyboard.svelte';
   import Modifiers from './Modifiers.svelte';
-  import { isPlain } from './key-presses.ts';
+  import { isPlain, isUndo } from './key-presses.ts';
   import { loadData, type GameData } from './load-data.ts';
 
   /** `start` is read once. */
@@ -136,11 +136,6 @@
     if (isFilled) swapLayer = swapping ? undefined : layer;
   }
 
-  /** Not on the second click of a double click */
-  const once = (press: () => void) => (event: MouseEvent) => {
-    if (event.detail <= 1) press();
-  };
-
   function pressKey(key: KeyId) {
     if (chosenEntry) return put(key, chosenEntry);
     const isSame = key === selectedKey && layer === selectedLayer;
@@ -171,15 +166,29 @@
     if (event.target.matches('.slot, li > .row, .edit > .button')) event.preventDefault();
   }
 
+  /** What the first click of a double click has pressed */
+  let firstPressed: Element | null = null;
+
+  /** If that is gone, the next click was meant for it too, and not for what is in its place. */
+  function ignoreStrayClick(event: MouseEvent) {
+    if (event.detail <= 1) {
+      firstPressed = event.target instanceof Element ? event.target.closest('button') : null;
+    } else if (firstPressed && !firstPressed.isConnected) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }
+
   /** Runs after the handlers of the controls, which prevent the default of what they have used. */
   function keyPressed(event: KeyboardEvent) {
     ignoreHeldEnter(event);
     if (event.defaultPrevented) return;
     const inField = event.target instanceof HTMLInputElement;
-    if (isPlain(event)) {
-      if (event.key === 'Backspace' && !inField) {
-        event.preventDefault(); // WebKit goes back a page, and the layout would be lost
-      } else if (event.key === 'Escape' && inEditor && (chosenKey || chosenEntry)) {
+    if (event.key === 'Backspace' && !inField) {
+      // WebKit goes back a page, or forward with Shift, and the layout would be lost.
+      event.preventDefault();
+    } else if (isPlain(event)) {
+      if (event.key === 'Escape' && inEditor && (chosenKey || chosenEntry)) {
         event.preventDefault(); // Safari may leave full screen
         // A held Escape clears the search and leaves the selection.
         if (!event.repeat) select(undefined);
@@ -189,10 +198,6 @@
       if (!event.repeat) undoEdit();
     }
   }
-
-  /** Ctrl+Z or Command+Z on every system. With Caps Lock it is "Z". */
-  const isUndo = ({ key, ctrlKey, metaKey, shiftKey, altKey }: KeyboardEvent) =>
-    key.toLowerCase() === 'z' && ctrlKey !== metaKey && !shiftKey && !altKey;
 
   function focusHeading() {
     flushSync();
@@ -218,7 +223,7 @@
     });
 </script>
 
-<svelte:window onkeydown={keyPressed} />
+<svelte:window onclickcapture={ignoreStrayClick} onkeydown={keyPressed} />
 
 <main class={{ editor: !choosing }}>
   <h1>WoW Keybinder</h1>
@@ -271,7 +276,7 @@
               <button
                 class="button"
                 aria-disabled={!isFilled}
-                onclick={once(() => selectedKey && clearKey(selectedKey, selectedLayer))}
+                onclick={() => selectedKey && clearKey(selectedKey, selectedLayer)}
               >
                 Clear key
               </button>
@@ -279,15 +284,14 @@
                 class="button"
                 aria-pressed={swapping}
                 aria-disabled={!isFilled}
-                onclick={once(pressSwap)}
+                onclick={(event) => {
+                  // A double click starts one swap.
+                  if (event.detail <= 1) pressSwap();
+                }}
               >
                 Swap
               </button>
-              <button
-                class="button"
-                aria-disabled={reset(layout) === layout}
-                onclick={once(resetAll)}
-              >
+              <button class="button" aria-disabled={reset(layout) === layout} onclick={resetAll}>
                 Reset
               </button>
             </div>

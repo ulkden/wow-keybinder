@@ -72,7 +72,7 @@ export const target = () => over; // the key under the mouse, during a drag
 ```
 
 - **State:** `held` (the load and where the button went down; not reactive), `load` and `at` (`$state.raw`, set once it is a drag), `over`, and `hasDragged` (not reactive). `cancel` empties the first, second and fourth, not `hasDragged`.
-- **`moved`**, on the window's `pointermove` **and `pointerover`**. The second comes when the wheel scrolls another key under a mouse that rests. In this order: nothing held, return; main button not in `buttons`, `cancel()`; not yet a drag and less than 5 px (`Math.hypot`), return; otherwise set `load`, `hasDragged`, `at` and `over`.
+- **`moved`**, on the window's `pointermove` **and `pointerover`**. The second comes when the wheel scrolls another key under a mouse that rests. In this order: nothing held, return; on `pointermove` only, main button not in `buttons`, `cancel()` (WebKit can send 0 on `pointerover` after a scroll); not yet a drag and less than 5 px (`Math.hypot`), return; otherwise set `load`, `hasDragged`, `at` and `over`.
 - **The key** is `event.target.closest('[data-key]')?.dataset.key`, if the target is an `Element`. Outside the window the target is the document, so there is none.
 - **`pointerup`:** read the key from this event, `cancel()`, then `drop(key)` if there was a drag and a key.
 - **`onpointerdowncapture`:** `cancel()` and `hasDragged = false`, for every pointer. It runs before the `onpointerdown` of an entry, which calls `grab`.

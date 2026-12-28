@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-10b2. Two wait for the owner: T-06b7b (question 5 of the T-06b spec, 2026-12-28 at the earliest) and T-06d3 (question 1 of the T-06d spec). The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** T-11a. Two wait for the owner: T-06b7b (question 5 of the T-06b spec, 2026-12-28 at the earliest) and T-06d3 (question 1 of the T-06d spec). The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -45,8 +45,8 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-09b2 | Marks on combinations that a system takes | B | T-09b1, T-09c2 | merged | [#56](https://github.com/ulkden/wow-keybinder/pull/56) |
 | T-10a1 | Data for the menu, and a message when it doesn't load | B | T-06d2 | merged | [#59](https://github.com/ulkden/wow-keybinder/pull/59) |
 | T-10a2 | Bindables menu with folding and lower ranks | B | T-10a1, T-07b2 | merged | [#60](https://github.com/ulkden/wow-keybinder/pull/60) |
-| T-10b1 | Fuzzy search in core | B | T-10a2 | in review | [#62](https://github.com/ulkden/wow-keybinder/pull/62) |
-| T-10b2 | Search field in the menu | B | T-10b1 | todo | |
+| T-10b1 | Fuzzy search in core | B | T-10a2 | merged | [#62](https://github.com/ulkden/wow-keybinder/pull/62) |
+| T-10b2 | Search field in the menu | B | T-10b1 | in review | [#63](https://github.com/ulkden/wow-keybinder/pull/63) |
 | T-11a | Assign by click and keyboard | B | T-09a3b, T-09c2, T-10a2 | todo | |
 | T-11b | Drag and drop | B | T-11a | todo | |
 | T-11c | Macro/Generic name dialog | B | T-11a | todo | |
@@ -121,7 +121,7 @@ Each spec turns these into numbered criteria.
 - For T-13a: `.slot > img` would distort an icon on a wide key (`object-fit`).
 - From T-07b1: the token scan (`src/theme/tokens.test.ts`) misses an empty value (`--color-text:;`) and `VAR(--x)` in capitals.
 - For the first task with a link: links have no rule yet. The T-07a spec gives them text-accent and an underline; the browser's blue isn't in the theme.
-- For T-11a: when an entry of the menu is a button, its name can wrap. In Firefox, Tab can then leave it partly outside the list. When it gets the focus and matches `:focus-visible`, call `scrollIntoView({ block: 'nearest' })`. Not on every focus: a mouse click would then move the row under the pointer. Test it with Tab in Firefox.
+- For T-11a: when an entry of the menu is a button, give it the `onfocus` of the fold buttons in `src/ui/Bindables.svelte`, or Firefox leaves a wrapped name partly outside the list. Test it with Tab in Firefox.
 - For T-13a: in a row whose name wraps, the icon is 20 px wide instead of 24 until its image has loaded (Chromium, WebKit). `flex: none` on `.row > img` should prevent it; not tried on an unloaded image. The rows of the menu are in `src/ui/Bindables.svelte`.
 - From T-07b2: the browser tests don't notice a wrong icon size or padding in a row, or a missing dark rim on a panel.
 - For T-11c: a label directly above a `.field` needs `--space-2` below it, or the focus ring touches the label's text.
@@ -198,11 +198,11 @@ Each spec turns these into numbered criteria.
 - For the task that draws another keyboard layout: the rows in `system-shortcuts.ts` go by physical key, but macOS goes by the character for letters. Command with Q, W, H or M would mark the wrong keys there.
 - For T-11a: the entries in `src/ui/Bindables.svelte` become `.row` buttons. A group can have more than 100 (Accessories: 129), so decide whether each is a Tab stop. A selected entry can be folded away or be a rank that is hidden again: say what happens to the selection. If undo changes the class, the menu stays open and must show the new class's section.
 - For T-11a: a double click on a class also hits what appears in its place: a key from 1024 px up, a row of the menu below. Harmless as long as a click on a key does nothing. Once it selects, look at it again.
-- For T-10b: the search field goes into the box above `.list` in `src/ui/Bindables.svelte`, which doesn't scroll. If results replace the list, the folds must survive.
 - For T-14a: below 1024 px the menu is above the keyboard. A desktop window of 1280 px at 200% zoom counts as 640 px, so hiding the menu by width alone takes it away from people who zoom (WCAG 1.4.4).
-- For T-11a, from the reviews of PR #60: `classId={layout.classId}` in `App.svelte` reads the whole layout, so every edit works out the rows of all open groups again (at most about 2 ms, and nothing on the page changes). Pass `const classId = $derived(layout.classId)` instead; measured, that brings it to none. In `src/ui/Bindables.svelte`, `id` is the fold's key outside and the entry's id inside the `{#each}`: call the outer one `foldId` before adding click handlers.
+- For T-11a, from the reviews of PR #60: `classId={layout.classId}` in `App.svelte` reads the whole layout, so every edit works out the rows of all open groups again (at most about 2 ms, and nothing on the page changes). Pass `const classId = $derived(layout.classId)` instead; measured, that brings it to none. In `src/ui/Bindables.svelte`, `id` is the fold's key outside and the entry's id inside the `{#each}`: call the outer one `foldId` before adding click handlers. While something is typed, the search's entries are prepared again too.
 - From T-10a2: no test looks for "Loading…" in an open section of the menu.
 - From T-10a2: at 1280 × 720, the message about a failed load pushes the footer below the window, and the page scrolls.
 - From T-10b1: some slang isn't found, such as "snd" for Slice and Dice, or "mana gem" for the Mage's Mana Agate, Jade, Citrine and Ruby. A tag in `tools/curation/` would do it.
 - For T-10b2: "fireball r" and "fireball rank" find nothing, so the results vanish while someone types "fireball rank 4". "frostbolt r" shows the Frostwolf Insignias meanwhile.
 - From T-10b1: no test notices if the `Set` against duplicate rows in `search` (`src/core/search.ts`) is removed, because no ranked entry has a number in its name today. One made-up entry with a number in its name and a rank of that number would cover it.
+- For T-11a: when the results are buttons, `.list` is no Tab stop any more: remove `tabindex="0"`, `role`, `aria-label` and the `svelte-ignore` in `src/ui/Bindables.svelte`. Decide what Enter and the Down arrow do in the search field, and what happens to a selected entry that the search hides.

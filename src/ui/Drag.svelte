@@ -80,7 +80,9 @@
   }
 </script>
 
+<!-- On selected text, the browser would start a drag of its own, and end this one. -->
 <svelte:window
+  ondragstart={(event) => event.preventDefault()}
   onpointerdowncapture={pressed}
   onpointermove={moved}
   onpointerover={moved}

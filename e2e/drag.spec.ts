@@ -241,11 +241,19 @@ test('a drag changes only the passed keys, the label and the line', async ({ pag
   expect([...new Set(names)].sort()).toEqual(['E, Fireball (Rank 12)', 'Reset', 'main', 'status']);
 });
 
-test('the wheel scrolls the keyboard under a drag', async ({ page }) => {
+test('the wheel scrolls the keyboard under a drag', async ({ page, browserName }) => {
   await page.setViewportSize({ width: 1024, height: 720 });
   await drag(page, entry(page, FIREBALL), key(page, 'KeyT'));
   expect(await targets(page)).toEqual(['T']);
+  const { x, y, width, height } = (await key(page, 'KeyT').boundingBox())!;
   await page.mouse.wheel(300, 0);
+  if (browserName === 'webkit') {
+    // It scrolls, but sends no `pointerover` until the mouse moves.
+    const toTheEnd = (one: Element) => one.scrollWidth - one.clientWidth - one.scrollLeft;
+    const keyboard = page.getByRole('toolbar', { name: 'Keyboard' });
+    await expect.poll(() => keyboard.evaluate(toTheEnd)).toBeLessThan(1);
+    await page.mouse.move(x + width / 2, y + height / 2 + 1);
+  }
   await expect.poll(() => targets(page)).not.toEqual(['T']);
   const under = page.locator('.slot:hover');
   await expect(under).toHaveClass(/target/);
@@ -286,7 +294,10 @@ test('dragging works with the whole page selected, and selects no text', async (
   await page.mouse.up();
   await page.keyboard.press('ControlOrMeta+a');
   expect(await text()).not.toBe('');
-  await drag(page, entry(page, FIREBALL), key(page, 'KeyW'));
+  await moveTo(page, entry(page, FIREBALL));
+  await page.mouse.down();
+  await page.waitForTimeout(400); // macOS drags selected text only after a moment
+  await moveTo(page, key(page, 'KeyW'));
   await expect(label(page)).toHaveText('Fireball (Rank 12) on W');
   await page.mouse.up();
   await says(page, 'Fireball (Rank 12) is on W.');

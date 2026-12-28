@@ -1,0 +1,293 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { watchChanges } from './checks.ts';
+
+const FIREBALL = 'Fireball Rank 12';
+const LONG = 'EZ and SAF Field Transporter: Mt. Hyjal';
+
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+const entry = (page: Page, name: string) =>
+  page.getByRole('listitem').getByRole('button', { name, exact: true });
+/** By its id, whatever is on it and whatever layer shows */
+const key = (page: Page, id: string) => page.locator(`[data-key="${id}"]`);
+const label = (page: Page) => page.locator('main > .panel[aria-hidden="true"]');
+const field = (page: Page) => page.getByRole('searchbox');
+const says = (page: Page, text: string) =>
+  expect(page.locator('.bar').getByRole('status')).toHaveText(text);
+
+const namesOf = (all: Locator) => all.evaluateAll((keys) => keys.map((one) => one.ariaLabel));
+/** What is on the keys of the layer that the page shows */
+const assigned = (page: Page) => namesOf(page.locator('.slot:has(.assigned)'));
+const selected = (page: Page) => namesOf(page.locator('.slot[aria-pressed="true"]'));
+/** The keys with a dashed outline */
+const targets = (page: Page) =>
+  page
+    .locator('.slot')
+    .evaluateAll((keys) =>
+      keys
+        .filter((one) => getComputedStyle(one).outlineStyle === 'dashed')
+        .map((one) => one.ariaLabel),
+    );
+
+async function moveTo(page: Page, element: Locator) {
+  await element.scrollIntoViewIfNeeded(); // or the mouse would miss it
+  const { x, y, width, height } = (await element.boundingBox())!;
+  await page.mouse.move(x + width / 2, y + height / 2, { steps: 5 });
+}
+
+/** Leaves the button down. */
+async function drag(page: Page, from: Locator, to: Locator) {
+  await moveTo(page, from);
+  await page.mouse.down();
+  await moveTo(page, to);
+}
+
+async function expectNoDrag(page: Page) {
+  await expect(label(page)).toHaveCount(0);
+  expect(await targets(page)).toEqual([]);
+}
+
+/** By script, so that the mouse stays where it is */
+const toggleShift = (page: Page) =>
+  button(page, 'Shift').evaluate((one) => (one as HTMLElement).click());
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('./');
+  await button(page, 'Mage').click();
+  await button(page, 'Fire').click();
+  await expect(entry(page, FIREBALL)).toBeVisible();
+});
+
+test('dragging gives the same as two clicks, in one step', async ({ page }) => {
+  const look = () => key(page, 'KeyQ').evaluate((one) => one.innerHTML + one.ariaLabel);
+  await key(page, 'KeyQ').click();
+  await entry(page, FIREBALL).click();
+  await says(page, 'Fireball (Rank 12) is on Q.');
+  const clicked = await look();
+  await button(page, 'Undo').click();
+
+  await drag(page, entry(page, FIREBALL), key(page, 'KeyQ'));
+  await page.mouse.up();
+  await says(page, 'Fireball (Rank 12) is on Q.');
+  expect(await look()).toBe(clicked);
+  expect(await selected(page)).toEqual([]);
+  await expectNoDrag(page);
+
+  await drag(page, entry(page, 'Scorch Rank 7'), key(page, 'KeyQ')); // replaces it
+  await page.mouse.up();
+  await says(page, 'Scorch (Rank 7) is on Q.');
+  await field(page).fill('fireball 4');
+  await drag(page, entry(page, 'Fireball Rank 4'), key(page, 'M4'));
+  await page.mouse.up();
+  await says(page, 'Fireball (Rank 4) is on M4.');
+  await button(page, 'Shift').click();
+  await drag(page, entry(page, 'Fireball Rank 4'), key(page, 'KeyW'));
+  await page.mouse.up();
+  await says(page, 'Fireball (Rank 4) is on Shift+W.');
+  expect(await assigned(page)).toEqual(['Shift+W, Fireball (Rank 4)']);
+  await button(page, 'Shift').click();
+  const both = ['Q, Scorch (Rank 7)', 'M4, Fireball (Rank 4)'];
+  for (const [left, names] of [
+    [4, both],
+    [3, both.slice(0, 1)],
+    [2, ['Q, Fireball (Rank 12)']],
+  ] as const) {
+    await button(page, 'Undo').click();
+    await says(page, `Undone. Steps left: ${left}.`);
+    expect(await assigned(page)).toEqual(names);
+  }
+});
+
+test('the label and one dashed outline show where the entry goes', async ({ page }) => {
+  await drag(page, entry(page, FIREBALL), page.getByRole('heading', { level: 1 }));
+  await expect(label(page)).toHaveText('Fireball (Rank 12)');
+  expect(await targets(page)).toEqual([]);
+  await moveTo(page, key(page, 'KeyQ'));
+  await expect(label(page)).toHaveText('Fireball (Rank 12) on Q');
+  expect(await targets(page)).toEqual(['Q']);
+  const { x, y, width } = (await key(page, 'KeyQ').boundingBox())!;
+  await page.mouse.move(x + width + 2, y + 10); // between Q and W
+  await expect(label(page)).toHaveText('Fireball (Rank 12)');
+  expect(await targets(page)).toEqual([]);
+
+  await moveTo(page, key(page, 'KeyQ'));
+  await toggleShift(page); // the mouse rests
+  await expect(label(page)).toHaveText('Fireball (Rank 12) on Shift+Q');
+  await page.mouse.up();
+  await says(page, 'Fireball (Rank 12) is on Shift+Q.');
+  await expectNoDrag(page);
+});
+
+/** Sends it to the window. The real mouse stays inside: outside, Playwright's Firefox reports no button. */
+const send = (page: Page, type: string) =>
+  page.evaluate((name) => window.dispatchEvent(new PointerEvent(name, { buttons: 0 })), type);
+
+const ENDINGS: [name: string, end: (page: Page) => Promise<unknown>][] = [
+  ['Escape', (page) => page.keyboard.press('Escape')],
+  ['pointercancel', (page) => send(page, 'pointercancel')],
+  ['blur of the window', (page) => send(page, 'blur')],
+  ['a move without the button', (page) => send(page, 'pointermove')],
+  ...(
+    [
+      ['beside the keyboard', (page) => page.getByRole('heading', { level: 1 })],
+      ['on the entry itself', (page) => entry(page, FIREBALL)],
+    ] as [string, (page: Page) => Locator][]
+  ).map(([name, place]): (typeof ENDINGS)[number] => [
+    `a drop ${name}`,
+    async (page) => {
+      await moveTo(page, place(page));
+      await page.mouse.up();
+    },
+  ]),
+];
+
+for (const [name, end] of ENDINGS) {
+  test(`${name} ends a drag, and nothing changes`, async ({ page }) => {
+    const expectSame = async () => {
+      await expectNoDrag(page);
+      await says(page, 'W is selected. Choose what goes on it.');
+      expect(await selected(page)).toEqual(['W']);
+      expect(await assigned(page)).toEqual(['Q, Fireball (Rank 12)']);
+    };
+    await key(page, 'KeyQ').click();
+    await entry(page, FIREBALL).click();
+    await key(page, 'KeyW').click();
+    await drag(page, entry(page, FIREBALL), key(page, 'KeyE'));
+    await expect(label(page)).toBeVisible();
+    await end(page);
+    await expectSame();
+    await moveTo(page, key(page, 'KeyR'));
+    await expectSame();
+    await page.mouse.up();
+    await expectSame();
+
+    await key(page, 'KeyE').press('Enter');
+    await says(page, 'E is selected. Choose what goes on it.');
+    await button(page, 'Undo').click();
+    await says(page, 'Undone. Steps left: 1.');
+  });
+}
+
+test('Escape during a drag leaves the search text', async ({ page }) => {
+  await key(page, 'KeyW').click();
+  await field(page).fill('fireball');
+  await drag(page, entry(page, FIREBALL), key(page, 'KeyE'));
+  await field(page).focus();
+  await page.keyboard.press('Escape');
+  await expectNoDrag(page);
+  await expect(field(page)).toHaveValue('fireball');
+  expect(await selected(page)).toEqual(['W']);
+  await page.mouse.up();
+  expect(await assigned(page)).toEqual([]);
+});
+
+test('Ctrl+Z during a drag takes back a step and ends the drag', async ({ page }) => {
+  await key(page, 'KeyQ').click();
+  await entry(page, FIREBALL).click();
+  await drag(page, entry(page, FIREBALL), key(page, 'KeyE'));
+  await page.keyboard.press('Control+z');
+  await expectNoDrag(page);
+  await page.mouse.up();
+  await says(page, 'Undone. Steps left: 1.');
+  expect(await assigned(page)).toEqual([]);
+});
+
+test('a press that moves 3 px is a click', async ({ page }) => {
+  for (const [control, text] of [
+    [key(page, 'KeyQ'), 'Q is selected. Choose what goes on it.'],
+    [entry(page, FIREBALL), 'Fireball (Rank 12) is on Q.'],
+  ] as const) {
+    await moveTo(page, control);
+    const { x, y, width, height } = (await control.boundingBox())!;
+    await page.mouse.down();
+    await page.mouse.move(x + width / 2 + 3, y + height / 2);
+    await expect(label(page)).toHaveCount(0);
+    await page.mouse.up();
+    await says(page, text);
+  }
+});
+
+test('only the mouse drags', async ({ page }) => {
+  for (const [pointerType, count] of [
+    ['touch', 0],
+    ['pen', 0],
+    ['mouse', 1],
+  ] as const) {
+    const init = { pointerType, buttons: 1, clientX: 100, clientY: 100 };
+    await entry(page, FIREBALL).dispatchEvent('pointerdown', init);
+    await entry(page, FIREBALL).dispatchEvent('pointermove', { ...init, clientX: 200 });
+    await expect(label(page), pointerType).toHaveCount(count);
+  }
+});
+
+test('a drag changes only the passed keys, the label and the line', async ({ page }) => {
+  await drag(page, entry(page, FIREBALL), key(page, 'KeyQ'));
+  const changes = await watchChanges(page);
+  for (const id of ['KeyW', 'KeyE']) await moveTo(page, key(page, id));
+  await expect(label(page)).toHaveText('Fireball (Rank 12) on E');
+  const seen = await changes.jsonValue();
+  const classes = seen.filter((one) => one.endsWith(' class'));
+  expect(classes).toEqual(['Q class', 'W class', 'W class', 'E class']);
+  const others = seen.filter((one) => !one.endsWith(' class'));
+  expect(others.filter((one) => !one.startsWith('Fireball (Rank 12)'))).toEqual([]);
+
+  const dropped = await watchChanges(page);
+  await page.mouse.up();
+  await says(page, 'Fireball (Rank 12) is on E.');
+  const names = (await dropped.jsonValue()).map((one) =>
+    one.startsWith('WoW Keybinder') ? 'main' : one.replace(/ [\w-]+$/, ''),
+  );
+  // The line below the keyboard has the same text as the key's name.
+  expect([...new Set(names)].sort()).toEqual(['E, Fireball (Rank 12)', 'Reset', 'main', 'status']);
+});
+
+test('the wheel scrolls the keyboard under a drag', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 720 });
+  await drag(page, entry(page, FIREBALL), key(page, 'KeyT'));
+  expect(await targets(page)).toEqual(['T']);
+  await page.mouse.wheel(300, 0);
+  await expect.poll(() => targets(page)).not.toEqual(['T']);
+  const under = page.locator('.slot:hover');
+  await expect(under).toHaveClass(/target/);
+  const name = (await under.getAttribute('aria-label'))!;
+  await expect(label(page)).toHaveText(`Fireball (Rank 12) on ${name}`);
+  await page.mouse.up();
+  await says(page, `Fireball (Rank 12) is on ${name}.`);
+});
+
+test('the label is never cut off, and axe finds nothing', async ({ page }, testInfo) => {
+  const size = () => page.getByRole('main').boundingBox();
+  const picture = (name: string) =>
+    page.screenshot({ path: testInfo.outputPath(`drag-${name}.png`) });
+  await drag(page, entry(page, FIREBALL), key(page, 'KeyQ'));
+  await picture('q');
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.keyboard.press('Escape');
+  await page.mouse.up();
+
+  await field(page).fill('hyjal');
+  for (const name of ['Shift', 'Ctrl', 'Alt', 'Command (Mac only)'])
+    await button(page, name).click();
+  const before = await size();
+  await drag(page, entry(page, LONG), key(page, 'Escape'));
+  for (const id of ['Escape', 'NumpadSubtract', 'NumpadEnter', 'M1']) {
+    await moveTo(page, key(page, id));
+    await expect(label(page)).toContainText(`${LONG} on Shift+Ctrl+Alt+Command+`);
+    await expect(label(page)).toBeInViewport({ ratio: 1 });
+    expect(await size(), id).toEqual(before);
+    await picture(id);
+  }
+});
+
+test('dragging works with the whole page selected, and selects no text', async ({ page }) => {
+  const text = () => page.evaluate(() => getSelection()!.toString());
+  await drag(page, entry(page, FIREBALL), key(page, 'KeyQ'));
+  expect(await text()).toBe('');
+  await page.mouse.up();
+  await page.keyboard.press('ControlOrMeta+a');
+  expect(await text()).not.toBe('');
+  await drag(page, entry(page, FIREBALL), key(page, 'KeyW'));
+  await expect(label(page)).toHaveText('Fireball (Rank 12) on W');
+  await page.mouse.up();
+  await says(page, 'Fireball (Rank 12) is on W.');
+});

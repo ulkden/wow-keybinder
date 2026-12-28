@@ -222,46 +222,67 @@ test('a waiting swap shows, and ends without a change', async ({ page }) => {
   await says(page, 'Undone. Steps left: 2.');
 });
 
-test('what ends a waiting swap, and what does not', async ({ page }) => {
+test('a swap of two keys with the same on them ends, and is no step', async ({ page }) => {
+  await put(page, 'E', 'Fireball Rank 12');
+  await startSwap(page, 'Q');
+  await key(page, 'E').click();
+  await says(page, 'Swapped Q and E.');
+  expect(await pressed(page)).toEqual([]);
+  await button(page, 'Undo').click(); // takes back the Fireball on E
+  await says(page, 'Undone. Steps left: 3.');
+  expect(await assigned(page)).toEqual(BOTH);
+});
+
+/** The swap that began with M5 waits for its second key. */
+async function expectWaiting(page: Page) {
+  await says(page, 'Choose the key that swaps with M5.');
+  await expect(button(page, 'Swap')).toHaveAttribute('aria-pressed', 'true');
+}
+
+test('a waiting swap waits through what is not a second key', async ({ page }) => {
   await put(page, 'M5', 'Pyroblast Rank 8');
   await startSwap(page, 'M5');
-  const waits = async () => {
-    await says(page, 'Choose the key that swaps with M5.');
-    await expect(button(page, 'Swap')).toHaveAttribute('aria-pressed', 'true');
-  };
   for (const name of ['Shift', 'Ctrl', 'Alt', 'Command (Mac only)', 'Fire', 'Show lower ranks']) {
     for (let i = 0; i < 2; i++) {
       await button(page, name).click();
-      await waits();
+      await expectWaiting(page);
     }
   }
   await page.getByRole('searchbox').fill('blink');
-  await waits();
+  await expectWaiting(page);
   await button(page, 'Clear').click();
   await key(page, 'E').press('Delete'); // nothing is there
-  await waits();
-  await button(page, 'Add a mouse button').click();
-  await waits();
-  for (let i = 0; i < 2; i++) await button(page, 'Remove a mouse button').click();
+  await expectWaiting(page);
+  for (const name of ['Add a mouse button', 'Remove a mouse button']) {
+    await button(page, name).click();
+    await expectWaiting(page);
+  }
+});
+
+test('a waiting swap comes back with its first key', async ({ page }) => {
+  await put(page, 'M5', 'Pyroblast Rank 8');
+  await startSwap(page, 'M5');
+  await button(page, 'Remove a mouse button').click();
   await says(page, START); // M5 is gone
   await expect(button(page, 'Swap')).toHaveAttribute('aria-pressed', 'false');
   await expect(button(page, 'Swap')).toHaveAttribute('aria-disabled', 'true');
   await button(page, 'Add a mouse button').click();
-  await waits();
+  await expectWaiting(page);
   await button(page, 'Remove a mouse button').click();
-  await key(page, 'E').click();
+  await key(page, 'E').click(); // ends it, because another key is selected now
   await button(page, 'Add a mouse button').click();
   await says(page, 'E is selected. Choose what goes on it.');
-  await key(page, 'E').click();
+});
 
+test('what ends a waiting swap', async ({ page }) => {
   for (const [end, text] of [
     [() => key(page, 'W').press('Delete'), 'W is empty.'],
-    [() => button(page, 'Undo').click(), /^Undone/],
-    [() => button(page, 'Reset').click(), /^Everything is cleared/],
+    [() => button(page, 'Undo').click(), 'Undone. Steps left: 3.'],
+    [() => button(page, 'Reset').click(), 'Everything is cleared. Undo brings it back.'],
   ] as const) {
     await startSwap(page, 'Q');
     await end();
-    await expect(page.locator('.bar').getByRole('status')).toHaveText(text);
+    await says(page, text);
     expect(await pressed(page)).toEqual([]);
   }
   await button(page, 'Undo').click();

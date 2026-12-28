@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { watchChanges } from './checks.ts';
 
 const toolbar = (page: Page, name: string) => page.getByRole('toolbar', { name, exact: true });
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
@@ -83,6 +84,26 @@ test('a removed button hands on its focus and its Tab stop', async ({ page }) =>
   await page.keyboard.press('Enter');
   await expect(remove(page)).toBeFocused();
   await expect(toolbar(page, 'Mouse').locator('[tabindex="0"]')).toHaveAccessibleName('M4');
+});
+
+test('removing a button changes only the row, the number and "Reset"', async ({ page }) => {
+  await button(page, 'M5').focus(); // now it is the Tab stop
+  await remove(page).focus();
+  const changes = await watchChanges(page);
+  await page.keyboard.press('Enter');
+  await expectRow(page, 4);
+  const row = 'M1M2M3M4↑ Wheel↓ Wheel'; // it has no name of its own
+  expect([...new Set(await changes.jsonValue())].sort()).toEqual(
+    [
+      `${row} childList`,
+      `${row} style`,
+      'M4 tabindex',
+      'Reset aria-disabled',
+      'Wheel Down style',
+      'Wheel Up style',
+      '4 characterData', // the number
+    ].sort(),
+  );
 });
 
 test('Tab goes from the keyboard to the control and the row', async ({ page, browserName }) => {

@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-10b. Two wait for the owner: T-06b7b (question 5 of the T-06b spec, 2026-12-28 at the earliest) and T-06d3 (question 1 of the T-06d spec). The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** T-10b2. Two wait for the owner: T-06b7b (question 5 of the T-06b spec, 2026-12-28 at the earliest) and T-06d3 (question 1 of the T-06d spec). The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -44,8 +44,9 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-09c2 | Mouse button row on the page | B | T-09c1 | merged | [#54](https://github.com/ulkden/wow-keybinder/pull/54) |
 | T-09b2 | Marks on combinations that a system takes | B | T-09b1, T-09c2 | merged | [#56](https://github.com/ulkden/wow-keybinder/pull/56) |
 | T-10a1 | Data for the menu, and a message when it doesn't load | B | T-06d2 | merged | [#59](https://github.com/ulkden/wow-keybinder/pull/59) |
-| T-10a2 | Bindables menu with folding and lower ranks | B | T-10a1, T-07b2 | in review | [#60](https://github.com/ulkden/wow-keybinder/pull/60) |
-| T-10b | Fuzzy search | B | T-10a2 | todo | |
+| T-10a2 | Bindables menu with folding and lower ranks | B | T-10a1, T-07b2 | merged | [#60](https://github.com/ulkden/wow-keybinder/pull/60) |
+| T-10b1 | Fuzzy search in core | B | T-10a2 | in review | [#62](https://github.com/ulkden/wow-keybinder/pull/62) |
+| T-10b2 | Search field in the menu | B | T-10b1 | todo | |
 | T-11a | Assign by click and keyboard | B | T-09a3b, T-09c2, T-10a2 | todo | |
 | T-11b | Drag and drop | B | T-11a | todo | |
 | T-11c | Macro/Generic name dialog | B | T-11a | todo | |
@@ -80,7 +81,7 @@ Each spec turns these into numbered criteria.
 - **T-09a–c:** each key is a named button; arrow keys move between keys; the 16 layers and the mouse count behave as the brief says.
 - **T-09a3a–b:** a key's name says what is assigned to it. Whatever the page doesn't know shows a placeholder and stays in the layout.
 - **T-09b2:** a combination that the game refuses or a system takes is marked with the system's name, and can still be assigned.
-- **T-10a1–b:** categories fold, ranks toggle, and search answers within 50 ms on the full data.
+- **T-10a1–b2:** categories fold, ranks toggle, and search answers within 50 ms on the full data.
 - **T-11a–c:** all three ways of assigning give the same result, a cancelled drag changes nothing, and a drag redraws only the keys involved.
 - **T-12a–b:** a refresh restores the layout, two tabs never affect each other, Back returns to a replaced layout, and no browser storage is used. The warning appears above 1,900 characters.
 - **T-13a–b:** only the chosen class's icons load at first. With the switch on, the build holds no Blizzard art and every entry still has an icon.
@@ -156,7 +157,6 @@ Each spec turns these into numbered criteria.
 - From T-06b6: three mounts named "Druid Moose Mount" (1309377 black, 1309379 white, 1309380 green) are left out, because nothing but the name points to the Druid. If a player confirms that only Druids have them, add them to a new group `druid/general`, in a block with `lines: [777]`.
 - From T-06b7a: the Hunter's Aspect of the Falcon (469145), Aspect of the Viper (415423) and Heart of the Lion (409580) are in, but the list of the Aspects button names only the other six aspects, so they may be leftovers. If no player can learn them (issue #31), ask the owner whether to take them out.
 - From T-06b5: the Paladin's Voice of Truth (1310897) is left out, because the tables don't show whether it is pressed. Add it to `paladin/holy` if a player has it in the spellbook.
-- For T-10b: leave out entries of another class, and show a spell that is in two groups once.
 - From T-06b3a: no fixed row in `tools/catalog.test.ts` covers a third listing of one id (for the Warrior and the Mage in one group, and for the Mage again in another). If the script kept only the first listing, only the property would notice, and not in every run.
 - From T-06b3a: another class's entry in the same group can hide a missing rank, or a forgotten class that has the same id, because an id listed by any of them doesn't count as missing (`tools/learned.ts`). This belongs under "What it can't tell" in the T-06b3 spec.
 - For T-06b7b: `talentOnly` silences a wrong `class`, and the message for an id that nobody learns suggests it (`tools/learned.ts`). Reviews of the data check that it's only on talents.
@@ -203,3 +203,6 @@ Each spec turns these into numbered criteria.
 - For T-11a, from the reviews of PR #60: `classId={layout.classId}` in `App.svelte` reads the whole layout, so every edit works out the rows of all open groups again (at most about 2 ms, and nothing on the page changes). Pass `const classId = $derived(layout.classId)` instead; measured, that brings it to none. In `src/ui/Bindables.svelte`, `id` is the fold's key outside and the entry's id inside the `{#each}`: call the outer one `foldId` before adding click handlers.
 - From T-10a2: no test looks for "Loading…" in an open section of the menu.
 - From T-10a2: at 1280 × 720, the message about a failed load pushes the footer below the window, and the page scrolls.
+- From T-10b1: some slang isn't found, such as "snd" for Slice and Dice, or "mana gem" for the Mage's Mana Agate, Jade, Citrine and Ruby. A tag in `tools/curation/` would do it.
+- For T-10b2: "fireball r" and "fireball rank" find nothing, so the results vanish while someone types "fireball rank 4". "frostbolt r" shows the Frostwolf Insignias meanwhile.
+- From T-10b1: no test notices if the `Set` against duplicate rows in `search` (`src/core/search.ts`) is removed, because no ranked entry has a number in its name today. One made-up entry with a number in its name and a rank of that number would cover it.

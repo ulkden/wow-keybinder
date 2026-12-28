@@ -80,16 +80,24 @@ export function sectionsFor(menu: Menu, classId: number): Section[] {
 /** One line of the menu: an entry, or one of its ranks. */
 export interface MenuRow extends EntryId, Pick<Entry, 'kind' | 'name'> {}
 
+/** The entries of a group that this class sees. */
+export function entriesFor(group: Group, classId: number): Entry[] {
+  return group.entries.filter((entry) => isFor(entry, classId));
+}
+
+/** Every rank of an entry, from the highest down. */
+export function rowsOf({ kind, name, ids }: Entry): MenuRow[] {
+  return ids.toReversed().map((id) => ({ ...id, kind, name }));
+}
+
 /**
  * The highest rank of each entry, or all of them from the highest down. In a group, `kind` and `id`
  * together are unique.
  */
 export function rowsFor(group: Group, classId: number, lowerRanks: boolean): MenuRow[] {
-  return group.entries
-    .filter((entry) => isFor(entry, classId))
-    .flatMap(({ kind, name, ids }) =>
-      (lowerRanks ? ids.toReversed() : ids.slice(-1)).map((id) => ({ ...id, kind, name })),
-    );
+  return entriesFor(group, classId).flatMap((entry) =>
+    lowerRanks ? rowsOf(entry) : rowsOf(entry).slice(0, 1),
+  );
 }
 
 const isFor = (item: Section | Entry, classId: number) =>

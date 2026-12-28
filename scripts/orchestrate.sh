@@ -2,18 +2,25 @@
 # Runs one fresh Claude session per feature, so that no session carries the whole history.
 # The state file .claude/state/orchestrator.md hands the work from one session to the next (docs/workflow.md).
 # Each session runs /next-feature in its own tmux server. Hooks record what happens in an event file.
-# Usage: scripts/orchestrate.sh [--once]   (--once stops after one finished feature)
+# Usage: scripts/orchestrate.sh [--once] [--quiet]
+#   --once   stops after one finished feature
+#   --quiet  nobody is there to answer: no session waits for the owner. What is the owner's to decide is parked, the
+#            rest is decided and logged in .claude/state/owner-review.md ("Quiet runs" in docs/workflow.md)
 # Works on macOS bash 3.2 and on Ubuntu.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 root=$PWD
 
+usage() { echo "usage: scripts/orchestrate.sh [--once] [--quiet]" >&2; exit 2; }
 once=0
-case $# in
-  0) ;;
-  1) [ "$1" = --once ] && once=1 || { echo "usage: scripts/orchestrate.sh [--once]" >&2; exit 2; } ;;
-  *) echo "usage: scripts/orchestrate.sh [--once]" >&2; exit 2 ;;
-esac
+quiet=0
+for arg in "$@"; do
+  case $arg in
+    --once) [ "$once" -eq 0 ] || usage; once=1 ;;
+    --quiet) [ "$quiet" -eq 0 ] || usage; quiet=1 ;;
+    *) usage ;;
+  esac
+done
 
 # Intervals, in seconds. The tests shorten them.
 poll=${ORCH_POLL:-1}
@@ -26,12 +33,18 @@ status_secs=${ORCH_STATUS_SECS:-5}  # how long a missing or half-written state f
 model=${ORCH_MODEL:-opus}           # for the sessions and for the probes: limits can be per model
 max_limited=3                       # limited sessions in a row without progress
 max_other=8                         # probes in a row that fail for another reason
+max_stuck=2                         # sessions in a row without progress
+[ "$quiet" -eq 0 ] || max_stuck=3   # the third is told to park the task, so that one task can't end the night
 
 state_dir=.claude/state
 state=$state_dir/orchestrator.md
 lock=$state_dir/orchestrator.lock
 events=$state_dir/run/events.jsonl
 exitfile=$state_dir/run/exit
+settings=.claude/orchestrator-settings.json
+quiet_settings=$state_dir/run/quiet-settings.json
+review=$state_dir/owner-review.md
+run_heading=
 server=keybinder-orchestrator
 session=keybinder
 
@@ -66,11 +79,29 @@ for tool in claude tmux jq; do
   command -v "$tool" >/dev/null 2>&1 || die "$tool is not installed or not on PATH"
 done
 read_status
+if [ "$quiet" -eq 1 ] && [ "$status" = needs-owner ]; then
+  die "a question for you is open in $state. Answer it before a quiet run (scripts/orchestrate.sh asks it)"
+fi
 
 release_lock() { # only if it is ours
   if [ "$(cat "$lock/pid" 2>/dev/null || true)" = "$$" ]; then rm -rf "$lock"; fi
 }
-trap release_lock EXIT
+quiet_summary() { # what this quiet run left for the owner, however it ended
+  local line part
+  [ -n "$run_heading" ] || return 0
+  line=$(grep -nFx -- "$run_heading" "$review" 2>/dev/null | tail -n 1 | cut -d: -f1 || true)
+  if [ -z "$line" ]; then
+    log "warning: this run's heading is gone from $review, so its log may be incomplete"
+    return 0
+  fi
+  part=$(tail -n "+$line" "$review")
+  log "quiet run: $(grep -c '^### Decided' <<<"$part" || true) decided, $(grep -c '^### Parked' <<<"$part" || true) parked. Your review starts at $review:$line"
+}
+on_exit() {
+  quiet_summary
+  release_lock
+}
+trap on_exit EXIT
 
 mkdir -p "$state_dir/run"
 if ! mkdir "$lock" 2>/dev/null; then
@@ -99,15 +130,28 @@ if tm has-session -t "$session" 2>/dev/null; then
 fi
 if command -v caffeinate >/dev/null 2>&1; then caffeinate -i -w $$ & fi
 
+if [ "$quiet" -eq 1 ] && [ "$status" != phase-done ]; then
+  # Claude Code then refuses whatever would wait for an answer, and offers no question tool (2.1.319 or later).
+  jq '.permissions.denyInsteadOfPrompting = true' "$settings" >"$quiet_settings" || die "could not write $quiet_settings"
+  settings=$quiet_settings
+  run_heading="## Quiet run, $(date '+%Y-%m-%d %H:%M:%S')"
+  printf '\n%s\n' "$run_heading" >>"$review"
+fi
+
 # --- One session ---
 
 start_session() { # feature
-  local cmd
+  local cmd prompt=/next-feature mode=
+  if [ "$quiet" -eq 1 ]; then
+    mode="KEYBINDER_ORCH_QUIET=1 "
+    prompt="'/next-feature quiet'"
+    if [ "$stuck" -eq $((max_stuck - 1)) ]; then prompt="'/next-feature quiet park'"; fi
+  fi
   rm -f "$events" "$exitfile"
   # A tmux server keeps the environment it started with, so the variables are removed in the command itself.
-  cmd="cd $(printf '%q' "$root") && env $(unset_args)KEYBINDER_ORCH_EVENTS=$(printf '%q' "$root/$events") claude"
+  cmd="cd $(printf '%q' "$root") && env $(unset_args)${mode}KEYBINDER_ORCH_EVENTS=$(printf '%q' "$root/$events") claude"
   cmd="$cmd --remote-control $(printf '%q' "keybinder $1") --model $(printf '%q' "$model") --autocompact 250000 --permission-mode auto"
-  cmd="$cmd --settings .claude/orchestrator-settings.json /next-feature; echo \$? >$(printf '%q' "$root/$exitfile")"
+  cmd="$cmd --settings $settings $prompt; echo \$? >$(printf '%q' "$root/$exitfile")"
   tm new-session -d -s "$session" -c "$root" "$cmd" || die "could not start the tmux session"
   log "started a session for $1"
 }
@@ -126,7 +170,10 @@ final_stop() {
       | $changed == 1 or ($all[:$i] | any(.[]; .status == "working" or .status == "needs-owner")))' "$events" >/dev/null 2>&1
 }
 
-# Waits until the session ends, and sets $reason to exited, limit, finished or stalled.
+# In a quiet run a turn that ends with `needs-owner` is the end: nothing is left that can go on without the owner.
+owner_stop() { [ "$quiet" -eq 1 ] && event_seen '.event == "Stop" and .agent_id == null and .status == "needs-owner"'; }
+
+# Waits until the session ends, and sets $reason to exited, limit, finished, needs-owner or stalled.
 watch_session() {
   local count=0 now last_change prompt
   last_change=$(date +%s)
@@ -137,14 +184,16 @@ watch_session() {
     fi
     if event_seen '.event=="StopFailure" and .error=="rate_limit" and .agent_id==null'; then reason=limit; return; fi
     if final_stop; then reason=finished; return; fi
+    if owner_stop; then reason=needs-owner; return; fi
     now=$(date +%s)
     if [ -f "$events" ] && [ "$(wc -l <"$events" | tr -d ' ')" != "$count" ]; then
       count=$(wc -l <"$events" | tr -d ' ')
       last_change=$now
     fi
     prompt=$(tail -n 1 "$events" 2>/dev/null | jq -r 'select(.event == "Notification") | .notification_type // empty' 2>/dev/null || true)
-    if [ "$(field status)" = needs-owner ] || [ "$prompt" = permission_prompt ]; then
-      # An answer is awaited. That has no time limit, and the clock restarts with the next event.
+    if [ "$quiet" -eq 0 ] && { [ "$(field status)" = needs-owner ] || [ "$prompt" = permission_prompt ]; }; then
+      # An answer is awaited. That has no time limit, and the clock restarts with the next event. In a quiet run
+      # nobody will give one, so the clock runs on.
       last_change=$now
     elif [ $((now - last_change)) -ge "$stall_secs" ]; then
       reason=stalled
@@ -255,12 +304,20 @@ limited=0
 while :; do
   read_status
   if [ "$status" = phase-done ]; then log "nothing is left in the ledger"; exit 0; fi
+  if [ "$quiet" -eq 1 ] && [ "$status" = needs-owner ]; then
+    log "nothing is left that can go on without you"
+    exit 0
+  fi
   feature=$(field feature)
   before=$(signature)
   start_session "$feature"
   reason=
   watch_session
   log "session over: $reason"
+  if [ "$reason" = needs-owner ]; then
+    close_session
+    continue
+  fi
 
   # Progress is a change of feature, step or commit. A limited session is counted apart from the others.
   if [ "$(signature)" != "$before" ]; then
@@ -276,9 +333,9 @@ while :; do
     close_session
     die "$max_limited sessions in a row hit a limit without progress. Stopping."
   fi
-  if [ "$stuck" -ge 2 ]; then
+  if [ "$stuck" -ge "$max_stuck" ]; then
     [ "$reason" = stalled ] || close_session
-    log "two sessions in a row made no progress (feature, step and commit are unchanged). Stopping."
+    log "$max_stuck sessions in a row made no progress (feature, step and commit are unchanged). Stopping."
     [ "$reason" != stalled ] || { log "the stalled session is left open."; attach_help; }
     exit 1
   fi

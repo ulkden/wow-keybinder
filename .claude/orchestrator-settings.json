@@ -74,7 +74,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo 'The context was compacted. Read .claude/state/orchestrator.md again and carry on with /next-feature.'",
+            "command": "echo 'The context was compacted. Read .claude/state/orchestrator.md again and carry on with /next-feature.'; [ -z \"${KEYBINDER_ORCH_QUIET:-}\" ] || echo 'This is a quiet run: nobody can answer. Follow \"Quiet runs\" in docs/workflow.md.'",
             "timeout": 10
           }
         ]

@@ -36,6 +36,7 @@ A session that handles several tasks grows large, and re-reading its context cos
 ```sh
 ./scripts/orchestrate.sh          # task after task, until the ledger is done
 ./scripts/orchestrate.sh --once   # one task
+./scripts/orchestrate.sh --quiet  # overnight: never waits for the owner ("Quiet runs" below)
 ```
 
 It needs `claude`, `tmux` and `jq`. For each task it starts `/next-feature` (`.claude/skills/next-feature/SKILL.md`) in its own tmux server, `keybinder-orchestrator`, with Remote Control on, so the owner can watch and answer from a phone. Hooks (`.claude/orchestrator-settings.json`) record events for the supervisor and nothing else. When the status says the task is merged and the turn has ended, the supervisor closes that session and starts the next.
@@ -53,8 +54,8 @@ It is at most 60 lines, and rewritten rather than appended. Its first three line
 | Status | Meaning |
 |---|---|
 | `working` | a session is on it |
-| `needs-owner` | a question is open; its text, options and recommendation are in the file |
-| `continue` | the task is merged; start a fresh session for the next one |
+| `needs-owner` | a question is open; its text, options and recommendation are in the file. In a quiet run: nothing can go on without the owner |
+| `continue` | the task is merged, or parked by a quiet run; start a fresh session for the next one |
 | `phase-done` | nothing is left in the ledger |
 
 Below them: branch, PR, head commit, next action, open questions, what the owner decided, handoff evidence. A turn also ends while agents or CI run in the background, so a stop alone never means that the task is done; the status, written last, does. The state file can be wrong, so GitHub wins where they disagree.
@@ -65,6 +66,46 @@ The orchestrator stays lean:
 - Long CI logs go to an agent that reports the cause with evidence.
 - Every agent's report lists departures from the spec, anything that failed even once, and anything unverified.
 - The implementer commits work in progress at sensible points, so that nothing is lost when a limit cuts it off.
+
+## Quiet runs
+
+With `--quiet` the owner is away, usually overnight, and no session waits for an answer. Everything else in this document still holds: the same roles, reviews, gate and merge rules.
+
+**Decide and log** whatever isn't on the "Always the owner's" list in `CLAUDE.md`, a planner's or an implementer's question included. Follow the owner's earlier decisions first, then the recommendation. Between equal options, take the one that is easier to undo.
+
+**Park** whatever is on that list. Never decide it, and never look for a way around it or around a refused tool call.
+
+1. If the rest of the task can go on without the answer, leave that part out, or have the planner split the task. Log the part as parked and finish the rest.
+2. Otherwise commit and push the work, comment on its PR, if there is one, that it waits for the owner, and leave the working tree clean on `main`. A PR that only lacks the owner's approval or merge gets its tests and reviews first.
+3. Add the task to "Parked" in the state file: task, branch, PR, step and question. That list stays until the owner has answered.
+4. Record the next task in the ledger whose needs are all merged and that isn't parked or waiting for something else, and set `continue`. If there is none, set `needs-owner`.
+
+If `check`, `e2e` or the deploy fails on `main` after a merge, fix or revert that in a PR before anything else. If that fails too, park it and set `needs-owner`: nothing is built on a broken `main`.
+
+**The log** is the end of `.claude/state/owner-review.md`. The supervisor adds a heading for each run, and at the end says how much was decided and parked and where to start reading. Sessions only append, at the moment of the decision, one entry each:
+
+```md
+### Decided: T-11a, <the question>
+
+- Options: <each in a few words>
+- Choice: <which one, and why>
+- To undo: <what it takes, and what already builds on it>
+- PR: <link>
+
+### Parked: T-12a, <the question>
+
+- Options: <each in a few words>
+- Recommendation: <which one, and why>
+- Waiting: <branch, PR, step, and the tasks that need this one>
+```
+
+Log every choice that the owner might have made differently, those in the agents' reports too. What the spec, the brief or an earlier decision settles isn't a choice. The PR's description lists its "Decided" entries in a line each, because the log is only on this machine.
+
+**Afterwards** the owner answers in the file, with a line `- Owner: <answer>` under an entry, or lets the next normal run ask what is parked. Only the owner writes such a line. The next session of either kind carries out each answer that has no `- Done:` line yet, in the task's PR or as a new row in the ledger, and adds that line. An entry under "Decided" without an answer stands.
+
+The supervisor makes Claude Code refuse whatever would open a prompt (`permissions.denyInsteadOfPrompting`, 2.1.319 or later), so nothing can wait. It refuses to start while the status is `needs-owner`. After two sessions in a row without progress it starts a third one that only parks the task, and stops with exit 1 if that changes nothing either. The Mac is kept from idle sleep, but closing the lid still puts it to sleep.
+
+The list and the log are instructions to the sessions, not barriers. Branch protection and the guard below still are.
 
 ## Files are the memory
 

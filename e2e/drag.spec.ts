@@ -192,6 +192,19 @@ test('Ctrl+Z during a drag takes back a step and ends the drag', async ({ page }
   expect(await assigned(page)).toEqual([]);
 });
 
+test('an edit during a drag ends it', async ({ page }) => {
+  await key(page, 'KeyQ').click();
+  await entry(page, FIREBALL).click();
+  await drag(page, entry(page, FIREBALL), key(page, 'KeyE'));
+  await key(page, 'KeyQ').press('Delete');
+  await expectNoDrag(page);
+  await moveTo(page, key(page, 'KeyR'));
+  await expectNoDrag(page);
+  await page.mouse.up();
+  await says(page, 'Q is empty.');
+  expect(await assigned(page)).toEqual([]);
+});
+
 test('a press that moves 3 px is a click', async ({ page }) => {
   for (const [control, text] of [
     [key(page, 'KeyQ'), 'Q is selected. Choose what goes on it.'],

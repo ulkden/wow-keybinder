@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-11a3. Read [the owner's decisions](owner-decisions.md) of 2026-12-27 before planning a task: where they differ from an older spec, they win. Waiting for ids from the game: T-06b7b (question 5 of the T-06b spec), T-06d3 (question 1 of the T-06d spec) and T-06e4. T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** T-11a4. Read [the owner's decisions](owner-decisions.md) of 2026-12-27 before planning a task: where they differ from an older spec, they win. Waiting for ids from the game: T-06b7b (question 5 of the T-06b spec), T-06d3 (question 1 of the T-06d spec) and T-06e4. T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -48,8 +48,8 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-10b1 | Fuzzy search in core | B | T-10a2 | merged | [#62](https://github.com/ulkden/wow-keybinder/pull/62) |
 | T-10b2 | Search field in the menu | B | T-10b1 | merged | [#63](https://github.com/ulkden/wow-keybinder/pull/63) |
 | T-11a1 | Choose a key and an entry, and undo | B | T-09a3b, T-09c2, T-10a2 | merged | [#68](https://github.com/ulkden/wow-keybinder/pull/68) |
-| T-11a2 | Clear, swap and reset | B | T-11a1 | in review | [#70](https://github.com/ulkden/wow-keybinder/pull/70) |
-| T-11a3 | Quick by keyboard: one Tab stop for each list, Enter in the search, Escape, Ctrl+Z | B | T-11a2 | todo | |
+| T-11a2 | Clear, swap and reset | B | T-11a1 | merged | [#70](https://github.com/ulkden/wow-keybinder/pull/70) |
+| T-11a3 | Quick by keyboard: one Tab stop for each list, Enter in the search, Escape, Ctrl+Z | B | T-11a2 | in review | |
 | T-11a4 | Corrections on the keyboard, and the browser tests that waited | B | T-11a1 | todo | |
 | T-11b | Drag and drop | B | T-11a2 | todo | |
 | T-11c | Macro/Generic name dialog | B | T-11a1 | todo | |
@@ -185,7 +185,6 @@ Each spec turns these into numbered criteria.
 - For T-12a: a browser test that opens a link must move the mouse twice before the line below the keyboard follows it. The layer isn't in the link, so a refresh shows the base layer.
 - For T-11d: [#51](https://github.com/ulkden/wow-keybinder/issues/51) shows whether an empty combination does what the plain key does. T-11d doesn't wait for the answer. If the game turns out not to do that, ask the owner whether the faded assignments stay.
 - From T-09a3b: after a zoom or a moved window the line can be wrong once (`pointerMoved` in `Keyboard.svelte`), until the focus or the pointer moves. By reasoning, not tested.
-- For T-11a3: test in the browser that undo removes a focused mouse button and the last one left gets the focus.
 - For T-12a: test with the link `#BBIoA` (40 mouse buttons) that the row shows 20, that + leaves the address as it is, and that − gives 19.
 - For T-14a: without `onstep`, `Keyboard` shows no − and +.
 - After "Change class", a double click on "Cancel" also turns a modifier on (Ctrl at 1280 px, Shift at 1100 px). Harmless.
@@ -202,20 +201,18 @@ Each spec turns these into numbered criteria.
 - From T-09b2: the left padding of the "!" (`Key.svelte:123`) shaves the "t" of "Print". `padding: 0 3px 0 1px` leaves "Print" and "Num" whole, but cuts "Delete" in the middle of its "t".
 - From T-09b2: the comment at `Key.svelte:117`, "so the sign needs no text there", is unclear. It means that `aria-label` replaces the content, so the "!" needs no empty alternative text as the tick does.
 - For the task that draws another keyboard layout: the rows in `system-shortcuts.ts` go by physical key, but macOS goes by the character for letters. Command with Q, W, H or M would mark the wrong keys there.
-- For T-11a3: each entry of the menu is a Tab stop, and a group can have more than 100 (Accessories: 129). Make each list one stop.
 - For T-14a: below 1024 px the menu is above the keyboard. A desktop window of 1280 px at 200% zoom counts as 640 px, so hiding the menu by width alone takes it away from people who zoom (WCAG 1.4.4).
 - From T-10a2 and T-10b2: no test looks for "Loading…" while the data loads, neither in an open section of the menu nor in the search's status. None checks either that the browser's own cross in the search field is hidden.
 - From T-10a2: at 1280 × 720, the message about a failed load pushes the footer below the window, and the page scrolls.
 - From T-10b1: some slang isn't found, such as "snd" for Slice and Dice, or "mana gem" for the Mage's Mana Agate, Jade, Citrine and Ruby. A tag in `tools/curation/` would do it.
 - From T-10b1: "fireball r" and "fireball rank" find nothing, so the results vanish while someone types "fireball rank 4". "frostbolt r" shows the Frostwolf Insignias meanwhile.
 - From T-10b1: no test notices if the `Set` against duplicate rows in `search` (`src/core/search.ts`) is removed, because no ranked entry has a number in its name today. One made-up entry with a number in its name and a rank of that number would cover it.
-- For T-11a3: decide what Enter and the Down arrow do in the search field (section 5 of [the T-11a spec](T-11a-assign.md)).
-- From T-10b2, for T-11a3, which works on the same handler: Escape while text is being composed (an input method or the accent popup) clears the whole search, because `onkeydown` in `src/ui/Bindables.svelte` doesn't check `event.isComposing`. Add it to the early return. Seen with a synthetic event in three browsers, not with a real input method.
-- For T-11a4, from T-11a1: add the test of criterion 13 in section 3 of [the T-11a spec](T-11a-assign.md), left out for the size of the PR: a click on an entry that is partly outside the list must not move it. Until then no test fails if `:focus-visible` is removed from `onfocus` in `src/ui/Bindables.svelte`. It is written and passed in three browsers: `git show c58cbe1:e2e/assign.spec.ts`, or in the commits of PR #68.
 - For T-12a: take out "and layouts can't be saved yet" on the class page.
 - For T-11b: `put` in `src/ui/App.svelte` is the one place that assigns, and `swapKeys` the one that swaps.
-- For T-11c: Escape and Ctrl+Z are handled on the window (T-11a3). They must do nothing while the dialog is open.
+- For T-11c: Escape and Ctrl+Z are handled on the window (T-11a3). They must do nothing while the dialog is open. Backspace is handled there too, and Enter in the search field calls `onpress`, so on the Macro entry it must open the dialog as a click does.
 - For T-11a4: a double click on a class can still change the number of mouse buttons, because its second click hits − or + (on "Warlock": 6 buttons at 1280 px, 4 at 1440 and 1920 px). It is an undo step now.
-- For T-12a, from T-11a1: no browser test presses "Undo" while it is `aria-disabled`, because no page can open with a class yet. A link can: test it there. Test with a link of game 2, too, that Delete and Backspace on a key do nothing.
-- For T-11a3, from T-11a2: in Playwright's WebKit, Backspace on any button that isn't a key goes back a page, and the layout is lost. If Safari does it too ([issue #69](https://github.com/ulkden/wow-keybinder/issues/69)), stop it outside text fields.
+- For T-11a4, from the review of PR #70: no test covers a swap of two keys that hold the same thing. The message comes, no step is added, and the swap ends (`swapKeys` in `src/ui/App.svelte`).
+- For T-11a4, from the review of PR #70: `once` has no effect on "Clear key" and "Reset" (`src/ui/App.svelte`), because the first click already disables them. Section 4 of [the T-11a spec](T-11a-assign.md) asks for it, so either take it out or leave it as a safeguard and say so.
+- For T-11a4, from the review of PR #70: "what ends a waiting swap, and what does not" (`e2e/edit.spec.ts`) checks four things in one test. Three tests would say more.
+- For T-12a, from T-11a1: no browser test presses "Undo" while it is `aria-disabled`, because no page can open with a class yet. A link can: test it there, and the same for Ctrl+Z with nothing to take back. Test with a link of game 2, too, that Delete and Backspace on a key do nothing.
 - For a small tier C task: `scripts/orchestrate-test.sh` fails in a quiet session, because `KEYBINDER_ORCH_QUIET` leaks into the case "a normal run is not quiet". The test should unset it. Until then: `env -u KEYBINDER_ORCH_QUIET ./scripts/gate.sh`.

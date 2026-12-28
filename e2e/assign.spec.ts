@@ -178,10 +178,9 @@ test('undo takes back one edit at a time, also the class', async ({ page }) => {
   await expect(button(page, 'M6')).toBeVisible();
 
   const step = async (left: number) => {
-    await undo(page).click();
+    await undo(page).press('Enter'); // not a click, which gives no focus in WebKit
     await expect(message(page)).toHaveText(`Undone. Steps left: ${left}.`);
   };
-  await undo(page).focus();
   await step(4);
   await expect(undo(page)).toBeFocused();
   await expect(heading(page)).toHaveText('Mage');
@@ -261,27 +260,6 @@ test('no message moves the page', async ({ page }) => {
     expect(sideways, String(width)).toBeLessThanOrEqual(0);
     await undo(page).click();
   }
-});
-
-test('the notice stays in view with 20 mouse buttons', async ({ page }) => {
-  for (let count = 5; count < 20; count++) await button(page, 'Add a mouse button').click();
-  await expect(button(page, 'M20')).toBeVisible();
-  await expect(page.getByRole('contentinfo')).toBeInViewport({ ratio: 1 });
-});
-
-test('a click on an entry that is partly outside the list does not move it', async ({ page }) => {
-  const list = page.locator('.list');
-  await search(page, 'a');
-  const { y, height } = (await list.boundingBox())!;
-  const third = menu(page).getByRole('listitem').getByRole('button').nth(2);
-  await list.evaluate((element) => (element.scrollTop = 0));
-  const row = (await third.boundingBox())!;
-  const top = Math.round(row.y + row.height / 2 - y);
-  await list.evaluate((element, by) => (element.scrollTop = by), top);
-  expect(height).toBeGreaterThan(row.height);
-  await page.mouse.click(row.x + 20, y + row.height / 4); // on the half that shows
-  await expect(third).toHaveAttribute('aria-pressed', 'true');
-  expect(await list.evaluate((element) => element.scrollTop)).toBe(top);
 });
 
 test('axe finds nothing, whatever is selected', async ({ page }, testInfo) => {

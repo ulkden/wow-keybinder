@@ -165,11 +165,11 @@ test('a move changes two keys, and pressing a key only that key and the message'
 });
 
 test('at 320 px a click on a key that is partly in view does not scroll', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 640 });
+  // High enough for the keyboard: after a scroll, WebKit's own scrollbar would take the click.
+  await page.setViewportSize({ width: 320, height: 900 });
   const left = () => keyboard(page).evaluate((element) => element.scrollLeft);
   expect(await left()).toBe(0);
   expect(await room(page, 'F5')).toBeLessThan(0);
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   const { x, y } = (await key(page, 'F5').boundingBox())!;
   await page.mouse.click(x + 5, y + 20); // not click(), which scrolls first
   await expect(key(page, 'F5')).toBeFocused();

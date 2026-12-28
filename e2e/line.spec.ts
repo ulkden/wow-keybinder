@@ -112,6 +112,7 @@ test('nor does one under a mouse that rests since before the page ran', async ({
   await scrollUnderMouse(page);
   const [toX, toY] = await middle(page.locator('.slot:hover'));
   await page.mouse.move(toX, toY); // the first move only sets the position
+  await expect(line(page)).toHaveText(PAGE_UP);
   await page.mouse.move(toX + 2, toY);
   await expect(line(page)).toHaveText('');
 });

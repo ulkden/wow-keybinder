@@ -32,6 +32,5 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2); /* room for the focus ring */
-    margin-bottom: var(--space-4);
   }
 </style>

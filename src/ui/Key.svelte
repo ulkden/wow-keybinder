@@ -17,6 +17,9 @@
     names: Names | undefined;
     /** The one key that Tab reaches */
     isTabStop: boolean;
+    /** `undefined` when keys can't be selected */
+    isSelected: boolean | undefined;
+    onpress: () => void;
     onfocuschange: (hasFocus: boolean) => void;
     onpointermove: (event: PointerEvent) => void;
     onpointerleave: () => void;
@@ -29,6 +32,8 @@
     bindable,
     names,
     isTabStop,
+    isSelected,
+    onpress,
     onfocuschange,
     onpointermove,
     onpointerleave,
@@ -42,6 +47,12 @@
     button.focus();
   }
 
+  function clicked(event: MouseEvent) {
+    focus(); // older Safari doesn't do it, and the arrow keys need the focus
+    // The second click of a double click may have been meant for what was here before.
+    if (event.detail <= 1) onpress();
+  }
+
   function focused() {
     onfocuschange(true);
     // Browsers don't always scroll to a key that is partly in view. Not on a click: the key would
@@ -51,10 +62,10 @@
   }
 </script>
 
-<!-- Older Safari doesn't focus a button on a click, and the arrow keys need the focus. -->
 <button
   class={['slot', { noted: note }]}
   aria-label={fullName(name, bindable, names, note)}
+  aria-pressed={isSelected}
   tabindex={isTabStop ? 0 : -1}
   style:left="calc({box.x} * var(--size-slot))"
   style:top="calc({box.y} * var(--size-slot))"
@@ -65,7 +76,7 @@
   onblur={() => onfocuschange(false)}
   {onpointermove}
   {onpointerleave}
-  onclick={focus}
+  onclick={clicked}
   {onkeydown}
 >
   {#if shown}

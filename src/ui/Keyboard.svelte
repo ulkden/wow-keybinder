@@ -42,10 +42,13 @@
     layer: Layer;
     /** `undefined` as long as they aren't loaded */
     names: Names | undefined;
+    selectedKey?: KeyId | undefined;
+    /** Without it, the keys can only be looked at. */
+    onpress?: ((key: KeyId) => void) | undefined;
     /** One mouse button more or less. Without it, the count can't be changed. */
     onstep?: ((step: 1 | -1) => void) | undefined;
   }
-  let { bindings, mouseButtons, layer, names, onstep }: Props = $props();
+  let { bindings, mouseButtons, layer, names, selectedKey, onpress, onstep }: Props = $props();
 
   const count = $derived(Math.min(MAX_MOUSE_BUTTONS, mouseButtons));
   const lastButton = $derived(MOUSE_BUTTONS[count - 1]);
@@ -122,6 +125,8 @@
           bindable={bindings.get(slotOf(layer, box.key))}
           {names}
           isTabStop={box.key === (isShown(tabStops[toolbar]) ? tabStops[toolbar] : lastButton)}
+          isSelected={onpress ? selectedKey === box.key : undefined}
+          onpress={() => onpress?.(box.key)}
           onfocuschange={(hasFocus) => focusChanged(toolbar, box.key, hasFocus)}
           onpointermove={(event) => pointerMoved(event, box.key)}
           onpointerleave={pointerLeft}

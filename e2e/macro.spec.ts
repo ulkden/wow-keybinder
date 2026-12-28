@@ -289,6 +289,24 @@ test('a name that nobody can see is not accepted', async ({ page }) => {
   }
 });
 
+test('a double click on "OK" without a name leaves the focus in the field', async ({ page }) => {
+  await key(page, 'KeyQ').click();
+  await entry(page, 'Macro').click();
+  const { x, y, width, height } = (await button(page, 'OK').boundingBox())!;
+  const ok = [x + width / 2, y + height / 2] as const;
+  await page.mouse.dblclick(...ok);
+  await expect(hint(page)).toHaveText(MISSING);
+  await expect(field(page)).toBeFocused();
+  await page.keyboard.type('Burst');
+  await expect(field(page)).toHaveValue('Burst');
+  // As quick as a double click, but with a name by now
+  await page.mouse.move(...ok);
+  await page.mouse.down({ clickCount: 2 });
+  await page.mouse.up({ clickCount: 2 });
+  await isGone(page);
+  expect(await assigned(page)).toEqual(['Q, macro Burst']);
+});
+
 test('a name has at most 12 characters, unless a longer one was there', async ({ page }) => {
   /** Pastes it, or sets it as a link would, and gives what "OK" puts on the key. */
   const nameOf = async (text: string, isFromLink = false, then?: string) => {

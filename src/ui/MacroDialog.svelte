@@ -51,8 +51,8 @@
     else if (!hasPressed) event.preventDefault();
   }
 
-  /** Its click can land on a button here. */
-  const isStray = (event: MouseEvent) => event.detail > 1;
+  /** The click of that press, which can land on a button here */
+  const isStray = (event: MouseEvent) => event.detail > 1 && !hasPressed;
 </script>
 
 <dialog class="panel" aria-labelledby="{id}-title" bind:this={dialog} {onclose} {onmousedown}>

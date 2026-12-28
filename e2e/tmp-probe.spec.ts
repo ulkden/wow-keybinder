@@ -18,15 +18,12 @@ test('probe', async ({ page, browserName }) => {
     [true, '', 0, 8],
     [true, 'none', 600, 8],
   ] as const) {
-    await page.evaluate(
-      ([value]) => {
-        getSelection()!.removeAllRanges();
-        delete document.documentElement.dataset.seen;
-        for (const one of document.querySelectorAll<HTMLElement>('.slot'))
-          one.style.setProperty('-webkit-user-select', value);
-      },
-      [style],
-    );
+    await page.evaluate((value) => {
+      getSelection()!.removeAllRanges();
+      delete document.documentElement.dataset.seen;
+      for (const one of document.querySelectorAll<HTMLElement>('.slot'))
+        one.style.setProperty('-webkit-user-select', value);
+    }, style);
     if (all) await page.keyboard.press('ControlOrMeta+a');
     const { x, y, width, height } = (await key.boundingBox())!;
     await page.mouse.move(x + width / 2, y + height / 2);

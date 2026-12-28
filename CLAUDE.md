@@ -43,7 +43,7 @@ npm test                             # Vitest
 npm run build && npm run preview     # the page as it ships
 npm run e2e                          # Playwright and axe on dist/, in three browsers; build first
 ./scripts/gate.sh                    # everything CI's `check` job runs; run before every push
-./scripts/orchestrate.sh [--once]    # one fresh orchestrator session per task
+./scripts/orchestrate.sh [--once] [--quiet]   # one fresh orchestrator session per task; --quiet never waits for the owner
 ```
 
 Node 24 or 26. TypeScript stays on 6.0 until `typescript-eslint` supports 7 (ADR 0002). Warnings from Svelte, ESLint and types are errors.
@@ -64,9 +64,20 @@ The tester is always sonnet medium. Run one agent at a time.
 
 **Small PRs:** one piece of functionality each, aiming for under 300 changed lines without generated data and lockfiles.
 
-**Merge authority (granted by the owner, 2026-12-26):** Claude's main session may squash-merge a PR when CI is green and its reviews have no open blockers or should-fixes. **The owner approves guardrail PRs first**: any that touch `.claude/`, `CLAUDE.md`, `docs/workflow.md`, `docs/adr/`, `.github/workflows/` or `scripts/gate.sh`. Subagents never merge.
+**Merge authority (granted by the owner, 2026-12-26):** Claude's main session may squash-merge a PR when CI is green and its reviews have no open blockers or should-fixes. **The owner approves guardrail PRs first**: any that touch `.claude/`, `CLAUDE.md`, `docs/workflow.md`, `docs/adr/`, `.github/workflows/`, `scripts/gate.sh` or `scripts/orchestrate.sh`. Subagents never merge.
 
-**Stop and ask** for: ADR-level or hard-to-reverse decisions; conflicts with a non-negotiable; scope changes; new runtime dependencies; items whose category is unclear; anything needing the game client, an account or a payment; a flaky test that won't stabilise; blockers left after three fix rounds.
+**Always the owner's.** Stop and ask; in a quiet run nobody can answer, so park it instead ("Quiet runs" in `docs/workflow.md`). When it's unclear whether something is on this list, it is.
+
+- ADR-level or hard-to-reverse decisions; conflicts with a non-negotiable; scope changes; new runtime dependencies.
+- Items whose category is unclear; anything needing the game client, an account or a payment. That includes choosing between ids that the game's tables don't settle.
+- A flaky test that won't stabilise; blockers left after three fix rounds.
+- Merging a guardrail PR (above), and changing the settings of the repository, Pages or the domain.
+- Going against something the owner has decided (`docs/plans/owner-decisions.md`, `docs/brief.md`).
+- What a revert can't undo: the merge that first makes a link format or a fixed number live, a release, and deleting or overwriting what git doesn't hold, such as the owner's exports.
+- Removing or loosening a test, check or budget so that something passes.
+- Licences and legal text (the non-affiliation notice, the privacy policy), and art, fonts or code from others.
+- Speaking for the owner outside this repo, answering other people in it, and merging their PRs. Dependabot's follow `docs/ci.md`.
+- A secret or personal detail found in the repo or its history.
 
 **Manual tests:** anything only a person can check becomes a GitHub issue from the `manual-test` template: expected behaviour, steps and a checklist.
 

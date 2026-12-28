@@ -236,6 +236,7 @@ new_case() {
   cp "$orch_script" "$t/scripts/orchestrate.sh"
   cp "$hook_script" "$t/.claude/hooks/orchestrator-event.sh"
   cp "$bin/lib.sh" "$t/fake/lib.sh"
+  cp "$src/.claude/orchestrator-settings.json" "$t/.claude/orchestrator-settings.json"
   : >"$t/fake/violations"
   (cd "$t" && git init -q && git commit -q --allow-empty -m init)
   if [ "$2" != - ]; then
@@ -1022,6 +1023,152 @@ case_b2d() {
   finish
 }
 run_case case_b2d
+
+# --- Quiet runs ---
+
+review() { cat "$t/.claude/state/owner-review.md" 2>/dev/null; }
+quiet_settings() { cat "$t/.claude/state/run/quiet-settings.json" 2>/dev/null; }
+
+case_q1() {
+  new_case "--quiet: the session is told, can't wait for an answer, and the log gets a heading" continue F-06
+  mkdir -p "$t/.claude/state"
+  printf '# Review\n\n### Decided: old\n' >"$t/.claude/state/owner-review.md"
+  sess 1 "st working F-06 build
+  printf '\n### Decided: a\n\n### Decided: b\n\n### Parked: c\n' >>\"\$CLAUDE_PROJECT_DIR/.claude/state/owner-review.md\"
+  echo \"quiet=\$KEYBINDER_ORCH_QUIET\" >\"\$FAKE/quiet-env\"
+  st continue F-07 plan
+  ev Stop"
+  run_orch --quiet --once
+  expect "exit 0" [ "$rc" -eq 0 ]
+  expect "the skill gets the mode" grep -Fq -- "--settings .claude/state/run/quiet-settings.json /next-feature quiet" "$t/fake/claude-args.log"
+  expect "not told to park" not grep -Fq "quiet park" "$t/fake/claude-args.log"
+  expect "the hooks see the mode" grep -Fxq "quiet=1" "$t/fake/quiet-env"
+  expect "prompts are refused" jq -e '.permissions.denyInsteadOfPrompting == true' <<<"$(quiet_settings)"
+  expect "the hooks are kept" [ "$(jq -S .hooks <<<"$(quiet_settings)")" = "$(jq -S .hooks "$src/.claude/orchestrator-settings.json")" ]
+  expect "what was in the log stays" grep -Fxq "### Decided: old" <<<"$(review)"
+  expect "one heading" [ "$(review | grep -c '^## Quiet run, 20')" -eq 1 ]
+  expect "only this run's entries are counted" has "2 decided, 1 parked"
+  expect "says where to read" has "owner-review.md:$(review | grep -n '^## Quiet run' | cut -d: -f1)"
+  finish
+}
+run_case case_q1
+
+case_q2() {
+  new_case "a normal run is not quiet" continue F-06
+  sess 1 "echo \"quiet=\${KEYBINDER_ORCH_QUIET:-}\" >\"\$FAKE/quiet-env\"
+  $FINISH"
+  run_orch --once
+  expect "exit 0" [ "$rc" -eq 0 ]
+  expect "no mode for the hooks" grep -Fxq "quiet=" "$t/fake/quiet-env"
+  expect "no mode for the skill" not grep -Fq "next-feature quiet" "$t/fake/claude-args.log"
+  expect "no log" [ ! -e "$t/.claude/state/owner-review.md" ]
+  expect "no summary" lacks "quiet run"
+  finish
+}
+run_case case_q2
+
+case_q3() {
+  new_case "--quiet refuses to start on an open question, and twice --quiet is a mistake" needs-owner F-06
+  run_orch --quiet
+  expect "exit 1" [ "$rc" -eq 1 ]
+  expect "says why" has "a question for you is open"
+  expect "no session" [ "$(count)" -eq 0 ]
+  expect "no log" [ ! -e "$t/.claude/state/owner-review.md" ]
+  run_orch --quiet --quiet
+  expect "twice: exit 2" [ "$rc" -eq 2 ]
+  finish
+}
+run_case case_q3
+
+case_q4() {
+  new_case "--quiet: a parked task makes way for the next, and needs-owner ends the run" continue F-06
+  sess 1 "st working F-06 plan
+  ev PostToolUse
+  st continue F-07 plan
+  ev Stop"
+  sess 2 "st working F-07 plan
+  ev PostToolUse
+  st needs-owner F-07 parked
+  ev Stop"
+  run_orch --quiet
+  expect "exit 0" [ "$rc" -eq 0 ]
+  expect "two sessions" [ "$(count)" -eq 2 ]
+  expect "ended at the Stop, not by a stall" has "session over: needs-owner"
+  expect "says why" has "nothing is left that can go on without you"
+  expect "the status is kept for the next run" [ "$(status_now)" = needs-owner ]
+  expect "a summary" has "0 decided, 0 parked"
+  finish
+}
+run_case case_q4
+
+case_q5() {
+  new_case "--quiet: neither needs-owner without a Stop nor a prompt is waited for" continue F-06
+  sess 1 "st needs-owner F-06 plan
+  ev PostToolUse
+  wait_s 0.5
+  st working F-06 build
+  ev Notification '' '' permission_prompt
+  wait_s 100"
+  sess 2 "$FINISH"
+  o_stall=3
+  run_orch --quiet --once
+  expect "exit 0" [ "$rc" -eq 0 ]
+  expect "stalled" has "session over: stalled"
+  expect "two sessions" [ "$(count)" -eq 2 ]
+  finish
+}
+run_case case_q5
+
+case_q6() {
+  new_case "--quiet: after two sessions without progress, a third only parks the task" continue F-06
+  sess 1 "exit 0"
+  sess 2 "exit 0"
+  sess 3 "$FINISH"
+  sess 4 "st working F-07 plan
+  ev PostToolUse
+  st phase-done F-07 done
+  ev Stop"
+  run_orch --quiet
+  expect "exit 0" [ "$rc" -eq 0 ]
+  expect "four sessions" [ "$(count)" -eq 4 ]
+  expect "only the third is told to park" [ "$(grep -n 'quiet park$' "$t/fake/claude-args.log" | cut -d: -f1)" = 3 ]
+  finish
+}
+run_case case_q6
+
+case_q7() {
+  new_case "--quiet: three sessions without progress stop it, with a summary" continue F-06
+  for n in 1 2 3; do sess $n "exit 0"; done
+  run_orch --quiet
+  expect "exit 1" [ "$rc" -eq 1 ]
+  expect "says why" has "3 sessions in a row made no progress"
+  expect "three sessions" [ "$(count)" -eq 3 ]
+  expect "a summary" has "0 decided, 0 parked"
+  finish
+}
+run_case case_q7
+
+case_q8() {
+  new_case "--quiet: a log that lost its heading is reported" continue F-06
+  sess 1 "rm -f \"\$CLAUDE_PROJECT_DIR/.claude/state/owner-review.md\"
+  $FINISH"
+  run_orch --quiet --once
+  expect "exit 0" [ "$rc" -eq 0 ]
+  expect "a warning" has "heading is gone"
+  finish
+}
+run_case case_q8
+
+case_q9() {
+  new_case "after a compaction, only a quiet run is reminded that nobody can answer" -
+  local cmd
+  cmd=$(jq -r '.hooks.SessionStart[0].hooks[0].command' "$t/.claude/orchestrator-settings.json")
+  expect "normal: exit 0" env -u KEYBINDER_ORCH_QUIET sh -c "$cmd"
+  expect "normal: no reminder" [ -z "$(env -u KEYBINDER_ORCH_QUIET sh -c "$cmd" | grep 'quiet run')" ]
+  expect "quiet: a reminder" [ -n "$(KEYBINDER_ORCH_QUIET=1 sh -c "$cmd" | grep 'quiet run')" ]
+  finish
+}
+run_case case_q9
 
 # --- The event hook ---
 

@@ -121,7 +121,7 @@ Each spec turns these into numbered criteria.
 - For T-13a: `.slot > img` would distort an icon on a wide key (`object-fit`).
 - From T-07b1: the token scan (`src/theme/tokens.test.ts`) misses an empty value (`--color-text:;`) and `VAR(--x)` in capitals.
 - For the first task with a link: links have no rule yet. The T-07a spec gives them text-accent and an underline; the browser's blue isn't in the theme.
-- For T-11a: when an entry of the menu is a button, give it the `onfocus` of the fold buttons in `src/ui/Bindables.svelte`, or Firefox leaves a wrapped name partly outside the list. Test it with Tab in Firefox.
+- For T-11a: when an entry of the menu is a button, give it the `onfocus` of the fold buttons in `src/ui/Bindables.svelte`, or Firefox leaves a wrapped name partly outside the list. Test it with Tab in Firefox. No test fails if its `:focus-visible` condition is removed: add one that clicks a partly hidden row and expects the list not to move.
 - For T-13a: in a row whose name wraps, the icon is 20 px wide instead of 24 until its image has loaded (Chromium, WebKit). `flex: none` on `.row > img` should prevent it; not tried on an unloaded image. The rows of the menu are in `src/ui/Bindables.svelte`.
 - From T-07b2: the browser tests don't notice a wrong icon size or padding in a row, or a missing dark rim on a panel.
 - For T-11c: a label directly above a `.field` needs `--space-2` below it, or the focus ring touches the label's text.
@@ -200,9 +200,10 @@ Each spec turns these into numbered criteria.
 - For T-11a: a double click on a class also hits what appears in its place: a key from 1024 px up, a row of the menu below. Harmless as long as a click on a key does nothing. Once it selects, look at it again.
 - For T-14a: below 1024 px the menu is above the keyboard. A desktop window of 1280 px at 200% zoom counts as 640 px, so hiding the menu by width alone takes it away from people who zoom (WCAG 1.4.4).
 - For T-11a, from the reviews of PR #60: `classId={layout.classId}` in `App.svelte` reads the whole layout, so every edit works out the rows of all open groups again (at most about 2 ms, and nothing on the page changes). Pass `const classId = $derived(layout.classId)` instead; measured, that brings it to none. In `src/ui/Bindables.svelte`, `id` is the fold's key outside and the entry's id inside the `{#each}`: call the outer one `foldId` before adding click handlers. While something is typed, the search's entries are prepared again too.
-- From T-10a2: no test looks for "Loading…" in an open section of the menu.
+- From T-10a2 and T-10b2: no test looks for "Loading…" while the data loads, neither in an open section of the menu nor in the search's status. None checks either that the browser's own cross in the search field is hidden.
 - From T-10a2: at 1280 × 720, the message about a failed load pushes the footer below the window, and the page scrolls.
 - From T-10b1: some slang isn't found, such as "snd" for Slice and Dice, or "mana gem" for the Mage's Mana Agate, Jade, Citrine and Ruby. A tag in `tools/curation/` would do it.
-- For T-10b2: "fireball r" and "fireball rank" find nothing, so the results vanish while someone types "fireball rank 4". "frostbolt r" shows the Frostwolf Insignias meanwhile.
+- From T-10b1: "fireball r" and "fireball rank" find nothing, so the results vanish while someone types "fireball rank 4". "frostbolt r" shows the Frostwolf Insignias meanwhile.
 - From T-10b1: no test notices if the `Set` against duplicate rows in `search` (`src/core/search.ts`) is removed, because no ranked entry has a number in its name today. One made-up entry with a number in its name and a rank of that number would cover it.
 - For T-11a: when the results are buttons, `.list` is no Tab stop any more: remove `tabindex="0"`, `role`, `aria-label` and the `svelte-ignore` in `src/ui/Bindables.svelte`. Decide what Enter and the Down arrow do in the search field, and what happens to a selected entry that the search hides.
+- From T-10b2, best done in T-11a, which works on the same handler: Escape while text is being composed (an input method or the accent popup) clears the whole search, because `onkeydown` in `src/ui/Bindables.svelte` doesn't check `event.isComposing`. Add it to the early return. Seen with a synthetic event in three browsers, not with a real input method.

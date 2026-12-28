@@ -1,6 +1,6 @@
 <script lang="ts">
   import { flushSync, untrack } from 'svelte';
-  import { classesOf, classNameOf, type EntryRef } from '../core/catalog.ts';
+  import { classesOf, classNameOf } from '../core/catalog.ts';
   import { describe, NO_NAMES } from '../core/describe.ts';
   import { record, startHistory, undo } from '../core/history.ts';
   import { keyName } from '../core/key-names.ts';
@@ -12,10 +12,12 @@
     EMPTY_LAYOUT,
     isVisible,
     reset,
+    sameBindable,
     setClass,
     slotOf,
     stepMouseButtons,
     swap,
+    type Bindable,
     type Layout,
   } from '../core/layout.ts';
   import menu from '../data/menu.json';
@@ -65,7 +67,7 @@
 
   // At most one of the two is set.
   let chosenKey = $state<KeyId>();
-  let chosenEntry = $state.raw<EntryRef>();
+  let chosenEntry = $state.raw<Bindable>();
   /** A mouse button that is taken away isn't selected while it is gone. */
   const selectedKey = $derived(chosenKey && isVisible(layout, chosenKey) ? chosenKey : undefined);
   /** The layer where a swap began that waits for its second key */
@@ -94,7 +96,7 @@
     return done || 'Choose a key, then what goes on it, or the other way round.';
   });
 
-  function select(key: KeyId | undefined, entry?: EntryRef) {
+  function select(key: KeyId | undefined, entry?: Bindable) {
     chosenKey = key;
     chosenEntry = entry;
     swapLayer = undefined;
@@ -115,7 +117,7 @@
   }
 
   /** The only place that assigns, so that every way gives the same result */
-  function put(key: KeyId, entry: EntryRef) {
+  function put(key: KeyId, entry: Bindable) {
     const name = describe(entry, data?.names).name;
     finish(assign(layout, slotOf(layer, key), entry), `${name} is on ${nameOf(key)}.`);
   }
@@ -147,13 +149,13 @@
     else select(isSame ? undefined : key);
   }
 
-  function pressEntry(entry: EntryRef) {
-    const isSame = chosenEntry?.kind === entry.kind && chosenEntry.id === entry.id;
+  function pressEntry(entry: Bindable) {
+    const isSame = !!chosenEntry && sameBindable(chosenEntry, entry);
     if (selectedKey && !swapping) put(selectedKey, entry);
     else select(undefined, isSame ? undefined : entry);
   }
 
-  function grabEntry(event: PointerEvent, entry: EntryRef) {
+  function grabEntry(event: PointerEvent, entry: Bindable) {
     const name = () => describe(entry, data?.names).name;
     drag?.grab(event, {
       text: (key) => (key ? `${name()} on ${nameOf(key)}` : name()),

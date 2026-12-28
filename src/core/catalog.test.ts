@@ -1,6 +1,15 @@
 import { expect, it } from 'vitest';
+import consumables from '../data/consumables.json';
 import menu from '../data/menu.json';
-import { classesOf, classNameOf, rowsFor, sectionsFor, type Group } from './catalog.ts';
+import {
+  bindableOf,
+  classesOf,
+  classNameOf,
+  rowsFor,
+  sectionsFor,
+  type Group,
+  type SectionData,
+} from './catalog.ts';
 import { EMPTY_LAYOUT } from './layout.ts';
 import { CLASS_IDS } from './link-numbers.ts';
 
@@ -69,4 +78,22 @@ it("shows another class's entry to nobody else, nor to an unknown class", () => 
   const names = (classId: number) =>
     shown(classId, true).flatMap(([, id]) => (id === 20 || id === 21 ? [id] : []));
   expect([8, 11, 1, 63].map(names)).toEqual([[20], [21], [], []]);
+});
+
+it.each([
+  ['an item', { kind: 'item', name: 'Plain', id: 11, icon: 2 }, { kind: 'item', id: 11 }],
+  [
+    'a rank',
+    { kind: 'spell', name: 'Ranked', id: 12, icon: 1, rank: 2 },
+    { kind: 'spell', id: 12 },
+  ],
+  ['a macro', { kind: 'macro', name: 'Food', id: 1, icon: 4 }, { kind: 'macro', name: 'Food' }],
+] as const)('keeps of %s what a link holds', (_, row, bindable) => {
+  expect(bindableOf(row)).toEqual(bindable);
+});
+
+it('has Food and Water first in their groups, also for an unknown class', () => {
+  const [health, power] = (consumables as SectionData).groups;
+  const first = [health, power].map((group) => group && rowsFor(group, 63, false)[0]?.name);
+  expect(first).toEqual(['Food', 'Water']);
 });

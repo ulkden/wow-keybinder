@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-11c. Read [the owner's decisions](owner-decisions.md) of 2026-12-27 before planning a task: where they differ from an older spec, they win. Waiting for ids from the game: T-06b7b (question 5 of the T-06b spec), T-06d3 (question 1 of the T-06d spec) and T-06e4. T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** T-11c2. Read [the owner's decisions](owner-decisions.md) of 2026-12-27 before planning a task: where they differ from an older spec, they win. Waiting for ids from the game: T-06b7b (question 5 of the T-06b spec), T-06d3 (question 1 of the T-06d spec) and T-06e4. T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -53,8 +53,9 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-11a4a | Corrections for clicks, keys and the line | B | T-11a3 | merged | [#72](https://github.com/ulkden/wow-keybinder/pull/72) |
 | T-11a4b | Tests for what already works | B | T-11a4a | merged | [#73](https://github.com/ulkden/wow-keybinder/pull/73) |
 | T-11b1 | Drag an entry onto a key | B | T-11a4b | merged | [#74](https://github.com/ulkden/wow-keybinder/pull/74) |
-| T-11b2 | Drag a key onto another | B | T-11b1 | in review | [#76](https://github.com/ulkden/wow-keybinder/pull/76) |
-| T-11c | Macro/Generic name dialog | B | T-11a1 | todo | |
+| T-11b2 | Drag a key onto another | B | T-11b1 | merged | [#76](https://github.com/ulkden/wow-keybinder/pull/76) |
+| T-11c1 | Food and Water, and a macro's short text | B | T-11b2 | in review | [#77](https://github.com/ulkden/wow-keybinder/pull/77) |
+| T-11c2 | Macro/Generic name dialog | B | T-11c1 | todo | |
 | T-11d | Faded assignments of the plain key, and a note on hidden ones | B | T-11a1 | todo | |
 | T-06e1 | Data: leftovers out, and simple additions | B | T-06d2 | todo | |
 | T-06e2 | Data: the Mage's scrolls and the Moose Mounts | B | T-06e1 | todo | |
@@ -137,7 +138,7 @@ Each spec turns these into numbered criteria.
 - For the first task with a link: links have no rule yet. The T-07a spec gives them text-accent and an underline; the browser's blue isn't in the theme.
 - For T-13a: in a row whose name wraps, the icon is 20 px wide instead of 24 until its image has loaded (Chromium, WebKit). `flex: none` on `.row > img` should prevent it; not tried on an unloaded image. The rows of the menu are in `src/ui/Bindables.svelte`.
 - From T-07b2: the browser tests don't notice a wrong icon size or padding in a row, or a missing dark rim on a panel.
-- For T-11c: a label directly above a `.field` needs `--space-2` below it, or the focus ring touches the label's text.
+- For T-11c2: a label directly above a `.field` needs `--space-2` below it, or the focus ring touches the label's text.
 - `playwright.config.ts:4`, `vite.config.ts:32` and `docs/ci.md:24` still speak of `/wow-keybinder/` as the current path. The page is at the root of `www.bindon.click` now. Testing under the old path stays useful, because it catches absolute asset paths; only the comments are out of date.
 - For T-13a: all functions of a group share one icon, so their short text stays on the key, beside the icon. So does a macro's. Spells, items and markers lose it; the rank stays at the bottom right.
 - For T-12a: after it goes live, the function numbers are final. The owner's comparison with the game's Key Bindings window (section 10 of [the T-06d spec](T-06d-craftables-functions.md)) should come first. Then take out "until then this list can still be corrected" in `docs/link-format.md`.
@@ -149,7 +150,7 @@ Each spec turns these into numbered criteria.
 - From T-06d1: "Functions and raid markers aren't checked by the script" (`docs/data-sources.md`) is too wide. The script has no table for them, but it does reject duplicates and a marker id of 9.
 - From T-06d1: `tools/curation/functions.test.ts` reads only the entries in `functions.ts`, so it doesn't see a `function` entry in another section, such as `gear.ts`.
 - For T-13a: the markers' icons are in `interface/targetingframe/`, not `interface/icons/`.
-- From T-06c1: Lesser Arcane Elixir (217398 or 250342, section 6 of [the spec](T-06c-consumables-gear.md)) is left out until its id is confirmed in the game (issue #33). The owner has decided the rest: T-06e1, T-06e2, and T-11c for food and water.
+- From T-06c1: Lesser Arcane Elixir (217398 or 250342, section 6 of [the spec](T-06c-consumables-gear.md)) is left out until its id is confirmed in the game (issue #33). The owner has decided the rest: T-06e1, T-06e2; T-11c1 has food and water.
 - For T-06e3, and T-06e4 for the Insignias, decided by the owner (they go in): the Insignias of the Alliance and the Horde, Atiesh, the Talisman of Arathor, the Defiler's Talisman and, from T-06d2, the Faction Banner (279972 for the Horde, 279973 for the Alliance) are left out, because each name has several right item ids. They need a rule for that, which is a tier A change to the script (section 6 of [the spec](T-06c-consumables-gear.md)). Benediction and Anathema are left out until a player confirms the id (issue #35).
 - From T-06c2, for the owner: 349 of the 650 usable worn items have no row in `ItemSparse`, so no name, and the script can't take them. Among them are the partners of two entries in Gear: Shadowstrike (17074) for Thunderstrike, and Sang'thraze (11086) for Jang'thraze. If a player has one (issue #35), its name must come from somewhere else than these tables. 435 usable consumables have the same gap.
 - From T-06d2 ([issue #39](https://github.com/ulkden/wow-keybinder/issues/39)): left out until a player confirms them are the spell Bright Campfire (7359), and 9-60 Battery Pack (274048), which has no name in the tables and isn't in the issue. For T-06e1: the use of Unsanctified Grenade (284869) blesses it and doesn't throw it, so Holy Hand Grenade of Alterac (284868) joins it.
@@ -180,10 +181,9 @@ Each spec turns these into numbered criteria.
 - For T-14b: take out "This page is being built." on the class page.
 - For the task that imports a keyboard: `neighbour` (`src/core/geometry.ts`) compares positions exactly, so rounding can skip a touching key. With a repeated key, such as a split space bar, an arrow can return the same key and get stuck. `ANSI_104` has neither problem.
 - From T-09a3b: the short text can still cut a combining mark from its letter where Unicode has no composed form (`cut` in `src/core/describe.ts`). It also cuts joined emoji apart: a family shows as a man and a woman.
-- For T-11c: the short text drops U+FE0F, so ❤ and ⚔ are small signs in the text colour instead of emoji. On macOS they are readable in all three browsers; put Windows into the `manual-test` issue of T-11c, because only a macro can have such a name.
-- For T-11c: test that a key names a macro, and that at 320 px the page doesn't scroll sideways while the line shows one called `WWWWWWWWWWWW` (criteria 6 and 9 in section 3 of [the T-09a3 spec](T-09a3-assigned-keys.md)).
+- For T-11c2: the short text drops U+FE0F, so ❤ and ⚔ are small signs in the text colour instead of emoji. On macOS they are readable in all three browsers; put Windows into the `manual-test` issue of T-11c2, because only a macro can have such a name.
+- For T-11c2: test that a key names a macro, and that at 320 px the page doesn't scroll sideways while the line shows one called `WWWWWWWWWWWW` (criteria 6 and 9 in section 3 of [the T-09a3 spec](T-09a3-assigned-keys.md)).
 - For T-12a: test the names with a link, as criterion 6 in section 3 of [the T-09a3 spec](T-09a3-assigned-keys.md) says, also with a macro of 16 characters.
-- For T-11c, decided by the owner: a macro's short text is the start of its name, so "Arena 2026" gives "Aren". Other names keep rule 6 of the T-09a3 spec, so "Snowmaster 9000" gives "S".
 - For T-12a: a browser test that opens a link must move the mouse twice before the line below the keyboard follows it. The layer isn't in the link, so a refresh shows the base layer.
 - For T-11d: [#51](https://github.com/ulkden/wow-keybinder/issues/51) shows whether an empty combination does what the plain key does. T-11d doesn't wait for the answer. If the game turns out not to do that, ask the owner whether the faded assignments stay.
 - From T-09a3b: after a zoom or a moved window the line can be wrong once (`pointerMoved` in `Keyboard.svelte`), until the focus or the pointer moves. By reasoning, not tested.
@@ -211,9 +211,9 @@ Each spec turns these into numbered criteria.
 - From T-11b2: whether a shaky press on selected text presses nothing in WebKit on the class page too, which has no `Drag`, is unknown.
 - From T-11b2: since a press on a button clears selected text, `e2e/drag.spec.ts` passes in Chromium and Firefox without preventing `dragstart`. It stays prevented, as T-11b1 decided.
 - From T-11b1: if WebKit sends no `pointerover` after the wheel scrolls, the label names the old key until the mouse moves. The drop is right.
-- For T-11c, from T-11b1: dropping the Macro entry on a key (`grabEntry` in `src/ui/App.svelte`) must open the dialog for that key, as pressing the entry with the key selected does. Until the dialog is confirmed, nothing changes. A "Food" or "Water" entry goes on the key at once. The drag must also end or not start while the dialog is open.
+- For T-11c2, from T-11b1: dropping the Macro entry on a key (`grabEntry` in `src/ui/App.svelte`) must open the dialog for that key, as pressing the entry with the key selected does. Until the dialog is confirmed, nothing changes. The drag must also end or not start while the dialog is open.
 - For T-13a, from T-11b1: an icon in a row or on a key needs `draggable="false"`, or the browser drags the picture and sends `pointercancel`. `Drag.svelte` now prevents every `dragstart`, so that may do instead; not tried with a picture. Test a drag that starts on the icon.
-- For T-11c: Escape and Ctrl+Z are handled on the window (T-11a3). They must do nothing while the dialog is open. Backspace is handled there too, and Enter in the search field calls `onpress`, so on the Macro entry it must open the dialog as a click does.
+- For T-11c2: Escape and Ctrl+Z are handled on the window (T-11a3). They must do nothing while the dialog is open. Backspace is handled there too, and Enter in the search field calls `onpress`, so on the Macro entry it must open the dialog as a click does.
 - For T-12a, from T-11a1: no browser test presses "Undo" while it is `aria-disabled`, because no page can open with a class yet. A link can: test it there, and the same for Ctrl+Z with nothing to take back. Test with a link of game 2, too, that Delete and Backspace on a key do nothing.
 - From T-11a4a: a second click that `ignoreStrayClick` (`src/ui/App.svelte`) stops still moves the focus to the button under it in Chromium and Firefox. So Enter after a double click on "Warlock" at 1280 px adds a mouse button, which is one step to undo. The same check on a captured `mousedown` may close it; not tried.
 - From T-11a4a, by reasoning, not seen: `keepFocus` (`src/ui/Keyboard.svelte`) takes every mouse button, so a middle click between two keys may not start autoscroll on Windows. `firstPressed` (`src/ui/App.svelte`) could be out of date if macOS uses up a first click to activate the window.
@@ -222,3 +222,6 @@ Each spec turns these into numbered criteria.
 - From T-11a4b: in `e2e/line.spec.ts`, the titles "nor does one under a mouse that rests since…" make no sense alone in a failure report.
 - From T-11a4b: in `e2e/names.spec.ts`, `toHaveCount(0)` for "Eureka!" also holds if the search never ran. The search's status text would show that it did.
 - For a small tier C task: `scripts/orchestrate-test.sh` fails in a quiet session, because `KEYBINDER_ORCH_QUIET` leaks into the case "a normal run is not quiet". The test should unset it. Until then: `env -u KEYBINDER_ORCH_QUIET ./scripts/gate.sh`.
+- For T-13a, from T-11c1: a link holds only a macro's name. A key whose macro is called "Food" or "Water" can show that entry's icon; every other macro has the question mark (134400).
+- For T-11c2, from T-11c1: `docs/data-sources.md:88` says that there is nothing to compare for entries of the kind `macro`. That is true of the name, but the icon number is typed by hand and must be compared with its source item.
+- For T-11c2, from T-11c1: the comment on `icon` at `tools/catalog.ts:46` ("Functions and markers have no table") leaves out macros.

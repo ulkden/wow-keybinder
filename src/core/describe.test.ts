@@ -1,8 +1,9 @@
 import * as fc from 'fast-check';
 import { expect, it } from 'vitest';
-import type { SectionData } from './catalog.ts';
+import { bindableOf, rowsOf, type SectionData } from './catalog.ts';
 import { describe, fullName, namesOf, NO_NAMES, shortText } from './describe.ts';
-import type { Bindable } from './layout.ts';
+import { assign, EMPTY_LAYOUT, type Bindable } from './layout.ts';
+import { decodeLink, encodeLink } from './link.ts';
 
 const files = Object.values(
   import.meta.glob<SectionData>(['../data/*.json', '!../data/menu.json'], {
@@ -46,12 +47,30 @@ it.each<[string, Bindable, object, object, object]>([
 
 it.each([
   ['Burst', 'macro Burst', 'Burs'],
+  ['Arena 2026', 'macro Arena 2026', 'Aren'],
+  ['My Burst', 'macro My Burst', 'My B'],
+  ['abc def', 'macro abc def', 'abc'],
+  ['⚔\ufe0f Charge', 'macro ⚔\ufe0f Charge', '⚔ Ch'],
+  ['abce\u0301', 'macro abce\u0301', 'abc\u00e9'],
+  ['\u2800Burst', 'macro \u2800Burst', 'Burs'],
+  [' Burst', 'macro  Burst', 'Burs'],
+  ['\u0007Burst', 'macro \u0007Burst', 'Burs'],
   ['', 'macro without a name', 'macr'],
   [' \u00a0\u200b\u0007', 'macro without a name', 'macr'],
   ['\u3164\u034f\ufe0f\u2800', 'macro without a name', 'macr'],
 ])('describes the macro %j, whatever is loaded', (macro, name, short) => {
   for (const known of [names, undefined, NO_NAMES]) {
     expect(describe({ kind: 'macro', name: macro }, known)).toEqual({ name, short });
+  }
+});
+
+it('keeps the macros of the menu in a link', () => {
+  const macros = entries.filter(({ kind }) => kind === 'macro').flatMap(rowsOf);
+  expect(macros.map(({ name }) => name)).toEqual(['Food', 'Water']);
+  for (const row of macros) {
+    const layout = assign(EMPTY_LAYOUT, '0:KeyQ', bindableOf(row));
+    expect(layout.bindings.get('0:KeyQ')).toEqual({ kind: 'macro', name: row.name });
+    expect(decodeLink(encodeLink(layout))).toEqual({ ok: true, layout });
   }
 });
 
@@ -66,6 +85,7 @@ it.each([
   ["Hunter's Mark", 'HM', 'HM'],
   ['Re-Whisper', 'RW', 'RW'],
   ['Trinket1', 'T1', 'T1'],
+  ['Snowmaster 9000', 'S', 'S'],
   ['Special Action Button 10', 'SB10', 'S10'],
   ['Action Bar 2 Button 1', '2B1', '2B1'],
   ['Action Bar 2 Button 12', '2B12', '212'],

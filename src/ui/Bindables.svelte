@@ -1,11 +1,12 @@
 <script lang="ts">
   import {
+    bindableOf,
     rowsFor,
     sectionsFor,
-    type EntryRef,
     type MenuRow,
     type SectionData,
   } from '../core/catalog.ts';
+  import { sameBindable, type Bindable } from '../core/layout.ts';
   import { search, searchables, wordsOf } from '../core/search.ts';
   import menu from '../data/menu.json';
   import { isPlain } from './key-presses.ts';
@@ -17,10 +18,10 @@
     data: ReadonlyMap<string, SectionData> | undefined;
     /** Loading didn't work. The page says so above. */
     failed: boolean;
-    selected: EntryRef | undefined;
-    onpress: (entry: EntryRef) => void;
+    selected: Bindable | undefined;
+    onpress: (entry: Bindable) => void;
     /** The button went down on an entry, which may become a drag. */
-    ongrab: (event: PointerEvent, entry: EntryRef) => void;
+    ongrab: (event: PointerEvent, entry: Bindable) => void;
   }
   let { classId, data, failed, selected, onpress, ongrab }: Props = $props();
 
@@ -45,11 +46,11 @@
   let list: HTMLElement;
 
   /** By list, the entry that had the focus last: Tab reaches only that one, or else the first. */
-  const tabStops = $state<Record<string, EntryRef | undefined>>({});
+  const tabStops = $state<Record<string, Bindable | undefined>>({});
   const RESULTS = 'results';
 
-  const isSame = (one: EntryRef, other: EntryRef | undefined) =>
-    one.kind === other?.kind && one.id === other.id;
+  const isSame = (row: MenuRow, other: Bindable | undefined) =>
+    !!other && sameBindable(bindableOf(row), other);
 
   function toTop() {
     list.scrollTop = 0;
@@ -69,7 +70,7 @@
       event.preventDefault(); // Safari may leave full screen
       clear();
     } else if (event.key === 'Enter' && first && !event.repeat) {
-      onpress({ kind: first.kind, id: first.id });
+      onpress(bindableOf(first));
     } else if (event.key === 'ArrowDown' && first) {
       event.preventDefault();
       list.querySelector<HTMLElement>('li > .row')?.focus();
@@ -106,25 +107,25 @@
 
 {#snippet rows(listId: string, all: readonly MenuRow[])}
   {const tabStop = $derived(all.find((row) => isSame(row, tabStops[listId])) ?? all[0])}
-  {#each all as { kind, id, name, rank } (`${kind}:${id}`)}
+  {#each all as row (`${row.kind}:${row.id}`)}
     <li>
       <!-- Not on the second click of a double click: it would undo what the first one did. -->
       <button
         class="row"
-        aria-pressed={isSame({ kind, id }, selected)}
-        tabindex={isSame({ kind, id }, tabStop) ? 0 : -1}
+        aria-pressed={isSame(row, selected)}
+        tabindex={row === tabStop ? 0 : -1}
         onclick={(event) => {
-          if (event.detail <= 1) onpress({ kind, id });
+          if (event.detail <= 1) onpress(bindableOf(row));
         }}
-        onpointerdown={(event) => ongrab(event, { kind, id })}
+        onpointerdown={(event) => ongrab(event, bindableOf(row))}
         onkeydown={entryKeyPressed}
         onfocus={(event) => {
-          tabStops[listId] = { kind, id };
+          tabStops[listId] = bindableOf(row);
           onfocus(event);
         }}
       >
-        {name}
-        {#if rank}<span>Rank {rank}</span>{/if}
+        {row.name}
+        {#if row.rank}<span>Rank {row.rank}</span>{/if}
       </button>
     </li>
   {/each}

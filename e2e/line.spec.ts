@@ -33,6 +33,9 @@ async function scrollUnderMouse(page: Page) {
       .getByRole('toolbar')
       .first()
       .evaluate((element) => element.scrollLeft);
+  const underMouse = page.locator('.slot:hover');
+  await expect(underMouse).toHaveCount(1);
+  const name = (await underMouse.getAttribute('aria-label'))!;
   await put(page, 'Page Up', FIREBALL);
   await key(page, 'Esc').focus();
   const before = await left();
@@ -41,7 +44,8 @@ async function scrollUnderMouse(page: Page) {
   await expect(key(page, 'Page Up')).toBeFocused();
   expect(await left()).toBeGreaterThan(before);
   await page.waitForTimeout(300); // for a `pointermove` that nobody made
-  await expect(page.locator('.slot:hover')).toHaveCount(1);
+  await expect(underMouse).toHaveCount(1);
+  await expect(underMouse).not.toHaveAttribute('aria-label', name);
   await expect(line(page)).toHaveText(PAGE_UP);
 }
 
@@ -87,7 +91,6 @@ test('nor does one under a mouse that rests since the click on a class', async (
   await page.goto('./');
   // Left Shift appears there. The browsers scroll by 47 or 238 px, and a key follows each time.
   await button(page, 'Mage').click({ position: { x: 110, y: 8 } });
-  await expect(page.locator('.slot:hover')).toHaveCount(1);
   await button(page, 'Fire').press('Enter');
   await scrollUnderMouse(page);
   await page.mouse.move(...(await middle(page.locator('.slot:hover'))));

@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { watchChanges } from './checks.ts';
 
 const NAMES = ['Shift', 'Ctrl', 'Alt', 'Command (Mac only)'];
 const modifiers = (page: Page) =>
@@ -51,6 +52,43 @@ test('works by keyboard, and keeps the focus and the Tab stop', async ({ page })
     await expect(modifiers(page).nth(1)).toHaveAttribute('aria-pressed', String(key === 'Enter'));
     await expect(keys(page).nth(40)).toHaveAttribute('tabindex', '0');
   }
+});
+
+test('a modifier changes only names, signs, the line and what stands on the keys', async ({
+  page,
+}) => {
+  const line = page.locator('p.line');
+  const slots = page.getByRole('toolbar').getByRole('button');
+  const all = () =>
+    slots.evaluateAll((every) => every.map((one) => [one.ariaLabel!, one.className] as const));
+  await keys(page).nth(1).click();
+  await page.getByRole('button', { name: 'Fire', exact: true }).click();
+  await page.getByRole('listitem').getByRole('button', { name: 'Fireball Rank 12' }).click();
+  await keys(page).nth(1).focus();
+  await expect(line).toHaveText('F1, Fireball (Rank 12)');
+
+  const before = await all();
+  expect(before).toHaveLength(111);
+  const changes = await watchChanges(page);
+  // In a script, so that the focus stays on F1
+  await modifiers(page)
+    .first()
+    .evaluate((shift) => (shift as HTMLElement).click());
+  await expect(keys(page).nth(1)).toHaveAccessibleName('Shift+F1');
+  await expect(keys(page).nth(1)).toBeFocused();
+  await expect(line).toHaveText('');
+  const after = await all();
+  const signs = after.filter(([, looks], index) => looks !== before[index]![1]);
+  expect(signs.length).toBeGreaterThan(0);
+  expect([...new Set(await changes.jsonValue())].sort()).toEqual(
+    [
+      ' characterData', // the line, which is empty now
+      'Shift aria-pressed',
+      'Shift+F1 childList',
+      ...after.map(([name]) => `${name} aria-label`),
+      ...signs.map(([name]) => `${name} class`),
+    ].sort(),
+  );
 });
 
 test('the layer stays when the class changes, and a reload starts on the base layer', async ({

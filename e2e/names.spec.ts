@@ -35,6 +35,22 @@ test('the editor loads the names once, and the class page none', async ({ page, 
   expect(problems).toEqual([]);
 });
 
+test("another class's entry keeps its name", async ({ page }) => {
+  const entry = page.getByRole('listitem').getByRole('button', { name: 'Eureka!', exact: true });
+  await page.goto('./');
+  await press(page, 'Mage');
+  await page.getByRole('searchbox').fill('eureka');
+  await press(page, 'Q');
+  await entry.click();
+  await expect(page.getByRole('button', { name: 'Q, Eureka!', exact: true })).toBeVisible();
+  await press(page, 'Change class');
+  await press(page, 'Druid');
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText('Druid');
+  await page.getByRole('searchbox').fill('eureka');
+  await expect(page.getByRole('button', { name: 'Q, Eureka!', exact: true })).toBeVisible();
+  await expect(entry).toHaveCount(0); // the Druid has none
+});
+
 test('the keyboard works when a file fails to load', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));

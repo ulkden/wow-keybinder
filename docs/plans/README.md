@@ -49,7 +49,7 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-10b2 | Search field in the menu | B | T-10b1 | merged | [#63](https://github.com/ulkden/wow-keybinder/pull/63) |
 | T-11a1 | Choose a key and an entry, and undo | B | T-09a3b, T-09c2, T-10a2 | merged | [#68](https://github.com/ulkden/wow-keybinder/pull/68) |
 | T-11a2 | Clear, swap and reset | B | T-11a1 | merged | [#70](https://github.com/ulkden/wow-keybinder/pull/70) |
-| T-11a3 | Quick by keyboard: one Tab stop for each list, Enter in the search, Escape, Ctrl+Z | B | T-11a2 | in review | |
+| T-11a3 | Quick by keyboard: one Tab stop for each list, Enter in the search, Escape, Ctrl+Z | B | T-11a2 | in review | [#71](https://github.com/ulkden/wow-keybinder/pull/71) |
 | T-11a4 | Corrections on the keyboard, and the browser tests that waited | B | T-11a1 | todo | |
 | T-11b | Drag and drop | B | T-11a2 | todo | |
 | T-11c | Macro/Generic name dialog | B | T-11a1 | todo | |

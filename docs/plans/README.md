@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-11a. Two wait for the owner: T-06b7b (question 5 of the T-06b spec, 2026-12-28 at the earliest) and T-06d3 (question 1 of the T-06d spec). The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** T-11a. Read [the owner's decisions](owner-decisions.md) of 2026-12-27 before planning a task: where they differ from an older spec, they win. Waiting for ids from the game: T-06b7b (question 5 of the T-06b spec), T-06d3 (question 1 of the T-06d spec) and T-06e4. T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -46,15 +46,24 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-10a1 | Data for the menu, and a message when it doesn't load | B | T-06d2 | merged | [#59](https://github.com/ulkden/wow-keybinder/pull/59) |
 | T-10a2 | Bindables menu with folding and lower ranks | B | T-10a1, T-07b2 | merged | [#60](https://github.com/ulkden/wow-keybinder/pull/60) |
 | T-10b1 | Fuzzy search in core | B | T-10a2 | merged | [#62](https://github.com/ulkden/wow-keybinder/pull/62) |
-| T-10b2 | Search field in the menu | B | T-10b1 | in review | [#63](https://github.com/ulkden/wow-keybinder/pull/63) |
+| T-10b2 | Search field in the menu | B | T-10b1 | merged | [#63](https://github.com/ulkden/wow-keybinder/pull/63) |
 | T-11a | Assign by click and keyboard | B | T-09a3b, T-09c2, T-10a2 | todo | |
 | T-11b | Drag and drop | B | T-11a | todo | |
 | T-11c | Macro/Generic name dialog | B | T-11a | todo | |
-| T-12a | Layout in the page address | A | T-05c, T-11a | todo | |
+| T-11d | Faded assignments of the plain key, and a note on hidden ones | B | T-11a | todo | |
+| T-06e1 | Data: leftovers out, and simple additions | B | T-06d2 | todo | |
+| T-06e2 | Data: the Mage's scrolls and the Moose Mounts | B | T-06e1 | todo | |
+| T-06e3 | Data: items with several right ids under one name | A | T-06e1 | todo | |
+| T-06e4 | Data: the Insignias, and spells and items whose ids wait for the game | A | T-06e3, ids from the game | todo | |
+| T-09d | Windows/Mac switch, and the middle mouse button's label | B | T-09b2, T-09c2 | todo | |
+| T-08b | Class names in class colours | B | T-07a, T-08 | todo | |
+| T-10c | Racials only for the races that the class can be | B | T-10a2, issue #65 | todo | |
+| T-12a | Layout in the page address | A | T-05c, T-11a, T-06e1 | todo | |
 | T-12b | Copy link button, reminder and length warning | B | T-12a | todo | |
 | T-13a | Icon sheets | B | T-03, T-06d2 | todo | |
 | T-13b | Neutral icon set and its switch | B | T-13a | todo | |
 | T-14a | Phone view | B | T-12a | todo | |
+| T-14c | Polish: font, links, problem reports, privacy policy, notice | B | T-14a, the Discord address | todo | |
 | T-14b | Accessibility and performance pass, manual tests, first release | B | all | todo | |
 
 ## Done when
@@ -86,6 +95,8 @@ Each spec turns these into numbered criteria.
 - **T-12a–b:** a refresh restores the layout, two tabs never affect each other, Back returns to a replaced layout, and no browser storage is used. The warning appears above 1,900 characters.
 - **T-13a–b:** only the chosen class's icons load at first. With the switch on, the build holds no Blizzard art and every entry still has an icon.
 - **T-14a–b:** axe is clean, a screen reader pass is done, the budgets hold, and every manual-test issue is closed or accepted by the owner.
+- **T-06e1–e4:** as for the other data tasks. Everything that [the owner's decisions](owner-decisions.md) list is in or out as they say, and no id is guessed.
+- **T-08b, T-09d, T-10c, T-11d, T-14c:** the page does what [the owner's decisions](owner-decisions.md) say, and new colour pairs have contrast tests.
 
 ## Open nits
 
@@ -94,7 +105,7 @@ Each spec turns these into numbered criteria.
 - From T-04b: `geometry.test.ts:47` misses some wrong key heights in the function row, control pad and arrows. Adding the height to the groups in the gap test closes it.
 - For T-11a: an id that the data doesn't have gets a placeholder. If `layout.game` isn't `menu.game`, don't look up any spell, item or function: the numbers mean something else in another game. `classNameOf` already does this for the class, and `App.svelte` passes `NO_NAMES` to the keyboard then.
 - For T-11a: an assignment of the kind `unknown` can be cleared, replaced and swapped like any other.
-- For T-11a, the owner decides: can a layout of an unknown game be edited? Recommended: only looked at, like the phone view, because our menu's ids would be wrong in it.
+- For T-11a, decided by the owner: a layout of an unknown game is only looked at, like the phone view, because our menu's ids would be wrong in it. Undo, but no redo.
 - For T-12a: `unknownParts(layout)` says what the page can't show. The message gives the number of assignments on unknown keys, says that they stay in the link and that reloading may bring a newer page, and allows for a damaged link. `newer` now means an unknown version only.
 - For T-12a: `unknownParts().kinds` also counts assignments on hidden mouse buttons, so the message could name more than the user can find.
 - For the next change to `CLAUDE.md`: N1 speaks only of unknown ids, while ADR 0004 now also covers unknown keys, kinds, games and mouse button counts.
@@ -105,7 +116,7 @@ Each spec turns these into numbered criteria.
 - From T-06a1: `numbers(...[table, ...columns]: Parameters<typeof column>)` at `tools/tables.ts:45` is hard to read.
 - From T-06a1: the shuffle test at `tools/tables.test.ts:110` splits CSV with its own pattern; `parseCsv` would do.
 - From T-06a1: no test fails when `\b` is removed from `RANK` (`tools/tables.ts:20`). A subtext like `Frank 2` would cover it.
-- For T-13a: the icons to export are the `icon` numbers in `src/data/`. 136235 stands for "no icon" in the game's tables. T-13a needs neither T-06b7b nor T-06d3, so if either lands after it, its icons must be exported again.
+- For T-13a: the icons to export are the `icon` numbers in `src/data/`. 136235 stands for "no icon" in the game's tables. T-13a needs none of T-06b7b, T-06d3 and T-06e1 to e4, so if one lands after it, its icons must be exported again.
 - From T-06a2: `countRanks` on anything but a spell is ignored without a problem, and no test covers it (`toEntry` in `tools/catalog.ts`).
 - From T-06a2: no test holds a spell in both an unknown and a known group (`tools/catalog.ts`).
 - From T-06a2: `tools/catalog.test.ts` could be shorter. "counts ranks by place if told to" repeats an accepted case, the `JSON.parse` line adds nothing, and the two properties build the same input. The cut-table tests stay.
@@ -136,10 +147,10 @@ Each spec turns these into numbered criteria.
 - From T-06d1: "Functions and raid markers aren't checked by the script" (`docs/data-sources.md`) is too wide. The script has no table for them, but it does reject duplicates and a marker id of 9.
 - From T-06d1: `tools/curation/functions.test.ts` reads only the entries in `functions.ts`, so it doesn't see a `function` entry in another section, such as `gear.ts`.
 - For T-13a: the markers' icons are in `interface/targetingframe/`, not `interface/icons/`.
-- From T-06c1, for the owner: left out are food and drink, consumables without a recipe, some world items such as the Jujus and the Zanza potions (questions 3 to 5 in section 10 of [the spec](T-06c-consumables-gear.md)), and Lesser Arcane Elixir (217398 or 250342, section 6), until its id is confirmed in the game (issue #33).
-- From T-06c2, the owner decides first: the Insignias of the Alliance and the Horde, Atiesh, the Talisman of Arathor, the Defiler's Talisman and, from T-06d2, the Faction Banner (279972 for the Horde, 279973 for the Alliance) are left out, because each name has several right item ids. They need a rule for that, which is a tier A change to the script (section 6 of [the spec](T-06c-consumables-gear.md)). Benediction, Anathema, Mirage Mirror and Infernal Lasso are left out until a player confirms the id (issue #35).
+- From T-06c1: Lesser Arcane Elixir (217398 or 250342, section 6 of [the spec](T-06c-consumables-gear.md)) is left out until its id is confirmed in the game (issue #33). The owner has decided the rest: T-06e1, T-06e2, and T-11c for food and water.
+- For T-06e3, and T-06e4 for the Insignias, decided by the owner (they go in): the Insignias of the Alliance and the Horde, Atiesh, the Talisman of Arathor, the Defiler's Talisman and, from T-06d2, the Faction Banner (279972 for the Horde, 279973 for the Alliance) are left out, because each name has several right item ids. They need a rule for that, which is a tier A change to the script (section 6 of [the spec](T-06c-consumables-gear.md)). Benediction and Anathema are left out until a player confirms the id (issue #35).
 - From T-06c2, for the owner: 349 of the 650 usable worn items have no row in `ItemSparse`, so no name, and the script can't take them. Among them are the partners of two entries in Gear: Shadowstrike (17074) for Thunderstrike, and Sang'thraze (11086) for Jang'thraze. If a player has one (issue #35), its name must come from somewhere else than these tables. 435 usable consumables have the same gap.
-- From T-06d2, for the owner ([issue #39](https://github.com/ulkden/wow-keybinder/issues/39)): left out are the spell Bright Campfire (7359), five probable leftovers (Blackfathom Sharpening Stone, Conductive Shield Coating, Magnificent Trollshine, Pop-Up Shrub, Scroll of Spatial Mending), and 9-60 Battery Pack (274048), which has no name in the tables and isn't in the issue. In, but doubtful: Unsanctified Grenade (284869), whose use blesses it and doesn't throw it, so Holy Hand Grenade of Alterac (284868) may be the right one; and Mobile Alarm (10719), whose use spell is Explosive Sheep.
+- From T-06d2 ([issue #39](https://github.com/ulkden/wow-keybinder/issues/39)): left out until a player confirms them are the spell Bright Campfire (7359), and 9-60 Battery Pack (274048), which has no name in the tables and isn't in the issue. For T-06e1: the use of Unsanctified Grenade (284869) blesses it and doesn't throw it, so Holy Hand Grenade of Alterac (284868) joins it.
 - For T-06d3: Engineering has a ninth learned id, 1235244. Section 4 of [the T-06d spec](T-06d-craftables-functions.md) lacks it, and the script asks for it. It has no rank and no description in the tables.
 - From T-06d2: the header at `tools/curation/utility.ts:18-20` doesn't say that items are matched to recipes by name, so the seven "Its recipe is" comments are hard to understand.
 - From T-06d2: section 3 of the T-06d spec groups Skinning with Herbalism and Mining, but its four ranks (8613, 8617, 8618, 10768) aren't hidden. Issue #39 asks whether it can be pressed.
@@ -148,15 +159,12 @@ Each spec turns these into numbered criteria.
 - From T-06b1: not all abilities in the pets' lines have class mask 0 (`docs/data-sources.md`, section 2 of the T-06b spec). Eight hidden Natural Armor rows in line 270 name the Hunter, so Growl passes for the Hunter without `lines`.
 - From T-06b1: "The script reports a spell that nobody learns any more" (`docs/data-sources.md`) isn't true of entries with `talentOnly`, because the script doesn't read `Talent`. Check those by hand after a patch.
 - From T-06b1: `[...new Set(ids)]` at `tools/learned.ts:88` is needless and untested; `ids.filter((id) => !isLearned(id))` would do.
-- From T-06b2: Comprehend Scroll is left out. Add it to `mage/general` once its id is confirmed in the game (question 6 of the T-06b spec).
-- From T-06b4: the Warrior's Reckless Swings (1329555) is left out, because the tables don't show whether it is pressed. Add it to `warrior/fury` if a player has it in the spellbook. For pressing it: Gore Drinker (1323967) lists it among abilities, beside Death Wish and Bloodthirst. But Enrage, which isn't pressed, is in that list too.
-- From T-06b5: the Paladin's Seal of Righteousness (rank 1 is 20154 or 21084) and Summon Warhorse (13819 or 1279399) are left out. Add them to `paladin/holy`, with all eight ranks, and to `paladin/general` once the ids are confirmed in the game (question 6 of the T-06b spec). Both ids of each may be right: for the mount it may depend on the race, for the seal on whether rank 1 was trained.
-- From T-06b5: the Paladin's Divine Steed (461607 or 1237632) is left out. Both rows have class mask 0 in the Mounts line and the descriptions are the same. Add it to `paladin/general` once a player has it and the id is known.
-- From T-06b5 to b7a: the Shaman's Lava Burst (issue #27), the Priest's Binding Heal (401937, 1240770 to 1240774; issue #29), and the Warlock's Haunt (403501, 1293693, 1293694) and Unstable Affliction (427717, 1242971, 1242972) and the Hunter's Hydra Shot (1293020, rank 4 only; all three issue #31) have ranks and descriptions, but no row in `SkillLineAbility`, so they are left out. If a player has one, follow it up: the script would refuse the ids as they are.
-- Buttons that open a list of spells have no row in `SkillLineAbility` either, and are left out: Seals and the four Totems (issue #27), Druid Forms (1319289; issue #29), the Hunter's Aspects (1324056), the Warlock's Curses (1319652, 1319669) and Banes (1319759), the Warrior's Stances (1319507) and the Mage's Mana Gems (1318827; these five issue #31), and Druidic Auras (1319309; not asked about yet). If a player can put one on a bar, follow it up for all.
-- From T-06b6: three mounts named "Druid Moose Mount" (1309377 black, 1309379 white, 1309380 green) are left out, because nothing but the name points to the Druid. If a player confirms that only Druids have them, add them to a new group `druid/general`, in a block with `lines: [777]`.
-- From T-06b7a: the Hunter's Aspect of the Falcon (469145), Aspect of the Viper (415423) and Heart of the Lion (409580) are in, but the list of the Aspects button names only the other six aspects, so they may be leftovers. If no player can learn them (issue #31), ask the owner whether to take them out.
-- From T-06b5: the Paladin's Voice of Truth (1310897) is left out, because the tables don't show whether it is pressed. Add it to `paladin/holy` if a player has it in the spellbook.
+- From T-06b4: the Warrior's Reckless Swings (1329555) is left out, because the tables don't show whether it is pressed. The owner left it open. Add it to `warrior/fury` if a player has it in the spellbook. For pressing it: Gore Drinker (1323967) lists it among abilities, beside Death Wish and Bloodthirst. But Enrage, which isn't pressed, is in that list too.
+- For T-06e4, from T-06b5: the Paladin's Seal of Righteousness (rank 1 is 20154 or 21084) and Summon Warhorse (13819 or 1279399) are left out. Add them to `paladin/holy`, with all eight ranks, and to `paladin/general` once the ids are confirmed in the game (question 6 of the T-06b spec). Both ids of each may be right: for the mount it may depend on the race, for the seal on whether rank 1 was trained.
+- For T-06e4, from T-06b5: the Paladin's Divine Steed (461607 or 1237632) is left out. Both rows have class mask 0 in the Mounts line and the descriptions are the same. Add it to `paladin/general` once a player has it and the id is known.
+- From T-06b5 to b7a: the Shaman's Lava Burst (issue #27), the Priest's Binding Heal (401937, 1240770 to 1240774; issue #29), and the Warlock's Haunt (403501, 1293693, 1293694) and Unstable Affliction (427717, 1242971, 1242972) and the Hunter's Hydra Shot (1293020, rank 4 only; all three issue #31) have ranks and descriptions, but no row in `SkillLineAbility`, so they are left out. The owner wants Lava Burst and Binding Heal in (T-06e4), and Hydra Shot out. If a player has one, follow it up: the script would refuse the ids as they are.
+- For T-06e2, from T-06b6: three mounts named "Druid Moose Mount" (1309377 black, 1309379 white, 1309380 green) are left out so far. The owner says that they drop from a raid boss and aren't only the Druid's, so they need a group that every class sees.
+- For T-06e4, from T-06b5: the Paladin's Voice of Truth (1310897) is left out, because the tables don't show whether it is pressed. The owner wants it in: add it to `paladin/holy` once a player has seen it in the spellbook.
 - From T-06b3a: no fixed row in `tools/catalog.test.ts` covers a third listing of one id (for the Warrior and the Mage in one group, and for the Mage again in another). If the script kept only the first listing, only the property would notice, and not in every run.
 - From T-06b3a: another class's entry in the same group can hide a missing rank, or a forgotten class that has the same id, because an id listed by any of them doesn't count as missing (`tools/learned.ts`). This belongs under "What it can't tell" in the T-06b3 spec.
 - For T-06b7b: `talentOnly` silences a wrong `class`, and the message for an id that nobody learns suggests it (`tools/learned.ts`). Reviews of the data check that it's only on talents.
@@ -167,6 +175,7 @@ Each spec turns these into numbered criteria.
 - For T-11a: `App.svelte` holds a layout, not a history yet. Record the class change too, because undo covers every edit; undoing the first choice then shows the class page. Test in the browser that changing the class keeps assignments.
 - For T-12a: hand the decoded layout to `App` as `start`. It is read once, so an address changed later needs its own way in. Test with real links that class 63 (`BB_BIAAA_____-A`) and game 2 (`BCIFFOEBQ`) show "Unknown class", and that "Change class" and then "Cancel" keeps class 63. The message explains the placeholder.
 - For T-13a: the class page needs each class's icon on the left (the brief). The numbers are in `menu.json`; `classesOf` doesn't return them yet.
+- For T-14b: if T-06b7b, T-06d3, T-06e4 or T-10c still waits for an answer from the game then, ask the owner whether the release waits too.
 - For T-14b: take out "This page is being built." on the class page.
 - For T-11a: remove the sentence below the keyboard. The tick of a selected key covers the end of a long label, such as Delete. Keep `focus()` on a click, for older Safari: current WebKit focuses a clicked button that has a `tabindex`, as every key has. Test that one edit changes one key.
 - For the task that imports a keyboard: `neighbour` (`src/core/geometry.ts`) compares positions exactly, so rounding can skip a touching key. With a repeated key, such as a split space bar, an arrow can return the same key and get stuck. `ANSI_104` has neither problem.
@@ -174,9 +183,9 @@ Each spec turns these into numbered criteria.
 - From T-09a3b: the short text can still cut a combining mark from its letter where Unicode has no composed form (`cut` in `src/core/describe.ts`). It also cuts joined emoji apart: a family shows as a man and a woman.
 - For T-11a: the short text drops U+FE0F, so ❤ and ⚔ are small signs in the text colour instead of emoji. On macOS they are readable in all three browsers; put Windows into the `manual-test` issue.
 - For T-11a: move criteria 6 to 11 in section 3 of [the T-09a3 spec](T-09a3-assigned-keys.md) into browser tests, and put the points of its section 6 into the `manual-test` issue. Add a case at 640 px: arrow keys that scroll the keyboard under a resting mouse leave the line on the focused key, and a real move of the mouse then takes it over. Do it once more with the mouse resting since the click on a class: WebKit sends a `pointermove` without a move. Add criteria 8 to 10 in section 4 of [the T-09b spec](T-09b-modifier-layers.md), criterion 8 above all, because no test catches the line reading layer 0. A test that opens a link must move the mouse twice before the line follows it: the first move only sets the position.
-- For T-11a: a name with one long number loses the number in its short text, by rule 6 of the T-09a3 spec: "Snowmaster 9000" gives "S", and a macro "Arena 2026" gives "A". Look at it with the short texts in place.
+- For T-11c, decided by the owner: a macro's short text is the start of its name, so "Arena 2026" gives "Aren". Other names keep rule 6 of the T-09a3 spec, so "Snowmaster 9000" gives "S".
 - For T-12a: a browser test that opens a link must move the mouse twice before the line below the keyboard follows it. The layer isn't in the link, so a refresh shows the base layer.
-- For T-11a: if [#51](https://github.com/ulkden/wow-keybinder/issues/51) shows that an empty combination does what the plain key does, the line could say so.
+- For T-11d: [#51](https://github.com/ulkden/wow-keybinder/issues/51) shows whether an empty combination does what the plain key does. T-11d doesn't wait for the answer. If the game turns out not to do that, ask the owner whether the faded assignments stay.
 - From T-09a3b: after a zoom or a moved window the line can be wrong once (`pointerMoved` in `Keyboard.svelte`), until the focus or the pointer moves. By reasoning, not tested.
 - For T-11a: record `stepMouseButtons` in the history. Test in the browser that undo removes a focused mouse button and the last one left gets the focus. Taking out the sentence below the keyboard brings the whole notice back at 1280 × 720 with 15 mouse buttons or more: test it with 20.
 - For T-12a: test with the link `#BBIoA` (40 mouse buttons) that the row shows 20, that + leaves the address as it is, and that − gives 19.

@@ -146,7 +146,8 @@ test('arrow keys, Home and End move in one list', async ({ page }) => {
   await row(page, 'Gear').click();
   await row(page, 'Accessories').click();
   const all = inGroup(page, 'Accessories');
-  await expect(all).toHaveCount(129);
+  const last = 132;
+  await expect(all).toHaveCount(last + 1);
   /** Presses a key that has nothing to do, and checks that nothing moves or scrolls. */
   const expectStill = async (press: string, index: number) => {
     const before = await top(page);
@@ -158,18 +159,18 @@ test('arrow keys, Home and End move in one list', async ({ page }) => {
   await all.first().focus();
   await expectStill('ArrowUp', 0);
   await expectStill('Home', 0);
-  for (let index = 1; index < 129; index++) {
+  for (let index = 1; index <= last; index++) {
     await page.keyboard.press('ArrowDown');
     await expect(all.nth(index)).toBeFocused();
     expect(await room(page), `entry ${index}`).toBeGreaterThanOrEqual(6);
   }
-  await expectStill('ArrowDown', 128);
-  await expectStill('End', 128);
+  await expectStill('ArrowDown', last);
+  await expectStill('End', last);
   await page.keyboard.press('ArrowUp');
-  await expect(all.nth(127)).toBeFocused();
+  await expect(all.nth(last - 1)).toBeFocused();
   for (const [press, index] of [
     ['Home', 0],
-    ['End', 128],
+    ['End', last],
   ] as const) {
     await page.keyboard.press(press);
     await expect(all.nth(index)).toBeFocused();
@@ -177,7 +178,7 @@ test('arrow keys, Home and End move in one list', async ({ page }) => {
   }
   for (const modifier of ['Shift', 'Control', 'Alt', 'Meta']) {
     await page.keyboard.press(`${modifier}+ArrowUp`);
-    await expect(all.nth(128), modifier).toBeFocused();
+    await expect(all.nth(last), modifier).toBeFocused();
   }
   for (const name of ['Fire', 'Accessories'])
     await expect(page.locator(`h4:has-text("${name}") + ul [tabindex="0"]`)).toHaveCount(1);

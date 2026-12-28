@@ -12,10 +12,10 @@ The player puts something on a key: choose a key and then an entry of the menu, 
 |---|---|---|---|
 | **T-11a1** Choose a key and an entry, and undo | Assigning in both orders, a message that says what happens, the "Undo" button | T-09a3b, T-09c2, T-10a2 | 300 |
 | **T-11a2** Clear, swap and reset | The buttons "Clear key", "Swap" and "Reset"; Delete and Backspace on a key | T-11a1 | 290 |
-| **T-11a3** Quick by keyboard | One Tab stop for each list of entries, arrow keys, Enter and Down in the search field, Escape, Ctrl+Z | T-11a2 | 220 |
+| **T-11a3** Quick by keyboard | One Tab stop for each list of entries, arrow keys, Enter and Down in the search field, Escape, Ctrl+Z | T-11a2 | 300 |
 | **T-11a4** Corrections on the keyboard, and the tests that waited | Clicks between keys, the line below, the tests of T-09a3, T-09b and T-09c that needed an assigned key | T-11a1 | 210 |
 
-**Only T-11a1 and T-11a2 are built from this spec as it stands.** The others have their criteria and decisions here. Their planner checks them against the code first.
+**T-11a1 to T-11a3 are built from this spec as it stands.** T-11a4 has its criteria and decisions here. Its planner checks them against the code first.
 
 T-11b, T-11c and T-11d need T-11a1. T-11b also needs T-11a2, for the swap. T-12a needs all four.
 
@@ -294,23 +294,133 @@ No new issue: a comment on [#69](https://github.com/ulkden/wow-keybinder/issues/
 
 ## 5. T-11a3: quick by keyboard
 
-- **Each list of entries is one Tab stop,** the results too: the last entry that had the focus there, or the first. Up, Down, Home and End move inside, without wrapping round. With a modifier held, the key press is the browser's. Sections and groups stay Tab stops of their own.
-- **In the search field:** Enter presses the first result, as a click on it would. Text, results and focus stay. A held key (`event.repeat`) does nothing. Down goes to the results, and Up on the first result goes back to the field.
-- **While text is being composed** (`event.isComposing`), Escape, Enter and Down do nothing of ours.
-- **Escape** anywhere in the editor ends the selection or a started swap. In the search field with text it clears the text first, and only that.
-- **Ctrl+Z and Command+Z** undo, anywhere in the editor except in a text field, where they are the browser's. Not with Shift or Alt.
+Checked against T-11a2's code on 2026-12-28, with a draft that was built and tried in three browsers and then thrown away. One PR, about 300 changed lines: 110 of code, 190 of tests.
 
-**Acceptance criteria**
+| File | Change |
+|---|---|
+| `src/ui/key-presses.ts` | New: `isPlain(event)`, one function for three components |
+| `src/ui/Bindables.svelte` | One Tab stop for each list, its arrow keys, Enter and Down in the search field |
+| `src/ui/App.svelte` | Escape, Ctrl+Z and Backspace on the window; the focus after undo |
+| `src/ui/Keyboard.svelte` | `isPlain` in place of its own check of the modifiers; the `preventDefault()` for Delete and Backspace goes, because the window has it now |
+| `e2e/menu.spec.ts`, `e2e/search.spec.ts`, `e2e/edit.spec.ts` | See "Tests" |
 
-1. Tab goes from a group's fold to one entry and then to the next fold; the arrows reach every entry of Accessories, with the ring wholly in view, in Firefox too.
-2. An entry that had the focus and is gone (folded, another rank, other results) leaves the first one as the Tab stop.
-3. With Q selected: typing "fireball 4" and Enter puts rank 4 on Q, and the field keeps text and focus. With nothing selected it selects that entry. Enter with no results does nothing.
-4. Down and Up work as above. In the Tab test of `search.spec.ts`, one Tab leads from the results to "Shift".
-5. With `isComposing`, Escape leaves the text, and Enter and Down do nothing.
-6. Escape and Ctrl+Z work as above. Undo with the focus on the last mouse button, which the undo takes away, gives the focus to the last one left.
-7. The changes named under "Tests" fail a test.
+**`Key.svelte` doesn't change,** so what section 3 lists under "Keep" stays. `src/core/`, `src/data/`, `src/theme/` and the configuration don't change either. There is nothing new to see: no new element, text, token or colour pair.
 
-**Tests:** browser, in `e2e/menu.spec.ts`, `search.spec.ts` and `assign.spec.ts`. Check that these fail a test: no `isComposing` check, `tabindex` 0 on every entry, no exception for text fields in Ctrl+Z. No unit or property tests.
+### Which key presses are ours
+
+`isPlain(event)` is true without Shift, Ctrl, Alt and Command, and when no text is being composed: `!event.isComposing && event.keyCode !== 229`. The second condition is for Safari, which is said to send the Enter that ends a composition with `isComposing` false; without it, that Enter would assign something. `keyCode` is deprecated, but nothing else shows it, and lint accepts it.
+
+All keys below need `isPlain`, except Ctrl+Z.
+
+### The lists (`Bindables.svelte`)
+
+- **State:** `tabStops`, a `$state` record from the list to the `EntryRef` that last had the focus there, like `tabStops` in `Keyboard.svelte`. A group's list has its `foldId`, the results have a constant. The snippet `rows` gets that id as a parameter.
+- **The Tab stop of a list** is that entry if it is among the rows, or else the first row. Work it out once for each list, with `$derived` at the top of the snippet, not once for each row. `tabindex` is 0 on it and −1 on all others.
+- So a list that is folded and opened again, or whose lower ranks come back, still knows its entry. **Typing, and clearing the search, forget the one of the results** (in `toTop`): new results start at the top.
+- `onfocus` of an entry stores it and then does what it does now. Fold buttons keep the present `onfocus`, and stay Tab stops of their own.
+- **Up, Down, Home and End** on an entry move the focus in its own list, without wrapping round. `preventDefault()` for all four, at the ends too, or the list would scroll. The handler is on the button, not on the `ul` (Svelte warns there), and can go by the `li` beside its own. Page Up and Page Down stay the browser's.
+- **Up on the first result** goes to the search field. On the first entry of a group it does nothing.
+- **No `focus()` on a click:** with a `tabindex` on it, the button gets the focus by itself in Playwright's WebKit too.
+- `selected?.kind === kind && …` is now needed twice: one small function.
+
+### The search field (`Bindables.svelte`)
+
+| Key | With results | Without |
+|---|---|---|
+| Enter | `onpress` with the first result, as a click on it. Not on a repeat. Text, results and focus stay | nothing |
+| Down | focus on the **first** result, and `preventDefault()` | the browser's |
+| Escape | with text, whatever it is: as now, clears it with `preventDefault()` | the same |
+
+`onpress` gets only `{ kind, id }`, so `put` and `pressEntry` don't change: with a swap waiting, Enter selects the entry and the swap ends, as a click does.
+
+### The window (`App.svelte`)
+
+One handler takes the place of `ignoreHeldEnter` on `<svelte:window>`. It calls `ignoreHeldEnter` first. Svelte runs the handlers of the controls before it, so it returns if `event.defaultPrevented`: that is how Escape in the search field clears the text and only that. "In a text field" means that `event.target` is an `HTMLInputElement`.
+
+| Key | Where | What it does |
+|---|---|---|
+| Backspace (`isPlain`) | everywhere outside text fields, on the class page and in another game too | `preventDefault()`, nothing else. A key has cleared itself by then |
+| Escape (`isPlain`) | in the editor (`inEditor`), search field included, if `chosenKey` or `chosenEntry` is set | `preventDefault()` and `select(undefined)`. On a repeat only the `preventDefault()`: a held Escape clears the search and leaves the selection |
+| Ctrl+Z, Command+Z | in the editor, outside text fields | `preventDefault()` always, and `undoEdit()` unless it is a repeat |
+
+- **Escape while a swap waits** ends the swap and the selection in one press, because `select` does. The message is the one at the start. With nothing selected Escape does nothing, so "Undone. …" or "Q is empty." stays.
+- **Ctrl+Z** is `event.key.toLowerCase() === 'z'` (Caps Lock) with exactly one of Ctrl and Command, on every system, and without Shift and Alt. It calls the function of the "Undo" button, so the message, the end of a selection or a swap, and "nothing to take back" are the same. `preventDefault()` also then, because Safari may open a closed tab again and other browsers may undo typing in the search field.
+- **Held,** it takes back one step, as a held Enter on "Undo" does: there is no redo.
+- **In the search field** Ctrl+Z is the browser's, also right after Enter has assigned something.
+- **Backspace** doesn't wait for the answer in [#69](https://github.com/ulkden/wow-keybinder/issues/69): the line is right whether Safari goes back or not.
+
+**The focus after undo.** Until now undo was only pressed on its button. With Ctrl+Z the focus can be on something that the undo takes away:
+
+- a mouse button: `Keyboard`'s `$effect.pre` hands the focus to the last one left. Nothing to change, but to test;
+- an entry, when the undo changes the class: the focus would be lost. In `undoEdit`, after `flushSync()`, the heading gets the focus if `choosing` is true, as now, or if something had the focus before and `document.activeElement` is now `document.body`.
+
+### Keyboard path and names
+
+Tab: "Change class", the search field, "Clear" if there, "Show lower ranks", then each fold and one entry of each open list, or one result, then the modifiers and on as in section 4. Names and roles stay: a list of toggle buttons. Screen readers hear the message after Enter in the field, because it is a status.
+
+### Acceptance criteria
+
+1. Each open list has exactly one element with `tabindex="0"`. Tab goes from a group's fold to one entry and then to the next fold, and Shift+Tab goes back to the entry that had the focus. Down reaches all 129 entries of Accessories, each with at least 6 px around it inside the list, in Firefox too. Home and End work; at both ends nothing moves or scrolls. With Shift, Ctrl, Alt or Command an arrow doesn't move the focus.
+2. When the entry with the Tab stop is hidden with its lower rank, the first entry is the Tab stop. After typing or clearing, the first result is.
+3. With Q selected, "fireball 4" and Enter put rank 4 on Q, and the field keeps text and focus. With nothing selected Enter selects that entry. A held Enter does it once. Enter with no results does nothing.
+4. Down in the field goes to the first result, and Up on it goes back to the field. With no results Down leaves the focus. One Tab leads from the results to "Shift".
+5. While text is composed, Escape, Enter and Down change neither the text nor the focus nor the selection: with `isComposing`, and with `keyCode` 229 alone.
+6. Undo:
+   - Ctrl+Z and Command+Z take back one step, held too. With Shift or Alt they don't. In the search field they leave the layout and the selection.
+   - With the focus on M6, which the undo takes away, M5 has the focus.
+   - With the focus on an entry of the Warrior, undoing the change from Mage to Warrior gives the focus to the heading "Mage"; undoing the first choice gives it to "Choose your class".
+7. Escape ends the selection of a key, of an entry, and a waiting swap, with nothing pressed afterwards and the layout unchanged. With text in the search field, a first Escape there clears only the text, held too; a second ends the selection. With Shift, or with nothing selected, Escape changes nothing.
+8. Backspace with the focus on "Undo", a modifier, a fold, an entry, "+", "Change class", a class, or on nothing leaves the page open and the layout as it was. On a key it still clears the key, and in the search field it still deletes a letter.
+9. A click on an entry gives it the focus without a ring, and Down then moves on, with a ring. A click on an entry that is partly outside the list doesn't move the list.
+10. An arrow key in a list changes only the `tabindex` of two entries (N8). The search still answers within 50 ms (the existing test, unchanged).
+11. By reading: `Key.svelte` is unchanged; `put` is still the only caller of `assign`; `Bindables` doesn't get the layout; nothing is stored (N2).
+12. Each of these makes a test fail in `npm run e2e`, after a build: the check of `isComposing` removed; that of `keyCode` removed; `tabindex` 0 on every entry; `toTop` doesn't forget the Tab stop; the exception for text fields in Ctrl+Z removed; the check of `defaultPrevented` removed; `event.repeat` ignored for Ctrl+Z; `:focus-visible` removed from `onfocus`; the focus on the heading after an undone change of class removed; `preventDefault()` for Backspace removed (WebKit).
+13. `./scripts/gate.sh` passes with the budgets as they are, and `npm run e2e` in three browsers. The ledger is as below.
+
+### Tests
+
+- **Unit and property:** none new. Rendering on the server can't press a key, and core doesn't change.
+- **`e2e/menu.spec.ts`:** criteria 1, 2 (ranks), 9 and 10. The list of Accessories is `h4:has-text("Accessories") + ul`. Take the click on a partly hidden entry from `git show c58cbe1:e2e/assign.spec.ts` ("a click on an entry that is partly outside the list does not move it"): it is due now, because the `tabindex` changes how WebKit gives the focus on a click. Go by position, not by name: the first entry of "Fire" isn't Fireball.
+- **`e2e/search.spec.ts`:** criteria 2 (typing) to 5, and the part of 7 about the field. For criterion 5 use `dispatchEvent('keydown', { key, isComposing: true, bubbles: true, cancelable: true })`, and once more with `keyCode: 229` in its place, both with a key selected.
+- **`e2e/edit.spec.ts`:** criteria 6, 7 and 8, with its helpers for a swap. For a held Ctrl+Z press `Control` down, then `z` down three times: Playwright's `keyboard.down` doesn't take "Control+z". For criterion 8 wait 300 ms after each press, as the test of Delete does.
+- **Tab tests** skip WebKit, as the present ones do.
+- **Existing tests.** With the draft two fail in Chromium and Firefox (WebKit skips them), because they expect every entry to be a Tab stop. The rest of `menu`, `search` and `edit` passed as they are in three browsers, and `assign`, `keyboard` and `mouse` in Chromium and WebKit; the other files weren't run:
+  - `menu.spec.ts`, "Tab reaches every row…": the stops are the buttons before the list, every fold, and the **first** entry of each open list. The check of 6 px and the way back stay. All other entries are now criterion 1's.
+  - `search.spec.ts`, "Tab goes through the search in order…": in the part with "mana", one Tab from "Show lower ranks" to the first result and one more to "Shift".
+
+### Ledger, in this PR
+
+1. T-11a2 is `merged` ([#70](https://github.com/ulkden/wow-keybinder/pull/70)), T-11a3 `in review` with its link. "Resume here" names **T-11a4**.
+2. Remove the five notes that begin "For T-11a3" or "From T-10b2, for T-11a3": undo of a focused mouse button, one Tab stop, Enter and Down, Escape while composing, Backspace. All are done here.
+3. Remove the T-11a4 note on the click on an entry that is partly outside the list: criterion 9 has its test.
+4. The T-11c note on Escape and Ctrl+Z also says: Backspace is handled there too, and Enter in the search field calls `onpress`, so on the Macro entry it must open the dialog as a click does.
+5. The T-12a note on "Undo" while `aria-disabled` gets: the same for Ctrl+Z with nothing to take back.
+6. New, for T-11a4, from the review of PR #70:
+   - No test covers a swap of two keys that hold the same thing: the message comes, no step is added, and the swap ends (`swapKeys` in `src/ui/App.svelte`).
+   - `once` has no effect on "Clear key" and "Reset" (`src/ui/App.svelte`), because the first click already disables them. Section 4 of this spec asks for it, so either take it out or leave it as a safeguard and say so.
+   - "what ends a waiting swap, and what does not" (`e2e/edit.spec.ts`) checks four things in one test. Three tests would say more.
+
+### What only a person can check
+
+No new issue: a comment on [#69](https://github.com/ulkden/wow-keybinder/issues/69), once the PR is open. It is about the same page and the same try-out, and #69 already asks about Safari, VoiceOver and NVDA. It doesn't hold up the merge.
+
+> **More to check, with T-11a3** (quicker by keyboard). Once it is deployed, assign about ten things without the mouse: arrow keys on the keyboard, Enter on a key, then the search field, a few letters and Enter. Try Down from the field, the arrow keys, Home and End in a list, Escape, and Ctrl+Z or Command+Z.
+>
+> - [ ] The way from a key to the search field and back isn't too long
+> - [ ] It is right that Enter in the search field takes the first result, and it is noticed what was assigned
+> - [ ] It is right that Ctrl+Z in the search field changes the text and not the layout, also just after Enter
+> - [ ] It is right that Escape ends a waiting swap and the selection at once
+> - [ ] It is noticed that Tab stops once in each list and the arrow keys do the rest
+> - [ ] In Safari: Command+Z outside the search field takes back an edit and doesn't open a closed tab
+> - [ ] In Safari: after a click on an entry, the arrow keys move in the list
+> - [ ] In Safari: Backspace on "Undo", on an entry and on nothing at all leaves the page open (this answers the point above, too)
+> - [ ] VoiceOver and NVDA read each entry as the arrow keys reach it, and the message after Enter in the field
+> - [ ] If you use an input method (or hold a letter for the accent popup on a Mac): Enter and Escape there don't assign or clear anything
+
+### Unconfirmed
+
+- **The real Safari:** `keyCode` 229 on the Enter that ends a composition, and Command+Z opening a closed tab, are from general knowledge; the tests use Playwright's WebKit and events made by hand. Both lines are harmless if it isn't so. The comment settles it.
+- **Linux in CI:** the draft ran on macOS only. Criterion 1 on Firefox is the one to watch.
 
 ## 6. T-11a4: corrections on the keyboard, and the tests that waited
 
@@ -411,7 +521,7 @@ Dragging (T-11b), macros, food and water (T-11c), faded and hidden assignments (
 
 ## 12. Confirmed and not
 
-For T-11a1, by reading only: no draft was built, and no test was run. For T-11a2, see section 4.
+For T-11a1, by reading only: no draft was built, and no test was run. For T-11a2 and T-11a3, see sections 4 and 5.
 
 **Confirmed** in the code and in `node_modules`: Svelte 5.63.0's rule for `tabindex`; that no entry is named like a button of the page or a group; that the notes' points about `Bindables.svelte` and `App.svelte` still hold; that all colour pairs are in `tokens.test.ts`.
 

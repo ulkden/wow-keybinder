@@ -70,6 +70,7 @@
       event.preventDefault(); // Safari may leave full screen
       clear();
     } else if (event.key === 'Enter' && first && !event.repeat) {
+      event.preventDefault(); // or it would also confirm the dialog that "Macro" opens
       onpress(bindableOf(first));
     } else if (event.key === 'ArrowDown' && first) {
       event.preventDefault();

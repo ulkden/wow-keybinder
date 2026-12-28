@@ -22,16 +22,16 @@ test('the editor loads the names once, and the class page none', async ({ page, 
   expect(scripts).toEqual(['index']);
 
   await press(page, 'Mage');
-  await expect.poll(() => scripts.length).toBe(16);
+  await expect.poll(() => scripts.length).toBe(17);
   await page.waitForLoadState('networkidle');
-  expect(new Set(scripts).size).toBe(16);
+  expect(new Set(scripts).size).toBe(17);
   expect(scripts).not.toContain('menu');
 
   await press(page, 'Change class');
   await press(page, 'Druid');
   await expect(page.getByRole('toolbar', { name: 'Keyboard' })).toBeVisible();
   await page.waitForTimeout(300); // for a request that shouldn't come
-  expect(scripts).toHaveLength(16);
+  expect(scripts).toHaveLength(17);
   expect(problems).toEqual([]);
 });
 

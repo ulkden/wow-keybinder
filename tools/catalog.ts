@@ -43,7 +43,7 @@ export interface CuratedEntry {
   readonly leftOut?: readonly number[];
   /** For a talent that SkillLineAbility lacks. */
   readonly talentOnly?: boolean;
-  /** File id, instead of the table's. Functions and markers have no table, so they need one. */
+  /** File id, instead of the table's. Functions, markers and macros have no table, so they need one. */
   readonly icon?: number;
   /** Extra words that the search finds the entry by, such as `mana` for a rune. */
   readonly tags?: readonly string[];

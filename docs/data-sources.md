@@ -85,9 +85,11 @@ Links that hold an old id keep it and show a placeholder (N1).
 - **Raid markers:** the names are `RAID_TARGET_1` to `RAID_TARGET_8` and `BINDING_NAME_RAIDTARGETNONE` in `GlobalStrings`. The same spec says where their icons come from.
 - **A new function** goes into three places: its group in `tools/curation/functions.ts`, the end of `src/core/fixtures/function-numbers.json`, and the end of the table in `docs/link-format.md`. It gets the next free number, and no number is changed or used again.
 
-**Entries of the kind `macro`** (Food and Water) are the page's own names, not the game's, so there is nothing to compare. Their ids only tell the entries apart. A link holds the name and not the id, so renaming an entry doesn't change keys that already have it.
+**Entries of the kind `macro`** (Food, Water and Macro) have the page's own names, not the game's, so there is no name to compare. Their ids only tell the entries apart. A link holds the name and not the id, so renaming an entry doesn't change keys that already have it. For "Macro", the id 0, the page asks the player for the name.
 
-**What CI can't see:** it doesn't have the exports, so it checks `src/data/` against the curation only: the same entries, order, tags and format, no file too many or missing, one build. Whether names, ranks and icon ids are the game's, and whether somebody learns each spell, shows only locally: after running the script on the same build, `git status` is clean. For functions and raid markers a clean `git status` shows nothing of the kind; compare them by hand, as above. Whoever tests or reviews a data PR does that.
+**The icons of those entries aren't checked by the script either.** They are typed by hand, so compare each with its source in the exports: Food has the icon of Conjured Sourdough (item 8075), and Water that of Conjured Fresh Water (item 2288). Macro has 134400, the question mark.
+
+**What CI can't see:** it doesn't have the exports, so it checks `src/data/` against the curation only: the same entries, order, tags and format, no file too many or missing, one build. Whether names, ranks and icon ids are the game's, and whether somebody learns each spell, shows only locally: after running the script on the same build, `git status` is clean. For functions, raid markers and the icons of macros a clean `git status` shows nothing of the kind; compare them by hand, as above. Whoever tests or reviews a data PR does that.
 
 ## Trial
 

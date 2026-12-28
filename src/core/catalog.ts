@@ -38,7 +38,7 @@ export interface Group {
 /** One row of the menu. */
 export interface Entry {
   /**
-   * The id of a `macro` only tells the entries apart: Food is 1, Water 2, and 0 is kept for "Macro".
+   * The id of a `macro` only tells the entries apart: 0 is "Macro", Food 1, Water 2.
    * What goes on a key is the name.
    */
   readonly kind: 'spell' | 'item' | 'function' | 'marker' | 'macro';
@@ -84,8 +84,12 @@ export function sectionsFor(menu: Menu, classId: number): Section[] {
 /** One line of the menu: an entry, or one of its ranks. */
 export interface MenuRow extends EntryId, Pick<Entry, 'kind' | 'name'> {}
 
-/** What a row puts on a key */
+/** What the entry "Macro" gives, the macro with id 0: the page asks the player for its name. */
+export const UNNAMED: Bindable = { kind: 'macro', name: '' };
+
+/** What a row puts on a key. For "Macro" always the same object, `UNNAMED` */
 export function bindableOf({ kind, id, name }: MenuRow): Bindable {
+  if (kind === 'macro' && id === 0) return UNNAMED;
   return kind === 'macro' ? { kind, name } : { kind, id };
 }
 

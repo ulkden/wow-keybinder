@@ -1,6 +1,6 @@
 import * as fc from 'fast-check';
 import { expect, it } from 'vitest';
-import { bindableOf, rowsOf, type SectionData } from './catalog.ts';
+import { bindableOf, rowsOf, UNNAMED, type SectionData } from './catalog.ts';
 import { describe, fullName, namesOf, NO_NAMES, shortText } from './describe.ts';
 import { assign, EMPTY_LAYOUT, type Bindable } from './layout.ts';
 import { decodeLink, encodeLink } from './link.ts';
@@ -15,7 +15,7 @@ const names = namesOf(files);
 const entries = files.flatMap(({ groups }) => groups.flatMap((group) => group.entries));
 
 it('finds every id of the data, whatever the class of its entry', () => {
-  expect(files).toHaveLength(15);
+  expect(files).toHaveLength(16);
   expect(entries.some((entry) => entry.class !== undefined)).toBe(true);
   for (const { kind, name, ids } of entries) {
     for (const id of ids) expect(names.get(`${kind}:${id.id}`)).toEqual({ ...id, name });
@@ -65,7 +65,8 @@ it.each([
 });
 
 it('keeps the macros of the menu in a link', () => {
-  const macros = entries.filter(({ kind }) => kind === 'macro').flatMap(rowsOf);
+  const rows = entries.filter(({ kind }) => kind === 'macro').flatMap(rowsOf);
+  const macros = rows.filter((row) => bindableOf(row) !== UNNAMED); // the page asks for its name
   expect(macros.map(({ name }) => name)).toEqual(['Food', 'Water']);
   for (const row of macros) {
     const layout = assign(EMPTY_LAYOUT, '0:KeyQ', bindableOf(row));

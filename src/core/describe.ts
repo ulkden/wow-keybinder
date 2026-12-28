@@ -31,11 +31,13 @@ const IGNORABLE = /\p{Default_Ignorable_Code_Point}/gu;
 const INVISIBLE = /[\p{Z}\p{C}\p{Default_Ignorable_Code_Point}\u2800]/gu;
 const BLANK_START = /^[\p{Z}\p{C}\u2800]+/u;
 
+/** Nothing of it can be seen, so it is no name. */
+export const isBlank = (text: string) => text.replace(INVISIBLE, '') === '';
+
 /** `names` is `undefined` as long as they aren't loaded. */
 export function describe(bindable: Bindable, names: Names | undefined): Description {
   if (bindable.kind === 'macro') {
-    const isBlank = bindable.name.replace(INVISIBLE, '') === '';
-    if (isBlank) return { name: 'macro without a name', short: startOf('macro') };
+    if (isBlank(bindable.name)) return { name: 'macro without a name', short: startOf('macro') };
     return { name: `macro ${bindable.name}`, short: startOf(bindable.name) };
   }
   if (bindable.kind !== 'unknown') {

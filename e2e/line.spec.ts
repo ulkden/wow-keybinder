@@ -104,6 +104,7 @@ test('nor does one under a mouse that rests since before the page ran', async ({
     await route.continue();
   });
   await page.goto('./', { waitUntil: 'commit' });
+  await page.locator('#app').waitFor({ state: 'attached' }); // or Chromium loses the move
   await page.mouse.move(x + ON_D.x, y + ON_D.y);
   release();
   await button(page, 'Mage').press('Enter');

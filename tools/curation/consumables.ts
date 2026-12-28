@@ -20,6 +20,7 @@ export const consumables: Curation = {
     {
       group: 'consumables/health',
       entries: [
+        { kind: 'macro', name: 'Food', ids: [1], icon: 133964 },
         { kind: 'item', name: 'Minor Healing Potion', ids: [118] },
         { kind: 'item', name: 'Lesser Healing Potion', ids: [858] },
         { kind: 'item', name: 'Healing Potion', ids: [929] },
@@ -59,6 +60,7 @@ export const consumables: Curation = {
     {
       group: 'consumables/power',
       entries: [
+        { kind: 'macro', name: 'Water', ids: [2], icon: 132794, tags: ['drink'] },
         { kind: 'item', name: 'Minor Mana Potion', ids: [2455] },
         { kind: 'item', name: 'Lesser Mana Potion', ids: [3385] },
         { kind: 'item', name: 'Mana Potion', ids: [3827] },

@@ -29,13 +29,14 @@ export function namesOf(files: readonly SectionData[]): Names {
 const IGNORABLE = /\p{Default_Ignorable_Code_Point}/gu;
 /** Those, spaces, control characters and the blank braille: a link can hold a name of nothing else. */
 const INVISIBLE = /[\p{Z}\p{C}\p{Default_Ignorable_Code_Point}\u2800]/gu;
+const BLANK_START = /^[\p{Z}\p{C}\u2800]+/u;
 
 /** `names` is `undefined` as long as they aren't loaded. */
 export function describe(bindable: Bindable, names: Names | undefined): Description {
   if (bindable.kind === 'macro') {
     const isBlank = bindable.name.replace(INVISIBLE, '') === '';
-    if (isBlank) return { name: 'macro without a name', short: shortText('macro') };
-    return { name: `macro ${bindable.name}`, short: shortText(bindable.name) };
+    if (isBlank) return { name: 'macro without a name', short: startOf('macro') };
+    return { name: `macro ${bindable.name}`, short: startOf(bindable.name) };
   }
   if (bindable.kind !== 'unknown') {
     if (!names) return { name: 'name not loaded', short: '…' };
@@ -76,6 +77,12 @@ export function shortText(name: string, most = 4): string {
   // The first part says the most, and the last is often the number.
   while (parts.length > 1 && [...parts.join('')].length > most) parts.splice(1, 1);
   return cut(parts.join(''), most);
+}
+
+/** For a macro, which the player named: "Aren" for "Arena 2026". */
+function startOf(name: string): string {
+  const visible = name.replace(IGNORABLE, '').replace(BLANK_START, '');
+  return cut(visible.normalize('NFC'), 4).trimEnd();
 }
 
 /** Counts code points, so that no character is cut in half. */

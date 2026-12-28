@@ -106,6 +106,18 @@ test('dragging gives the same as two clicks, in one step', async ({ page }) => {
   }
 });
 
+test('Food can be dragged onto a key', async ({ page }) => {
+  await field(page).fill('food');
+  await drag(page, entry(page, 'Food'), key(page, 'KeyQ'));
+  await expect(label(page)).toHaveText('macro Food on Q');
+  await page.mouse.up();
+  await says(page, 'macro Food is on Q.');
+  expect(await assigned(page)).toEqual(['Q, macro Food']);
+  await button(page, 'Undo').click();
+  await says(page, 'Undone. Steps left: 1.');
+  expect(await assigned(page)).toEqual([]);
+});
+
 test('the label and one dashed outline show where the entry goes', async ({ page }) => {
   await drag(page, entry(page, FIREBALL), page.getByRole('heading', { level: 1 }));
   await expect(label(page)).toHaveText('Fireball (Rank 12)');

@@ -139,6 +139,51 @@ test('every kind of entry can be assigned, and replaces what was there', async (
   }
 });
 
+test('Food and Water go on a key as macros, by click and from the search', async ({ page }) => {
+  const isOn = async (key: string, name: string) => {
+    await expect(message(page)).toHaveText(`macro ${name} is on ${key}.`);
+    await expect(button(page, `${key}, macro ${name}`)).toBeVisible();
+    expect(await selected(page)).toEqual([]);
+  };
+  await button(page, 'Consumables').click();
+  await button(page, 'Health Restoration').click();
+  await button(page, 'Power Restoration').click();
+  for (const [group, name] of [
+    ['Health Restoration', 'Food'],
+    ['Power Restoration', 'Water'],
+  ] as const) {
+    const list = menu(page).locator('h4', { hasText: group }).locator('+ ul');
+    await expect(list.getByRole('button').first()).toHaveText(name);
+  }
+
+  await button(page, 'Q').click();
+  await entry(page, 'Food').click();
+  await isOn('Q', 'Food');
+  await entry(page, 'Water').click();
+  await expect(message(page)).toHaveText('macro Water is selected. Choose a key.');
+  expect(await selected(page)).toEqual(['Water']);
+  await button(page, 'W').click();
+  await isOn('W', 'Water');
+
+  for (const [key, query, name] of [
+    ['E', 'food', 'Food'],
+    ['R', 'water', 'Water'],
+    ['T', 'drink', 'Water'],
+  ] as const) {
+    await button(page, key).click();
+    await search(page, query);
+    await expect(menu(page).getByRole('listitem').first()).toHaveText(name);
+    await menu(page).getByRole('searchbox').press('Enter');
+    await isOn(key, name);
+  }
+  await expect(page.locator('.assigned')).toHaveCount(5);
+  for (const left of [5, 4, 3, 2, 1]) {
+    await undo(page).click();
+    await expect(message(page)).toHaveText(`Undone. Steps left: ${left}.`);
+    await expect(page.locator('.assigned')).toHaveCount(left - 1);
+  }
+});
+
 test('an entry stays selected while its row is not shown', async ({ page }) => {
   const isSelected = async (name: string, rows: string[]) => {
     await expect(message(page)).toHaveText(`${name} is selected. Choose a key.`);

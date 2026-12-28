@@ -1,6 +1,6 @@
 // The data files in src/data/. tools/ makes them from the game's tables and a list written by hand.
 
-import type { Layout } from './layout.ts';
+import type { Bindable, Layout } from './layout.ts';
 
 /** Where a data file comes from. */
 export interface Stamp {
@@ -37,7 +37,11 @@ export interface Group {
 
 /** One row of the menu. */
 export interface Entry {
-  readonly kind: 'spell' | 'item' | 'function' | 'marker';
+  /**
+   * The id of a `macro` only tells the entries apart: Food is 1, Water 2, and 0 is kept for "Macro".
+   * What goes on a key is the name.
+   */
+  readonly kind: 'spell' | 'item' | 'function' | 'marker' | 'macro';
   readonly name: string;
   /** If set, only this class sees the entry. */
   readonly class?: number;
@@ -80,8 +84,10 @@ export function sectionsFor(menu: Menu, classId: number): Section[] {
 /** One line of the menu: an entry, or one of its ranks. */
 export interface MenuRow extends EntryId, Pick<Entry, 'kind' | 'name'> {}
 
-/** What an assignment keeps of a row. */
-export type EntryRef = Pick<MenuRow, 'kind' | 'id'>;
+/** What a row puts on a key */
+export function bindableOf({ kind, id, name }: MenuRow): Bindable {
+  return kind === 'macro' ? { kind, name } : { kind, id };
+}
 
 /** The entries of a group that this class sees. */
 export function entriesFor(group: Group, classId: number): Entry[] {

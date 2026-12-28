@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { watchChanges } from './checks.ts';
 
 /** Every key in the order of the page, as "name:label", or one word for both. */
 const KEYS = [
@@ -117,7 +118,7 @@ for (const width of [1280, 320]) {
   test(`is one Tab stop at ${width} px`, async ({ page, browserName }) => {
     test.skip(browserName === 'webkit', "WebKit on macOS doesn't tab to buttons");
     await page.setViewportSize({ width, height: 720 });
-    const before = page.getByRole('button', { name: 'Command (Mac only)' });
+    const before = page.getByRole('button', { name: 'Undo' });
     await before.focus();
     await page.keyboard.press('Tab');
     await expect(key(page, 'Esc')).toBeFocused();
@@ -136,26 +137,31 @@ for (const width of [1280, 320]) {
   });
 }
 
-test('a move changes two keys, and pressing a key changes nothing', async ({ page }) => {
+test('a move changes two keys, and pressing a key only that key and the message', async ({
+  page,
+}) => {
   await key(page, 'Q').click();
-  const changes = await page.locator('body').evaluateHandle((body) => {
-    const seen: string[] = [];
-    new MutationObserver((records) => {
-      for (const { type, target, attributeName } of records)
-        seen.push(`${(target as Element).ariaLabel} ${attributeName ?? type}`);
-    }).observe(body, { subtree: true, attributes: true, childList: true, characterData: true });
-    return seen;
-  });
+  await key(page, 'Q').press('Enter'); // not selected any more
+  const changes = await watchChanges(page);
   await page.keyboard.press('ArrowRight');
   await expect(key(page, 'W')).toBeFocused();
   expect(await changes.jsonValue()).toEqual(['Q tabindex', 'W tabindex']);
 
-  await page.keyboard.press('Enter');
-  await page.keyboard.press('Space');
-  await key(page, 'W').click();
-  await expect(key(page, 'W')).toBeFocused();
-  expect(await changes.jsonValue()).toHaveLength(2);
-  await expect(keyboard(page).locator('[aria-pressed]')).toHaveCount(0);
+  for (const [count, press] of [
+    () => page.keyboard.press('Enter'),
+    () => page.keyboard.press('Space'),
+    () => key(page, 'W').click(),
+    () => page.keyboard.press('Enter'),
+  ].entries()) {
+    await press();
+    await expect(key(page, 'W')).toBeFocused();
+    await expect(key(page, 'W')).toHaveAttribute('aria-pressed', String(count % 2 === 0));
+    expect((await changes.jsonValue()).slice(2 + 2 * count).sort()).toEqual([
+      'W aria-pressed',
+      'status characterData',
+    ]);
+  }
+  await expect(keyboard(page).locator('[aria-pressed="false"]')).toHaveCount(104);
 });
 
 test('at 320 px a click on a key that is partly in view does not scroll', async ({ page }) => {
@@ -163,6 +169,7 @@ test('at 320 px a click on a key that is partly in view does not scroll', async 
   const left = () => keyboard(page).evaluate((element) => element.scrollLeft);
   expect(await left()).toBe(0);
   expect(await room(page, 'F5')).toBeLessThan(0);
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   const { x, y } = (await key(page, 'F5').boundingBox())!;
   await page.mouse.click(x + 5, y + 20); // not click(), which scrolls first
   await expect(key(page, 'F5')).toBeFocused();

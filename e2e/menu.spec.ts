@@ -9,6 +9,7 @@ const COMMON = [
   'Craftables/Utility',
   'Game Functions',
   'Raid Markers',
+  'Macro/Generic',
 ];
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
@@ -120,7 +121,7 @@ test('Tab reaches every fold and one entry of each list with its ring, and Page 
   const before = await top(page);
   await page.keyboard.press('PageDown');
   await expect.poll(() => top(page)).toBeGreaterThan(before);
-  await row(page, 'Raid Markers').focus();
+  await row(page, 'Macro/Generic').focus();
   await page.keyboard.press('Tab');
   await expect(button(page, 'Shift')).toBeFocused();
 });

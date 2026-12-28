@@ -13,5 +13,6 @@
 {"id":"gear","name":"Gear"},
 {"id":"utility","name":"Craftables/Utility"},
 {"id":"functions","name":"Game Functions"},
-{"id":"markers","name":"Raid Markers"}
+{"id":"markers","name":"Raid Markers"},
+{"id":"macro","name":"Macro/Generic"}
 ]}

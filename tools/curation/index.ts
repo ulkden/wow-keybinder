@@ -4,6 +4,7 @@ import { druid } from './druid.ts';
 import { functions } from './functions.ts';
 import { gear } from './gear.ts';
 import { hunter } from './hunter.ts';
+import { macro } from './macro.ts';
 import { mage } from './mage.ts';
 import { markers } from './markers.ts';
 import { paladin } from './paladin.ts';
@@ -32,6 +33,7 @@ const PARTS: readonly Curation[] = [
   utility,
   functions,
   markers,
+  macro,
 ];
 
 export const CURATION: Curation = {

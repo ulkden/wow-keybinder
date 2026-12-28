@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import consumables from '../data/consumables.json';
+import macro from '../data/macro.json';
 import menu from '../data/menu.json';
 import {
   bindableOf,
@@ -7,6 +8,7 @@ import {
   classNameOf,
   rowsFor,
   sectionsFor,
+  UNNAMED,
   type Group,
   type SectionData,
 } from './catalog.ts';
@@ -36,7 +38,7 @@ it('names no class of another game', () => {
   expect(namesIn(2)).toEqual([]);
 });
 
-const COMMON = ['racials', 'consumables', 'gear', 'utility', 'functions', 'markers'];
+const COMMON = ['racials', 'consumables', 'gear', 'utility', 'functions', 'markers', 'macro'];
 
 it.each([
   [8, ['mage', ...COMMON]],
@@ -90,6 +92,12 @@ it.each([
   ['a macro', { kind: 'macro', name: 'Food', id: 1, icon: 4 }, { kind: 'macro', name: 'Food' }],
 ] as const)('keeps of %s what a link holds', (_, row, bindable) => {
   expect(bindableOf(row)).toEqual(bindable);
+});
+
+it('gives the same object for every row of "Macro"', () => {
+  const rows = (macro as SectionData).groups.flatMap((group) => rowsFor(group, 63, false));
+  expect(rows.map(({ name }) => name)).toEqual(['Macro']);
+  expect(bindableOf(rows[0]!)).toBe(UNNAMED);
 });
 
 it('has Food and Water first in their groups, also for an unknown class', () => {

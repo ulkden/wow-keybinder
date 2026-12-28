@@ -1,6 +1,6 @@
 <script lang="ts">
   import { flushSync, untrack } from 'svelte';
-  import { classesOf, classNameOf } from '../core/catalog.ts';
+  import { classesOf, classNameOf, UNNAMED } from '../core/catalog.ts';
   import { describe, NO_NAMES } from '../core/describe.ts';
   import { record, startHistory, undo } from '../core/history.ts';
   import { keyName } from '../core/key-names.ts';
@@ -25,6 +25,7 @@
   import ClassPage from './ClassPage.svelte';
   import Drag from './Drag.svelte';
   import Keyboard from './Keyboard.svelte';
+  import MacroDialog from './MacroDialog.svelte';
   import Modifiers from './Modifiers.svelte';
   import { isPlain, isUndo } from './key-presses.ts';
   import { loadData, type GameData } from './load-data.ts';
@@ -68,6 +69,10 @@
   // At most one of the two is set.
   let chosenKey = $state<KeyId>();
   let chosenEntry = $state.raw<Bindable>();
+  /** What `chosenEntry` puts on a key: for the entry "Macro", the macro with its name */
+  let chosen = $state.raw<Bindable>();
+  /** The dialog for a macro's name is open: for a key, or for the key that is pressed next. */
+  let naming = $state.raw<{ readonly key: KeyId | undefined }>();
   /** A mouse button that is taken away isn't selected while it is gone. */
   const selectedKey = $derived(chosenKey && isVisible(layout, chosenKey) ? chosenKey : undefined);
   /** The layer where a swap began that waits for its second key */
@@ -92,13 +97,14 @@
         ? `Choose the key that swaps with ${name}.`
         : `${name} is selected. Choose what goes on it.`;
     }
-    if (chosenEntry) return `${describe(chosenEntry, data?.names).name} is selected. Choose a key.`;
+    if (chosen) return `${describe(chosen, data?.names).name} is selected. Choose a key.`;
     return done || 'Choose a key, then what goes on it, or the other way round.';
   });
 
-  function select(key: KeyId | undefined, entry?: Bindable) {
+  function select(key: KeyId | undefined, entry?: Bindable, bindable = entry) {
     chosenKey = key;
     chosenEntry = entry;
+    chosen = bindable;
     swapLayer = undefined;
     done = '';
   }
@@ -143,7 +149,7 @@
   }
 
   function pressKey(key: KeyId) {
-    if (chosenEntry) return put(key, chosenEntry);
+    if (chosen) return put(key, chosen);
     const isSame = key === selectedKey && layer === selectedLayer;
     if (selectedKey && swapping && !isSame) swapKeys(selectedKey, selectedLayer, key);
     else select(isSame ? undefined : key);
@@ -151,16 +157,34 @@
 
   function pressEntry(entry: Bindable) {
     const isSame = !!chosenEntry && sameBindable(chosenEntry, entry);
-    if (selectedKey && !swapping) put(selectedKey, entry);
+    if (entry === UNNAMED && !isSame) askName(swapping ? undefined : selectedKey);
+    else if (selectedKey && !swapping) put(selectedKey, entry);
     else select(undefined, isSame ? undefined : entry);
   }
 
+  /** Until the dialog is confirmed, nothing else changes. */
+  function askName(key: KeyId | undefined) {
+    drag?.cancel();
+    naming = { key };
+  }
+
+  function named(name: string) {
+    const macro: Bindable = { kind: 'macro', name };
+    if (naming?.key) put(naming.key, macro);
+    else select(undefined, UNNAMED, macro);
+  }
+
+  function macroOn(key: KeyId | undefined): string {
+    const bindable = key && layout.bindings.get(slotOf(layer, key));
+    return bindable?.kind === 'macro' ? bindable.name : '';
+  }
+
   function grabEntry(event: PointerEvent, entry: Bindable) {
-    const name = () => describe(entry, data?.names).name;
+    const name = () => (entry === UNNAMED ? 'Macro' : describe(entry, data?.names).name);
     drag?.grab(event, {
       text: (key) => (key ? `${name()} on ${nameOf(key)}` : name()),
       fits: () => true,
-      drop: (key) => put(key, entry),
+      drop: (key) => (entry === UNNAMED ? askName(key) : put(key, entry)),
     });
   }
 
@@ -217,14 +241,14 @@
       // WebKit goes back a page, or forward with Shift, and the layout would be lost.
       event.preventDefault();
     } else if (isPlain(event)) {
-      if (event.key === 'Escape' && inEditor && (chosenKey || chosenEntry)) {
+      if (event.key === 'Escape' && inEditor && !naming && (chosenKey || chosenEntry)) {
         event.preventDefault(); // Safari may leave full screen
         // A held Escape clears the search and leaves the selection.
         if (!event.repeat) select(undefined);
       }
     } else if (isUndo(event) && inEditor && !inField) {
       event.preventDefault(); // with nothing to undo too: Safari may open a closed tab again
-      if (!event.repeat) undoEdit();
+      if (!event.repeat && !naming) undoEdit();
     }
   }
 
@@ -342,6 +366,14 @@
       </div>
     </div>
     {#if gameKnown}<Drag bind:this={drag} />{/if}
+    {#if naming}
+      <MacroDialog
+        title={naming.key ? `Macro on ${nameOf(naming.key)}` : 'Macro'}
+        start={macroOn(naming.key)}
+        onname={named}
+        onclose={() => (naming = undefined)}
+      />
+    {/if}
   {/if}
 </main>
 <footer class={{ editor: !choosing }}>

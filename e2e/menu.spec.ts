@@ -100,6 +100,7 @@ test('Tab reaches every row with its ring, and Page Down scrolls', async ({
       return Math.min(inner.top - outer.top, outer.bottom - inner.bottom);
     });
   await button(page, 'Change class').focus();
+  await page.keyboard.press('Tab'); // onto the search field
   for (const name of stops) {
     await page.keyboard.press('Tab');
     await expect(page.locator(':focus')).toHaveText(name);

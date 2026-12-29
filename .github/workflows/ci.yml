@@ -46,10 +46,14 @@ jobs:
           path: dist/
           retention-days: 7
 
-  # Runs on every PR, drafts too. GitHub counts a skipped required job as passed, so this job must never
-  # get a condition that can skip it. When check fails it is skipped, but then check blocks the merge.
-  e2e:
+  # One job per project in playwright.config.ts, side by side. Without fail-fast, one failing browser
+  # doesn't cancel the others.
+  browser:
     needs: check
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -65,14 +69,32 @@ jobs:
         with:
           name: dist
           path: dist/
-      - run: npx playwright install --with-deps chromium firefox webkit
-      - run: npm run e2e
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run e2e -- --project=${{ matrix.browser }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.browser }}
           path: playwright-report/
           retention-days: 7
+
+  # The ruleset requires this name. Runs on every PR, drafts too. GitHub counts a skipped required job as
+  # passed, so it has always(): it runs when check fails or the run is cancelled (!cancelled() would skip
+  # it then). It asks for success, because the other results, cancelled (a time limit too) and skipped,
+  # aren't "failure" and must not pass either.
+  e2e:
+    needs: [check, browser]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - env:
+          CHECK: ${{ needs.check.result }}
+          BROWSERS: ${{ needs.browser.result }}
+        run: |
+          echo "check: $CHECK, browsers: $BROWSERS"
+          [ "$CHECK" = success ] && [ "$BROWSERS" = success ]
 
   deploy:
     needs: [check, e2e]

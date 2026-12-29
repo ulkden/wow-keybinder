@@ -104,7 +104,7 @@ Keys are named by their place on a US keyboard, with the standard [`KeyboardEven
 
 - **Games:** 1 is World of Warcraft: Forever. The fields and the numbers of keys, modifiers, kinds and markers are the same for every game. What a class, spell, item or function number means depends on the game.
 - **Classes**, the game's own numbers: Warrior 1, Paladin 2, Hunter 3, Rogue 4, Priest 5, Shaman 7, Mage 8, Warlock 9, Druid 11. 6, 10, 12 and 13 are classes that Forever doesn't have.
-- **Spells and items** have the game's id. Each spell rank is its own spell, so the id gives the exact rank.
+- **Spells and items** have the game's id. Each spell rank is its own spell, so the id gives the exact rank. Some items share a name, one for each class, level or side, and the page writes one of them, so a reader that looks for the item in the game should also look for its name.
 - **Markers** are 1 to 8 as the game numbers them (Star, Circle, Diamond, Triangle, Moon, Square, Cross, Skull), and 0 is "clear the marker". The game's commands for them are `RAIDTARGET1` to `RAIDTARGET8`, with the same numbers, and `RAIDTARGETNONE` for 0.
 - **Functions** are the game's built-in bindings, such as jumping or opening the map. Their numbers are our own, and [Functions](#functions) lists them.
 

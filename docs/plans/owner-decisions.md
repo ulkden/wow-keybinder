@@ -25,6 +25,7 @@ In:
 
 - The Mage's own scrolls (Imbue, Familiar and others). Players use them.
 - The Moose Mounts, black (1309377), white (1309379) and green (1309380). They drop from a raid boss, so they aren't the Druid's: every class sees them. The planner picks the group.
+- Scroll of Cryoblast goes in, and the search test that it breaks types "socrc" instead of "socr" (2026-12-29; option A in [the spec](T-06e2-scrolls-moose-mounts.md), section 4).
 
 ### T-06e3: items with several right ids under one name
 

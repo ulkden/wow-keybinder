@@ -77,7 +77,7 @@ it('puts the whole name before names that only start with it', () => {
 });
 
 it('finds a word with a mistake that is still being typed', () => {
-  expect(find(mage, 'socr')).toContain('Scorch 7');
+  expect(find(mage, 'socrc')).toContain('Scorch 7');
 });
 
 it('gives lower ranks from the highest down, and a typed rank alone', () => {
@@ -98,6 +98,14 @@ it('finds nothing of another class, and nothing for other texts', () => {
   // isn't looked for inside a word, such as the 9000 of Snowmaster 9000.
   for (const query of ['', '  ', '...', '🔥', 'qqq', 'fireball 99', 'xb', 'abc', '000']) {
     expect(find(mage, query, true), query).toEqual([]);
+  }
+});
+
+it('shows the Moose Mounts to every class, and the scrolls of the Mage to no other', () => {
+  const mounts = ['Black', 'Green', 'White'].map((colour) => `${colour} Druid Moose Mount`);
+  for (const classId of prepared.keys()) {
+    expect(find(classId, 'moose'), `class ${classId}`).toEqual(mounts);
+    expect(find(classId, 'imbue'), `class ${classId}`).toHaveLength(classId === mage ? 16 : 0);
   }
 });
 

@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** the page is live with its links: the address follows each edit (T-12a3), and "Copy link" is in (T-12b). An empty combination shows, faded, what the plain key does (T-11d1), and the mouse row says how many assignments a lowered count hides (T-11d2). CI tests each browser in its own job (T-16). T-06e2 is next, then the rest in the table's order, as the owner decided on 2026-12-28. Read [the owner's decisions](owner-decisions.md) of 2026-12-27 and 2026-12-28 before planning a task: where they differ from an older spec, they win. Waiting for ids from the game: T-06b7b (question 5 of the T-06b spec), T-06d3 (question 1 of the T-06d spec) and T-06e4. T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** the page is live with its links: the address follows each edit (T-12a3), and "Copy link" is in (T-12b). An empty combination shows, faded, what the plain key does (T-11d1), and the mouse row says how many assignments a lowered count hides (T-11d2). CI tests each browser in its own job (T-16). T-06e3 is next, then the rest in the table's order, as the owner decided on 2026-12-28. Read [the owner's decisions](owner-decisions.md) of 2026-12-27 and 2026-12-28 before planning a task: where they differ from an older spec, they win. Waiting for ids from the game: T-06b7b (question 5 of the T-06b spec), T-06d3 (question 1 of the T-06d spec) and T-06e4. T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -64,8 +64,8 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-12b | Copy link button, reminder and length warning | B | T-12a3 | merged | [#88](https://github.com/ulkden/wow-keybinder/pull/88) |
 | T-11d1 | Faded assignments of the plain key | B | T-11a1 | merged | [#90](https://github.com/ulkden/wow-keybinder/pull/90) |
 | T-11d2 | A note on assignments that a lowered mouse count hides | B | T-11d1 | merged | [#93](https://github.com/ulkden/wow-keybinder/pull/93) |
-| T-16 | One browser-test job per browser (guardrail) | C | – | in review | [#94](https://github.com/ulkden/wow-keybinder/pull/94) |
-| T-06e2 | Data: the Mage's scrolls and the Moose Mounts | B | T-06e1 | todo | |
+| T-16 | One browser-test job per browser (guardrail) | C | – | merged | [#94](https://github.com/ulkden/wow-keybinder/pull/94) |
+| T-06e2 | Data: the Mage's scrolls and the Moose Mounts | B | T-06e1 | in review | [#95](https://github.com/ulkden/wow-keybinder/pull/95) |
 | T-06e3 | Data: items with several right ids under one name | A | T-06e1 | todo | |
 | T-06e4 | Data: the Insignias, and spells and items whose ids wait for the game | A | T-06e3, ids from the game | todo | |
 | T-09d | Windows/Mac switch, and the middle mouse button's label | B | T-09b2, T-09c2 | todo | |
@@ -126,7 +126,7 @@ Each spec turns these into numbered criteria.
 - From T-06a1: `numbers(...[table, ...columns]: Parameters<typeof column>)` at `tools/tables.ts:45` is hard to read.
 - From T-06a1: the shuffle test at `tools/tables.test.ts:110` splits CSV with its own pattern; `parseCsv` would do.
 - From T-06a1: no test fails when `\b` is removed from `RANK` (`tools/tables.ts:20`). A subtext like `Frank 2` would cover it.
-- For T-13a: the icons to export are the `icon` numbers in `src/data/`. 136235 stands for "no icon" in the game's tables. T-13a needs none of T-06b7b, T-06d3 and T-06e2 to e4, so if one lands after it, its icons must be exported again.
+- For T-13a: the icons to export are the `icon` numbers in `src/data/`. 136235 stands for "no icon" in the game's tables. T-13a needs none of T-06b7b, T-06d3, T-06e3 and T-06e4, so if one lands after it, its icons must be exported again.
 - From T-06a2: `countRanks` on anything but a spell is ignored without a problem, and no test covers it (`toEntry` in `tools/catalog.ts`).
 - From T-06a2: no test holds a spell in both an unknown and a known group (`tools/catalog.ts`).
 - From T-06a2: `tools/catalog.test.ts` could be shorter. "counts ranks by place if told to" repeats an accepted case, the `JSON.parse` line adds nothing, and the two properties build the same input. The cut-table tests stay.
@@ -167,7 +167,6 @@ Each spec turns these into numbered criteria.
 - For T-06e4, from T-06b5: the Paladin's Seal of Righteousness (rank 1 is 20154 or 21084) and Summon Warhorse (13819 or 1279399) are left out. Add them to `paladin/holy`, with all eight ranks, and to `paladin/general` once the ids are confirmed in the game (question 6 of the T-06b spec). Both ids of each may be right: for the mount it may depend on the race, for the seal on whether rank 1 was trained.
 - For T-06e4, from T-06b5: the Paladin's Divine Steed (461607 or 1237632) is left out. Both rows have class mask 0 in the Mounts line and the descriptions are the same. Add it to `paladin/general` once a player has it and the id is known.
 - From T-06b5 to b7a: the Shaman's Lava Burst (issue #27), the Priest's Binding Heal (401937, 1240770 to 1240774; issue #29), and the Warlock's Haunt (403501, 1293693, 1293694) and Unstable Affliction (427717, 1242971, 1242972) and the Hunter's Hydra Shot (1293020, rank 4 only; all three issue #31) have ranks and descriptions, but no row in `SkillLineAbility`, so they are left out. The owner wants Lava Burst and Binding Heal in (T-06e4), and Hydra Shot out. If a player has one, follow it up: the script would refuse the ids as they are.
-- For T-06e2, from T-06b6: three mounts named "Druid Moose Mount" (1309377 black, 1309379 white, 1309380 green) are left out so far. The owner says that they drop from a raid boss and aren't only the Druid's, so they need a group that every class sees.
 - For T-06e4, from T-06b5: the Paladin's Voice of Truth (1310897) is left out, because the tables don't show whether it is pressed. The owner wants it in: add it to `paladin/holy` once a player has seen it in the spellbook.
 - From T-06b3a: no fixed row in `tools/catalog.test.ts` covers a third listing of one id (for the Warrior and the Mage in one group, and for the Mage again in another). If the script kept only the first listing, only the property would notice, and not in every run.
 - From T-06b3a: another class's entry in the same group can hide a missing rank, or a forgotten class that has the same id, because an id listed by any of them doesn't count as missing (`tools/learned.ts`). This belongs under "What it can't tell" in the T-06b3 spec.
@@ -240,3 +239,4 @@ Each spec turns these into numbered criteria.
 - From T-12b, slow clipboard only: a late "Link copied." covers "Choose the key that swaps with Q." or a newly selected key (`src/ui/App.svelte:211`), and a late refusal puts the link dialog on top of the macro dialog (`src/ui/App.svelte:206`).
 - From T-12b, Chromium: in the link dialog, an arrow key and then select all takes the dialog's text, not the link. A bare read-only textarea does the same; a click into the field selects the link again.
 - From T-12b: the check for a double click on "Close" (`src/ui/LinkDialog.svelte:53`) seems unreachable and has no test: "Close" never lay over "Copy link" at the sizes tried. It could go.
+- From T-16: the comment at `.github/workflows/ci.yml:35` says "e2e tests it", but the `browser` jobs do that now. Fix it with the next change to CI.

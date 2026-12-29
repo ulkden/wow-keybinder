@@ -47,9 +47,11 @@ export interface CuratedEntry {
   readonly icon?: number;
   /** Extra words that the search finds the entry by, such as `mana` for a rune. */
   readonly tags?: readonly string[];
+  /** Instead of the first letters of the name on a key, where another entry has the same ones. */
+  readonly short?: string;
 }
 
-/** The raid markers are 1 to 8, and 0 clears. */
+/** The target markers are 1 to 8, and 0 clears. */
 const MAX_MARKER = 8;
 
 /** Section and group ids. A section's is also a file name, so upper case and `/` would do harm. */
@@ -199,13 +201,16 @@ export function tablesOf(sections: readonly SectionData[]): Tables {
 
 /** Looks up the ids of one entry, and checks all that doesn't depend on other entries. */
 function toEntry(curated: CuratedEntry, tables: Tables, report: Report): Entry {
-  const { kind, name, class: classId, tags } = curated;
+  const { kind, name, short, class: classId, tags } = curated;
   const table = kind === 'spell' || kind === 'item' ? tables[kind] : undefined;
   const ids = [...new Set(curated.ids)];
   for (const id of new Set(repeated(curated.ids))) report('it lists an id twice', id);
   if (ids.length === 0) report('it has no id');
   if (ids.length > 1 && kind !== 'spell') report('only a spell can have several ids');
   if (curated.icon !== undefined && !isIcon(curated.icon)) report(notAnIcon(curated.icon));
+  if (short !== undefined && !/^\S{1,4}$/u.test(short)) {
+    report(`its \`short\` '${short}' isn't 1 to 4 characters without spaces`);
+  }
 
   // An id that the game lacks, or that stands for something else than the others, is one mistake.
   // Its icon and rank say nothing then.
@@ -239,7 +244,14 @@ function toEntry(curated: CuratedEntry, tables: Tables, report: Report): Entry {
       : '';
     report(`its ranks are ${ranks.join(', ')}, but must count up from 1${hint}`);
   }
-  return { kind, name, ...(classId && { class: classId }), ...(tags && { tags }), ids: rows };
+  return {
+    kind,
+    name,
+    ...(short && { short }),
+    ...(classId && { class: classId }),
+    ...(tags && { tags }),
+    ids: rows,
+  };
 }
 
 const isIcon = (icon: number) => Number.isInteger(icon) && icon > 0;

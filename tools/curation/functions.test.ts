@@ -9,7 +9,8 @@ import { markers } from './markers.ts';
 // docs/link-format.md. A name changes only if the game renames that same binding.
 
 it('gives every function its fixed number and name', () => {
-  expect([...BINDINGS].sort(([a], [b]) => a - b)).toEqual(fixed.functions);
+  const bindings = BINDINGS.map(([number, command, name]) => [number, command, name] as const);
+  expect(bindings.sort(([a], [b]) => a - b)).toEqual(fixed.functions);
 });
 
 it('shows every function under its fixed number and name', () => {

@@ -148,9 +148,7 @@ Each spec turns these into numbered criteria.
 - For T-12a3: after it goes live, the function numbers are final. The owner's comparison with the game's Key Bindings window (section 10 of [the T-06d spec](T-06d-craftables-functions.md)) should come first. Then take out "until then this list can still be corrected" in `docs/link-format.md`.
 - From T-06d1: `tools/curation/functions.test.ts` and `src/core/link-numbers.test.ts` both have code that expands "X1 to X12". One helper could serve both.
 - From T-06d4, for the owner to judge: the groups of Game Functions follow the client's binding files. The game's window has another order: Movement, Interface, the action bars, Chat, Targeting, Target Markers, Vehicle, Camera, Ping System, Miscellaneous.
-- From T-06d1: `docs/data-sources.md` says to export "all eight tables" after a patch, but comparing the names of functions and markers needs `GlobalStrings` too.
 - From T-06d1: `docs/data-sources.md` doesn't say what to do with a function that the game drops. Its number must stay recorded as taken, so that no other function gets it.
-- From T-06d1: "Functions and raid markers aren't checked by the script" (`docs/data-sources.md`) is too wide. The script has no table for them, but it does reject duplicates and a marker id of 9.
 - From T-06d1: `tools/curation/functions.test.ts` reads only the entries in `functions.ts`, so it doesn't see a `function` entry in another section, such as `gear.ts`.
 - For T-13a: the markers' icons are in `interface/targetingframe/`, not `interface/icons/`.
 - From T-06c1: Lesser Arcane Elixir (217398 or 250342, section 6 of [the spec](T-06c-consumables-gear.md)) is left out until its id is confirmed in the game (issue #33).

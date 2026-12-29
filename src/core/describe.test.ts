@@ -17,14 +17,16 @@ const entries = files.flatMap(({ groups }) => groups.flatMap((group) => group.en
 it('finds every id of the data, whatever the class of its entry', () => {
   expect(files).toHaveLength(16);
   expect(entries.some((entry) => entry.class !== undefined)).toBe(true);
-  for (const { kind, name, ids } of entries) {
-    for (const id of ids) expect(names.get(`${kind}:${id.id}`)).toEqual({ ...id, name });
+  for (const { kind, name, short, ids } of entries) {
+    for (const id of ids) expect(names.get(`${kind}:${id.id}`)).toEqual({ ...id, name, short });
   }
 });
 
 const UNKNOWN = { name: 'unknown assignment', short: '?' };
 const NOT_LOADED = { name: 'name not loaded', short: '…' };
 const ACTION_BUTTON = { name: 'Action Button 1', short: 'AB1' };
+const PING_ATTACK = { name: 'Ping: Attack', short: 'PAt' };
+const PING_ASSIST = { name: 'Ping: Assist', short: 'PAs' };
 const FIREBALL = { name: 'Fireball (Rank 4)', short: 'Fir', rank: 4 };
 // Some items have the same number as a spell.
 const itemIds = entries.flatMap(({ kind, ids }) =>
@@ -35,6 +37,8 @@ const itemId = itemIds.find((id) => !names.has(`spell:${id}`)) ?? expect.fail('n
 it.each<[string, Bindable, object, object, object]>([
   // what, assignment, loaded, not loaded, another game
   ['an id', { kind: 'function', id: 32 }, ACTION_BUTTON, NOT_LOADED, UNKNOWN],
+  ['an id with a short text', { kind: 'function', id: 268 }, PING_ATTACK, NOT_LOADED, UNKNOWN],
+  ['another one with it', { kind: 'function', id: 271 }, PING_ASSIST, NOT_LOADED, UNKNOWN],
   ['an id with a rank', { kind: 'spell', id: 3140 }, FIREBALL, NOT_LOADED, UNKNOWN],
   ['an id that is missing', { kind: 'spell', id: 0 }, UNKNOWN, NOT_LOADED, UNKNOWN],
   ["an item's id as a spell", { kind: 'spell', id: itemId }, UNKNOWN, NOT_LOADED, UNKNOWN],
@@ -125,10 +129,12 @@ it.each([
 });
 
 it('gives nearly every function a short text of its own', () => {
-  const functions = entries.filter(({ kind }) => kind === 'function');
-  const shorts = functions.map(({ name }) => shortText(name));
+  const functions = entries.flatMap(({ kind, ids }) =>
+    kind === 'function' ? ids.map(({ id }) => ({ kind, id })) : [],
+  );
+  const shorts = functions.map((bindable) => describe(bindable, names).short);
   const shared = shorts.filter((short) => shorts.indexOf(short) !== shorts.lastIndexOf(short));
-  expect(functions).toHaveLength(266);
+  expect(functions).toHaveLength(272);
   expect(shared.length).toBeLessThanOrEqual(30);
 });
 

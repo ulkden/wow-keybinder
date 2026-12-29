@@ -1,5 +1,5 @@
 {
-  "note": "A second copy of the functions in links: number, the client's command, the client's name. The numbers and commands are typed from docs/plans/T-06d-craftables-functions.md, the names are those of the client's GlobalStrings (build 1.60.1.71619), and nothing is ever generated from the code. From T-12a on, a number is never changed or used again. A name changes only if the game renames that same binding. A new function goes at the end here, whatever its group. 0 is never used.",
+  "note": "A second copy of the functions in links: number, the client's command, the client's name. The numbers and commands are typed from docs/plans/T-06d-craftables-functions.md, the names are those of the client's GlobalStrings (build 1.60.1.71619), except that 268 to 271 have \"Ping: \" before the client's name, and nothing is ever generated from the code. From T-12a on, a number is never changed or used again. A name changes only if the game renames that same binding. A new function goes at the end here, whatever its group. 0 is never used.",
   "functions": [
     [1, "MOVEANDSTEER", "Move and Steer"],
     [2, "MOVEFORWARD", "Move Forward"],
@@ -266,6 +266,12 @@
     [263, "FLIPCAMERAYAW", "Flip Camera"],
     [264, "CENTERCAMERA", "Center Camera"],
     [265, "VEHICLEEXIT", "Exit Vehicle"],
-    [266, "TOGGLEGROUPFINDER", "Toggle Group Finder"]
+    [266, "TOGGLEGROUPFINDER", "Toggle Group Finder"],
+    [267, "TOGGLEPINGLISTENER", "Ping"],
+    [268, "PINGATTACK", "Ping: Attack"],
+    [269, "PINGWARNING", "Ping: Warning"],
+    [270, "PINGONMYWAY", "Ping: On My Way"],
+    [271, "PINGASSIST", "Ping: Assist"],
+    [272, "TOGGLEPINGTARGET", "Toggle Ping Target"]
   ]
 }

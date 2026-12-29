@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-12a3 ([#84](https://github.com/ulkden/wow-keybinder/pull/84), [the T-12a spec](T-12a-page-address.md)) is built. It makes the link format and its numbers final, so its merge waits for the owner's yes, and only for that: [issue #37](https://github.com/ulkden/wow-keybinder/issues/37) is done, and T-06d4 has corrected what it found. T-12b comes next and waits for that merge, then T-11d and the rest, as the owner decided on 2026-12-28. If T-12a3 has to wait, T-11d is next, with T-15 suggested before it. Read [the owner's decisions](owner-decisions.md) of 2026-12-27 and 2026-12-28 before planning a task: where they differ from an older spec, they win. Waiting for ids from the game: T-06b7b (question 5 of the T-06b spec), T-06d3 (question 1 of the T-06d spec) and T-06e4. T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** the page is live with its links: the address follows each edit (T-12a3), and T-12b adds "Copy link" ([its spec](T-12b-copy-link.md)). T-11d is next, then the rest in the table's order, as the owner decided on 2026-12-28. Read [the owner's decisions](owner-decisions.md) of 2026-12-27 and 2026-12-28 before planning a task: where they differ from an older spec, they win. Waiting for ids from the game: T-06b7b (question 5 of the T-06b spec), T-06d3 (question 1 of the T-06d spec) and T-06e4. T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -60,8 +60,8 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-06d4 | Data: what the game's Key Bindings window really shows | A | T-06d1, T-06e1 | merged | [#87](https://github.com/ulkden/wow-keybinder/pull/87) |
 | T-12a1 | Open a layout from the address | A | T-05c, T-11a2, T-11a3, T-11a4a, T-11a4b, T-06e1 | merged | [#82](https://github.com/ulkden/wow-keybinder/pull/82) |
 | T-12a2 | Say what the page doesn't know | A | T-12a1 | merged | [#83](https://github.com/ulkden/wow-keybinder/pull/83) |
-| T-12a3 | The address follows each edit. Goes live | A | T-12a2, [issue #37](https://github.com/ulkden/wow-keybinder/issues/37) (done), the owner's merge | in review | [#84](https://github.com/ulkden/wow-keybinder/pull/84) |
-| T-12b | Copy link button, reminder and length warning | B | T-12a3 | todo | |
+| T-12a3 | The address follows each edit. Goes live | A | T-12a2, [issue #37](https://github.com/ulkden/wow-keybinder/issues/37) (done), the owner's merge | merged | [#84](https://github.com/ulkden/wow-keybinder/pull/84) |
+| T-12b | Copy link button, reminder and length warning | B | T-12a3 | in review | [#PRNUM](https://github.com/ulkden/wow-keybinder/pull/PRNUM) |
 | T-11d | Faded assignments of the plain key, and a note on hidden ones | B | T-11a1 | todo | |
 | T-06e2 | Data: the Mage's scrolls and the Moose Mounts | B | T-06e1 | todo | |
 | T-06e3 | Data: items with several right ids under one name | A | T-06e1 | todo | |
@@ -71,7 +71,7 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-10c | Racials only for the races that the class can be | B | T-10a2, issue #65 | todo | |
 | T-13a | Icon sheets | B | T-03, T-06d2 | todo | |
 | T-13b | Neutral icon set and its switch | B | T-13a | todo | |
-| T-14a | Phone view | B | T-12a3 | todo | |
+| T-14a | Phone view | B | T-12b | todo | |
 | T-14c | Polish: font, links, problem reports, privacy policy, notice | B | T-14a, the Discord address | todo | |
 | T-15 | "Ctrl-C leaves the session running" in `scripts/orchestrate-test.sh` is flaky: find out why. It must not be loosened | C | – | todo | |
 | T-14b | Accessibility and performance pass, manual tests, first release | B | all above | todo | |
@@ -224,8 +224,9 @@ Each spec turns these into numbered criteria.
 - From T-12a1: after a double click on "Start a new layout" the focus is on "Paladin" or on nothing (`body`), as on other changes of screen.
 - From T-12a2: "−" at the end of the page can move the keyboard down by 44 px, when the mouse row goes from two lines to one (seen at 768 and 1024 px). It happens without the note too, and one such click hit the space bar.
 - From T-12a2: at 320 px the longest note is about 320 px tall.
-- From T-12a2: the `Math.max` for `noteRoom` (`src/ui/App.svelte:408`) is redundant, because the box can't get lower than its `min-height`. A plain `bind:offsetHeight={noteRoom}` passes all tests.
-- From T-12a2: no test notices if the note's `grid-column: -2` (`src/ui/App.svelte:455`) goes, and the note then falls into the menu's column. Comparing its `x` with the keyboard's would.
+- From T-12a2: the `Math.max` for `noteRoom` (`src/ui/App.svelte:454`) is redundant, because the box can't get lower than its `min-height`. A plain `bind:offsetHeight={noteRoom}` passes all tests.
+- From T-12a2: no test notices if the note's `grid-column: -2` (`src/ui/App.svelte:530`) goes, and the note then falls into the menu's column. Comparing its `x` with the keyboard's would.
 - From T-12a2: the note's kept room survives a change of the window's width. From 320 to 1440 px, 324 px stay around a note of 108 px.
 - From T-12a2: `unknownParts().kinds` in `src/core/layout.ts` has no user but its own test. It could go, with the comment at `src/core/unknown-note.ts:14`.
-- For T-12b, from T-12a3: "Copy link" must encode the layout, not read `location.href`, because the address can be some seconds behind when the browser refuses a write.
+- From T-12a3: an edit whose write the browser refused, followed by Reset within the same second, is missing after Back and a refresh (`src/ui/address.ts:50`). It takes some 100 edits in 10 seconds first.
+- For T-14a, from T-12b: at 320 px, "Copy link" and its reminder push the menu and the keyboard down by 123 px.

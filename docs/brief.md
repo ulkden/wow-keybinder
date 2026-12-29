@@ -42,7 +42,7 @@ A search box with fuzzy search on top, then foldable categories:
 | Gear | Weapons, armour and accessories with an on-use effect |
 | Craftables/Utility | Usable crafted items such as engineering gadgets, and profession abilities. Splits in two if it gets too long to scan |
 | Game Functions | Movement, targeting, action bars, interface panels and other built-in bindings |
-| Raid Markers | Star, Circle, Diamond, Triangle, Moon, Square, Cross and Skull, each with its name and in-game symbol, and one to clear the marker |
+| Target Markers | Skull, Cross, Square, Moon, Triangle, Diamond, Circle and Star, each with its name and in-game symbol, and one to clear the marker |
 | Macro/Generic | A plain icon. Choosing it opens a dialog for a short name, at most 12 characters. |
 
 "World" means usable world drops that aren't gear, such as Demonic Rune, Dark Rune and Whipper Root Tuber, and things like the Jujus and the Zanza potions.
@@ -74,7 +74,7 @@ Before the release, a polish step adds links to GitHub and Discord, ways to repo
 ## Later
 
 - Layout imports from ZMK, QMK and KLE. Key geometry is kept apart from key identity from the start.
-- Choosing an icon for a macro.
+- Mod Bind, a short name for a mod's binding, and choosing an icon for it or for a macro.
 - A non-WoW theme.
 - Editing on small screens.
 - A companion addon for import and export.

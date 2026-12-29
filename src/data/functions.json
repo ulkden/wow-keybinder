@@ -293,6 +293,14 @@
 {"kind":"function","name":"Flip Camera","ids":[{"id":263,"icon":133884}]},
 {"kind":"function","name":"Center Camera","ids":[{"id":264,"icon":133884}]}
 ]},
+{"id":"ping-system","name":"Ping System","entries":[
+{"kind":"function","name":"Ping","ids":[{"id":267,"icon":133706}]},
+{"kind":"function","name":"Ping: Attack","short":"PAt","ids":[{"id":268,"icon":133706}]},
+{"kind":"function","name":"Ping: Warning","ids":[{"id":269,"icon":133706}]},
+{"kind":"function","name":"Ping: On My Way","short":"OMW","ids":[{"id":270,"icon":133706}]},
+{"kind":"function","name":"Ping: Assist","short":"PAs","ids":[{"id":271,"icon":133706}]},
+{"kind":"function","name":"Toggle Ping Target","ids":[{"id":272,"icon":133706}]}
+]},
 {"id":"vehicle-controls","name":"Vehicle Controls","entries":[
 {"kind":"function","name":"Exit Vehicle","ids":[{"id":265,"icon":132261}]}
 ]}

@@ -8,7 +8,7 @@ const COMMON = [
   'Gear',
   'Craftables/Utility',
   'Game Functions',
-  'Raid Markers',
+  'Target Markers',
   'Macro/Generic',
 ];
 

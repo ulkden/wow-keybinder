@@ -60,3 +60,18 @@ Growl (T-06b7b) and Cooking (T-06d3) wait as before.
 - **T-14c, polish before the release:** the final choice of heading font (the system's serif until then); links to GitHub and Discord, and quick ways to report a problem on either; a privacy policy, which also covers what GitHub Pages logs; a more official non-affiliation notice, always reachable (N7). Plain links only, no embeds (N4). The owner gives the Discord address.
 
 How assigned and selected keys look is judged again once T-11a is live.
+
+# Owner's decisions, 2026-12-28
+
+## Results of issue #37
+
+The owner compared Game Functions and Raid Markers with the game's Key Bindings window ([issue #37](https://github.com/ulkden/wow-keybinder/issues/37)). Everything else in the two sections is there.
+
+- **T-06d4, Action Bars 6 to 8:** they stay in the menu. The game lists them once they are switched on in its options.
+- **T-06d4, Ping System:** its six bindings were missing and go in: Ping, Attack, Warning, On My Way, Assist, Toggle Ping Target.
+- **T-06d4, Raid Markers:** the game calls them "Target Markers", from Skull down to Star, and then the one that clears.
+
+## After the first release
+
+- **T-11e, Mod Bind:** wherever the page offers macros, it also offers a "Mod Bind": a short name, at most 12 characters, for a binding of a particular mod.
+- **T-13c, icons:** the player can choose an icon for a macro and for a Mod Bind.

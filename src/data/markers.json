@@ -1,13 +1,13 @@
 {"game":1,"build":"1.60.1.71619","groups":[
-{"id":"markers","name":"Raid Markers","entries":[
-{"kind":"marker","name":"Star","ids":[{"id":1,"icon":137001}]},
-{"kind":"marker","name":"Circle","ids":[{"id":2,"icon":137002}]},
-{"kind":"marker","name":"Diamond","ids":[{"id":3,"icon":137003}]},
-{"kind":"marker","name":"Triangle","ids":[{"id":4,"icon":137004}]},
-{"kind":"marker","name":"Moon","ids":[{"id":5,"icon":137005}]},
-{"kind":"marker","name":"Square","ids":[{"id":6,"icon":137006}]},
-{"kind":"marker","name":"Cross","ids":[{"id":7,"icon":137007}]},
-{"kind":"marker","name":"Skull","ids":[{"id":8,"icon":137008}]},
-{"kind":"marker","name":"Clear Target Marker Icon","ids":[{"id":0,"icon":135768}]}
+{"id":"markers","name":"Target Markers","entries":[
+{"kind":"marker","name":"Skull","tags":["raid"],"ids":[{"id":8,"icon":137008}]},
+{"kind":"marker","name":"Cross","tags":["raid"],"ids":[{"id":7,"icon":137007}]},
+{"kind":"marker","name":"Square","tags":["raid"],"ids":[{"id":6,"icon":137006}]},
+{"kind":"marker","name":"Moon","tags":["raid"],"ids":[{"id":5,"icon":137005}]},
+{"kind":"marker","name":"Triangle","tags":["raid"],"ids":[{"id":4,"icon":137004}]},
+{"kind":"marker","name":"Diamond","tags":["raid"],"ids":[{"id":3,"icon":137003}]},
+{"kind":"marker","name":"Circle","tags":["raid"],"ids":[{"id":2,"icon":137002}]},
+{"kind":"marker","name":"Star","tags":["raid"],"ids":[{"id":1,"icon":137001}]},
+{"kind":"marker","name":"Clear Target Marker Icon","tags":["raid"],"ids":[{"id":0,"icon":135768}]}
 ]}
 ]}

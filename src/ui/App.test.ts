@@ -1,8 +1,18 @@
 import { render } from 'svelte/server';
-import { expect, it } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { EMPTY_LAYOUT, slotOf } from '../core/layout.ts';
+import { KEY_ORDER } from '../core/link-numbers.ts';
 import menu from '../data/menu.json';
 import App from './App.svelte';
+
+const REMINDER = 'Closing this tab without one loses your work.';
+const WARNING = 'The link is over 1,900 characters';
+const textOf = (body: string) => body.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ');
+
+beforeEach(() => {
+  vi.stubGlobal('location', { origin: 'https://example.com', pathname: '/' });
+});
+afterEach(() => vi.unstubAllGlobals());
 
 it.each([
   { game: 1, classId: 0, heading: 'Choose your class', canChange: false },
@@ -14,6 +24,9 @@ it.each([
   const { body } = render(App, { props: { start: { ...EMPTY_LAYOUT, game, classId } } });
   expect(/<h2[^>]*>([^<]*)<\/h2>/.exec(body)?.[1]?.trim()).toBe(heading);
   expect(body.includes('Change class')).toBe(canChange);
+  expect(/<button[^>]*>\s*Copy link/.test(body)).toBe(canChange);
+  expect(textOf(body).includes(REMINDER)).toBe(canChange);
+  expect(textOf(body)).not.toContain(WARNING);
   const editor = heading !== 'Choose your class';
   expect(body.includes('aria-label="Keyboard"')).toBe(editor);
   expect(body.includes('aria-label="Modifiers"')).toBe(editor);
@@ -50,15 +63,29 @@ it('shows an unknown class only what all classes have', () => {
 });
 
 it.each([
+  [0, false],
+  [KEY_ORDER.length, true],
+])('with %i long macros, warns about the length of the link: %s', (count, warns) => {
+  const macro = { kind: 'macro', name: 'x'.repeat(16) } as const;
+  const bindings = new Map(KEY_ORDER.slice(0, count).map((key) => [slotOf(0, key), macro]));
+  const { body } = render(App, { props: { start: { ...EMPTY_LAYOUT, classId: 8, bindings } } });
+  expect(textOf(body).includes(WARNING)).toBe(warns);
+  const ids = /aria-describedby="([^"]*)"[^>]*>\s*Copy link/.exec(body)?.[1]?.split(' ') ?? [];
+  expect(ids).toHaveLength(warns ? 2 : 1);
+  for (const id of ids) expect(body).toContain(`id="${id}"`);
+});
+
+it.each([
   ['newer', 'Reload the page to get the newest version.'],
   ['damaged', 'Copy the whole link again and open it.'],
 ] as const)('says why a %s link is refused, and offers nothing to edit', (refused, advice) => {
   const { body } = render(App, { props: { refused } });
-  const text = body.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ');
+  const text = textOf(body);
   expect(/<h2[^>]*>([^<]*)<\/h2>/.exec(body)?.[1]?.trim()).toBe("This link can't be opened");
   expect(text).toContain(advice);
   expect(text).toContain('The link stays in the address until you start a new layout.');
   expect(text).toContain('not associated with or endorsed by Blizzard');
+  expect(text).not.toContain(REMINDER);
   const buttons = [...body.matchAll(/<button[^>]*>([^<]*)/g)].map(([, name]) => name);
   expect(buttons).toEqual(['Start a new layout']); // no class, no menu, no "Undo"
 });

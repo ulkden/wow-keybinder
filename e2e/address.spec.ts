@@ -95,6 +95,8 @@ test('another address, Back and Forward each start the page anew', async ({ page
   await button(page, 'Add a mouse button').click();
   await page.goBack();
   await expectKeys(page, ['Q, Fireball (Rank 1)']);
+  const count = page.getByRole('status').filter({ hasText: 'Mouse buttons' });
+  await expect(count).toHaveText('Mouse buttons: 6'); // the edit from before
   await expect(heading(page)).toBeFocused();
   await expect(button(page, 'Undo')).toHaveAttribute('aria-disabled', 'true');
   await page.goForward();

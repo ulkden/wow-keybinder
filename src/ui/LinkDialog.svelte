@@ -18,11 +18,15 @@
   });
 
   /**
-   * A press beside the field keeps its focus and selection, or Ctrl+C would copy nothing. The second
-   * press of a double click on "Copy link" lands here too.
+   * A press keeps focus and selection, or Ctrl+C would copy nothing. The second press of a double
+   * click on "Copy link" lands here too. In the field, Chromium would undo the selection only after
+   * the `click`.
    */
-  function onmousedown(event: MouseEvent) {
-    if (event.target !== field) event.preventDefault();
+  const onmousedown = (event: MouseEvent) => event.preventDefault();
+
+  function selectAll() {
+    field.focus();
+    field.select();
   }
 </script>
 
@@ -41,7 +45,7 @@
     aria-describedby="{id}-hint"
     value={link}
     bind:this={field}
-    onclick={() => field.select()}></textarea>
+    onclick={selectAll}></textarea>
   <button
     class="button"
     onclick={(event) => {

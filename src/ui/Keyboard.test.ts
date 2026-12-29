@@ -76,6 +76,21 @@ it.each([
   expect(labels.slice(-2)).toEqual(['Shift+Wheel Up', 'Shift+Wheel Down']);
 });
 
+it.each([
+  [3, ''],
+  [2, '1 assignment hidden'],
+  [1, '2 assignments hidden'],
+])('with %i mouse buttons, a second live region says "%s"', (mouseButtons, text) => {
+  const macro: Bindable = { kind: 'macro', name: 'Burst' };
+  const bindings = new Map([
+    [slotOf(0, 'M2'), macro],
+    [slotOf(1, 'M3'), macro],
+  ]);
+  const { body } = render(Keyboard, { props: { bindings, mouseButtons, layer: 0, names } });
+  const regions = [...body.matchAll(/<span[^>]*role="status"[^>]*>([^<]*)/g)];
+  expect(regions.map(([, content]) => content!.trim())).toEqual(['Mouse buttons:', text]);
+});
+
 it('marks a combination that a system uses, with something on it or not', () => {
   const macro: Bindable = { kind: 'macro', name: 'Burst' };
   const bindings = new Map([[slotOf(2, 'ArrowUp'), macro]]);

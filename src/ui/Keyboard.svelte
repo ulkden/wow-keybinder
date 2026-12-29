@@ -21,7 +21,7 @@
   import { keyName } from '../core/key-names.ts';
   import { MAX_MOUSE_BUTTONS, MIN_MOUSE_BUTTONS, MOUSE_BUTTONS, type KeyId } from '../core/keys.ts';
   import { withModifiers, type Layer } from '../core/layers.ts';
-  import { isVisible, plainOf, slotOf, type Layout } from '../core/layout.ts';
+  import { countHidden, isVisible, plainOf, slotOf, type Layout } from '../core/layout.ts';
   import { systemNote } from '../core/system-shortcuts.ts';
   import Key from './Key.svelte';
   import { isPlain } from './key-presses.ts';
@@ -70,6 +70,7 @@
 
   const count = $derived(Math.min(MAX_MOUSE_BUTTONS, mouseButtons));
   const lastButton = $derived(MOUSE_BUTTONS[count - 1]);
+  const hidden = $derived(countHidden({ mouseButtons, bindings }));
   const isShown = (key: KeyId) => isVisible({ mouseButtons }, key);
 
   /** In each toolbar, the one key that Tab reaches: the last that had the focus. */
@@ -179,7 +180,13 @@
 {@render board('Keyboard', ANSI_104)}
 <div class="mouse">
   <div class="count">
-    <span role="status">Mouse buttons: <span class="number">{count}</span></span>
+    <div class="numbers">
+      <span role="status">Mouse buttons: <span class="number">{count}</span></span>
+      <!-- Always there, or screen readers wouldn't announce its first text -->
+      <span class="hidden" role="status">
+        {hidden ? `${hidden} assignment${hidden === 1 ? '' : 's'} hidden` : ''}
+      </span>
+    </div>
     {#if onstep}
       <!-- aria-disabled, so that a button at its limit keeps the focus -->
       <button
@@ -238,6 +245,17 @@
     display: flex;
     align-items: center;
     gap: var(--space-2);
+  }
+
+  /* Both lines are as high as the buttons, so nothing moves when the second one comes. */
+  .numbers {
+    display: grid;
+    line-height: var(--line-height-heading);
+  }
+
+  .hidden {
+    min-width: 20ch; /* "304 assignments hidden", the most */
+    font-size: var(--font-size-xs);
   }
 
   .number {

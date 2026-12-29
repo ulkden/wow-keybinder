@@ -5,7 +5,7 @@ import {
   MOUSE_BUTTONS,
   type KeyId,
 } from './keys.ts';
-import type { Layer } from './layers.ts';
+import { LAYERS, type Layer } from './layers.ts';
 import { FOREVER } from './link-numbers.ts';
 
 /** Ids are never looked up here, so an id that the data doesn't know is kept (N1). */
@@ -138,6 +138,12 @@ export function reset(layout: Layout): Layout {
 export function isVisible(layout: Pick<Layout, 'mouseButtons'>, key: KeyId): boolean {
   const buttons: readonly KeyId[] = MOUSE_BUTTONS;
   return buttons.indexOf(key) < layout.mouseButtons;
+}
+
+/** How many assignments, of all layers, are on mouse buttons above the count. */
+export function countHidden({ mouseButtons, bindings }: Pick<Layout, 'mouseButtons' | 'bindings'>) {
+  const hidden = MOUSE_BUTTONS.slice(mouseButtons);
+  return LAYERS.flatMap((on) => hidden.filter((key) => bindings.has(slotOf(on, key)))).length;
 }
 
 /** What the page can't show. Unknown ids and classes aren't here: only the data files can tell. */

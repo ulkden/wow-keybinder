@@ -1,10 +1,12 @@
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { record, startHistory, undo } from './history.ts';
-import { MOUSE_BUTTONS } from './keys.ts';
+import { KEYS, MOUSE_BUTTONS } from './keys.ts';
 import { LAYERS } from './layers.ts';
 import {
   assign,
   clear,
+  countHidden,
   EMPTY_LAYOUT,
   isVisible,
   plainOf,
@@ -243,6 +245,34 @@ it('finds what the plain key does only where the layer has nothing of its own', 
   expect(plainOf(bindings, 2, 'KeyW')).toBeUndefined();
   const onlyShift = assign(EMPTY_LAYOUT, shiftQ, macro).bindings;
   expect(plainOf(onlyShift, 3, 'KeyQ')).toBeUndefined(); // Shift+Ctrl
+});
+
+describe('countHidden', () => {
+  const everyLayer = LAYERS.reduce((all, on) => assign(all, slotOf(on, 'M6'), spell), layout);
+  it.each<[string, Layout, number]>([
+    ['nothing hidden', setMouseButtons(layout, 7), 0],
+    ['one on the first hidden button', setMouseButtons(layout, 6), 1],
+    ['every layer', everyLayer, 17],
+    ['more buttons than the page shows', { ...everyLayer, mouseButtons: 25 }, 0],
+    ['unknown keys', { ...layout, onUnknownKeys }, 1],
+  ])('is right for %s', (_, given, expected) => {
+    expect(countHidden(given)).toBe(expected);
+  });
+
+  it('makes up all assignments, with those on visible keys', async () => {
+    const places = fc.array(fc.tuple(fc.constantFrom(...LAYERS), fc.constantFrom(...KEYS)), {
+      maxLength: 200,
+      size: 'max',
+    });
+    await fc.assert(
+      fc.property(places, fc.integer({ min: 1, max: 63 }), (filled, mouseButtons) => {
+        const keyOf = new Map(filled.map(([on, key]) => [slotOf(on, key), key]));
+        const bindings = new Map([...keyOf.keys()].map((slot) => [slot, spell]));
+        const visible = [...keyOf.values()].filter((key) => isVisible({ mouseButtons }, key));
+        expect(countHidden({ mouseButtons, bindings }) + visible.length).toBe(bindings.size);
+      }),
+    );
+  });
 });
 
 describe('unknownParts', () => {

@@ -62,7 +62,13 @@ it.each([
     [slotOf(1, 'M2'), macro],
     [slotOf(1, 'M3'), macro],
   ]);
-  const { body } = render(Keyboard, { props: { bindings, mouseButtons, layer: 1, names } });
+  const { body } = render(Keyboard, {
+    props: { bindings, mouseButtons, layer: 1, names, onstep: () => {} },
+  });
+  const status = /<span role="status">(.*?)<\/span><\/span>/.exec(body)?.[1];
+  expect(status?.replace(/<[^>]*>/g, '')).toBe(`Mouse buttons: ${shown}`);
+  const add = /<button[^>]*aria-label="Add a mouse button"[^>]*>/.exec(body)?.[0];
+  expect(add).toContain(`aria-disabled="${shown === 20}"`);
   const row = body.slice(body.indexOf('aria-label="Mouse"'));
   const labels = [...row.matchAll(/<button[^>]*aria-label="([^"]*)"/g)].map(([, name]) => name);
   expect(labels).toHaveLength(shown + 2);

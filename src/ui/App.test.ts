@@ -45,3 +45,17 @@ it('shows an unknown class only what all classes have', () => {
   expect(names).toEqual(menu.sections.filter((one) => !('class' in one)).map(({ name }) => name));
   expect(body).not.toContain('aria-expanded="true"');
 });
+
+it.each([
+  ['newer', 'Reload the page to get the newest version.'],
+  ['damaged', 'Copy the whole link again and open it.'],
+] as const)('says why a %s link is refused, and offers nothing to edit', (refused, advice) => {
+  const { body } = render(App, { props: { refused } });
+  const text = body.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ');
+  expect(/<h2[^>]*>([^<]*)<\/h2>/.exec(body)?.[1]?.trim()).toBe("This link can't be opened");
+  expect(text).toContain(advice);
+  expect(text).toContain('The link stays in the address until you start a new layout.');
+  expect(text).toContain('not associated with or endorsed by Blizzard');
+  const buttons = [...body.matchAll(/<button[^>]*>([^<]*)/g)].map(([, name]) => name);
+  expect(buttons).toEqual(['Start a new layout']); // no class, no menu, no "Undo"
+});

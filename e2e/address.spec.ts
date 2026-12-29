@@ -1,0 +1,253 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { expectNothingStored, watchForProblems } from './checks.ts';
+
+/** Every kind of assignment, and on U and I what this page doesn't know */
+const LINK = 'BBIFRJwyIgB8W0COqDIAjUJ1cnN0CKeMR8A9uayf8MQEBUzkla6MA';
+const KEYS = [
+  'Page Up, Action Button 1',
+  'Q, Fireball (Rank 4)',
+  'W, Fireball (Rank 12)',
+  'E, Action Bar 2 Button 12',
+  'R, Skull',
+  'T, macro Burst',
+  'Y, macro <b>',
+  'U, unknown assignment',
+  'I, unknown assignment',
+  'O, Eureka!',
+];
+/** The Mage with one spell, on Q */
+const SMALL = 'BBIFFOEBQ';
+const REFUSED = "This link can't be opened";
+const START_NEW = 'Start a new layout';
+
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+const entry = (page: Page, name: string) =>
+  page.getByRole('listitem').getByRole('button', { name, exact: true });
+/** By its id, whatever is on it and whatever layer shows */
+const key = (page: Page, id: string) => page.locator(`[data-key="${id}"]`);
+const heading = (page: Page) => page.getByRole('heading', { level: 2 });
+const says = (page: Page, text: string | RegExp) =>
+  expect(page.locator('.bar').getByRole('status')).toHaveText(text);
+const steps = (page: Page) => page.evaluate(() => history.length);
+/** What is on the keys of the layer that the page shows */
+const assigned = (page: Page) =>
+  page.locator('.slot:has(.assigned)').evaluateAll((all) => all.map((one) => one.ariaLabel));
+const expectKeys = (page: Page, names: string[]) =>
+  expect.poll(async () => (await assigned(page)).sort()).toEqual([...names].sort());
+const expectHash = (page: Page, hash: string) =>
+  expect.poll(() => page.evaluate(() => location.hash)).toBe(hash);
+
+/** Loads the page. Without the empty page before it, only the fragment could change. */
+async function open(page: Page, text: string) {
+  await page.goto('about:blank');
+  await page.goto(`./#${text}`);
+}
+
+/** The page has started anew with `LINK`, after a change of the address. */
+async function expectNewStart(page: Page) {
+  await expect(heading(page)).toHaveText('Mage');
+  await expectKeys(page, KEYS);
+  await expect(heading(page)).toBeFocused();
+  await expect(button(page, 'Undo')).toHaveAttribute('aria-disabled', 'true');
+  await says(page, /^Choose a key, then/);
+  await expect(page.locator('[aria-pressed="true"]')).toHaveCount(0);
+}
+
+test('a link opens its layout, and stays as it is', async ({ page, baseURL }) => {
+  const problems = watchForProblems(page, baseURL);
+  await open(page, LINK);
+  await expect(heading(page)).toHaveText('Mage');
+  await expectKeys(page, KEYS);
+  expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+  await expect(page.locator('b')).toHaveCount(0);
+  await expectHash(page, `#${LINK}`);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await expectNothingStored(page);
+  expect(problems).toEqual([]);
+
+  await open(page, 'BBIFFPKCm0vDoysrcQNjK6OjK5OZCA');
+  await expectKeys(page, ['Q, macro Sixteen letters!']);
+});
+
+test('without a class, the class page comes first', async ({ page }) => {
+  for (const address of ['./', './#', './#BBAFFOEBQ']) {
+    await page.goto('about:blank');
+    await page.goto(address);
+    await expect(heading(page)).toHaveText('Choose your class');
+  }
+  await button(page, 'Mage').click();
+  await expectKeys(page, ['Q, Fireball (Rank 1)']);
+});
+
+test('another address, Back and Forward each start the page anew', async ({ page }) => {
+  await open(page, SMALL);
+  await button(page, 'Add a mouse button').click(); // a step to undo
+  await page.goto(`./#${LINK}`);
+  await expectNewStart(page);
+  await button(page, 'Add a mouse button').click();
+  await page.goBack();
+  await expectKeys(page, ['Q, Fireball (Rank 1)']);
+  await expect(heading(page)).toBeFocused();
+  await expect(button(page, 'Undo')).toHaveAttribute('aria-disabled', 'true');
+  await page.goForward();
+  await expectNewStart(page);
+});
+
+const UNDER_WAY: Record<string, (page: Page) => Promise<void>> = {
+  'a selected key, on another layer': async (page) => {
+    await button(page, 'Shift').click();
+    await key(page, 'KeyA').click();
+    await says(page, /^Shift\+A is selected/);
+  },
+  'a waiting swap': async (page) => {
+    await key(page, 'KeyQ').click();
+    await button(page, 'Swap').click();
+    await says(page, 'Choose the key that swaps with Q.');
+  },
+  '"Change class"': async (page) => {
+    await button(page, 'Change class').click();
+    await expect(heading(page)).toHaveText('Choose your class');
+  },
+  'a drag': async (page) => {
+    await key(page, 'KeyQ').hover();
+    await page.mouse.down();
+    await key(page, 'KeyA').hover();
+    await expect(page.locator('main > .panel')).toHaveText('Swap Q and A');
+  },
+  'the dialog for a macro': async (page) => {
+    await key(page, 'KeyA').click();
+    await page.getByRole('searchbox').fill('macro');
+    await entry(page, 'Macro').click();
+    await page.locator('dialog').getByRole('textbox').fill('Late');
+  },
+};
+for (const [name, begin] of Object.entries(UNDER_WAY)) {
+  test(`another address ends ${name}`, async ({ page }) => {
+    const errors: Error[] = [];
+    page.on('pageerror', (error) => errors.push(error));
+    await open(page, SMALL);
+    await expectKeys(page, ['Q, Fireball (Rank 1)']);
+    await begin(page);
+    await page.goto(`./#${LINK}`);
+    await expectNewStart(page);
+    await expect(page.locator('dialog, main > .panel')).toHaveCount(0);
+
+    await page.mouse.up(); // for the drag; elsewhere nothing is held
+    await key(page, 'KeyS').hover();
+    await expectNewStart(page);
+    await key(page, 'KeyS').click();
+    await says(page, 'S is selected. Choose what goes on it.');
+    expect(errors).toEqual([]);
+  });
+}
+
+test('a refused link says why, and stays', async ({ page }) => {
+  for (const [text, reason] of [
+    ['BBAFB', 'Part of it may be missing'],
+    ['BBAFAA', 'Part of it may be missing'],
+    ['CBAFA', 'It was made by a newer version'],
+  ] as const) {
+    await open(page, text);
+    for (const again of [true, false]) {
+      await expect(heading(page)).toHaveText(REFUSED);
+      await expect(page.getByText(reason)).toBeVisible();
+      await expectHash(page, `#${text}`);
+      if (again) await page.reload();
+    }
+  }
+});
+
+test('a refused link causes no problem of its own', async ({ page, baseURL }) => {
+  const problems = watchForProblems(page, baseURL);
+  await open(page, 'BBAFB');
+  await expect(heading(page)).toHaveText(REFUSED);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await expectNothingStored(page);
+  expect(problems).toEqual([]);
+});
+
+for (const way of ['click', 'Enter', 'Space']) {
+  test(`"${START_NEW}" by ${way}, and Back`, async ({ page }) => {
+    await open(page, 'BBAFB');
+    const before = await steps(page);
+    if (way === 'click') await button(page, START_NEW).click();
+    else await button(page, START_NEW).press(way);
+    await expect(heading(page)).toHaveText('Choose your class');
+    await expect(heading(page)).toBeFocused();
+    await expectHash(page, '');
+    expect(await steps(page)).toBe(before + 1);
+    await page.goBack();
+    await expect(heading(page)).toHaveText(REFUSED);
+    await expectHash(page, '#BBAFB');
+  });
+}
+
+test(`a double click on "${START_NEW}" chooses no class`, async ({ page }) => {
+  await open(page, 'BBAFB');
+  const box = (await button(page, START_NEW).boundingBox())!;
+  const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  await page.mouse.click(at.x, at.y);
+  await expect(heading(page)).toHaveText('Choose your class');
+  const isClass = ({ x, y }: typeof at) => !!document.elementFromPoint(x, y)?.closest('li > .row');
+  expect(await page.evaluate(isClass, at)).toBe(true); // so the second click does hit one
+  await page.mouse.down({ clickCount: 2 });
+  await page.mouse.up({ clickCount: 2 });
+  await page.waitForTimeout(300); // for a class that shouldn't be chosen
+  await expect(heading(page)).toHaveText('Choose your class');
+});
+
+test('an unknown class can be kept, and an unknown game only looked at', async ({ page }) => {
+  await open(page, 'BB_BIAAA_____-A');
+  await expect(heading(page)).toHaveText('Unknown class');
+  await button(page, 'Change class').click();
+  await button(page, 'Cancel').click();
+  await expect(heading(page)).toHaveText('Unknown class');
+
+  await open(page, 'BCIFFOEBQ');
+  await expect(heading(page)).toHaveText('Unknown class');
+  await expect(page.getByRole('searchbox')).toHaveCount(0);
+  await key(page, 'KeyQ').focus();
+  for (const name of ['Delete', 'Backspace']) {
+    await page.keyboard.press(name);
+    await page.waitForTimeout(300); // for a page that shouldn't go back
+    expect(await assigned(page)).toEqual(['Q, unknown assignment']);
+  }
+});
+
+test('an unknown assignment is swapped, cleared and replaced like any other', async ({ page }) => {
+  await open(page, LINK);
+  await expectKeys(page, KEYS);
+  const others = KEYS.filter((name) => !/^[UI],/.test(name));
+  await key(page, 'KeyU').click();
+  await button(page, 'Swap').click();
+  await key(page, 'KeyA').click();
+  await expectKeys(page, [...others, 'A, unknown assignment', 'I, unknown assignment']);
+  await key(page, 'KeyA').press('Delete');
+  await expectKeys(page, [...others, 'I, unknown assignment']);
+  await key(page, 'KeyI').click();
+  await page.getByRole('searchbox').fill('eureka');
+  await entry(page, 'Eureka!').click();
+  await expectKeys(page, [...others, 'I, Eureka!']);
+});
+
+test('with nothing to take back, "Undo" does nothing', async ({ page }) => {
+  await open(page, SMALL);
+  await key(page, 'KeyA').click();
+  await button(page, 'Undo').click({ force: true }); // it is `aria-disabled`
+  await key(page, 'KeyA').focus();
+  for (const keys of ['Control+z', 'Meta+z']) await page.keyboard.press(keys);
+  await says(page, 'A is selected. Choose what goes on it.');
+  await expectKeys(page, ['Q, Fireball (Rank 1)']);
+});
+
+test('of 40 mouse buttons the page shows 20', async ({ page }) => {
+  const count = page.getByRole('status').filter({ hasText: 'Mouse buttons' });
+  await open(page, 'BBIoA');
+  await expect(count).toHaveText('Mouse buttons: 20');
+  await button(page, 'Add a mouse button').click({ force: true }); // it is `aria-disabled`
+  await expect(count).toHaveText('Mouse buttons: 20');
+  await expect(button(page, 'Undo')).toHaveAttribute('aria-disabled', 'true');
+  await button(page, 'Remove a mouse button').click();
+  await expect(count).toHaveText('Mouse buttons: 19');
+});

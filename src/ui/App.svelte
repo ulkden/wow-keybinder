@@ -1,3 +1,11 @@
+<script module lang="ts">
+  /**
+   * What the first click of a double click has pressed. Here, because another page can be mounted
+   * between the two clicks.
+   */
+  let firstPressed: Element | null = null;
+</script>
+
 <script lang="ts">
   import { flushSync, untrack } from 'svelte';
   import { classesOf, classNameOf, UNNAMED } from '../core/catalog.ts';
@@ -21,17 +29,24 @@
     type Layout,
   } from '../core/layout.ts';
   import menu from '../data/menu.json';
+  import type { Refusal } from './address.ts';
   import Bindables from './Bindables.svelte';
   import ClassPage from './ClassPage.svelte';
   import Drag from './Drag.svelte';
   import Keyboard from './Keyboard.svelte';
   import MacroDialog from './MacroDialog.svelte';
   import Modifiers from './Modifiers.svelte';
+  import RefusedLink from './RefusedLink.svelte';
   import { isPlain, isUndo } from './key-presses.ts';
   import { loadData, type GameData } from './load-data.ts';
 
-  /** `start` is read once. */
-  let { start = EMPTY_LAYOUT }: { start?: Layout } = $props();
+  interface Props {
+    /** Read once: for another layout, main.ts mounts the page anew. */
+    start?: Layout;
+    /** Why the link in the address can't be opened. Then there is no `start`. */
+    refused?: Refusal;
+  }
+  let { start = EMPTY_LAYOUT, refused }: Props = $props();
 
   /** Whole layouts. `$state.raw`: a proxy would break their identity. */
   let edits = $state.raw(untrack(() => startHistory(start)));
@@ -49,6 +64,10 @@
   const choosing = $derived(gameKnown && (classId === 0 || changing));
 
   const inEditor = $derived(gameKnown && !choosing);
+  const title = $derived.by(() => {
+    if (refused) return "This link can't be opened";
+    return choosing ? 'Choose your class' : (classNameOf(menu, layout) ?? 'Unknown class');
+  });
 
   let data = $state.raw<GameData>();
   let failed = $state(false);
@@ -219,9 +238,6 @@
     if (event.target.matches('.slot, li > .row, .edit > .button')) event.preventDefault();
   }
 
-  /** What the first click of a double click has pressed */
-  let firstPressed: Element | null = null;
-
   /** If that is gone, the next click was meant for it too, and not for what is in its place. */
   function ignoreStrayClick(event: MouseEvent) {
     if (event.detail <= 1) {
@@ -252,7 +268,7 @@
     }
   }
 
-  function focusHeading() {
+  export function focusHeading() {
     flushSync();
     heading.focus();
   }
@@ -282,7 +298,7 @@
   <h1>WoW Keybinder</h1>
   <div class="bar">
     <h2 bind:this={heading} tabindex="-1">
-      {choosing ? 'Choose your class' : (classNameOf(menu, layout) ?? 'Unknown class')}
+      {title}
     </h2>
     {#if inEditor}
       <button class="button" onclick={changeClass}>Change class</button>
@@ -299,7 +315,9 @@
       <button class="button" onclick={() => changeScreen(load)}>Try again</button>
     </div>
   {/if}
-  {#if choosing}
+  {#if refused}
+    <RefusedLink reason={refused} />
+  {:else if choosing}
     <ClassPage
       classes={classesOf(menu)}
       current={classId}

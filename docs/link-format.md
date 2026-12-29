@@ -112,7 +112,7 @@ A reader accepts every id from 0 to 2,147,483,647 for each of these kinds, wheth
 
 ### Functions
 
-Functions are named by the game's own **binding command**, which addons use too (`SetBinding`), because it is the same in every language. These are the bindings of World of Warcraft: Forever. The raid markers have a kind of their own, so they aren't here.
+Functions are named by the game's own **binding command**, which addons use too (`SetBinding`), because it is the same in every language. These are the bindings that the game's Key Bindings window shows. The raid markers have a kind of their own, so they aren't here.
 
 | From | Functions, counting up |
 |---|---|
@@ -188,7 +188,7 @@ A reader either opens a link or refuses it whole, as `newer` or as `damaged`. A 
 
 | Change | How | On an older page |
 |---|---|---|
-| A key, kind, class, game, or more mouse buttons, up to 63 | the next free number | opens, with that part marked |
+| A key, kind, function, class, game, or more mouse buttons, up to 63 | the next free number | opens, with that part marked |
 | Longer macro names, a macro with its own icon | a new kind. Kind 4 never changes | opens, with that part marked |
 | **A fifth modifier.** Slots from 4,096 on are `damaged` in version 1 | new version | refused as `newer` |
 | A key number above 255, a ninth kind, an id above 2,147,483,647, more than 127 bytes in one assignment (such as a macro's full text), any new or changed field | new version | refused as `newer` |

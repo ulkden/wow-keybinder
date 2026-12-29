@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-12a3, in [the T-12a spec](T-12a-page-address.md). The owner decided on 2026-12-28 that T-12a and T-12b come next, then T-11d and the rest. T-12a3 makes the link format live, so its merge waits for [issue #37](https://github.com/ulkden/wow-keybinder/issues/37) and the owner's yes. Building and reviewing it can go ahead. T-12b waits for that merge. If T-12a3 has to wait, T-11d is next in the owner's order, with T-15 suggested before it. Read [the owner's decisions](owner-decisions.md) of 2026-12-27 before planning a task: where they differ from an older spec, they win. Waiting for ids from the game: T-06b7b (question 5 of the T-06b spec), T-06d3 (question 1 of the T-06d spec) and T-06e4. T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** T-12a3 ([#84](https://github.com/ulkden/wow-keybinder/pull/84), [the T-12a spec](T-12a-page-address.md)) is built. It makes the link format and its numbers final, so its merge waits for [issue #37](https://github.com/ulkden/wow-keybinder/issues/37) and the owner's yes. The owner decided on 2026-12-28 that T-12a and T-12b come next, then T-11d and the rest. T-12b waits for that merge. If T-12a3 has to wait, T-11d is next in the owner's order, with T-15 suggested before it. Read [the owner's decisions](owner-decisions.md) of 2026-12-27 before planning a task: where they differ from an older spec, they win. Waiting for ids from the game: T-06b7b (question 5 of the T-06b spec), T-06d3 (question 1 of the T-06d spec) and T-06e4. T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -58,8 +58,8 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-11c2 | Macro/Generic name dialog | B | T-11c1 | merged | [#79](https://github.com/ulkden/wow-keybinder/pull/79) |
 | T-06e1 | Data: leftovers out, and simple additions | B | T-06d2 | merged | [#80](https://github.com/ulkden/wow-keybinder/pull/80) |
 | T-12a1 | Open a layout from the address | A | T-05c, T-11a2, T-11a3, T-11a4a, T-11a4b, T-06e1 | merged | [#82](https://github.com/ulkden/wow-keybinder/pull/82) |
-| T-12a2 | Say what the page doesn't know | A | T-12a1 | in review | [#83](https://github.com/ulkden/wow-keybinder/pull/83) |
-| T-12a3 | The address follows each edit. Goes live | A | T-12a2, [issue #37](https://github.com/ulkden/wow-keybinder/issues/37), the owner's merge | todo | |
+| T-12a2 | Say what the page doesn't know | A | T-12a1 | merged | [#83](https://github.com/ulkden/wow-keybinder/pull/83) |
+| T-12a3 | The address follows each edit. Goes live | A | T-12a2, [issue #37](https://github.com/ulkden/wow-keybinder/issues/37), the owner's merge | in review | [#84](https://github.com/ulkden/wow-keybinder/pull/84) |
 | T-12b | Copy link button, reminder and length warning | B | T-12a3 | todo | |
 | T-11d | Faded assignments of the plain key, and a note on hidden ones | B | T-11a1 | todo | |
 | T-06e2 | Data: the Mage's scrolls and the Moose Mounts | B | T-06e1 | todo | |
@@ -114,7 +114,6 @@ Each spec turns these into numbered criteria.
 - From T-04b: `geometry.test.ts:47` misses some wrong key heights in the function row, control pad and arrows. Adding the height to the groups in the gap test closes it.
 - For the next change to `CLAUDE.md`: N1 speaks only of unknown ids, while ADR 0004 now also covers unknown keys, kinds, games and mouse button counts.
 - From T-05c: the comment at `link.ts:102` gives signed 32-bit operators as the reason for `* 2 +`, but no version 1 field reads more than 30 bits at once. The code is right.
-- For T-12a3: after a refusal, don't write to the address until the user has chosen to start a new layout, or their link is gone (section 8 of the T-05 spec).
 - From T-06a1: `docs/data-sources.md:45` and section 2 of the T-06a spec speak of one appearance that doesn't exist. It is id 0, on 13 rows, so it probably means "no appearance".
 - From T-06a1: the spec's rules lack one that the code has: `parseCsv` refuses a last row without a line break.
 - From T-06a1: `numbers(...[table, ...columns]: Parameters<typeof column>)` at `tools/tables.ts:45` is hard to read.
@@ -140,7 +139,6 @@ Each spec turns these into numbered criteria.
 - From T-07b2: the browser tests don't notice a wrong icon size or padding in a row, or a missing dark rim on a panel.
 - `playwright.config.ts:4`, `vite.config.ts:32` and `docs/ci.md:24` still speak of `/wow-keybinder/` as the current path. The page is at the root of `www.bindon.click` now. Testing under the old path stays useful, because it catches absolute asset paths; only the comments are out of date.
 - For T-13a: all functions of a group share one icon, so their short text stays on the key, beside the icon. So does a macro's. Spells, items and markers lose it; the rank stays at the bottom right.
-- For T-12a3: after it goes live, the function numbers are final. The owner's comparison with the game's Key Bindings window (section 10 of [the T-06d spec](T-06d-craftables-functions.md)) should come first. Then take out "until then this list can still be corrected" in `docs/link-format.md`.
 - From T-06d1: `tools/curation/functions.test.ts` and `src/core/link-numbers.test.ts` both have code that expands "X1 to X12". One helper could serve both.
 - From T-06d1: `docs/data-sources.md` says to export "all eight tables" after a patch, but comparing the names of functions and markers needs `GlobalStrings` too.
 - From T-06d1: `docs/data-sources.md` doesn't say what to do with a function that the game drops. Its number must stay recorded as taken, so that no other function gets it.
@@ -177,10 +175,8 @@ Each spec turns these into numbered criteria.
 - For T-14b: take out "This page is being built." on the class page.
 - For the task that imports a keyboard: `neighbour` (`src/core/geometry.ts`) compares positions exactly, so rounding can skip a touching key. With a repeated key, such as a split space bar, an arrow can return the same key and get stuck. `ANSI_104` has neither problem.
 - From T-09a3b: the short text can still cut a combining mark from its letter where Unicode has no composed form (`cut` in `src/core/describe.ts`). It also cuts joined emoji apart: a family shows as a man and a woman.
-- For T-12a3: a browser test that opens a link must move the mouse twice before the line below the keyboard follows it. The layer isn't in the link, so a refresh shows the base layer.
 - For T-11d: [#51](https://github.com/ulkden/wow-keybinder/issues/51) shows whether an empty combination does what the plain key does. T-11d doesn't wait for the answer. If the game turns out not to do that, ask the owner whether the faded assignments stay.
 - From T-09a3b: after a zoom or a moved window the line can be wrong once (`pointerMoved` in `Keyboard.svelte`), until the focus or the pointer moves. By reasoning, not tested.
-- For T-12a3: test with the link `#BBIoA` (40 mouse buttons) that + leaves the address as it is.
 - For T-14a: without `onstep`, `Keyboard` shows no − and +.
 - For T-13a: the "!" has a dark ground so that it can stand on an icon. Check it on the lightest one.
 - After the test in the game (section 8 of [the T-09b2 spec](T-09b2-system-marks.md), the second issue): if the game refuses the drawn modifier keys, say so on them. Correct rows that the test disproves, in `docs/data-sources.md` first.
@@ -197,7 +193,6 @@ Each spec turns these into numbered criteria.
 - From T-10b1: some slang isn't found, such as "snd" for Slice and Dice, or "mana gem" for the Mage's Mana Agate, Jade, Citrine and Ruby. A tag in `tools/curation/` would do it.
 - From T-10b1: "fireball r" and "fireball rank" find nothing, so the results vanish while someone types "fireball rank 4". "frostbolt r" shows the Frostwolf Insignias meanwhile.
 - From T-10b1: no test notices if the `Set` against duplicate rows in `search` (`src/core/search.ts`) is removed, because no ranked entry has a number in its name today. One made-up entry with a number in its name and a rank of that number would cover it.
-- For T-12a3: take out "and layouts can't be saved yet" on the class page.
 - From T-11b2: `pointercancel` in `src/ui/Drag.svelte` doesn't check `pointerId`, so a resting finger that starts to scroll ends a drag with the mouse. Nothing in the layout changes.
 - From T-11b2: no test notices if the clearing of selected text (`pressed` in `src/ui/Drag.svelte`) loses its check for the mouse, for the main button or for a button as the target.
 - From T-11b2: whether a shaky press on selected text presses nothing in WebKit on the class page too, which has no `Drag`, is unknown.
@@ -218,11 +213,11 @@ Each spec turns these into numbered criteria.
 - From T-11c2: no test fails with `close()` after `onname` (`src/ui/MacroDialog.svelte:36`).
 - From T-11c2, for the owner to judge: with the dialog opened from the search field, a held Escape closes it and then clears the search text. No layout is lost.
 - From T-06e1: the items 271899 to 271901 have no name in `ItemSparse`, and have the use spells of the Warsong Gulch bandages. Look there first if [issue #81](https://github.com/ulkden/wow-keybinder/issues/81) turns up another id.
-- From T-12a1, until T-12a3: a link pasted into the same tab drops the edits that aren't in the address yet, and Back doesn't bring them back (`src/main.ts:18`). The owner knows and accepted it.
 - From T-12a1: after a double click on "Start a new layout" the focus is on "Paladin" or on nothing (`body`), as on other changes of screen.
 - From T-12a2: "−" at the end of the page can move the keyboard down by 44 px, when the mouse row goes from two lines to one (seen at 768 and 1024 px). It happens without the note too, and one such click hit the space bar.
 - From T-12a2: at 320 px the longest note is about 320 px tall.
-- From T-12a2: the `Math.max` for `noteRoom` (`src/ui/App.svelte:400`) is redundant, because the box can't get lower than its `min-height`. A plain `bind:offsetHeight={noteRoom}` passes all tests.
-- From T-12a2: no test notices if the note's `grid-column: -2` (`src/ui/App.svelte:447`) goes, and the note then falls into the menu's column. Comparing its `x` with the keyboard's would.
+- From T-12a2: the `Math.max` for `noteRoom` (`src/ui/App.svelte:408`) is redundant, because the box can't get lower than its `min-height`. A plain `bind:offsetHeight={noteRoom}` passes all tests.
+- From T-12a2: no test notices if the note's `grid-column: -2` (`src/ui/App.svelte:455`) goes, and the note then falls into the menu's column. Comparing its `x` with the keyboard's would.
 - From T-12a2: the note's kept room survives a change of the window's width. From 320 to 1440 px, 324 px stay around a note of 108 px.
 - From T-12a2: `unknownParts().kinds` in `src/core/layout.ts` has no user but its own test. It could go, with the comment at `src/core/unknown-note.ts:14`.
+- For T-12b, from T-12a3: "Copy link" must encode the layout, not read `location.href`, because the address can be some seconds behind when the browser refuses a write.

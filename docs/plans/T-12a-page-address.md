@@ -11,7 +11,7 @@ The page opens the layout after the `#` in its address, and the address follows 
 | Row | What it brings | Needs | Lines, about |
 |---|---|---|---|
 | **T-12a1** Open a layout from the address | Reading only: first load, a changed address, Back and Forward, refused links | T-06e1 | 290: 90 of code, 200 of tests |
-| **T-12a2** Say what the page doesn't know | A note above the keyboard for unknown parts | T-12a1 | 150: 55 of code, 95 of tests |
+| **T-12a2** Say what the page doesn't know | A note below the keyboard for unknown parts | T-12a1 | 150: 55 of code, 95 of tests |
 | **T-12a3** The address follows each edit | Writing. **Goes live** | T-12a2, [issue #37](https://github.com/ulkden/wow-keybinder/issues/37), the owner's merge | 260: 50 of code, 210 of tests |
 
 T-12b and T-14a then need T-12a3.
@@ -100,7 +100,7 @@ There are none: no `href="#…"` and no skip link in `src/ui` or `index.html`. T
 - **After a change from outside** the focus moves to the `h2`, as on every change of screen since T-08. It reads "Mage", "Choose your class" or "This link can't be opened". No live region repeats it. The ring follows `:focus-visible`, as now.
 - **After an edit** nothing changes: focus and message are the present ones. Writing is never announced.
 - **Refusal screen:** one Tab stop, the button, by Enter, Space or click. Its name is its text.
-- **Note (T-12a2):** a paragraph after the heading's bar, no live region, no Tab stop. It follows the focused heading in reading order.
+- **Note (T-12a2):** a paragraph below the keyboard, no live region, no Tab stop. In reading order it comes after the keyboard and before the footer.
 - **Tokens:** no new token or pair. Text on the page (`--color-text` on `--color-page`), `.button`, `.panel`. No raw colours.
 
 ## 3. T-12a1: open a layout from the address
@@ -152,7 +152,8 @@ There are none: no `href="#…"` and no skip link in `src/ui` or `index.html`. T
 |---|---|
 | `src/core/unknown-note.ts` (new) | `unknownNote(layout, menu, names): string \| undefined`, pure |
 | `src/core/describe.ts` | `isUnknown(bindable, names)`: the same rule that gives "unknown assignment" |
-| `src/ui/App.svelte` | `<p class="panel">` between the bar and the columns, in the editor and for another game |
+| `src/ui/App.svelte` | `<p class="panel">` in a grid item of its own below the keyboard, in the editor and for another game. The item keeps its room |
+| `src/app.css` | `overflow-y: scroll` on `html` |
 | Tests | `src/core/unknown-note.test.ts` (new), `e2e/address.spec.ts` |
 
 The sentences, in this order, each only if it applies:
@@ -169,6 +170,10 @@ The sentences, in this order, each only if it applies:
 - **No number for "?":** `unknownParts().kinds` also counts hidden mouse buttons and doesn't know about missing ids. So the note looks at visible keys itself (`isVisible`), and hidden ones are T-11d's.
 - While the names load, an id isn't unknown yet. The sentence about "?" appears with the names.
 - The note follows the layout: when the last unknown part is cleared, it goes.
+- **It is below the keyboard, because it comes and goes with an edit.** Above it, the keyboard moved down by about 100 px under the mouse: further clicks on + hit C and replaced what was on it. Nothing that can be pressed is below the note. It isn't in the box of the keyboard either, because the menu is as high as that box and its list would move. The cost: on a small window the note may need scrolling.
+- **Its room stays.** Once the note has been shown, the page keeps the most room that it has taken, also when its text gets shorter or it goes. Otherwise a page that is scrolled to its end gets shorter, and everything moves down under the mouse. The room is empty: no text, nothing for screen readers. It goes when the page starts anew, which another layout does too. A layout that never had a note has no such element. The cost: an empty space below the keyboard once the last unknown part is gone.
+- **The scrollbar always has its room** (`overflow-y: scroll`). The note can make the page taller than the window. Where scrollbars take up space, the page then got 15 px narrower, and at some widths the bar above the keyboard wrapped: the keyboard moved down by 44 px, and a further click on + could replace what was on the space bar. The cost: where scrollbars take up space, every screen has about 15 px less, with an empty track if it doesn't scroll, and an open dialog doesn't dim them.
+- **Not `scrollbar-gutter: stable`,** which leaves the strip empty: Playwright's Chromium hides its scrollbars but still keeps that room, and the root's `clientWidth` doesn't subtract it. Nine browser tests then fail, and six more would no longer see a page that is up to 15 px too wide.
 - The class page and the refusal screen don't show it.
 - "Old" is there because an id can leave our data after a correction.
 
@@ -179,12 +184,13 @@ The sentences, in this order, each only if it applies:
 3. `BBIFF8hToR-A`, an unknown id on the hidden button M9, has no note. After four presses of +, it has the one about "?".
 4. Clearing the only "?" removes the note, and Undo brings it back.
 5. The note isn't a live region and has no Tab stop. The page doesn't scroll sideways at 320 px because of it, and axe finds nothing.
+6. Neither the keyboard nor the menu's list moves up or down because the note comes, gets shorter or goes, also at the end of the page. Five clicks on + at one point add five buttons and change no key. The same holds where scrollbars take up space: the page doesn't get narrower when the note brings one.
 
 ### Tests
 
 - **Unit:** each row of the table, singular and plural, all together, names not loaded, hidden button, other layer.
 - **Property:** none. The sentences are independent conditions, and the unit cases cover each. The layout generator is local to a block of `link.test.ts`, and nearly all of its layouts have an unknown part.
-- **Browser:** criteria 3 to 5, and one link of criterion 1.
+- **Browser:** criteria 3 to 6, and one link of criterion 1. The clicks of criterion 6 go to a fixed point, because `locator.click()` follows a button that moves. At the end of the page they are tested at 320 px, where the mouse row doesn't change its number of lines. Scrollbars that take up space are tested in Chromium only, started without `--hide-scrollbars`.
 
 ## 5. T-12a3: the address follows each edit
 
@@ -318,6 +324,7 @@ One `manual-test` issue with T-12a3. It doesn't hold up the merge; issue #37 doe
 | Layer, sections and search after Back | reset; kept | Reset, like a newly opened link | Moderate: state outside `App` |
 | Refused link | own screen; message above the class page | Own screen, so that nothing can overwrite the link by accident | One component |
 | "Reload" button there | yes; no | No: the text says it, and every browser has one | Small |
-| Unknown parts | one note above the keyboard; a mark for each; a dialog | One note, always visible while it applies | One paragraph |
+| Unknown parts | one note; a mark for each; a dialog | One note, there while it applies | One paragraph |
+| Place of the note | above the keyboard; above it with room always kept; below it | Below it, and its room stays once shown, so that nothing moves under the mouse. The scrollbar always has its room too (about 15 px), on every screen | One paragraph's place and one line of CSS, but the misclick comes back |
 | Texts of the note, the refusal and the class page | – | Sections 2, 4 and 5 | Text only |
 | Page title | the same; with the class | The same | Small |

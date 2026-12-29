@@ -27,16 +27,19 @@ it.each([
   expect(body.includes('Choose a key')).toBe(canChange);
   expect(/aria-label="Q"[^>]*aria-pressed="false"/.test(body)).toBe(canChange);
   expect(/aria-label="Q"[^>]*aria-pressed/.test(body)).toBe(canChange);
+  expect(body.includes("This page doesn't know")).toBe(heading === 'Unknown class');
   expect(body).toMatch(/<footer[^>]*>[^<]*not associated with or endorsed by Blizzard/);
 });
 
 it.each([
-  { game: 1, name: 'Q, name not loaded' }, // loading starts in the browser
-  { game: 2, name: 'Q, unknown assignment' },
-])('looks up no id in game $game: $name', ({ game, name }) => {
+  { game: 1, name: 'Q, name not loaded', isUnknown: false }, // loading starts in the browser
+  { game: 2, name: 'Q, unknown assignment', isUnknown: true },
+])('looks up no id in game $game: $name', ({ game, name, isUnknown }) => {
   const bindings = new Map([[slotOf(0, 'KeyQ'), { kind: 'spell', id: 3140 } as const]]);
   const start = { ...EMPTY_LAYOUT, game, classId: 8, bindings };
-  expect(render(App, { props: { start } }).body).toContain(`aria-label="${name}"`);
+  const { body } = render(App, { props: { start } });
+  expect(body).toContain(`aria-label="${name}"`);
+  expect(body.includes('A "?" on a key')).toBe(isUnknown);
 });
 
 it('shows an unknown class only what all classes have', () => {

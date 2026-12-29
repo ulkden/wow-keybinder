@@ -28,6 +28,7 @@
     type Bindable,
     type Layout,
   } from '../core/layout.ts';
+  import { unknownNote } from '../core/unknown-note.ts';
   import menu from '../data/menu.json';
   import type { Refusal } from './address.ts';
   import Bindables from './Bindables.svelte';
@@ -84,6 +85,14 @@
   $effect(() => {
     if (inEditor && !data) load();
   });
+
+  const names = $derived(gameKnown ? data?.names : NO_NAMES);
+  const note = $derived(unknownNote(layout, menu, names));
+  /**
+   * In px, the most that the note has taken. It keeps that when it gets shorter or goes: a shorter
+   * page that is scrolled to its end would move under the mouse.
+   */
+  let noteRoom = $state(0);
 
   // At most one of the two is set.
   let chosenKey = $state<KeyId>();
@@ -373,7 +382,7 @@
           bindings={layout.bindings}
           mouseButtons={layout.mouseButtons}
           {layer}
-          names={gameKnown ? data?.names : NO_NAMES}
+          {names}
           selectedKey={selectedLayer === layer ? selectedKey : undefined}
           dropKey={drag?.target()}
           onpress={gameKnown ? pressKey : undefined}
@@ -382,6 +391,17 @@
           onstep={gameKnown ? (step) => edit(stepMouseButtons(layout, step)) : undefined}
         />
       </div>
+      <!-- It comes and goes with an edit, so nothing that can be pressed is below it. Not in the box
+           of the keyboard, or the menu would grow with it. -->
+      {#if note || noteRoom}
+        <div
+          class="note"
+          style:min-height="{noteRoom}px"
+          bind:offsetHeight={null, (height) => (noteRoom = Math.max(noteRoom, height ?? 0))}
+        >
+          {#if note}<p class="panel">{note}</p>{/if}
+        </div>
+      {/if}
     </div>
     {#if gameKnown}<Drag bind:this={drag} />{/if}
     {#if naming}
@@ -421,6 +441,14 @@
     align-items: center;
     gap: var(--space-2) var(--space-4);
     margin-bottom: var(--space-4);
+  }
+
+  .note {
+    grid-column: -2; /* the keyboard's, which is the last */
+  }
+
+  .note > p {
+    margin: 0;
   }
 
   .status {

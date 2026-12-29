@@ -32,7 +32,7 @@ const says = (page: Page, text: string | RegExp) =>
 /** What a drag shows beside the mouse */
 const label = (page: Page) => page.locator('main > .panel[aria-hidden="true"]');
 /** What the page says about the parts of a link that it doesn't know */
-const note = (page: Page) => page.locator('main > p.panel');
+const note = (page: Page) => page.locator('.columns p.panel');
 const ABOUT_ASSIGNMENTS =
   'A "?" on a key is an assignment that this page doesn\'t know. All of it stays in the link. ' +
   'A reload may bring a newer version of this page that knows it. If not, the link may be old or damaged.';
@@ -281,15 +281,17 @@ test('a note says what the page does not know in a link', async ({ page, baseURL
   });
   expect(sideways).toBeLessThanOrEqual(0);
   expect(await note(page).evaluate((one) => one.closest('[aria-live], [role]'))).toBeNull();
-  await heading(page).focus();
-  await page.keyboard.press('Tab');
-  await expect(page.locator('main button').first()).toBeFocused(); // the note is no Tab stop
+  // No Tab stop, and nothing in it is one
+  expect(await note(page).evaluate((one) => [one.tabIndex, one.childElementCount])).toEqual([
+    -1, 0,
+  ]);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   expect(problems).toEqual([]);
 
   await open(page, SMALL);
   await expectKeys(page, ['Q, Fireball (Rank 1)']); // so the names are loaded
   await expect(note(page)).toHaveCount(0);
+  await expect(page.locator('.columns > *')).toHaveCount(2); // the menu and the keyboard, no empty room
 });
 
 test('the note comes when a hidden mouse button with a "?" shows', async ({ page }) => {
@@ -310,3 +312,77 @@ test('the note goes with the last "?", and comes back with it', async ({ page })
   await button(page, 'Undo').click();
   await expect(note(page)).toHaveText(ABOUT_ASSIGNMENTS);
 });
+
+/** Where the keyboard, the mouse row and the end of the menu are in the window */
+const places = (page: Page) =>
+  page.evaluate(() =>
+    ['[data-key="KeyQ"]', '[data-key="M1"]', 'section .row'].map((selector) => {
+      const { x, y } = [...document.querySelectorAll(selector)].at(-1)!.getBoundingClientRect();
+      return [selector, Math.round(x), Math.round(y)];
+    }),
+  );
+/** Clicks where the button is now. `locator.click()` would follow it. */
+async function clickInPlace(page: Page, name: string, counts: number[]) {
+  const box = (await button(page, name).boundingBox())!;
+  const count = page.getByRole('status').filter({ hasText: 'Mouse buttons' });
+  for (const expected of counts) {
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(count).toHaveText(`Mouse buttons: ${expected}`);
+  }
+}
+
+test('nothing moves when the note comes, so clicks in one place all hit "+"', async ({ page }) => {
+  await open(page, 'BBIFF8hToR-A');
+  await key(page, 'KeyC').click();
+  await page.getByRole('searchbox').fill('eureka');
+  await entry(page, 'Eureka!').click();
+  await page.getByRole('searchbox').fill('skull');
+  await entry(page, 'Skull').click();
+  const before = await places(page);
+  await clickInPlace(page, 'Add a mouse button', [6, 7, 8, 9, 10]);
+  await expect(note(page)).toHaveText(ABOUT_ASSIGNMENTS);
+  expect(await places(page)).toEqual(before);
+  await expectKeys(page, ['C, Eureka!', 'M9, unknown assignment']);
+  await says(page, 'Skull is selected. Choose a key.');
+  await clickInPlace(page, 'Remove a mouse button', [9, 8]);
+  await expect(note(page)).toHaveCount(0);
+  expect(await places(page)).toEqual(before);
+});
+
+test("the note's arrival doesn't move the menu's list", async ({ page }) => {
+  await open(page, 'BBIFF8hToR-A');
+  await page.getByRole('heading', { level: 4 }).first().waitFor(); // so the names are loaded
+  await clickInPlace(page, 'Add a mouse button', [6, 7, 8]);
+  for (const name of ['Racials', 'Consumables', 'Gear']) await button(page, name).click();
+  const scrolled = await page.locator('.list').evaluate((list) => {
+    list.scrollTop = list.scrollHeight;
+    return list.scrollTop;
+  });
+  expect(scrolled).toBeGreaterThan(100);
+  const before = await places(page);
+  await clickInPlace(page, 'Add a mouse button', [9]);
+  await expect(note(page)).toHaveText(ABOUT_ASSIGNMENTS);
+  expect(await places(page)).toEqual(before);
+});
+
+// At 320 px the mouse row has a line of its own with any number of buttons.
+for (const [what, link, more, counts, after] of [
+  ['goes', 'BBIFF8hToR-A', [6, 7, 8, 9, 10], [9, 8, 7, 6, 5], 0],
+  ['gets shorter', 'BBIoFP0AP8', [], [19, 18, 17], 1],
+] as const) {
+  test(`at the end of the page, nothing moves when the note ${what}`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await open(page, link);
+    await page.getByRole('heading', { level: 4 }).first().waitFor(); // so the names are loaded
+    await button(page, 'Add a mouse button').scrollIntoViewIfNeeded();
+    await clickInPlace(page, 'Add a mouse button', [...more]);
+    await expect(note(page)).toContainText('A "?" on a key');
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    const long = (await note(page).boundingBox())!.height;
+    const before = await places(page);
+    await clickInPlace(page, 'Remove a mouse button', [...counts]);
+    await expect(note(page)).toHaveCount(after);
+    if (after) expect((await note(page).boundingBox())!.height).toBeLessThan(long);
+    expect(await places(page)).toEqual(before);
+  });
+}

@@ -220,3 +220,6 @@ Each spec turns these into numbered criteria.
 - From T-06e1: the items 271899 to 271901 have no name in `ItemSparse`, and have the use spells of the Warsong Gulch bandages. Look there first if [issue #81](https://github.com/ulkden/wow-keybinder/issues/81) turns up another id.
 - From T-12a1, until T-12a3: a link pasted into the same tab drops the edits that aren't in the address yet, and Back doesn't bring them back (`src/main.ts:18`). The owner knows and accepted it.
 - From T-12a1: after a double click on "Start a new layout" the focus is on "Paladin" or on nothing (`body`), as on other changes of screen.
+- From T-12a2: where the scrollbar takes up space, the page moves 15 px sideways when it becomes taller than the window, for example when the note about unknown parts comes. `scrollbar-gutter: stable` fixes it, for every screen.
+- From T-12a2: "−" at the end of the page can move the keyboard down by 44 px, when the mouse row goes from two lines to one (seen at 768 and 1024 px). It happens without the note too, and one such click hit the space bar.
+- From T-12a2: at 320 px the longest note is about 320 px tall.

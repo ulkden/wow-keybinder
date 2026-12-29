@@ -7,7 +7,7 @@ const url = 'http://127.0.0.1:4173/wow-keybinder/';
 // Tests the built page in dist/. Run `npm run build` first.
 export default defineConfig({
   testDir: 'e2e',
-  fullyParallel:    true,
+  fullyParallel: true,
   forbidOnly: true,
   // No retries: a flaky test is a bug (CLAUDE.md, "Stop and ask").
   retries: 0,

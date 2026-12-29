@@ -12,6 +12,7 @@ export const utility: Curation = {
         { id: 'oils-stones', name: 'Oils and Stones' },
         { id: 'cures', name: 'Cures' },
         { id: 'camp', name: 'Camp Features' },
+        { id: 'mounts', name: 'Mounts' },
       ],
     },
   ],
@@ -19,6 +20,7 @@ export const utility: Curation = {
   // Section 3 of docs/plans/T-06d-craftables-functions.md says how these were chosen, why some
   // names have this id and not another, and what is left out. Hearthstone and Holy Hand Grenade of
   // Alterac aren't crafted: docs/plans/T-06e1-leftovers-additions.md says why they are in.
+  // Nor are the mounts: docs/plans/T-06e2-scrolls-moose-mounts.md says why every class sees them.
   blocks: [
     {
       group: 'utility/professions',
@@ -209,6 +211,14 @@ export const utility: Curation = {
         { kind: 'item', name: 'Tanning Rack', ids: [279941] },
         { kind: 'item', name: 'Toxin Study', ids: [279940] },
         { kind: 'item', name: "Trapper's Workbench", ids: [279938] },
+      ],
+    },
+    {
+      group: 'utility/mounts',
+      entries: [
+        { kind: 'spell', name: 'Black Druid Moose Mount', ids: [1309377] },
+        { kind: 'spell', name: 'Green Druid Moose Mount', ids: [1309380] },
+        { kind: 'spell', name: 'White Druid Moose Mount', ids: [1309379] },
       ],
     },
   ],

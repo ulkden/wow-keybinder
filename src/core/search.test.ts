@@ -101,6 +101,14 @@ it('finds nothing of another class, and nothing for other texts', () => {
   }
 });
 
+it('shows the Moose Mounts to every class, and the scrolls of the Mage to no other', () => {
+  const mounts = ['Black', 'Green', 'White'].map((colour) => `${colour} Druid Moose Mount`);
+  for (const classId of prepared.keys()) {
+    expect(find(classId, 'moose'), `class ${classId}`).toEqual(mounts);
+    expect(find(classId, 'imbue'), `class ${classId}`).toHaveLength(classId === mage ? 16 : 0);
+  }
+});
+
 it('puts every entry of the Mage first when its name is typed', () => {
   const groups = data.get('mage')?.groups ?? [];
   const names = groups.flatMap((group) => entriesFor(group, mage).map(({ name }) => name));

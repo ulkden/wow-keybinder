@@ -64,6 +64,32 @@
 ]},
 {"id":"general","name":"General","entries":[
 {"kind":"spell","name":"Shoot","ids":[{"id":5019,"icon":132317}]},
-{"kind":"spell","name":"Study","ids":[{"id":1302508,"icon":133740}]}
+{"kind":"spell","name":"Study","ids":[{"id":1302508,"icon":133740}]},
+{"kind":"item","name":"Scroll of Greater Cryoblast","ids":[{"id":277499,"icon":4549168}]},
+{"kind":"item","name":"Scroll of Polymorph: Odd Melon","ids":[{"id":213550,"icon":4549172}]},
+{"kind":"item","name":"Scroll of Confuse Beast","ids":[{"id":277484,"icon":4549172}]},
+{"kind":"item","name":"Scroll of Rebuke Elemental","ids":[{"id":277491,"icon":4549172}]},
+{"kind":"item","name":"Scroll of Minor Evocation","tags":["mana"],"ids":[{"id":213564,"icon":4549171}]},
+{"kind":"item","name":"Scroll of Khadgar's Unlocking","ids":[{"id":277492,"icon":4549171}]},
+{"kind":"item","name":"Scroll of Liminal Passage","ids":[{"id":213548,"icon":4549171}]},
+{"kind":"item","name":"Scroll of Rat Familiar","ids":[{"id":275069,"icon":4549169}]},
+{"kind":"item","name":"Scroll of Frog Familiar","ids":[{"id":277483,"icon":4549169}]},
+{"kind":"item","name":"Scroll of Cat Familiar","ids":[{"id":277493,"icon":4549169}]},
+{"kind":"item","name":"Scroll of Imbue Lesser Flame","ids":[{"id":274947,"icon":4549170}]},
+{"kind":"item","name":"Scroll of Imbue Flame","ids":[{"id":277497,"icon":4549170}]},
+{"kind":"item","name":"Scroll of Imbue Greater Flame","ids":[{"id":277500,"icon":4549170}]},
+{"kind":"item","name":"Scroll of Imbue Frost","ids":[{"id":277485,"icon":4549168}]},
+{"kind":"item","name":"Scroll of Imbue Greater Frost","ids":[{"id":277501,"icon":4549168}]},
+{"kind":"item","name":"Scroll of Imbue Baleflame","ids":[{"id":277487,"icon":4549170}]},
+{"kind":"item","name":"Scroll of Imbue Balefrost","ids":[{"id":277496,"icon":4549168}]},
+{"kind":"item","name":"Scroll of Imbue Accuracy","ids":[{"id":277494,"icon":4549172}]},
+{"kind":"item","name":"Scroll of Imbue Precision","ids":[{"id":277502,"icon":4549172}]},
+{"kind":"item","name":"Scroll of Imbue Striking","ids":[{"id":277486,"icon":4549172}]},
+{"kind":"item","name":"Scroll of Imbue Quickening","ids":[{"id":277495,"icon":4549172}]},
+{"kind":"item","name":"Scroll of Imbue Spellbreak","ids":[{"id":277503,"icon":4549170}]},
+{"kind":"item","name":"Scroll of Imbue Spark","ids":[{"id":277489,"icon":4549170}]},
+{"kind":"item","name":"Scroll of Imbue Chillknife","ids":[{"id":275067,"icon":4549168}]},
+{"kind":"item","name":"Scroll of Imbue Iceknife","ids":[{"id":277488,"icon":4549168}]},
+{"kind":"item","name":"Scroll of Imbue Manablade","ids":[{"id":277498,"icon":4549172}]}
 ]}
 ]}

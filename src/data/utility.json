@@ -162,5 +162,10 @@
 {"kind":"item","name":"Tanning Rack","ids":[{"id":279941,"icon":4559256}]},
 {"kind":"item","name":"Toxin Study","ids":[{"id":279940,"icon":463860}]},
 {"kind":"item","name":"Trapper's Workbench","ids":[{"id":279938,"icon":5948139}]}
+]},
+{"id":"mounts","name":"Mounts","entries":[
+{"kind":"spell","name":"Black Druid Moose Mount","ids":[{"id":1309377,"icon":7949967}]},
+{"kind":"spell","name":"Green Druid Moose Mount","ids":[{"id":1309380,"icon":7949969}]},
+{"kind":"spell","name":"White Druid Moose Mount","ids":[{"id":1309379,"icon":7949968}]}
 ]}
 ]}

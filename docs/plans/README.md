@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-12a3, in [the T-12a spec](T-12a-page-address.md). The owner decided on 2026-12-28 that T-12a and T-12b come next, then T-11d and the rest. T-12a3 makes the link format live, so its merge waits for [issue #37](https://github.com/ulkden/wow-keybinder/issues/37) and the owner's yes. Building and reviewing it can go ahead. T-12b waits for that merge. If T-12a3 has to wait, T-11d is next in the owner's order, with T-15 suggested before it. Read [the owner's decisions](owner-decisions.md) of 2026-12-27 before planning a task: where they differ from an older spec, they win. Waiting for ids from the game: T-06b7b (question 5 of the T-06b spec), T-06d3 (question 1 of the T-06d spec) and T-06e4. T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** T-06d4, in [its spec](T-06d4-key-bindings-corrections.md). It corrects the functions and markers after [issue #37](https://github.com/ulkden/wow-keybinder/issues/37). T-12a3 ([#84](https://github.com/ulkden/wow-keybinder/pull/84), [the T-12a spec](T-12a-page-address.md)) is built. It makes the link format and its numbers final, so its merge waits for T-06d4 and the owner's yes. The owner decided on 2026-12-28 that T-12a and T-12b come next, then T-11d and the rest. T-12b waits for the merge of T-12a3. If T-12a3 has to wait, T-11d is next in the owner's order, with T-15 suggested before it. Read [the owner's decisions](owner-decisions.md) of 2026-12-27 and 2026-12-28 before planning a task: where they differ from an older spec, they win. Waiting for ids from the game: T-06b7b (question 5 of the T-06b spec), T-06d3 (question 1 of the T-06d spec) and T-06e4. T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -57,11 +57,13 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-11c1 | Food and Water, and a macro's short text | B | T-11b2 | merged | [#77](https://github.com/ulkden/wow-keybinder/pull/77) |
 | T-11c2 | Macro/Generic name dialog | B | T-11c1 | merged | [#79](https://github.com/ulkden/wow-keybinder/pull/79) |
 | T-06e1 | Data: leftovers out, and simple additions | B | T-06d2 | merged | [#80](https://github.com/ulkden/wow-keybinder/pull/80) |
+| T-06d4 | Data: what the game's Key Bindings window really shows | A | T-06d1, T-06e1 | planning | |
 | T-12a1 | Open a layout from the address | A | T-05c, T-11a2, T-11a3, T-11a4a, T-11a4b, T-06e1 | merged | [#82](https://github.com/ulkden/wow-keybinder/pull/82) |
-| T-12a2 | Say what the page doesn't know | A | T-12a1 | in review | [#83](https://github.com/ulkden/wow-keybinder/pull/83) |
-| T-12a3 | The address follows each edit. Goes live | A | T-12a2, [issue #37](https://github.com/ulkden/wow-keybinder/issues/37), the owner's merge | todo | |
+| T-12a2 | Say what the page doesn't know | A | T-12a1 | merged | [#83](https://github.com/ulkden/wow-keybinder/pull/83) |
+| T-12a3 | The address follows each edit. Goes live | A | T-12a2, [issue #37](https://github.com/ulkden/wow-keybinder/issues/37), the owner's merge | in review | [#84](https://github.com/ulkden/wow-keybinder/pull/84) |
 | T-12b | Copy link button, reminder and length warning | B | T-12a3 | todo | |
 | T-11d | Faded assignments of the plain key, and a note on hidden ones | B | T-11a1 | todo | |
+| T-11e | Mod Bind: a short name for a mod's binding, as a new kind in the link format | A | T-11c2, T-12a3 | todo | |
 | T-06e2 | Data: the Mage's scrolls and the Moose Mounts | B | T-06e1 | todo | |
 | T-06e3 | Data: items with several right ids under one name | A | T-06e1 | todo | |
 | T-06e4 | Data: the Insignias, and spells and items whose ids wait for the game | A | T-06e3, ids from the game | todo | |
@@ -70,6 +72,7 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-10c | Racials only for the races that the class can be | B | T-10a2, issue #65 | todo | |
 | T-13a | Icon sheets | B | T-03, T-06d2 | todo | |
 | T-13b | Neutral icon set and its switch | B | T-13a | todo | |
+| T-13c | Choose an icon for a macro or a Mod Bind, held in the link | A | T-11e, T-13b | todo | |
 | T-14a | Phone view | B | T-12a3 | todo | |
 | T-14c | Polish: font, links, problem reports, privacy policy, notice | B | T-14a, the Discord address | todo | |
 | T-15 | "Ctrl-C leaves the session running" in `scripts/orchestrate-test.sh` is flaky: find out why. It must not be loosened | C | – | todo | |
@@ -94,6 +97,7 @@ Each spec turns these into numbered criteria.
 - **T-06b3a:** the script accepts one name with an id for each class, and a spell in two groups named on purpose. Any other duplicate is still reported.
 - **T-06b2–b7b, T-06c1–c2, T-06d1–d3:** the script runs without a problem, and running it again changes nothing. Unclear categories have the owner's answer first. After T-06d2 the menu has every section and group of the brief, except the pets' if T-06b7b still waits and the nine professions if T-06d3 does.
 - **T-06d1:** a test fails if a function's number changes, in the code or in the description, or if its name changes in the code.
+- **T-06d4:** the menu has the functions and markers that the owner sees in the game. A number that leaves the menu is recorded as taken, and a test fails if it gets another meaning.
 - **T-07a–b:** every token pair passes its contrast test, and each control has default, hover, focus, selected and disabled states.
 - **T-08:** a class is chosen by click or keyboard, and the notice is visible.
 - **T-09a–c:** each key is a named button; arrow keys move between keys; the 16 layers and the mouse count behave as the brief says.
@@ -106,6 +110,7 @@ Each spec turns these into numbered criteria.
 - **T-14a–b:** axe is clean, a screen reader pass is done, the budgets hold, and every manual-test issue is closed or accepted by the owner.
 - **T-06e1–e4:** as for the other data tasks. Everything that [the owner's decisions](owner-decisions.md) list is in or out as they say, and no id is guessed.
 - **T-08b, T-09d, T-10c, T-11d, T-14c:** the page does what [the owner's decisions](owner-decisions.md) say, and new colour pairs have contrast tests.
+- **T-11e, T-13c:** as [the owner's decisions](owner-decisions.md) of 2026-12-28 say. Links from before still open and stay as they are, and an older page keeps what it doesn't know. Only the kinds 5 to 7 are free in version 1, so T-11e's planner looks at the icon too before using one up.
 
 ## Open nits
 
@@ -142,6 +147,7 @@ Each spec turns these into numbered criteria.
 - For T-13a: all functions of a group share one icon, so their short text stays on the key, beside the icon. So does a macro's. Spells, items and markers lose it; the rank stays at the bottom right.
 - For T-12a3: after it goes live, the function numbers are final. The owner's comparison with the game's Key Bindings window (section 10 of [the T-06d spec](T-06d-craftables-functions.md)) should come first. Then take out "until then this list can still be corrected" in `docs/link-format.md`.
 - From T-06d1: `tools/curation/functions.test.ts` and `src/core/link-numbers.test.ts` both have code that expands "X1 to X12". One helper could serve both.
+- From T-06d4, for the owner to judge: the groups of Game Functions follow the client's binding files. The game's window has another order: Movement, Interface, the action bars, Chat, Targeting, Target Markers, Vehicle, Camera, Ping System, Miscellaneous.
 - From T-06d1: `docs/data-sources.md` says to export "all eight tables" after a patch, but comparing the names of functions and markers needs `GlobalStrings` too.
 - From T-06d1: `docs/data-sources.md` doesn't say what to do with a function that the game drops. Its number must stay recorded as taken, so that no other function gets it.
 - From T-06d1: "Functions and raid markers aren't checked by the script" (`docs/data-sources.md`) is too wide. The script has no table for them, but it does reject duplicates and a marker id of 9.
@@ -193,6 +199,7 @@ Each spec turns these into numbered criteria.
 - For the task that draws another keyboard layout: the rows in `system-shortcuts.ts` go by physical key, but macOS goes by the character for letters. Command with Q, W, H or M would mark the wrong keys there.
 - For T-14a: below 1024 px the menu is above the keyboard. A desktop window of 1280 px at 200% zoom counts as 640 px, so hiding the menu by width alone takes it away from people who zoom (WCAG 1.4.4).
 - From T-10a2 and T-10b2: no test looks for "Loading…" while the data loads, neither in an open section of the menu nor in the search's status. None checks either that the browser's own cross in the search field is hidden.
+- From T-06d4: the three "with everything open" tests in `e2e/menu.spec.ts` are close to their limit of 30 s, mostly because axe checks some 1,000 rows. In CI, WebKit took up to 25 s. In Firefox on a busy Mac they time out, on `main` too, unless they run with `--workers=1`. Each data task adds rows. Find a faster way to check them before the limit is reached; raising it is the owner's decision.
 - From T-10a2: at 1280 × 720, the message about a failed load pushes the footer below the window, and the page scrolls.
 - From T-10b1: some slang isn't found, such as "snd" for Slice and Dice, or "mana gem" for the Mage's Mana Agate, Jade, Citrine and Ruby. A tag in `tools/curation/` would do it.
 - From T-10b1: "fireball r" and "fireball rank" find nothing, so the results vanish while someone types "fireball rank 4". "frostbolt r" shows the Frostwolf Insignias meanwhile.

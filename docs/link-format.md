@@ -141,7 +141,7 @@ Functions are named by the game's own **binding command**, which addons use too 
 | 265 | VEHICLEEXIT, TOGGLEGROUPFINDER |
 | 267 | TOGGLEPINGLISTENER, PINGATTACK, PINGWARNING, PINGONMYWAY, PINGASSIST, TOGGLEPINGTARGET |
 
-0 is never used, and from 273 on, numbers are free. A new binding gets the next free number, whatever it is for, and if the game drops one, its number stays taken. The numbers become final when the page first makes links; until then this list can still be corrected.
+0 is never used, and from 273 on, numbers are free. A new binding gets the next free number, whatever it is for, and if the game drops one, its number stays taken. The numbers are final, because links hold them.
 
 ## Macro names
 

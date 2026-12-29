@@ -510,15 +510,14 @@ test('Shift+Backspace does not go forward a page', async ({ page }) => {
   await page.goto('./?next');
   await page.goBack();
   await page.reload(); // or the browser may show the page as it was left
-  await button(page, 'Mage').click();
   await button(page, 'Fire').click();
-  await put(page, 'Q', 'Fireball Rank 12');
+  await put(page, 'E', 'Fireball Rank 12');
   for (const control of [button(page, 'Undo'), key(page, 'Q')]) {
     await control.focus();
     await page.keyboard.press('Shift+Backspace');
     await page.waitForTimeout(300); // for a page that shouldn't come
     await expect(control).toBeFocused();
-    expect(await assigned(page)).toEqual(['Q, Fireball (Rank 12)']);
+    expect(await assigned(page)).toEqual([...BOTH, 'E, Fireball (Rank 12)']);
   }
   expect(page.url()).not.toContain('next');
 });

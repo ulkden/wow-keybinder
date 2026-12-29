@@ -101,7 +101,7 @@ test('the layer stays when the class changes, and a reload starts on the base la
   await expect(keys(page).nth(1)).toHaveAccessibleName('Alt+F1');
 
   await page.reload();
-  await page.getByRole('button', { name: 'Mage', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText('Druid');
   expect(await pressed(page)).toEqual([false, false, false, false]);
   await expect(keys(page).first()).toHaveAccessibleName('Esc');
 });

@@ -210,6 +210,8 @@ The sentences, in this order, each only if it applies:
 3. Call `pushState` or `replaceState` inside `try`, with an empty `catch`.
 4. If `location.hash` is now the new text, it is the known one. Otherwise try again in a second.
 
+A push that isn't written yet stays a push when a later edit takes over the write. It ends when it is written, when the layout is back at the known text, or when the page reads a new address.
+
 - `encodeLink` stays outside `try`: its `RangeError` is a fault in our code and must be seen.
 - `readAddress` also clears a waiting retry, or an old layout would replace the link that was just opened.
 - `App` calls `onchange` only if the history object changed. No edit can come from an `App` that is gone: every edit happens inside an event handler, and the dialog's late `close` event only clears `naming`.
@@ -238,7 +240,7 @@ In the draft these were the only two that failed.
 10. A refused link is never overwritten.
 11. If the browser refuses a write, by exception or in silence, the edit still works on the page, and the newest layout is written later. A link opened meanwhile isn't overwritten.
 12. Nothing is stored (N2). Initial JavaScript stays within the budget (32.8 KB in the draft, 30.8 before).
-13. Before the merge: issue #37 is done, and what it found is corrected in its own PR. The owner merges.
+13. Issue #37 is done, and what it found is corrected in its own PR ([#87](https://github.com/ulkden/wow-keybinder/pull/87)). The owner merges.
 
 ### Tests
 

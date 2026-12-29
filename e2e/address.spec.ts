@@ -256,8 +256,10 @@ test('of 40 mouse buttons the page shows 20', async ({ page }) => {
   await button(page, 'Add a mouse button').click({ force: true }); // it is `aria-disabled`
   await expect(count).toHaveText('Mouse buttons: 20');
   await expect(button(page, 'Undo')).toHaveAttribute('aria-disabled', 'true');
+  await expectHash(page, '#BBIoA');
   await button(page, 'Remove a mouse button').click();
   await expect(count).toHaveText('Mouse buttons: 19');
+  await expectHash(page, '#BBITA');
 });
 
 test('a note says what the page does not know in a link', async ({ page, baseURL }) => {
@@ -420,3 +422,311 @@ for (const [what, link, more, counts, after] of [
     expect(await places(page)).toEqual(before);
   });
 }
+
+const mouseCount = (page: Page) => page.getByRole('status').filter({ hasText: 'Mouse buttons' });
+const hashOf = (page: Page) => page.evaluate(() => location.hash);
+async function search(page: Page, text: string, name: string) {
+  await page.getByRole('searchbox').fill(text);
+  return entry(page, name);
+}
+/** Reads and empties the list of writes to the address. Call `countWrites` before the page loads. */
+const writes = (page: Page) => page.evaluate(() => (window as unknown as Writes).writes.splice(0));
+type Writes = { writes: string[] };
+const countWrites = (page: Page) =>
+  page.addInitScript(() => {
+    const seen: string[] = ((window as unknown as Writes).writes = []);
+    for (const name of ['pushState', 'replaceState'] as const) {
+      const call = history[name].bind(history);
+      history[name] = (...args) => {
+        seen.push(name);
+        call(...args);
+      };
+    }
+  });
+
+/** Each edit starts from what the one before it has left. */
+const EDITS: [
+  name: string,
+  edit: (page: Page) => Promise<void>,
+  keys: string[],
+  buttons: number,
+  hash?: string,
+][] = [
+  ['a class', (page) => button(page, 'Mage').click(), [], 5, '#BBIFA'],
+  [
+    'an assignment by click',
+    async (page) => {
+      await key(page, 'KeyQ').click();
+      await (await search(page, 'fireball 1', 'Fireball Rank 1')).click();
+    },
+    ['Q, Fireball (Rank 1)'],
+    5,
+    `#${SMALL}`,
+  ],
+  [
+    'an assignment by keyboard',
+    async (page) => {
+      await key(page, 'KeyW').press('Enter');
+      await (await search(page, 'skull', 'Skull')).press('Enter');
+    },
+    ['Q, Fireball (Rank 1)', 'W, Skull'],
+    5,
+  ],
+  [
+    'an assignment by drag',
+    async (page) => {
+      await (await search(page, 'eureka', 'Eureka!')).hover();
+      await page.mouse.down();
+      await key(page, 'KeyE').hover();
+      await expect(label(page)).toHaveText('Eureka! on E');
+      await page.mouse.up();
+    },
+    ['Q, Fireball (Rank 1)', 'W, Skull', 'E, Eureka!'],
+    5,
+  ],
+  [
+    'a macro',
+    async (page) => {
+      await key(page, 'KeyW').click();
+      await (await search(page, 'macro', 'Macro')).click();
+      await page.locator('dialog').getByRole('textbox').fill('Burst');
+      await page.keyboard.press('Enter');
+    },
+    ['Q, Fireball (Rank 1)', 'W, macro Burst', 'E, Eureka!'],
+    5,
+  ],
+  [
+    'a swap',
+    async (page) => {
+      await key(page, 'KeyQ').click();
+      await button(page, 'Swap').click();
+      await key(page, 'KeyA').click();
+    },
+    ['A, Fireball (Rank 1)', 'W, macro Burst', 'E, Eureka!'],
+    5,
+  ],
+  [
+    'clearing a key',
+    (page) => key(page, 'KeyW').press('Delete'),
+    ['A, Fireball (Rank 1)', 'E, Eureka!'],
+    5,
+  ],
+  [
+    '"+"',
+    (page) => button(page, 'Add a mouse button').click(),
+    ['A, Fireball (Rank 1)', 'E, Eureka!'],
+    6,
+  ],
+  [
+    '"−", twice',
+    async (page) => {
+      for (let i = 0; i < 2; i++) await button(page, 'Remove a mouse button').click();
+    },
+    ['A, Fireball (Rank 1)', 'E, Eureka!'],
+    4,
+  ],
+  [
+    'an edit and two more, of which Undo takes one back',
+    async (page) => {
+      await key(page, 'KeyE').press('Delete');
+      await key(page, 'KeyA').press('Delete');
+      await button(page, 'Undo').click();
+    },
+    ['A, Fireball (Rank 1)'],
+    4,
+  ],
+  ['Reset', (page) => button(page, 'Reset').click(), [], 5, '#BBIFA'],
+];
+
+test('after every edit the address holds the layout, and a refresh shows it', async ({
+  page,
+  baseURL,
+}) => {
+  const problems = watchForProblems(page, baseURL);
+  await page.goto('./');
+  const before = await steps(page);
+  let last = '';
+  for (const [name, edit, keys, buttons, exactly] of EDITS) {
+    await test.step(name, async () => {
+      await edit(page);
+      await expectKeys(page, keys);
+      const hash = await hashOf(page);
+      expect(hash).not.toBe(last);
+      if (exactly) expect(hash).toBe(exactly);
+      last = hash;
+      expect(await steps(page)).toBe(name === 'Reset' ? before + 1 : before);
+      expect(await page.evaluate(() => history.state as unknown)).toBeNull();
+
+      await page.reload();
+      await expect(heading(page)).toHaveText('Mage');
+      await expectKeys(page, keys);
+      await expect(mouseCount(page)).toHaveText(`Mouse buttons: ${buttons}`);
+      expect(await hashOf(page)).toBe(hash);
+    });
+  }
+  await expectNothingStored(page);
+  // A refresh asks whether the files have changed, and 304 says no.
+  expect(problems.filter((problem) => !problem.startsWith('304 '))).toEqual([]);
+});
+
+test('an edit writes once, a drag at its drop, and all else nothing', async ({ page }) => {
+  await countWrites(page);
+  await open(page, SMALL);
+  await expectKeys(page, ['Q, Fireball (Rank 1)']);
+
+  await key(page, 'KeyQ').hover();
+  await page.mouse.down();
+  for (const [id, text] of [
+    ['KeyA', 'Swap Q and A'],
+    ['KeyS', 'Swap Q and S'],
+  ] as const) {
+    await key(page, id).hover();
+    await expect(label(page)).toHaveText(text);
+  }
+  expect(await writes(page)).toEqual([]);
+  await page.mouse.up();
+  await expectKeys(page, ['S, Fireball (Rank 1)']);
+  expect(await writes(page)).toEqual(['replaceState']);
+
+  await button(page, 'Shift').click();
+  await button(page, 'Shift').click();
+  await key(page, 'KeyS').click();
+  await (await search(page, 'fireball 1', 'Fireball Rank 1')).click(); // it is there already
+  await says(page, 'Fireball (Rank 1) is on S.');
+  await key(page, 'KeyA').press('Delete'); // it is empty
+  await button(page, 'Change class').click();
+  await button(page, 'Cancel').click();
+  await button(page, 'Change class').click();
+  await button(page, 'Mage').click(); // the same class
+  await expect(heading(page)).toHaveText('Mage');
+  expect(await writes(page)).toEqual([]);
+
+  await button(page, 'Undo').click();
+  await button(page, 'Reset').click();
+  expect(await writes(page)).toEqual(['replaceState', 'pushState']);
+});
+
+test('after Reset, Back shows the old layout and Forward the empty one', async ({ page }) => {
+  for (const refresh of [false, true]) {
+    await open(page, LINK);
+    await expectKeys(page, KEYS);
+    await key(page, 'KeyQ').press('Delete');
+    const old = await hashOf(page);
+    await button(page, 'Reset').click();
+    await expectKeys(page, []);
+    if (refresh) await page.reload();
+    await page.goBack();
+    await expectKeys(page, KEYS.slice(0, 1).concat(KEYS.slice(2)));
+    await expectHash(page, old);
+    if (refresh) await page.reload();
+    await page.goForward();
+    await expectKeys(page, []);
+    await expect(heading(page)).toHaveText('Mage');
+    await expectHash(page, '#BBIFA');
+  }
+});
+
+test('two tabs with one address leave each other alone', async ({ page, context }) => {
+  const other = await context.newPage();
+  for (const tab of [page, other]) await open(tab, SMALL);
+  await key(page, 'KeyQ').press('Delete');
+  await expectHash(page, '#BBIFA');
+  await button(other, 'Add a mouse button').click();
+  await expect(mouseCount(page)).toHaveText('Mouse buttons: 5');
+  for (const [tab, keys, buttons] of [
+    [page, [], 5],
+    [other, ['Q, Fireball (Rank 1)'], 6],
+  ] as const) {
+    await tab.reload();
+    await expectKeys(tab, [...keys]);
+    await expect(mouseCount(tab)).toHaveText(`Mouse buttons: ${buttons}`);
+  }
+});
+
+test('a link that is only looked at stays as it is', async ({ page }) => {
+  await countWrites(page);
+  for (const text of [
+    LINK,
+    'BBIFFPKCm0vDoysrcQNjK6OjK5OZCA',
+    'BBAFFOEBQ',
+    'BB_BIAAA_____-A',
+    'BCIFFOEBQ',
+    'BBIFF_gA',
+    'BBIoA',
+    'BBIFFP0AP8',
+    'BBIFF8hToR-A',
+    'B___NThAUOf-W6oAgT_RVBldMr8Ro',
+    'BBAFB',
+    'CBAFA',
+  ]) {
+    await open(page, text);
+    await expect(heading(page)).not.toBeEmpty();
+    for (const keys of ['Control+z', 'Meta+z', 'Delete', 'Backspace'])
+      await page.keyboard.press(keys);
+    expect(await hashOf(page), text).toBe(`#${text}`);
+    expect(await writes(page), text).toEqual([]);
+  }
+});
+
+test('an edit keeps what the page does not know in a link', async ({ page }) => {
+  await open(page, LINK);
+  await expectKeys(page, KEYS);
+  for (const [from, to] of [
+    ['KeyI', 'KeyA'],
+    ['KeyA', 'KeyI'],
+  ] as const) {
+    await key(page, from).click();
+    await button(page, 'Swap').click();
+    await key(page, to).click();
+    if (to === 'KeyA') expect(await hashOf(page)).not.toBe(`#${LINK}`);
+  }
+  expect(await hashOf(page)).toBe(`#${LINK}`);
+
+  // An unknown class, assignment and key. After a refresh, all that is left comes from the address.
+  for (const text of [LINK, 'BB_BIAAA_____-A', 'BBIFF_gA']) {
+    await open(page, text);
+    await button(page, 'Add a mouse button').click();
+    expect(await hashOf(page), text).not.toBe(`#${text}`);
+    await page.reload();
+    await button(page, 'Remove a mouse button').click();
+    expect(await hashOf(page), text).toBe(`#${text}`);
+  }
+});
+
+test('a link that the page has not heard of yet wins over an edit', async ({ page }) => {
+  await open(page, SMALL);
+  const hash = await button(page, 'Add a mouse button').evaluate((more, text) => {
+    location.hash = text;
+    (more as HTMLElement).click();
+    return location.hash;
+  }, LINK);
+  expect(hash).toBe(`#${LINK}`);
+  await expectNewStart(page);
+  await expect(mouseCount(page)).toHaveText('Mouse buttons: 5');
+  await expectHash(page, `#${LINK}`);
+});
+
+test('a new layout after a refused link leaves that one Back away', async ({ page }) => {
+  await open(page, 'BBAFB');
+  await button(page, START_NEW).click();
+  await button(page, 'Mage').click();
+  await expectHash(page, '#BBIFA');
+  await page.goBack();
+  await expect(heading(page)).toHaveText(REFUSED);
+  await expectHash(page, '#BBAFB');
+});
+
+test('an edit works while the browser refuses to write, and is written later', async ({ page }) => {
+  await open(page, SMALL);
+  await page.evaluate(() => {
+    history.replaceState = () => {
+      throw new DOMException('Too many calls', 'SecurityError');
+    };
+  });
+  await key(page, 'KeyQ').press('Delete');
+  await says(page, 'Q is empty.');
+  await expectKeys(page, []);
+  expect(await hashOf(page)).toBe(`#${SMALL}`);
+  await page.evaluate(() => Reflect.deleteProperty(history, 'replaceState')); // the browser's own again
+  await expectHash(page, '#BBIFA');
+});

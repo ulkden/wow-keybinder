@@ -1,5 +1,5 @@
 import { mount, unmount } from 'svelte';
-import { readAddress } from './ui/address.ts';
+import { readAddress, writeAddress } from './ui/address.ts';
 import App from './ui/App.svelte';
 import './theme/tokens.css';
 import './app.css';
@@ -16,7 +16,10 @@ const showAddress = () => {
   if (!link) return;
   const before = app;
   if (before) void unmount(before);
-  app = mount(App, { target, props: link.ok ? { start: link.layout } : { refused: link.reason } });
+  app = mount(App, {
+    target,
+    props: link.ok ? { start: link.layout, onchange: writeAddress } : { refused: link.reason },
+  });
   if (before) app.focusHeading(); // when the page loads, nothing takes the focus
 };
 

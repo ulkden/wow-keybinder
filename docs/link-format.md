@@ -140,7 +140,7 @@ Functions are named by the game's own **binding command**, which addons use too 
 | 244 | NEXTVIEW, PREVVIEW, CAMERAZOOMIN, CAMERAZOOMOUT, SETVIEW1 to SETVIEW5, SAVEVIEW1 to SAVEVIEW5, RESETVIEW1 to RESETVIEW5, FLIPCAMERAYAW, CENTERCAMERA |
 | 265 | VEHICLEEXIT, TOGGLEGROUPFINDER |
 
-0 is never used, and from 267 on, numbers are free. A new binding gets the next free number, whatever it is for, and if the game drops one, its number stays taken. The numbers become final when the page first makes links; until then this list can still be corrected.
+0 is never used, and from 267 on, numbers are free. A new binding gets the next free number, whatever it is for, and if the game drops one, its number stays taken. The numbers are final, because links hold them.
 
 ## Macro names
 

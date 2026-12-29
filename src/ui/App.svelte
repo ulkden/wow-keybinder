@@ -10,7 +10,7 @@
   import { flushSync, untrack } from 'svelte';
   import { classesOf, classNameOf, UNNAMED } from '../core/catalog.ts';
   import { describe, NO_NAMES } from '../core/describe.ts';
-  import { record, startHistory, undo } from '../core/history.ts';
+  import { record, startHistory, undo, type History } from '../core/history.ts';
   import { keyName } from '../core/key-names.ts';
   import type { KeyId } from '../core/keys.ts';
   import { toggleModifier, withModifiers, type Layer } from '../core/layers.ts';
@@ -46,8 +46,10 @@
     start?: Layout;
     /** Why the link in the address can't be opened. Then there is no `start`. */
     refused?: Refusal;
+    /** After each edit and undo. `isNew`: the layout was replaced, not edited. */
+    onchange?: (layout: Layout, isNew: boolean) => void;
   }
-  let { start = EMPTY_LAYOUT, refused }: Props = $props();
+  let { start = EMPTY_LAYOUT, refused, onchange }: Props = $props();
 
   /** Whole layouts. `$state.raw`: a proxy would break their identity. */
   let edits = $state.raw(untrack(() => startHistory(start)));
@@ -137,15 +139,22 @@
     done = '';
   }
 
-  function edit(next: Layout) {
+  /** The only place that changes the layout, so that the address follows every change */
+  function change(next: History, isNew = false) {
     drag?.cancel(); // what is dragged may be gone
-    edits = record(edits, next);
+    if (next === edits) return;
+    edits = next;
+    onchange?.(next.present, isNew);
+  }
+
+  function edit(next: Layout, isNew = false) {
+    change(record(edits, next), isNew);
     done = '';
   }
 
   /** An edit that ends any selection, and what the message says about it */
-  function finish(next: Layout, text: string) {
-    edit(next);
+  function finish(next: Layout, text: string, isNew = false) {
+    edit(next, isNew);
     select(undefined);
     done = text;
   }
@@ -169,7 +178,7 @@
 
   function resetAll() {
     const next = reset(layout);
-    if (next !== layout) finish(next, 'Everything is cleared. Undo brings it back.');
+    if (next !== layout) finish(next, 'Everything is cleared. Undo brings it back.', true);
   }
 
   function pressSwap() {
@@ -231,9 +240,8 @@
 
   function undoEdit() {
     if (edits.past.length === 0) return;
-    drag?.cancel();
     const hadFocus = document.activeElement !== document.body;
-    edits = undo(edits);
+    change(undo(edits));
     select(undefined);
     done = `Undone. Steps left: ${edits.past.length}.`;
     flushSync();
@@ -263,7 +271,7 @@
     if (event.defaultPrevented) return;
     const inField = event.target instanceof HTMLInputElement;
     if (event.key === 'Backspace' && !inField) {
-      // WebKit goes back a page, or forward with Shift, and the layout would be lost.
+      // WebKit goes back a page, or forward with Shift, and the steps to undo would be lost.
       event.preventDefault();
     } else if (isPlain(event)) {
       if (event.key === 'Escape' && inEditor && !naming && (chosenKey || chosenEntry)) {

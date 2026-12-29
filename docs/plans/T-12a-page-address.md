@@ -210,6 +210,8 @@ The sentences, in this order, each only if it applies:
 3. Call `pushState` or `replaceState` inside `try`, with an empty `catch`.
 4. If `location.hash` is now the new text, it is the known one. Otherwise try again in a second.
 
+A push that isn't written yet stays a push when a later edit takes over the write. It ends when it is written, when the layout is back at the known text, or when the page reads a new address.
+
 - `encodeLink` stays outside `try`: its `RangeError` is a fault in our code and must be seen.
 - `readAddress` also clears a waiting retry, or an old layout would replace the link that was just opened.
 - `App` calls `onchange` only if the history object changed. No edit can come from an `App` that is gone: every edit happens inside an event handler, and the dialog's late `close` event only clears `naming`.

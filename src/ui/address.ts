@@ -10,6 +10,8 @@ export type Refusal = Extract<LinkResult, { ok: false }>['reason'];
 let known: string | undefined;
 /** The write that the browser refused, for later */
 let retry: ReturnType<typeof setTimeout> | undefined;
+/** The refused write was a push. The next one is too, or the layout before it would be lost. */
+let pushWaits = false;
 
 const addressText = () => location.hash.slice(1);
 
@@ -18,6 +20,7 @@ export function readAddress(): LinkResult | undefined {
   const text = addressText();
   if (text === known) return undefined;
   clearTimeout(retry); // or the old layout would replace this one
+  pushWaits = false;
   known = text;
   // No text is no layout yet, while `decodeLink` would call it damaged.
   return text === '' ? { ok: true, layout: EMPTY_LAYOUT } : decodeLink(text);
@@ -28,13 +31,20 @@ export function writeAddress(layout: Layout, push = false): void {
   clearTimeout(retry);
   const text = encodeLink(layout);
   // Another address than the known one is a link that was just opened. Its `hashchange` is on its way.
-  if (addressText() !== known || text === known) return;
+  if (addressText() !== known) return;
+  if (text === known) {
+    pushWaits = false;
+    return;
+  }
+  pushWaits ||= push;
   try {
-    if (push) history.pushState(null, '', `#${text}`);
+    if (pushWaits) history.pushState(null, '', `#${text}`);
     else history.replaceState(null, '', `#${text}`);
   } catch {
     // Browsers limit how often a page may do this. WebKit throws, the others do nothing.
   }
-  if (addressText() === text) known = text;
-  else retry = setTimeout(() => writeAddress(layout, push), 1000);
+  if (addressText() === text) {
+    known = text;
+    pushWaits = false;
+  } else retry = setTimeout(() => writeAddress(layout), 1000);
 }

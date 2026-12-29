@@ -716,17 +716,43 @@ test('a new layout after a refused link leaves that one Back away', async ({ pag
   await expectHash(page, '#BBAFB');
 });
 
-test('an edit works while the browser refuses to write, and is written later', async ({ page }) => {
-  await open(page, SMALL);
-  await page.evaluate(() => {
-    history.replaceState = () => {
+/** Until `allowWrites`, the browser refuses to change the address. */
+const refuseWrites = (page: Page) =>
+  page.evaluate(() => {
+    history.pushState = history.replaceState = () => {
       throw new DOMException('Too many calls', 'SecurityError');
     };
   });
+/** Brings back the browser's own functions. */
+const allowWrites = (page: Page) =>
+  page.evaluate(() => {
+    for (const name of ['pushState', 'replaceState']) Reflect.deleteProperty(history, name);
+  });
+
+test('an edit works while the browser refuses to write, and is written later', async ({ page }) => {
+  await open(page, SMALL);
+  await refuseWrites(page);
   await key(page, 'KeyQ').press('Delete');
   await says(page, 'Q is empty.');
   await expectKeys(page, []);
   expect(await hashOf(page)).toBe(`#${SMALL}`);
-  await page.evaluate(() => Reflect.deleteProperty(history, 'replaceState')); // the browser's own again
+  await allowWrites(page);
   await expectHash(page, '#BBIFA');
+});
+
+test('Back returns to the layout before a refused Reset, also after another edit', async ({
+  page,
+}) => {
+  await open(page, SMALL);
+  const before = await steps(page);
+  await refuseWrites(page);
+  await button(page, 'Reset').click();
+  await button(page, 'Add a mouse button').click();
+  await allowWrites(page);
+  await expectHash(page, '#BBIGA');
+  expect(await steps(page)).toBe(before + 1);
+  await page.reload();
+  await page.goBack();
+  await expectKeys(page, ['Q, Fireball (Rank 1)']);
+  await expectHash(page, `#${SMALL}`);
 });

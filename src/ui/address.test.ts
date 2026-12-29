@@ -40,20 +40,24 @@ it('reads each new text, also one from before', () => {
 describe('writing', () => {
   const MAGE = setClass(EMPTY_LAYOUT, 8); // BBIFA
   const MORE = stepMouseButtons(MAGE, 1); // BBIGA
+  const MOST = stepMouseButtons(MORE, 1); // BBIHA
   /** How the browser takes the next writes */
   let browser: 'obeys' | 'throws' | 'does nothing';
+  /** Only these are refused. */
+  let refused: string[];
   let calls: unknown[][];
 
   beforeEach(() => {
     vi.useFakeTimers();
     browser = 'obeys';
+    refused = ['push', 'replace'];
     calls = [];
     const call =
       (name: string) =>
       (...args: [unknown, string, string]) => {
         calls.push([name, ...args]);
-        if (browser === 'throws') throw new DOMException('Too many calls', 'SecurityError');
-        if (browser === 'obeys') go(args[2]);
+        if (browser === 'obeys' || !refused.includes(name)) go(args[2]);
+        else if (browser === 'throws') throw new DOMException('Too many calls', 'SecurityError');
       };
     vi.stubGlobal('history', { pushState: call('push'), replaceState: call('replace') });
     go('');
@@ -144,6 +148,48 @@ describe('writing', () => {
       go('#BBAFB');
       readAddress();
       expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it.each([
+      ['both calls', ['push', 'replace']],
+      ['only pushState', ['push']],
+    ])('refusing %s, a push stays one when a later edit takes over', (_, names) => {
+      refused = names;
+      writeAddress(MAGE, true);
+      writeAddress(MORE);
+      vi.advanceTimersByTime(1000);
+      expect(location.hash).toBe('');
+      browser = 'obeys';
+      calls = [];
+      vi.runAllTimers();
+      writeAddress(MOST);
+      expect(calls).toEqual([
+        ['push', null, '', '#BBIGA'],
+        ['replace', null, '', '#BBIHA'],
+      ]);
+    });
+
+    it('forgets a push that was undone', () => {
+      browser = 'obeys';
+      writeAddress(MAGE);
+      browser = refusal;
+      writeAddress(MORE, true);
+      calls = [];
+      writeAddress(MAGE);
+      expect(calls).toEqual([]);
+      browser = 'obeys';
+      writeAddress(MOST);
+      expect(calls).toEqual([['replace', null, '', '#BBIHA']]);
+    });
+
+    it('forgets a push when a link is opened', () => {
+      writeAddress(MAGE, true);
+      go('#BBIGA');
+      readAddress();
+      browser = 'obeys';
+      calls = [];
+      writeAddress(MOST);
+      expect(calls).toEqual([['replace', null, '', '#BBIHA']]);
     });
 
     it('keeps trying after an event without a new address', () => {

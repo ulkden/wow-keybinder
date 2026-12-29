@@ -62,14 +62,21 @@ const entryOf = (bindable: Bindable, names: Names | undefined) =>
     ? undefined
     : names?.get(`${bindable.kind}:${bindable.id}`);
 
-/** "Q", or "Q, Fireball (Rank 4)". The note of `systemNote` comes last. */
+/**
+ * "Q", or "Q, Fireball (Rank 4)". With only `plain`, from `plainOf`: "Shift+Q, empty, plain key:
+ * Fireball (Rank 4)". The note of `systemNote` comes last.
+ */
 export function fullName(
   key: string,
   bindable: Bindable | undefined,
   names: Names | undefined,
   note?: string,
+  plain?: Bindable,
 ): string {
-  return [key, bindable && describe(bindable, names).name, note].filter(Boolean).join(', ');
+  const does = bindable
+    ? describe(bindable, names).name
+    : plain && `empty, plain key: ${describe(plain, names).name}`;
+  return [key, does, note].filter(Boolean).join(', ');
 }
 
 const WORDS = /\p{N}+|\p{L}[\p{L}\p{M}'’]*/gu;

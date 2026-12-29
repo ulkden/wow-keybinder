@@ -74,17 +74,17 @@ test('a modifier changes only names, signs, the line and what stands on the keys
   await modifiers(page)
     .first()
     .evaluate((shift) => (shift as HTMLElement).click());
-  await expect(keys(page).nth(1)).toHaveAccessibleName('Shift+F1');
+  const faded = 'Shift+F1, empty, plain key: Fireball (Rank 12)';
+  await expect(keys(page).nth(1)).toHaveAccessibleName(faded);
   await expect(keys(page).nth(1)).toBeFocused();
-  await expect(line).toHaveText('');
+  await expect(line).toHaveText(faded);
   const after = await all();
   const signs = after.filter(([, looks], index) => looks !== before[index]![1]);
   expect(signs.length).toBeGreaterThan(0);
   expect([...new Set(await changes.jsonValue())].sort()).toEqual(
     [
-      ' characterData', // the line, which is empty now
+      `${faded} characterData`, // the line
       'Shift aria-pressed',
-      'Shift+F1 childList',
       ...after.map(([name]) => `${name} aria-label`),
       ...signs.map(([name]) => `${name} class`),
     ].sort(),

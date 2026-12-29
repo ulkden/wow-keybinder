@@ -14,6 +14,8 @@
     note: string | undefined;
     /** Its own assignment, never the layout: an edit redraws only the keys that it changes (N8). */
     bindable: Bindable | undefined;
+    /** With nothing of its own: what the plain key does. It shows faded. */
+    plain: Bindable | undefined;
     names: Names | undefined;
     /** The one key that Tab reaches */
     isTabStop: boolean;
@@ -33,6 +35,7 @@
     name,
     note,
     bindable,
+    plain,
     names,
     isTabStop,
     isTarget,
@@ -45,7 +48,8 @@
     onkeydown,
   }: Props = $props();
 
-  const shown = $derived(bindable && describe(bindable, names));
+  const visible = $derived(bindable ?? plain);
+  const shown = $derived(visible && describe(visible, names));
   let button: HTMLButtonElement;
 
   export function focus() {
@@ -68,8 +72,8 @@
 </script>
 
 <button
-  class={['slot', { noted: note, target: isTarget }]}
-  aria-label={fullName(name, bindable, names, note)}
+  class={['slot', { noted: note, target: isTarget, faded: !bindable && plain }]}
+  aria-label={fullName(name, bindable, names, note, plain)}
   data-key={box.key}
   aria-pressed={isSelected}
   tabindex={isTabStop ? 0 : -1}
@@ -88,7 +92,8 @@
 >
   {#if shown}
     <span class="label">{box.label}</span>
-    <span class="assigned" data-short={shown.short} data-rank={shown.rank}></span>
+    <span class={bindable ? 'assigned' : 'plain'} data-short={shown.short} data-rank={shown.rank}
+    ></span>
   {:else}
     {box.label}
   {/if}
@@ -112,13 +117,20 @@
     outline-offset: 1px;
   }
 
+  /* Dotted too, because colour alone isn't enough. The sign also works with an icon. */
+  .slot.faded {
+    border-style: dotted;
+  }
+
   .label,
-  .assigned::before {
+  .assigned::before,
+  .plain::before {
     overflow: hidden;
     white-space: nowrap;
   }
 
-  .assigned {
+  .assigned,
+  .plain {
     position: absolute;
     inset: auto 1px 1px;
     display: flex;
@@ -131,12 +143,19 @@
     says what is on the key, and stands in for the icon. Drawn here, it isn't part of the button's
     text. axe doesn't see it then, so a clean result doesn't confirm that reading.
   */
-  .assigned::before {
+  .assigned::before,
+  .plain::before {
     content: attr(data-short);
   }
 
-  .assigned::after {
+  .assigned::after,
+  .plain::after {
     content: attr(data-rank);
+  }
+
+  /* By colour, not `opacity`: the tests of the tokens know its contrast. */
+  .plain {
+    color: var(--color-text-muted);
   }
 
   /* Where the tick of a selected key goes too. The name says it, so the sign needs no text there. */

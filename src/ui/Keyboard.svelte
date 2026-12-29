@@ -21,7 +21,7 @@
   import { keyName } from '../core/key-names.ts';
   import { MAX_MOUSE_BUTTONS, MIN_MOUSE_BUTTONS, MOUSE_BUTTONS, type KeyId } from '../core/keys.ts';
   import { withModifiers, type Layer } from '../core/layers.ts';
-  import { isVisible, slotOf, type Layout } from '../core/layout.ts';
+  import { isVisible, plainOf, slotOf, type Layout } from '../core/layout.ts';
   import { systemNote } from '../core/system-shortcuts.ts';
   import Key from './Key.svelte';
   import { isPlain } from './key-presses.ts';
@@ -84,9 +84,16 @@
     if (!current || !isShown(current)) return '';
     const bindable = bindings.get(slotOf(layer, current));
     const note = systemNote(layer, current);
-    if (!bindable && !note) return '';
-    return fullName(withModifiers(layer, keyName(current).name), bindable, names, note);
+    const plain = plainOf(bindings, layer, current);
+    if (!bindable && !note && !plain) return '';
+    return fullName(withModifiers(layer, keyName(current).name), bindable, names, note, plain);
   });
+
+  /**
+   * In px, the most that the line has taken. It keeps that when it gets shorter: a shorter page that
+   * is scrolled to its end would move under the mouse.
+   */
+  let lineRoom = $state(0);
 
   // Before the page changes: a button that goes hands its focus to the last one that stays.
   $effect.pre(() => {
@@ -152,6 +159,7 @@
           name={withModifiers(layer, keyName(box.key).name)}
           note={systemNote(layer, box.key)}
           bindable={bindings.get(slotOf(layer, box.key))}
+          plain={plainOf(bindings, layer, box.key)}
           {names}
           isTabStop={box.key === (isShown(tabStops[toolbar]) ? tabStops[toolbar] : lastButton)}
           isTarget={dropKey === box.key}
@@ -195,7 +203,13 @@
   {@render board('Mouse', mouseRow(count))}
 </div>
 <!-- Not a live region: the key's name already says it. -->
-<p class="line">{line}</p>
+<p
+  class="line"
+  style:min-height={lineRoom ? `${lineRoom}px` : undefined}
+  bind:offsetHeight={lineRoom}
+>
+  {line}
+</p>
 
 <style>
   .scroller {
@@ -237,7 +251,8 @@
   }
 
   .line {
-    min-height: calc(1em * var(--line-height-body)); /* so that nothing below it moves */
+    min-height: calc(1em * var(--line-height-body)); /* as if it had text */
+    box-sizing: border-box; /* `lineRoom` includes a padding, and would grow without end */
     overflow-wrap: anywhere;
   }
 </style>

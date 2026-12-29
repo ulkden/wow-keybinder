@@ -39,8 +39,8 @@ it('shows the name of a macro as text (N3)', () => {
 it.each<[Layer, string[]]>([
   [0, ['Q, macro Base', 'W']],
   [1, ['Shift+Q, macro Shifted', 'Shift+W']],
-  [11, ['Shift+Ctrl+Command+Q', 'Shift+Ctrl+Command+W, macro Three']],
-])('shows what is on layer %i, and only that', (layer, expected) => {
+  [11, ['Shift+Ctrl+Command+Q, empty, plain key: macro Base', 'Shift+Ctrl+Command+W, macro Three']],
+])('shows what is on layer %i, or faded what the plain key does', (layer, expected) => {
   const macro = (name: string): Bindable => ({ kind: 'macro', name });
   const bindings = new Map([
     [slotOf(0, 'KeyQ'), macro('Base')],
@@ -50,7 +50,7 @@ it.each<[Layer, string[]]>([
   const { body } = render(Keyboard, { props: { bindings, mouseButtons: 5, layer, names } });
   const labels = [...body.matchAll(/<button[^>]*aria-label="([^"]*)"/g)].map(([, name]) => name);
   expect(labels.filter((name) => /(^|\+)[QW](,|$)/.test(name!))).toEqual(expected);
-  expect(body.match(/data-short/g)).toHaveLength(1);
+  expect(body.match(/class="assigned/g)).toHaveLength(1);
 });
 
 it.each([

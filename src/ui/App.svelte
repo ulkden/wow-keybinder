@@ -201,7 +201,6 @@
     try {
       await navigator.clipboard.writeText(copied); // nothing awaited before it, or Safari refuses
     } catch {
-      if (!link) return; // the editor has closed meanwhile
       drag?.cancel();
       uncopied = link;
       return;

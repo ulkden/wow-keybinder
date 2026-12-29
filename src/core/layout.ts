@@ -53,6 +53,14 @@ export function slotOf(layer: Layer, key: KeyId): Slot {
   return `${layer}:${key}`;
 }
 
+/**
+ * What the plain key does, for a combination with nothing on it. It isn't an assignment of that
+ * layer: it can't be cleared, swapped or dragged there.
+ */
+export function plainOf(bindings: Layout['bindings'], layer: Layer, key: KeyId) {
+  return layer === 0 || bindings.has(slotOf(layer, key)) ? undefined : bindings.get(slotOf(0, key));
+}
+
 export function sameBindable(a: Bindable, b: Bindable): boolean {
   if (a.kind === 'macro') return b.kind === 'macro' && a.name === b.name;
   if (a.kind === 'unknown') {

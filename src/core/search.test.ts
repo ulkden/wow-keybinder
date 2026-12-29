@@ -77,7 +77,7 @@ it('puts the whole name before names that only start with it', () => {
 });
 
 it('finds a word with a mistake that is still being typed', () => {
-  expect(find(mage, 'socr')).toContain('Scorch 7');
+  expect(find(mage, 'socrc')).toContain('Scorch 7');
 });
 
 it('gives lower ranks from the highest down, and a typed rank alone', () => {

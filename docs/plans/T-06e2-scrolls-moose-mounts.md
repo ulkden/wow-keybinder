@@ -8,7 +8,7 @@ The Mage gains 27 scrolls of their own, and every class gains the three Moose Mo
 
 **One PR.** About 65 changed lines without generated data and this spec.
 
-**One entry waits for the owner:** Scroll of Cryoblast. It makes an existing test fail (section 4). Until the owner has answered, the PR has 26 scrolls, and that test stays as it is.
+**One entry needed the owner's answer:** Scroll of Cryoblast. It makes an existing test fail (section 4). The owner chose option A on 2026-12-29, so the PR has all 27 scrolls, and that test types "socrc".
 
 ## 2. The scrolls
 
@@ -20,7 +20,7 @@ All ids are from the exports in `tools/raw/client/1.60.1.71619`: `ItemSparse` fo
 
 | What | Entries, in this order | What the use does |
 |---|---|---|
-| Damage | Scroll of Cryoblast 217495 (16, **waits**), Scroll of Greater Cryoblast 277499 (46) | Frost damage in an area |
+| Damage | Scroll of Cryoblast 217495 (16), Scroll of Greater Cryoblast 277499 (46) | Frost damage in an area |
 | Control | Scroll of Polymorph: Odd Melon 213550 (16), Scroll of Confuse Beast 277484 (16), Scroll of Rebuke Elemental 277491 (25) | as the names say |
 | Help | Scroll of Minor Evocation 213564, Scroll of Khadgar's Unlocking 277492 (25), Scroll of Liminal Passage 213548 | restores mana; opens locks; teleports to a party member |
 | Familiars | Scroll of Rat Familiar 275069 (5), Scroll of Frog Familiar 277483 (16), Scroll of Cat Familiar 277493 (25) | an Intellect buff |
@@ -70,11 +70,11 @@ They are spells. A new last group, **"Mounts"** (`utility/mounts`), in Craftable
 | moose, mounts, druid | the three mounts, for every class |
 | polymorph | Polymorph, then Scroll of Polymorph: Odd Melon |
 | evocation | Evocation, then Scroll of Minor Evocation |
-| cryoblast | Scroll of Cryoblast (once it is in), Scroll of Greater Cryoblast |
+| cryoblast | Scroll of Cryoblast, Scroll of Greater Cryoblast |
 
 **The failing test.** "finds a word with a mistake that is still being typed" (`src/core/search.test.ts:79`) types "socr" as the Mage and expects Scorch among the results. With Scroll of Cryoblast in the data, "socr" is an abbreviation: **S**croll **o**f **Cr**yoblast. Typing mistakes only count if nothing matches better, so Scorch is no longer found. One letter later, "socrc" finds it again.
 
-`CLAUDE.md` leaves it to the owner to loosen a test so that something passes. Whether another query loosens this one is a matter of opinion, so **the owner chooses:**
+`CLAUDE.md` leaves it to the owner to loosen a test so that something passes. Whether another query loosens this one is a matter of opinion, so it was the owner's choice. **The owner chose A on 2026-12-29.** The options were:
 
 | Option | What it means |
 |---|---|
@@ -84,7 +84,7 @@ They are spells. A new last group, **"Mounts"** (`utility/mounts`), in Craftable
 
 All unit tests passed in a draft of each option.
 
-**Until the owner answers:** leave out only that entry, and don't touch the test. If the answer comes after the merge, the entry gets a small PR of its own.
+Where this spec says what holds while the entry waits, that no longer applies: the numbers for 27 scrolls do.
 
 ## 5. Files
 

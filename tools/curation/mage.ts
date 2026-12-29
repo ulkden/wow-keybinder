@@ -127,11 +127,11 @@ export const mage: Curation = {
       ],
     },
     // The Mage's own scrolls are items, not spells. Section 2 of
-    // docs/plans/T-06e2-scrolls-moose-mounts.md says how they are ordered and which are left out;
-    // Scroll of Cryoblast waits for the owner (section 4).
+    // docs/plans/T-06e2-scrolls-moose-mounts.md says how they are ordered and which are left out.
     {
       group: 'mage/general',
       entries: [
+        { kind: 'item', name: 'Scroll of Cryoblast', ids: [217495] },
         { kind: 'item', name: 'Scroll of Greater Cryoblast', ids: [277499] },
         { kind: 'item', name: 'Scroll of Polymorph: Odd Melon', ids: [213550] },
         { kind: 'item', name: 'Scroll of Confuse Beast', ids: [277484] },

@@ -65,6 +65,7 @@
 {"id":"general","name":"General","entries":[
 {"kind":"spell","name":"Shoot","ids":[{"id":5019,"icon":132317}]},
 {"kind":"spell","name":"Study","ids":[{"id":1302508,"icon":133740}]},
+{"kind":"item","name":"Scroll of Cryoblast","ids":[{"id":217495,"icon":4549168}]},
 {"kind":"item","name":"Scroll of Greater Cryoblast","ids":[{"id":277499,"icon":4549168}]},
 {"kind":"item","name":"Scroll of Polymorph: Odd Melon","ids":[{"id":213550,"icon":4549172}]},
 {"kind":"item","name":"Scroll of Confuse Beast","ids":[{"id":277484,"icon":4549172}]},

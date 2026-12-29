@@ -40,17 +40,24 @@ export function describe(bindable: Bindable, names: Names | undefined): Descript
     if (isBlank(bindable.name)) return { name: 'macro without a name', short: startOf('macro') };
     return { name: `macro ${bindable.name}`, short: startOf(bindable.name) };
   }
-  if (bindable.kind !== 'unknown') {
-    if (!names) return { name: 'name not loaded', short: '…' };
-    const entry = names.get(`${bindable.kind}:${bindable.id}`);
-    if (entry) {
-      const { name, rank } = entry;
-      if (rank === undefined) return { name, short: shortText(name) };
-      return { name: `${name} (Rank ${rank})`, short: shortText(name, 3), rank };
-    }
-  }
-  return { name: 'unknown assignment', short: '?' };
+  if (isUnknown(bindable, names)) return { name: 'unknown assignment', short: '?' };
+  const entry = entryOf(bindable, names);
+  if (!entry) return { name: 'name not loaded', short: '…' };
+  const { name, rank } = entry;
+  if (rank === undefined) return { name, short: shortText(name) };
+  return { name: `${name} (Rank ${rank})`, short: shortText(name, 3), rank };
 }
+
+/** Its key shows "?". As long as the names aren't loaded, no id is unknown. */
+export function isUnknown(bindable: Bindable, names: Names | undefined): boolean {
+  if (bindable.kind === 'macro') return false;
+  return bindable.kind === 'unknown' || (!!names && !entryOf(bindable, names));
+}
+
+const entryOf = (bindable: Bindable, names: Names | undefined) =>
+  bindable.kind === 'macro' || bindable.kind === 'unknown'
+    ? undefined
+    : names?.get(`${bindable.kind}:${bindable.id}`);
 
 /** "Q", or "Q, Fireball (Rank 4)". The note of `systemNote` comes last. */
 export function fullName(

@@ -29,6 +29,13 @@ const key = (page: Page, id: string) => page.locator(`[data-key="${id}"]`);
 const heading = (page: Page) => page.getByRole('heading', { level: 2 });
 const says = (page: Page, text: string | RegExp) =>
   expect(page.locator('.bar').getByRole('status')).toHaveText(text);
+/** What a drag shows beside the mouse */
+const label = (page: Page) => page.locator('main > .panel[aria-hidden="true"]');
+/** What the page says about the parts of a link that it doesn't know */
+const note = (page: Page) => page.locator('main > p.panel');
+const ABOUT_ASSIGNMENTS =
+  'A "?" on a key is an assignment that this page doesn\'t know. All of it stays in the link. ' +
+  'A reload may bring a newer version of this page that knows it. If not, the link may be old or damaged.';
 const steps = (page: Page) => page.evaluate(() => history.length);
 /** What is on the keys of the layer that the page shows */
 const assigned = (page: Page) =>
@@ -113,7 +120,7 @@ const UNDER_WAY: Record<string, (page: Page) => Promise<void>> = {
     await key(page, 'KeyQ').hover();
     await page.mouse.down();
     await key(page, 'KeyA').hover();
-    await expect(page.locator('main > .panel')).toHaveText('Swap Q and A');
+    await expect(label(page)).toHaveText('Swap Q and A');
   },
   'the dialog for a macro': async (page) => {
     await key(page, 'KeyA').click();
@@ -131,7 +138,8 @@ for (const [name, begin] of Object.entries(UNDER_WAY)) {
     await begin(page);
     await page.goto(`./#${LINK}`);
     await expectNewStart(page);
-    await expect(page.locator('dialog, main > .panel')).toHaveCount(0);
+    await expect(page.locator('dialog')).toHaveCount(0);
+    await expect(label(page)).toHaveCount(0);
 
     await page.mouse.up(); // for the drag; elsewhere nothing is held
     await key(page, 'KeyS').hover();
@@ -250,4 +258,55 @@ test('of 40 mouse buttons the page shows 20', async ({ page }) => {
   await expect(button(page, 'Undo')).toHaveAttribute('aria-disabled', 'true');
   await button(page, 'Remove a mouse button').click();
   await expect(count).toHaveText('Mouse buttons: 19');
+});
+
+test('a note says what the page does not know in a link', async ({ page, baseURL }) => {
+  const problems = watchForProblems(page, baseURL);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await open(page, 'B___NThAUOf-W6oAgT_RVBldMr8Ro');
+  await expect(note(page)).toHaveText(
+    "This page doesn't know the game of this layout, so it can only be looked at. " +
+      'A "?" on a key is an assignment that this page doesn\'t know. ' +
+      "2 assignments are on keys that this page doesn't have. " +
+      'The layout has 63 mouse buttons, and this page shows 20. All of it stays in the link. ' +
+      'A reload may bring a newer version of this page that knows it. ' +
+      'If not, the link may be old or damaged.',
+  );
+  const box = (await note(page).boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(320);
+  const sideways = await page.evaluate(() => {
+    const { scrollWidth, clientWidth } = document.documentElement;
+    return scrollWidth - clientWidth;
+  });
+  expect(sideways).toBeLessThanOrEqual(0);
+  expect(await note(page).evaluate((one) => one.closest('[aria-live], [role]'))).toBeNull();
+  await heading(page).focus();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('main button').first()).toBeFocused(); // the note is no Tab stop
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  expect(problems).toEqual([]);
+
+  await open(page, SMALL);
+  await expectKeys(page, ['Q, Fireball (Rank 1)']); // so the names are loaded
+  await expect(note(page)).toHaveCount(0);
+});
+
+test('the note comes when a hidden mouse button with a "?" shows', async ({ page }) => {
+  await open(page, 'BBIFF8hToR-A');
+  await page.getByRole('heading', { level: 4 }).first().waitFor(); // so the names are loaded
+  for (let count = 6; count <= 8; count++) await button(page, 'Add a mouse button').click();
+  await expect(note(page)).toHaveCount(0);
+  await button(page, 'Add a mouse button').click();
+  await expect(page.locator('.slot:has(.assigned)')).toHaveAccessibleName(/unknown assignment/);
+  await expect(note(page)).toHaveText(ABOUT_ASSIGNMENTS);
+});
+
+test('the note goes with the last "?", and comes back with it', async ({ page }) => {
+  await open(page, 'BBIFFP0AP8');
+  await expect(note(page)).toHaveText(ABOUT_ASSIGNMENTS);
+  await key(page, 'KeyQ').press('Delete');
+  await expect(note(page)).toHaveCount(0);
+  await button(page, 'Undo').click();
+  await expect(note(page)).toHaveText(ABOUT_ASSIGNMENTS);
 });

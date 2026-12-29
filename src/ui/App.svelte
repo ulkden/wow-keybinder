@@ -28,6 +28,7 @@
     type Bindable,
     type Layout,
   } from '../core/layout.ts';
+  import { unknownNote } from '../core/unknown-note.ts';
   import menu from '../data/menu.json';
   import type { Refusal } from './address.ts';
   import Bindables from './Bindables.svelte';
@@ -84,6 +85,9 @@
   $effect(() => {
     if (inEditor && !data) load();
   });
+
+  const names = $derived(gameKnown ? data?.names : NO_NAMES);
+  const note = $derived(unknownNote(layout, menu, names));
 
   // At most one of the two is set.
   let chosenKey = $state<KeyId>();
@@ -325,6 +329,7 @@
       oncancel={changing ? cancel : undefined}
     />
   {:else}
+    {#if note}<p class="panel">{note}</p>{/if}
     <div class={['columns', { menu: gameKnown }]}>
       {#if gameKnown}
         <Bindables
@@ -373,7 +378,7 @@
           bindings={layout.bindings}
           mouseButtons={layout.mouseButtons}
           {layer}
-          names={gameKnown ? data?.names : NO_NAMES}
+          {names}
           selectedKey={selectedLayer === layer ? selectedKey : undefined}
           dropKey={drag?.target()}
           onpress={gameKnown ? pressKey : undefined}
@@ -421,6 +426,10 @@
     align-items: center;
     gap: var(--space-2) var(--space-4);
     margin-bottom: var(--space-4);
+  }
+
+  p.panel {
+    margin: 0 0 var(--space-4);
   }
 
   .status {

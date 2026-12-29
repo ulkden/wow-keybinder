@@ -62,7 +62,7 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-12a2 | Say what the page doesn't know | A | T-12a1 | merged | [#83](https://github.com/ulkden/wow-keybinder/pull/83) |
 | T-12a3 | The address follows each edit. Goes live | A | T-12a2, [issue #37](https://github.com/ulkden/wow-keybinder/issues/37) (done), the owner's merge | merged | [#84](https://github.com/ulkden/wow-keybinder/pull/84) |
 | T-12b | Copy link button, reminder and length warning | B | T-12a3 | merged | [#88](https://github.com/ulkden/wow-keybinder/pull/88) |
-| T-11d1 | Faded assignments of the plain key | B | T-11a1 | in review | PRLINK |
+| T-11d1 | Faded assignments of the plain key | B | T-11a1 | in review | [#90](https://github.com/ulkden/wow-keybinder/pull/90) |
 | T-11d2 | A note on assignments that a lowered mouse count hides | B | T-11d1 | todo | |
 | T-06e2 | Data: the Mage's scrolls and the Moose Mounts | B | T-06e1 | todo | |
 | T-06e3 | Data: items with several right ids under one name | A | T-06e1 | todo | |

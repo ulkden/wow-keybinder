@@ -297,7 +297,7 @@
 {"kind":"function","name":"Ping","ids":[{"id":267,"icon":133706}]},
 {"kind":"function","name":"Ping: Attack","short":"PAt","ids":[{"id":268,"icon":133706}]},
 {"kind":"function","name":"Ping: Warning","ids":[{"id":269,"icon":133706}]},
-{"kind":"function","name":"Ping: On My Way","ids":[{"id":270,"icon":133706}]},
+{"kind":"function","name":"Ping: On My Way","short":"OMW","ids":[{"id":270,"icon":133706}]},
 {"kind":"function","name":"Ping: Assist","short":"PAs","ids":[{"id":271,"icon":133706}]},
 {"kind":"function","name":"Toggle Ping Target","ids":[{"id":272,"icon":133706}]}
 ]},

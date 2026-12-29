@@ -47,7 +47,10 @@ export interface CuratedEntry {
   readonly icon?: number;
   /** Extra words that the search finds the entry by, such as `mana` for a rune. */
   readonly tags?: readonly string[];
-  /** Instead of the first letters of the name on a key, where another entry has the same ones. */
+  /**
+   * Instead of the first letters of the name on a key, where another entry has the same ones or
+   * they are too wide for a key.
+   */
   readonly short?: string;
 }
 

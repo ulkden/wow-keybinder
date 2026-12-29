@@ -26,6 +26,7 @@ const UNKNOWN = { name: 'unknown assignment', short: '?' };
 const NOT_LOADED = { name: 'name not loaded', short: '…' };
 const ACTION_BUTTON = { name: 'Action Button 1', short: 'AB1' };
 const PING_ATTACK = { name: 'Ping: Attack', short: 'PAt' };
+const PING_ON_MY_WAY = { name: 'Ping: On My Way', short: 'OMW' };
 const PING_ASSIST = { name: 'Ping: Assist', short: 'PAs' };
 const FIREBALL = { name: 'Fireball (Rank 4)', short: 'Fir', rank: 4 };
 // Some items have the same number as a spell.
@@ -38,7 +39,8 @@ it.each<[string, Bindable, object, object, object]>([
   // what, assignment, loaded, not loaded, another game
   ['an id', { kind: 'function', id: 32 }, ACTION_BUTTON, NOT_LOADED, UNKNOWN],
   ['an id with a short text', { kind: 'function', id: 268 }, PING_ATTACK, NOT_LOADED, UNKNOWN],
-  ['another one with it', { kind: 'function', id: 271 }, PING_ASSIST, NOT_LOADED, UNKNOWN],
+  ['a second one with it', { kind: 'function', id: 270 }, PING_ON_MY_WAY, NOT_LOADED, UNKNOWN],
+  ['a third one with it', { kind: 'function', id: 271 }, PING_ASSIST, NOT_LOADED, UNKNOWN],
   ['an id with a rank', { kind: 'spell', id: 3140 }, FIREBALL, NOT_LOADED, UNKNOWN],
   ['an id that is missing', { kind: 'spell', id: 0 }, UNKNOWN, NOT_LOADED, UNKNOWN],
   ["an item's id as a spell", { kind: 'spell', id: itemId }, UNKNOWN, NOT_LOADED, UNKNOWN],

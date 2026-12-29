@@ -24,7 +24,7 @@ New group after `camera`, where the game's window has it too: id `ping-system`, 
 | 267 | `TOGGLEPINGLISTENER` | Ping | |
 | 268 | `PINGATTACK` | Ping: Attack | PAt |
 | 269 | `PINGWARNING` | Ping: Warning | |
-| 270 | `PINGONMYWAY` | Ping: On My Way | |
+| 270 | `PINGONMYWAY` | Ping: On My Way | OMW |
 | 271 | `PINGASSIST` | Ping: Assist | PAs |
 | 272 | `TOGGLEPINGTARGET` | Toggle Ping Target | |
 
@@ -34,11 +34,11 @@ The comment "in its order" above `GROUPS` is wrong: the groups follow the client
 
 ### `short`, a curated text for the key
 
-A key shows the first letters of a function's name. "Ping: Attack" and "Ping: Assist" would both be "PA", as Pet Attack already is. A test allows 30 functions to share their text with another, and there are exactly 30 today; with the pings it would be 33. Raising the limit would loosen a test, which only the owner may do. With `short` it stays at 30.
+A key shows the first letters of a function's name. "Ping: Attack" and "Ping: Assist" would both be "PA", as Pet Attack already is. A test allows 30 functions to share their text with another, and there are exactly 30 today; with the pings it would be 33. Raising the limit would loosen a test, which only the owner may do. With `short` it stays at 30. "Ping: On My Way" would be "POMW", which is too wide for a key and gets cut off, so it has one too.
 
 - `CuratedEntry` (`tools/catalog.ts`) and `Entry` (`src/core/catalog.ts`) get an optional `short`. The script reports one that isn't 1 to 4 characters without spaces, and writes it to `src/data/`.
 - `Names` and `namesOf` (`src/core/describe.ts`) carry it, and `describe` prefers it to `shortText(name)` when the entry has no rank.
-- `Binding` gets it as an optional fourth value. Only the two above use it.
+- `Binding` gets it as an optional fourth value. Only the three above use it.
 
 ### `tools/curation/markers.ts`
 
@@ -72,7 +72,7 @@ A key shows the first letters of a function's name. "Ping: Attack" and "Ping: As
 2. The section after Game Functions is "Target Markers": Skull, Cross, Square, Moon, Triangle, Diamond, Circle, Star, Clear Target Marker Icon.
 3. No existing row in the fixture or in the table of `docs/link-format.md` is changed or removed (`git diff` against `main`).
 4. Each of these makes `npm test` fail, and is undone after: a ping with the number 122; 272 missing from the table in `docs/link-format.md`; "Ping: Warning" renamed in the code only.
-5. On a key, Ping: Attack shows "PAt" and Ping: Assist "PAs". At most 30 functions share their short text, and that limit is unchanged in the test.
+5. On a key, Ping: Attack shows "PAt", Ping: On My Way "OMW" and Ping: Assist "PAs". At most 30 functions share their short text, and that limit is unchanged in the test.
 6. The script refuses a `short` of five characters, by name.
 7. For the Mage, "ping" finds the six pings, and "raid marker" the nine markers.
 8. Running the script again changes nothing. In `src/data/`, only `functions.json`, `markers.json` and `menu.json` differ from `main`.
@@ -83,7 +83,7 @@ A key shows the first letters of a function's name. "Ping: Attack" and "Ping: As
 **Unit**
 
 - `tools/curation/functions.test.ts`: compares number, command and name, without `short`. The rest stays, and reads the new rows.
-- `src/core/describe.test.ts`: the names test expects `short` too. The test for shared short texts counts what `describe` returns, not `shortText(name)`; 266 becomes 272, the 30 stays. One case each for "PAt" and "PAs".
+- `src/core/describe.test.ts`: the names test expects `short` too. The test for shared short texts counts what `describe` returns, not `shortText(name)`; 266 becomes 272, the 30 stays. One case each for "PAt", "OMW" and "PAs".
 - `tools/catalog.test.ts`: a `short` of five characters is reported, and a valid one is written.
 - `src/core/search.test.ts`: criterion 7, on the real data.
 
@@ -105,5 +105,5 @@ A key shows the first letters of a function's name. "Ping: Attack" and "Ping: As
 One `manual-test` issue, "The pings and Target Markers in the menu":
 
 - [ ] The longer names of the four pings are clear.
-- [ ] "PAt" and "PAs" on a key are understandable.
+- [ ] "PAt", "OMW" and "PAs" on a key are understandable.
 - [ ] Someone who looks for the raid markers finds them under "Target Markers".

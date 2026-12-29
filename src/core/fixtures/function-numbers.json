@@ -1,5 +1,5 @@
 {
-  "note": "A second copy of the functions in links: number, the client's command, the client's name. The numbers and commands are typed from docs/plans/T-06d-craftables-functions.md, the names are those of the client's GlobalStrings (build 1.60.1.71619), except that 268 to 271 have \"Ping: \" before the client's name, and nothing is ever generated from the code. From T-12a on, a number is never changed or used again. A name changes only if the game renames that same binding. A new function goes at the end here, whatever its group. 0 is never used.",
+  "note": "A second copy of the functions in links: number, the client's command, the client's name. The numbers and commands are typed from docs/plans/T-06d-craftables-functions.md, and those from 267 to 272 from docs/plans/T-06d4-key-bindings-corrections.md. The names are those of the client's GlobalStrings (build 1.60.1.71619), except that 268 to 271 have \"Ping: \" before the client's name, and nothing is ever generated from the code. From T-12a on, a number is never changed or used again. A name changes only if the game renames that same binding. A new function goes at the end here, whatever its group. 0 is never used.",
   "functions": [
     [1, "MOVEANDSTEER", "Move and Steer"],
     [2, "MOVEFORWARD", "Move Forward"],

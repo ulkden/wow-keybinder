@@ -227,7 +227,7 @@ const GROUPS: readonly BindingGroup[] = [
       [267, 'TOGGLEPINGLISTENER', 'Ping'],
       [268, 'PINGATTACK', 'Ping: Attack', 'PAt'],
       [269, 'PINGWARNING', 'Ping: Warning'],
-      [270, 'PINGONMYWAY', 'Ping: On My Way'],
+      [270, 'PINGONMYWAY', 'Ping: On My Way', 'OMW'],
       [271, 'PINGASSIST', 'Ping: Assist', 'PAs'],
       [272, 'TOGGLEPINGTARGET', 'Toggle Ping Target'],
     ],

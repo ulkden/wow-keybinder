@@ -230,3 +230,7 @@ Each spec turns these into numbered criteria.
 - From T-12a2: `unknownParts().kinds` in `src/core/layout.ts` has no user but its own test. It could go, with the comment at `src/core/unknown-note.ts:14`.
 - From T-12a3: an edit whose write the browser refused, followed by Reset within the same second, is missing after Back and a refresh (`src/ui/address.ts:50`). It takes some 100 edits in 10 seconds first.
 - For T-14a, from T-12b: at 320 px, "Copy link" and its reminder push the menu and the keyboard down by 123 px.
+- From T-12b: after copying with a key selected, a change of layer leaves "Link copied." instead of naming the new combination (`src/ui/App.svelte:131`).
+- From T-12b, slow clipboard only: a late "Link copied." covers "Choose the key that swaps with Q." or a newly selected key (`src/ui/App.svelte:211`), and a late refusal puts the link dialog on top of the macro dialog (`src/ui/App.svelte:206`).
+- From T-12b, Chromium: in the link dialog, an arrow key and then select all takes the dialog's text, not the link. A bare read-only textarea does the same; a click into the field selects the link again.
+- From T-12b: the check for a double click on "Close" (`src/ui/LinkDialog.svelte:53`) seems unreachable and has no test: "Close" never lay over "Copy link" at the sizes tried. It could go.

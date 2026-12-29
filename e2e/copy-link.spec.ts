@@ -36,14 +36,22 @@ async function open(page: Page, text: string) {
   await page.getByRole('heading', { level: 4 }).first().waitFor(); // so the names are loaded
 }
 
-/** Replaces the clipboard, which differs between the browsers. Call it before `goto`. */
-const fakeClipboard = (page: Page, kind: 'records' | 'rejects' | 'missing') =>
+/**
+ * Replaces the clipboard, which differs between the browsers. Call it before `goto`.
+ * `waits`: each copy is under way until `settle`.
+ */
+const fakeClipboard = (page: Page, kind: 'records' | 'rejects' | 'missing' | 'waits') =>
   page.addInitScript((kind) => {
     const copied: string[] = [];
     const writeText = (text: string) => {
       if (kind === 'rejects') return Promise.reject(new DOMException('No', 'NotAllowedError'));
       copied.push(text);
-      return Promise.resolve();
+      if (kind !== 'waits') return Promise.resolve();
+      return new Promise<void>((resolve, reject) => {
+        const settle = (works: boolean) =>
+          works ? resolve() : reject(new DOMException('No', 'NotAllowedError'));
+        Object.defineProperty(window, 'settle', { value: settle, configurable: true });
+      });
     };
     Object.defineProperty(window, 'copied', { value: copied });
     Object.defineProperty(navigator, 'clipboard', {
@@ -52,6 +60,11 @@ const fakeClipboard = (page: Page, kind: 'records' | 'rejects' | 'missing') =>
   }, kind);
 const copied = (page: Page) =>
   page.evaluate(() => Reflect.get(window, 'copied') as readonly string[]);
+/** Ends the newest copy of a clipboard that waits. */
+const settle = (page: Page, how: 'copied' | 'refused') =>
+  page.evaluate((works) => {
+    (Reflect.get(window, 'settle') as (works: boolean) => void)(works);
+  }, how === 'copied');
 
 test('the copied link opens the same layout in another tab', async ({
   page,
@@ -279,4 +292,63 @@ test('without a clipboard, the dialog offers the link too', async ({ page, baseU
   await open(page, SMALL);
   await copy(page).click();
   await expectSelected(page, `${baseURL}#${SMALL}`);
+});
+
+test('an edit while the browser is still copying', async ({ page, baseURL }) => {
+  const [before, after] = [`${baseURL}#${SMALL}`, `${baseURL}#BBIFA`];
+  await fakeClipboard(page, 'waits');
+  await open(page, SMALL);
+  await copy(page).click();
+  await key(page, 'KeyQ').press('Delete');
+  await settle(page, 'copied');
+  await page.waitForTimeout(300); // for a message that shouldn't come
+  await says(page, 'Q is empty.');
+  expect(await copied(page)).toEqual([before]);
+
+  await copy(page).click();
+  await settle(page, 'copied');
+  await says(page, 'Link copied.');
+  expect(await copied(page)).toEqual([before, after]);
+
+  // After a refusal, the dialog has the newest edit.
+  await copy(page).click();
+  await button(page, 'Undo').click();
+  await settle(page, 'refused');
+  await expectSelected(page, before);
+});
+
+for (const how of ['copied', 'refused'] as const) {
+  test(`"Change class" while the browser is still copying, then ${how}`, async ({ page }) => {
+    const errors: Error[] = [];
+    page.on('pageerror', (error) => errors.push(error));
+    await fakeClipboard(page, 'waits');
+    await open(page, SMALL);
+    await copy(page).click();
+    await button(page, 'Change class').click();
+    await settle(page, how);
+    await page.waitForTimeout(300); // for a dialog or a message that shouldn't come
+    await expect(dialog(page)).toHaveCount(0);
+    await button(page, 'Cancel').click();
+    await says(page, /^Choose a key, then/);
+    await expect(dialog(page)).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+}
+
+test('the dialog ends a drag that began while the browser was still copying', async ({ page }) => {
+  await fakeClipboard(page, 'waits');
+  await open(page, SMALL);
+  await copy(page).click();
+  await key(page, 'KeyQ').hover();
+  await page.mouse.down();
+  await key(page, 'KeyA').hover();
+  const label = page.locator('main > .panel[aria-hidden="true"]');
+  await expect(label).toHaveText('Swap Q and A');
+  await settle(page, 'refused');
+  await expect(dialog(page)).toBeVisible();
+  await expect(label).toHaveCount(0);
+  await page.mouse.up();
+  await page.keyboard.press('Escape');
+  await expect(dialog(page)).toHaveCount(0);
+  expect(await assigned(page)).toEqual(['Q, Fireball (Rank 1)']);
 });

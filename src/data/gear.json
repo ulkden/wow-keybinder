@@ -1,5 +1,6 @@
 {"game":1,"build":"1.60.1.71619","groups":[
 {"id":"weapons","name":"Weapons","entries":[
+{"kind":"item","name":"Atiesh, Greatstaff of the Guardian","ids":[{"id":22589,"icon":135226}],"alsoIds":[22630,22631,22632]},
 {"kind":"item","name":"Enchanted Azsharite Felbane Dagger","ids":[{"id":10697,"icon":135341}]},
 {"kind":"item","name":"Enchanted Azsharite Felbane Staff","ids":[{"id":10698,"icon":135150}]},
 {"kind":"item","name":"Enchanted Azsharite Felbane Sword","ids":[{"id":10696,"icon":135662}]},
@@ -60,6 +61,7 @@
 {"kind":"item","name":"Defender of the Barkskin","ids":[{"id":268873,"icon":134228}]},
 {"kind":"item","name":"Defender of the Timbermaw","ids":[{"id":21326,"icon":134227}]},
 {"kind":"item","name":"Defender's Grip Stabilizer","ids":[{"id":272440,"icon":4620673}]},
+{"kind":"item","name":"Defiler's Talisman","ids":[{"id":20072,"icon":133438}],"alsoIds":[21115,21116,21120]},
 {"kind":"item","name":"Earthen Sigil","ids":[{"id":20525,"icon":136069}]},
 {"kind":"item","name":"Earthstrike","ids":[{"id":21180,"icon":136006}]},
 {"kind":"item","name":"Emergency Field Cloak","ids":[{"id":260806,"icon":133872}]},
@@ -158,6 +160,7 @@
 {"kind":"item","name":"Stormpike Insignia Rank 4","ids":[{"id":17902,"icon":133431}]},
 {"kind":"item","name":"Stormpike Insignia Rank 5","ids":[{"id":17903,"icon":133432}]},
 {"kind":"item","name":"Stormpike Insignia Rank 6","ids":[{"id":17904,"icon":133433}]},
+{"kind":"item","name":"Talisman of Arathor","ids":[{"id":20071,"icon":133438}],"alsoIds":[21117,21118,21119]},
 {"kind":"item","name":"Talisman of Ascendance","ids":[{"id":22678,"icon":134123}]},
 {"kind":"item","name":"Talisman of Ephemeral Power","ids":[{"id":18820,"icon":134465}]},
 {"kind":"item","name":"Thaelemaches' Talisman","ids":[{"id":276337,"icon":133442}]},

@@ -50,6 +50,8 @@ export interface Entry {
   readonly tags?: readonly string[];
   /** One, or each rank from 1 up. */
   readonly ids: readonly EntryId[];
+  /** Other items of this name. The menu gives the one in `ids`, but a link can hold any of them. */
+  readonly alsoIds?: readonly number[];
 }
 
 export interface EntryId {
@@ -57,6 +59,11 @@ export interface EntryId {
   /** File id */
   readonly icon: number;
   readonly rank?: number;
+}
+
+/** All that a link can hold for this entry. The `alsoIds` look like the first id. */
+export function everyIdOf({ ids, alsoIds = [] }: Entry): EntryId[] {
+  return [...ids, ...alsoIds.map((id) => ({ ...ids[0]!, id }))];
 }
 
 export interface ClassSection {

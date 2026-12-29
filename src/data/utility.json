@@ -136,6 +136,7 @@
 {"kind":"item","name":"Cookie's Feast","ids":[{"id":279957,"icon":2066011}]},
 {"kind":"item","name":"Enchanted Lute","ids":[{"id":279976,"icon":4631367}]},
 {"kind":"item","name":"Expert Campfire Kit","ids":[{"id":279974,"icon":7808148}]},
+{"kind":"item","name":"Faction Banner","ids":[{"id":279972,"icon":132484}],"alsoIds":[279973]},
 {"kind":"item","name":"Fermenter","ids":[{"id":279970,"icon":3566827}]},
 {"kind":"item","name":"Field Guide","ids":[{"id":279969,"icon":133735}]},
 {"kind":"item","name":"First Aid Kit","ids":[{"id":279968,"icon":133681}]},

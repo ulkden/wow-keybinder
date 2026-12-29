@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-12a2, in [the T-12a spec](T-12a-page-address.md). The owner decided on 2026-12-28 that T-12a and T-12b come next, then T-11d and the rest. T-12a3 makes the link format live, so its merge waits for [issue #37](https://github.com/ulkden/wow-keybinder/issues/37) and the owner. T-12b waits with it, and T-11d comes next meanwhile. Read [the owner's decisions](owner-decisions.md) of 2026-12-27 before planning a task: where they differ from an older spec, they win. Waiting for ids from the game: T-06b7b (question 5 of the T-06b spec), T-06d3 (question 1 of the T-06d spec) and T-06e4. T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** T-12a3, in [the T-12a spec](T-12a-page-address.md). The owner decided on 2026-12-28 that T-12a and T-12b come next, then T-11d and the rest. T-12a3 makes the link format live, so it waits for [issue #37](https://github.com/ulkden/wow-keybinder/issues/37) and the owner's yes. T-12b waits with it. Until then, T-15 or T-11d is next. Read [the owner's decisions](owner-decisions.md) of 2026-12-27 before planning a task: where they differ from an older spec, they win. Waiting for ids from the game: T-06b7b (question 5 of the T-06b spec), T-06d3 (question 1 of the T-06d spec) and T-06e4. T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -57,8 +57,8 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-11c1 | Food and Water, and a macro's short text | B | T-11b2 | merged | [#77](https://github.com/ulkden/wow-keybinder/pull/77) |
 | T-11c2 | Macro/Generic name dialog | B | T-11c1 | merged | [#79](https://github.com/ulkden/wow-keybinder/pull/79) |
 | T-06e1 | Data: leftovers out, and simple additions | B | T-06d2 | merged | [#80](https://github.com/ulkden/wow-keybinder/pull/80) |
-| T-12a1 | Open a layout from the address | A | T-05c, T-11a2, T-11a3, T-11a4a, T-11a4b, T-06e1 | in review | [#82](https://github.com/ulkden/wow-keybinder/pull/82) |
-| T-12a2 | Say what the page doesn't know | A | T-12a1 | todo | |
+| T-12a1 | Open a layout from the address | A | T-05c, T-11a2, T-11a3, T-11a4a, T-11a4b, T-06e1 | merged | [#82](https://github.com/ulkden/wow-keybinder/pull/82) |
+| T-12a2 | Say what the page doesn't know | A | T-12a1 | in review | [#83](https://github.com/ulkden/wow-keybinder/pull/83) |
 | T-12a3 | The address follows each edit. Goes live | A | T-12a2, [issue #37](https://github.com/ulkden/wow-keybinder/issues/37), the owner's merge | todo | |
 | T-12b | Copy link button, reminder and length warning | B | T-12a3 | todo | |
 | T-11d | Faded assignments of the plain key, and a note on hidden ones | B | T-11a1 | todo | |
@@ -112,8 +112,6 @@ Each spec turns these into numbered criteria.
 - From T-04a: the last property in `edits.test.ts` ("keeps an entry with any id or name…") is redundant; the same bugs were caught without it.
 - From T-04a: "needs-owner waits" and "closing: Escape" in `scripts/orchestrate-test.sh` fail at times on a loaded machine.
 - From T-04b: `geometry.test.ts:47` misses some wrong key heights in the function row, control pad and arrows. Adding the height to the groups in the gap test closes it.
-- For T-12a2: `unknownParts(layout)` says what the page can't show. The message gives the number of assignments on unknown keys, says that they stay in the link and that reloading may bring a newer page, and allows for a damaged link. `newer` now means an unknown version only.
-- For T-12a2: `unknownParts().kinds` also counts assignments on hidden mouse buttons, so the message could name more than the user can find.
 - For the next change to `CLAUDE.md`: N1 speaks only of unknown ids, while ADR 0004 now also covers unknown keys, kinds, games and mouse button counts.
 - From T-05c: the comment at `link.ts:102` gives signed 32-bit operators as the reason for `* 2 +`, but no version 1 field reads more than 30 bits at once. The code is right.
 - For T-12a3: after a refusal, don't write to the address until the user has chosen to start a new layout, or their link is gone (section 8 of the T-05 spec).
@@ -213,10 +211,12 @@ Each spec turns these into numbered criteria.
 - From T-11a4b: in `e2e/line.spec.ts`, the titles "nor does one under a mouse that rests since…" make no sense alone in a failure report.
 - From T-11a4b: in `e2e/names.spec.ts`, `toHaveCount(0)` for "Eureka!" also holds if the search never ran. The search's status text would show that it did.
 - For a small tier C task: `scripts/orchestrate-test.sh` fails in a quiet session, because `KEYBINDER_ORCH_QUIET` leaks into the case "a normal run is not quiet". The test should unset it. Until then: `env -u KEYBINDER_ORCH_QUIET ./scripts/gate.sh`.
-- For T-15: on `main`, `check` failed after PR #77 and again after PR #80 on "Ctrl-C leaves the session running" in `scripts/orchestrate-test.sh` (the second time with exit code 1 and two sessions). The same files had passed on the PRs, and the reruns passed. After PR #77 the signal seems to have been lost, and the session was replaced after 30 s. Whether the test or the script is at fault is unknown. Find out which; the test must not be loosened.
+- For T-15: on `main`, `check` failed after PR #77 and again after PR #80 on "Ctrl-C leaves the session running" in `scripts/orchestrate-test.sh` (the second time with exit code 1 and two sessions). The same files had passed on the PRs, and the reruns passed. It failed a third time after PR #82 (exit code 1, two sessions), and that rerun passed too. After PR #77 the signal seems to have been lost, and the session was replaced after 30 s. Whether the test or the script is at fault is unknown. Find out which; the test must not be loosened.
 - For T-13a, from T-11c1: a link holds only a macro's name. A key whose macro is called "Food" or "Water" can show that entry's icon; every other macro has the question mark (134400).
 - From T-11c2: `e2e/macro.spec.ts:393-404` ("the second click of a double click presses neither button") repeats the test at line 406. It can go.
 - From T-11c2: no test fails without `fitMacroName` (`src/ui/MacroDialog.svelte:37`). `encodeLink` applies it again, so the risk is small.
 - From T-11c2: no test fails with `close()` after `onname` (`src/ui/MacroDialog.svelte:36`).
 - From T-11c2, for the owner to judge: with the dialog opened from the search field, a held Escape closes it and then clears the search text. No layout is lost.
 - From T-06e1: the items 271899 to 271901 have no name in `ItemSparse`, and have the use spells of the Warsong Gulch bandages. Look there first if [issue #81](https://github.com/ulkden/wow-keybinder/issues/81) turns up another id.
+- From T-12a1, until T-12a3: a link pasted into the same tab drops the edits that aren't in the address yet, and Back doesn't bring them back (`src/main.ts:18`). The owner knows and accepted it.
+- From T-12a1: after a double click on "Start a new layout" the focus is on "Paladin" or on nothing (`body`), as on other changes of screen.

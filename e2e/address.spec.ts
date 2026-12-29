@@ -444,15 +444,15 @@ const countWrites = (page: Page) =>
     }
   });
 
-/** Each edit starts from what the one before it has left. */
+/** Each starts from the address that the one before it has left, the first from none. */
 const EDITS: [
   name: string,
   edit: (page: Page) => Promise<void>,
   keys: string[],
   buttons: number,
-  hash?: string,
+  link: string,
 ][] = [
-  ['a class', (page) => button(page, 'Mage').click(), [], 5, '#BBIFA'],
+  ['a class', (page) => button(page, 'Mage').click(), [], 5, 'BBIFA'],
   [
     'an assignment by click',
     async (page) => {
@@ -461,7 +461,7 @@ const EDITS: [
     },
     ['Q, Fireball (Rank 1)'],
     5,
-    `#${SMALL}`,
+    SMALL,
   ],
   [
     'an assignment by keyboard',
@@ -471,6 +471,7 @@ const EDITS: [
     },
     ['Q, Fireball (Rank 1)', 'W, Skull'],
     5,
+    'BBIFInCAoMgA',
   ],
   [
     'an assignment by drag',
@@ -483,6 +484,7 @@ const EDITS: [
     },
     ['Q, Fireball (Rank 1)', 'W, Skull', 'E, Eureka!'],
     5,
+    'BBIFKnCAoMgAVM5KQ',
   ],
   [
     'a macro',
@@ -494,6 +496,7 @@ const EDITS: [
     },
     ['Q, Fireball (Rank 1)', 'W, macro Burst', 'E, Eureka!'],
     5,
+    'BBIFKnCAoRqE6uTm6AKmclI',
   ],
   [
     'a swap',
@@ -504,18 +507,21 @@ const EDITS: [
     },
     ['A, Fireball (Rank 1)', 'W, macro Burst', 'E, Eureka!'],
     5,
+    'BBIFKoRqE6uTm6AKmclKMICg',
   ],
   [
     'clearing a key',
     (page) => key(page, 'KeyW').press('Delete'),
     ['A, Fireball (Rank 1)', 'E, Eureka!'],
     5,
+    'BBIFIoipnJSjCAo',
   ],
   [
     '"+"',
     (page) => button(page, 'Add a mouse button').click(),
     ['A, Fireball (Rank 1)', 'E, Eureka!'],
     6,
+    'BBIGIoipnJSjCAo',
   ],
   [
     '"−", twice',
@@ -524,9 +530,10 @@ const EDITS: [
     },
     ['A, Fireball (Rank 1)', 'E, Eureka!'],
     4,
+    'BBIEIoipnJSjCAo',
   ],
   [
-    'an edit and two more, of which Undo takes one back',
+    'Undo, after two edits',
     async (page) => {
       await key(page, 'KeyE').press('Delete');
       await key(page, 'KeyA').press('Delete');
@@ -534,40 +541,35 @@ const EDITS: [
     },
     ['A, Fireball (Rank 1)'],
     4,
+    'BBIEFdCAo',
   ],
-  ['Reset', (page) => button(page, 'Reset').click(), [], 5, '#BBIFA'],
+  ['Reset', (page) => button(page, 'Reset').click(), [], 5, 'BBIFA'],
 ];
 
-test('after every edit the address holds the layout, and a refresh shows it', async ({
-  page,
-  baseURL,
-}) => {
-  const problems = watchForProblems(page, baseURL);
-  await page.goto('./');
-  const before = await steps(page);
-  let last = '';
-  for (const [name, edit, keys, buttons, exactly] of EDITS) {
-    await test.step(name, async () => {
-      await edit(page);
-      await expectKeys(page, keys);
-      const hash = await hashOf(page);
-      expect(hash).not.toBe(last);
-      if (exactly) expect(hash).toBe(exactly);
-      last = hash;
-      expect(await steps(page)).toBe(name === 'Reset' ? before + 1 : before);
-      expect(await page.evaluate(() => history.state as unknown)).toBeNull();
+for (const [index, [name, edit, keys, buttons, link]] of EDITS.entries()) {
+  test(`the address holds the layout after ${name}, and a refresh shows it`, async ({
+    page,
+    baseURL,
+  }) => {
+    const problems = watchForProblems(page, baseURL);
+    await open(page, EDITS[index - 1]?.[4] ?? '');
+    const before = await steps(page);
+    await edit(page);
+    await expectKeys(page, keys);
+    expect(await hashOf(page)).toBe(`#${link}`);
+    expect(await steps(page)).toBe(name === 'Reset' ? before + 1 : before);
+    expect(await page.evaluate(() => history.state as unknown)).toBeNull();
 
-      await page.reload();
-      await expect(heading(page)).toHaveText('Mage');
-      await expectKeys(page, keys);
-      await expect(mouseCount(page)).toHaveText(`Mouse buttons: ${buttons}`);
-      expect(await hashOf(page)).toBe(hash);
-    });
-  }
-  await expectNothingStored(page);
-  // A refresh asks whether the files have changed, and 304 says no.
-  expect(problems.filter((problem) => !problem.startsWith('304 '))).toEqual([]);
-});
+    await page.reload();
+    await expect(heading(page)).toHaveText('Mage');
+    await expectKeys(page, keys);
+    await expect(mouseCount(page)).toHaveText(`Mouse buttons: ${buttons}`);
+    expect(await hashOf(page)).toBe(`#${link}`);
+    await expectNothingStored(page);
+    // A refresh asks whether the files have changed, and 304 says no.
+    expect(problems.filter((problem) => !problem.startsWith('304 '))).toEqual([]);
+  });
+}
 
 test('an edit writes once, a drag at its drop, and all else nothing', async ({ page }) => {
   await countWrites(page);

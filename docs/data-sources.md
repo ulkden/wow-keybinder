@@ -69,9 +69,9 @@ npm run data -- tools/raw/client/1.60.1.71619
 - **It checks each spell against `SkillLineAbility`:** somebody who sees the entry must learn every id, and no other spell of that name in the same skill lines may be missing. List a spell that is left out on purpose in `leftOut`, with a comment that says why. For the abilities of pets, `lines` on the block names their skill lines, and `talentOnly` is for a talent that the table lacks.
 - **A player sees each id once.** There are two exceptions, both for racials. `class` on an entry shows it to that class only, so that one name can have another id for each class. `alsoIn` on a block puts its spells in a second group of the section too.
 
-**To add an entry:** put it in the file for its section in `tools/curation/`, with the game's name and every id by hand, each rank from 1 up. `icon`, `countRanks` and `tags` are explained in `tools/catalog.ts`. Add a new group together with its first entry, and a new file to `index.ts`. Then run the script, and commit the curation and `src/data/` together. While players can still learn or get what an id stands for, it isn't swapped for another.
+**To add an entry:** put it in the file for its section in `tools/curation/`, with the game's name and every id by hand, each rank from 1 up. `icon`, `countRanks`, `tags` and `short` are explained in `tools/catalog.ts`. Add a new group together with its first entry, and a new file to `index.ts`. Then run the script, and commit the curation and `src/data/` together. While players can still learn or get what an id stands for, it isn't swapped for another.
 
-**After a patch:** export all eight tables again, into a folder with the new build's name, and run the script on it. The build changes in every file; any other change in the diff is the game's. The script reports a spell or item that was renamed or removed, a spell that nobody learns any more, and a new rank.
+**After a patch:** export all eight tables again, and `GlobalStrings` to compare the names of functions and markers, into a folder with the new build's name, and run the script on it. The build changes in every file; any other change in the diff is the game's. The script reports a spell or item that was renamed or removed, a spell that nobody learns any more, and a new rank.
 
 - Only the name changed: change `name`.
 - The id is gone, nobody can learn or get it any more, or it means something else now, and the game has a new one for the same thing: put the new id in the old one's place. For one rank of several, that is the rank's place.
@@ -79,17 +79,18 @@ npm run data -- tools/raw/client/1.60.1.71619
 
 Links that hold an old id keep it and show a placeholder (N1).
 
-**Functions and raid markers aren't checked by the script.** It has no table for them and takes their names, numbers and icons as typed, so after a patch they are compared by hand:
+**The script can't compare functions and target markers with the game.** It has no table for them and takes their names, numbers and icons as typed. It only rejects duplicates and impossible ids, such as a marker 9. So after a patch they are compared by hand:
 
-- **Functions:** which ones there are comes from the binding files in the public mirror [Gethe/wow-ui-source], branch `forever`: `Bindings_Camelot.xml`, and `Bindings.xml` of the group finder. Section 2 of [the T-06d spec](plans/T-06d-craftables-functions.md) has the paths and the commit. The names are `BINDING_NAME_<command>` in `GlobalStrings`, from our own export.
-- **Raid markers:** the names are `RAID_TARGET_1` to `RAID_TARGET_8` and `BINDING_NAME_RAIDTARGETNONE` in `GlobalStrings`. The same spec says where their icons come from.
+- **Functions:** which ones there are comes from the binding files in the public mirror [Gethe/wow-ui-source], branch `forever`: `Bindings_Camelot.xml`, `Bindings.xml` of the group finder, and `Blizzard_PingUI/Bindings.xml`. Section 2 of [the T-06d spec](plans/T-06d-craftables-functions.md) has the commit and the paths of the first two. The names are `BINDING_NAME_<command>` in `GlobalStrings`, from our own export. A name can differ from the client's on purpose, as those of the four pings from "Ping: Attack" to "Ping: Assist" do; a comment in `functions.ts` says why.
+- **Action bars:** the game's window lists Action Bars 2 to 8 only while they are switched on under Options > Action Bars, so a bar missing there proves nothing.
+- **Target markers:** the names are `RAID_TARGET_1` to `RAID_TARGET_8` and `BINDING_NAME_RAIDTARGETNONE` in `GlobalStrings`. The same spec says where their icons come from.
 - **A new function** goes into three places: its group in `tools/curation/functions.ts`, the end of `src/core/fixtures/function-numbers.json`, and the end of the table in `docs/link-format.md`. It gets the next free number, and no number is changed or used again.
 
 **Entries of the kind `macro`** (Food, Water and Macro) have the page's own names, not the game's, so there is no name to compare. Their ids only tell the entries apart. A link holds the name and not the id, so renaming an entry doesn't change keys that already have it. For "Macro", the id 0, the page asks the player for the name.
 
 **The icons of those entries aren't checked by the script either.** They are typed by hand, so compare each with its source in the exports: Food has the icon of Conjured Sourdough (item 8075), and Water that of Conjured Fresh Water (item 2288). Macro has 134400, the question mark.
 
-**What CI can't see:** it doesn't have the exports, so it checks `src/data/` against the curation only: the same entries, order, tags and format, no file too many or missing, one build. Whether names, ranks and icon ids are the game's, and whether somebody learns each spell, shows only locally: after running the script on the same build, `git status` is clean. For functions, raid markers and the icons of macros a clean `git status` shows nothing of the kind; compare them by hand, as above. Whoever tests or reviews a data PR does that.
+**What CI can't see:** it doesn't have the exports, so it checks `src/data/` against the curation only: the same entries, order, tags and format, no file too many or missing, one build. Whether names, ranks and icon ids are the game's, and whether somebody learns each spell, shows only locally: after running the script on the same build, `git status` is clean. For functions, target markers and the icons of macros a clean `git status` shows nothing of the kind; compare them by hand, as above. Whoever tests or reviews a data PR does that.
 
 ## Trial
 

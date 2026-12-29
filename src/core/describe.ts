@@ -1,9 +1,9 @@
 // What an assignment is called: in full, and in a few characters for the key.
-import type { EntryId, SectionData } from './catalog.ts';
+import type { Entry, EntryId, SectionData } from './catalog.ts';
 import type { Bindable } from './layout.ts';
 
 /** Every entry of the data files, by kind and id. */
-export type Names = ReadonlyMap<string, EntryId & { readonly name: string }>;
+export type Names = ReadonlyMap<string, EntryId & Pick<Entry, 'name' | 'short'>>;
 
 /** For a layout of another game: its ids mean something else, so none is known. */
 export const NO_NAMES: Names = new Map();
@@ -19,8 +19,11 @@ export interface Description {
 export function namesOf(files: readonly SectionData[]): Names {
   const entries = files.flatMap(({ groups }) => groups.flatMap((group) => group.entries));
   return new Map(
-    entries.flatMap(({ kind, name, ids }) =>
-      ids.map((entryId) => [`${kind}:${entryId.id}`, { ...entryId, name }] as const),
+    entries.flatMap(({ kind, name, short, ids }) =>
+      ids.map(
+        (entryId) =>
+          [`${kind}:${entryId.id}`, { ...entryId, name, ...(short && { short }) }] as const,
+      ),
     ),
   );
 }
@@ -43,8 +46,8 @@ export function describe(bindable: Bindable, names: Names | undefined): Descript
   if (isUnknown(bindable, names)) return { name: 'unknown assignment', short: '?' };
   const entry = entryOf(bindable, names);
   if (!entry) return { name: 'name not loaded', short: '…' };
-  const { name, rank } = entry;
-  if (rank === undefined) return { name, short: shortText(name) };
+  const { name, short, rank } = entry;
+  if (rank === undefined) return { name, short: short ?? shortText(name) };
   return { name: `${name} (Rank ${rank})`, short: shortText(name, 3), rank };
 }
 

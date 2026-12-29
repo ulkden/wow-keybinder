@@ -1,7 +1,7 @@
 import type { Curation } from '../catalog.ts';
 
-/** The number in links, the client's command for the binding, and the client's name for it. */
-type Binding = readonly [number: number, command: string, name: string];
+/** The number in links, the client's command, its name, and the text for the key if it needs one. */
+type Binding = readonly [number: number, command: string, name: string, short?: string];
 
 interface BindingGroup {
   readonly id: string;
@@ -29,8 +29,8 @@ function actionBar(bar: number, from: number): BindingGroup {
   return { id: `action-bar-${bar}`, name, icon: ACTION_BAR_ICON, bindings };
 }
 
-// Every binding of the game's Key Bindings window, in its order. Section 2 of
-// docs/plans/T-06d-craftables-functions.md says where the list comes from.
+// Every binding of the game's Key Bindings window. The groups follow the client's binding files; the
+// window has another order. docs/data-sources.md says where the list comes from.
 //
 // Links hold the numbers, so none is changed or used again (N1). A new binding gets the next free
 // one, whatever its group, and goes into docs/link-format.md and function-numbers.json too.
@@ -218,6 +218,21 @@ const GROUPS: readonly BindingGroup[] = [
     ],
   },
   {
+    id: 'ping-system',
+    name: 'Ping System',
+    icon: 133706, // Shay's Bell
+    // The client calls 268 to 271 "Attack", "Warning", "On My Way" and "Assist". That says too little
+    // on a key or in the search, and "Attack" is also a spell.
+    bindings: [
+      [267, 'TOGGLEPINGLISTENER', 'Ping'],
+      [268, 'PINGATTACK', 'Ping: Attack', 'PAt'],
+      [269, 'PINGWARNING', 'Ping: Warning'],
+      [270, 'PINGONMYWAY', 'Ping: On My Way', 'OMW'],
+      [271, 'PINGASSIST', 'Ping: Assist', 'PAs'],
+      [272, 'TOGGLEPINGTARGET', 'Toggle Ping Target'],
+    ],
+  },
+  {
     id: 'vehicle-controls',
     name: 'Vehicle Controls',
     icon: 132261, // Pinto Bridle
@@ -238,8 +253,8 @@ export const functions: Curation = {
   blocks: [
     ...GROUPS.map(({ id, icon, bindings }) => ({
       group: `functions/${id}`,
-      entries: bindings.map(([number, , name]) => {
-        return { kind: 'function' as const, name, ids: [number], icon };
+      entries: bindings.map(([number, , name, short]) => {
+        return { kind: 'function' as const, name, ...(short && { short }), ids: [number], icon };
       }),
     })),
     {

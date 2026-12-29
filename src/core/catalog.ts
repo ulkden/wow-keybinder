@@ -43,6 +43,8 @@ export interface Entry {
    */
   readonly kind: 'spell' | 'item' | 'function' | 'marker' | 'macro';
   readonly name: string;
+  /** At most 4 characters for the key, instead of the first letters of the name. Not for ranks. */
+  readonly short?: string;
   /** If set, only this class sees the entry. */
   readonly class?: number;
   readonly tags?: readonly string[];

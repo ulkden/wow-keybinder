@@ -8,7 +8,7 @@ https://www.bindon.click/#BBIFFOEBQ
 
 This page describes that text, version 1, for anyone who wants to read or write it, for example in a World of Warcraft addon. It needs no compression library. The same layout always gives the same text, and two different texts never mean the same thing.
 
-A layout holds the game, the class, the number of mouse buttons, and assignments. An **assignment** puts a spell, an item, a game function, a raid marker or a named macro on one key of one layer. A **layer** is a set of held modifier keys, so Q and Shift-Q are two places.
+A layout holds the game, the class, the number of mouse buttons, and assignments. An **assignment** puts a spell, an item, a game function, a target marker or a named macro on one key of one layer. A **layer** is a set of held modifier keys, so Q and Shift-Q are two places.
 
 Version 1 never changes in a way that breaks a released link. [What can be added later](#what-can-be-added-later) says what may still come.
 
@@ -105,14 +105,14 @@ Keys are named by their place on a US keyboard, with the standard [`KeyboardEven
 - **Games:** 1 is World of Warcraft: Forever. The fields and the numbers of keys, modifiers, kinds and markers are the same for every game. What a class, spell, item or function number means depends on the game.
 - **Classes**, the game's own numbers: Warrior 1, Paladin 2, Hunter 3, Rogue 4, Priest 5, Shaman 7, Mage 8, Warlock 9, Druid 11. 6, 10, 12 and 13 are classes that Forever doesn't have.
 - **Spells and items** have the game's id. Each spell rank is its own spell, so the id gives the exact rank.
-- **Markers** are 1 to 8 in the game's order (Star, Circle, Diamond, Triangle, Moon, Square, Cross, Skull), and 0 is "clear the marker". The game's commands for them are `RAIDTARGET1` to `RAIDTARGET8`, with the same numbers, and `RAIDTARGETNONE` for 0.
+- **Markers** are 1 to 8 as the game numbers them (Star, Circle, Diamond, Triangle, Moon, Square, Cross, Skull), and 0 is "clear the marker". The game's commands for them are `RAIDTARGET1` to `RAIDTARGET8`, with the same numbers, and `RAIDTARGETNONE` for 0.
 - **Functions** are the game's built-in bindings, such as jumping or opening the map. Their numbers are our own, and [Functions](#functions) lists them.
 
 A reader accepts every id from 0 to 2,147,483,647 for each of these kinds, whether or not it knows the id.
 
 ### Functions
 
-Functions are named by the game's own **binding command**, which addons use too (`SetBinding`), because it is the same in every language. These are the bindings that the game's Key Bindings window shows. The raid markers have a kind of their own, so they aren't here.
+Functions are named by the game's own **binding command**, which addons use too (`SetBinding`), because it is the same in every language. These are the bindings that the game's Key Bindings window shows. The target markers have a kind of their own, so they aren't here.
 
 | From | Functions, counting up |
 |---|---|
@@ -139,8 +139,9 @@ Functions are named by the game's own **binding command**, which addons use too 
 | 228 | STOPCASTING, STOPATTACK, DISMOUNT, MINIMAPZOOMIN, MINIMAPZOOMOUT, TOGGLEMUSIC, TOGGLESOUND, MASTERVOLUMEUP, MASTERVOLUMEDOWN, TOGGLEUI, TOGGLEFPS, SCREENSHOT, ITEMCOMPARISONCYCLING, TOGGLEGRAPHICSSETTINGS, TOGGLESELFHIGHLIGHT, TOGGLEWINDOWED |
 | 244 | NEXTVIEW, PREVVIEW, CAMERAZOOMIN, CAMERAZOOMOUT, SETVIEW1 to SETVIEW5, SAVEVIEW1 to SAVEVIEW5, RESETVIEW1 to RESETVIEW5, FLIPCAMERAYAW, CENTERCAMERA |
 | 265 | VEHICLEEXIT, TOGGLEGROUPFINDER |
+| 267 | TOGGLEPINGLISTENER, PINGATTACK, PINGWARNING, PINGONMYWAY, PINGASSIST, TOGGLEPINGTARGET |
 
-0 is never used, and from 267 on, numbers are free. A new binding gets the next free number, whatever it is for, and if the game drops one, its number stays taken. The numbers are final, because links hold them.
+0 is never used, and from 273 on, numbers are free. A new binding gets the next free number, whatever it is for, and if the game drops one, its number stays taken. The numbers are final, because links hold them.
 
 ## Macro names
 

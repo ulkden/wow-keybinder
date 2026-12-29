@@ -240,7 +240,7 @@ In the draft these were the only two that failed.
 10. A refused link is never overwritten.
 11. If the browser refuses a write, by exception or in silence, the edit still works on the page, and the newest layout is written later. A link opened meanwhile isn't overwritten.
 12. Nothing is stored (N2). Initial JavaScript stays within the budget (32.8 KB in the draft, 30.8 before).
-13. Before the merge: issue #37 is done, and what it found is corrected in its own PR. The owner merges.
+13. Issue #37 is done, and what it found is corrected in its own PR ([#87](https://github.com/ulkden/wow-keybinder/pull/87)). The owner merges.
 
 ### Tests
 

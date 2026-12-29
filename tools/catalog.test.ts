@@ -125,6 +125,17 @@ ${boltLine}
     for (const text of files.values()) expect(() => JSON.parse(text)).not.toThrow();
   });
 
+  it('writes a short text for the key', () => {
+    const { files } = buildCatalog(
+      add('other/all', { ...jump, name: 'Test Sit', ids: [2], short: 'TSit' }),
+      TABLES,
+      BUILD,
+    );
+    expect(files.get('other.json')).toContain(
+      '{"kind":"function","name":"Test Sit","short":"TSit",',
+    );
+  });
+
   it.each<[string, Curation]>([
     ['a spell in the sections of two classes', add('warrior/arms', roar)],
     ['spells with one name in two groups', add('mage/frost', { ...roar, ids: [19] })],
@@ -526,6 +537,12 @@ describe('buildCatalog reports', () => {
       `the icon ${icon}`,
       { ...star, name: 'Moon', ids: [2], icon },
       `its \`icon\` ${icon} can't be a file id`,
+    ]),
+
+    ...['TJump', 'T J', ''].map((short): [string, CuratedEntry, string] => [
+      `the short text ${JSON.stringify(short)}`,
+      { ...jump, name: 'Test Sit', ids: [2], short },
+      `its \`short\` '${short}' isn't 1 to 4 characters without spaces`,
     ]),
 
     ...[-1, 1.5, NaN, MAX_ID + 1].map((id): [string, CuratedEntry, string] => [

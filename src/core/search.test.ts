@@ -59,6 +59,13 @@ it('finds by tag and group, after the names', () => {
   }
 });
 
+it('finds the pings, and the target markers as raid markers', () => {
+  const pings = ['Ping', 'Ping: Attack', 'Ping: Warning', 'Ping: On My Way', 'Ping: Assist'];
+  expect(find(mage, 'ping')).toEqual([...pings, 'Toggle Ping Target']);
+  const shapes = ['Skull', 'Cross', 'Square', 'Moon', 'Triangle', 'Diamond', 'Circle', 'Star'];
+  expect(find(mage, 'raid marker')).toEqual([...shapes, 'Clear Target Marker Icon']);
+});
+
 it('puts an abbreviation before letters inside one word', () => {
   const [first, ...others] = find(mage, 'fb');
   expect(first).toMatch(/^Fire Blast/);

@@ -365,6 +365,40 @@ test("the note's arrival doesn't move the menu's list", async ({ page }) => {
   expect(await places(page)).toEqual(before);
 });
 
+test('nothing moves when the note brings a scrollbar that takes up space', async ({
+  playwright,
+  browserName,
+  baseURL,
+}) => {
+  test.skip(browserName !== 'chromium', 'only Chromium can be told to show its scrollbars');
+  const browser = await playwright.chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] });
+  try {
+    // At this width, 15 px less can wrap the bar above the keyboard.
+    const viewport = { width: 1182, height: 1200 };
+    const page = await browser.newPage({ baseURL: baseURL!, viewport });
+    await open(page, 'BBIFF8hToR-A');
+    await page.getByRole('heading', { level: 4 }).first().waitFor(); // so the names are loaded
+    // High enough for the page, but not with the note
+    const { y, height } = (await page.locator('footer').boundingBox())!;
+    await page.setViewportSize({ ...viewport, height: Math.ceil(y + height) + 40 });
+    const root = () =>
+      page.evaluate(() => {
+        const { clientHeight, scrollHeight } = document.documentElement;
+        return { width: document.body.clientWidth, scrolls: scrollHeight > clientHeight };
+      });
+    const { width, scrolls } = await root();
+    expect(scrolls).toBe(false);
+    const before = await places(page);
+    await clickInPlace(page, 'Add a mouse button', [6, 7, 8, 9]);
+    await expect(note(page)).toHaveText(ABOUT_ASSIGNMENTS);
+    expect(await root()).toEqual({ width, scrolls: true });
+    expect(width).toBeLessThan(viewport.width); // or this browser's scrollbar takes up no space
+    expect(await places(page)).toEqual(before);
+  } finally {
+    await browser.close();
+  }
+});
+
 // At 320 px the mouse row has a line of its own with any number of buttons.
 for (const [what, link, more, counts, after] of [
   ['goes', 'BBIFF8hToR-A', [6, 7, 8, 9, 10], [9, 8, 7, 6, 5], 0],

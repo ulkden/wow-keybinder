@@ -1,3 +1,10 @@
+/* Without it, a page that gets taller than the window gets narrower too. The bar above the keyboard
+   can then wrap, and the keys move under the mouse.
+   Not `scrollbar-gutter`: see section 4 of docs/plans/T-12a-page-address.md. */
+html {
+  overflow-y: scroll;
+}
+
 body {
   margin: 0;
   background: var(--color-page);

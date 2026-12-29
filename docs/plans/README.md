@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-12a3, in [the T-12a spec](T-12a-page-address.md). The owner decided on 2026-12-28 that T-12a and T-12b come next, then T-11d and the rest. T-12a3 makes the link format live, so it waits for [issue #37](https://github.com/ulkden/wow-keybinder/issues/37) and the owner's yes. T-12b waits with it. Until then, T-15 or T-11d is next. Read [the owner's decisions](owner-decisions.md) of 2026-12-27 before planning a task: where they differ from an older spec, they win. Waiting for ids from the game: T-06b7b (question 5 of the T-06b spec), T-06d3 (question 1 of the T-06d spec) and T-06e4. T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** T-12a3, in [the T-12a spec](T-12a-page-address.md). The owner decided on 2026-12-28 that T-12a and T-12b come next, then T-11d and the rest. T-12a3 makes the link format live, so its merge waits for [issue #37](https://github.com/ulkden/wow-keybinder/issues/37) and the owner's yes. Building and reviewing it can go ahead. T-12b waits for that merge. If T-12a3 has to wait, T-11d is next in the owner's order, with T-15 suggested before it. Read [the owner's decisions](owner-decisions.md) of 2026-12-27 before planning a task: where they differ from an older spec, they win. Waiting for ids from the game: T-06b7b (question 5 of the T-06b spec), T-06d3 (question 1 of the T-06d spec) and T-06e4. T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -220,6 +220,9 @@ Each spec turns these into numbered criteria.
 - From T-06e1: the items 271899 to 271901 have no name in `ItemSparse`, and have the use spells of the Warsong Gulch bandages. Look there first if [issue #81](https://github.com/ulkden/wow-keybinder/issues/81) turns up another id.
 - From T-12a1, until T-12a3: a link pasted into the same tab drops the edits that aren't in the address yet, and Back doesn't bring them back (`src/main.ts:18`). The owner knows and accepted it.
 - From T-12a1: after a double click on "Start a new layout" the focus is on "Paladin" or on nothing (`body`), as on other changes of screen.
-- From T-12a2: where the scrollbar takes up space, the page moves 15 px sideways when it becomes taller than the window, for example when the note about unknown parts comes. `scrollbar-gutter: stable` fixes it, for every screen.
 - From T-12a2: "−" at the end of the page can move the keyboard down by 44 px, when the mouse row goes from two lines to one (seen at 768 and 1024 px). It happens without the note too, and one such click hit the space bar.
 - From T-12a2: at 320 px the longest note is about 320 px tall.
+- From T-12a2: the `Math.max` for `noteRoom` (`src/ui/App.svelte:400`) is redundant, because the box can't get lower than its `min-height`. A plain `bind:offsetHeight={noteRoom}` passes all tests.
+- From T-12a2: no test notices if the note's `grid-column: -2` (`src/ui/App.svelte:447`) goes, and the note then falls into the menu's column. Comparing its `x` with the keyboard's would.
+- From T-12a2: the note's kept room survives a change of the window's width. From 320 to 1440 px, 324 px stay around a note of 108 px.
+- From T-12a2: `unknownParts().kinds` in `src/core/layout.ts` has no user but its own test. It could go, with the comment at `src/core/unknown-note.ts:14`.

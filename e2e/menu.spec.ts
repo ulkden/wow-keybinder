@@ -75,6 +75,8 @@ for (const [width, height] of [
   test(`fits at ${width} px with everything open`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height });
     const box = async () => (await menu(page).boundingBox())!;
+    // The menu's end is at the window's. A click there would scroll the page, and look like a jump.
+    if (width === 320) await menu(page).evaluate((one) => one.scrollIntoView({ block: 'center' }));
     const before = await box();
     await row(page, 'Show lower ranks').click();
     for (const name of COMMON) await row(page, name).click();

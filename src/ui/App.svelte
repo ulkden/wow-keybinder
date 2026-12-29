@@ -30,11 +30,12 @@
   } from '../core/layout.ts';
   import { unknownNote } from '../core/unknown-note.ts';
   import menu from '../data/menu.json';
-  import type { Refusal } from './address.ts';
+  import { isTooLong, linkTo, type Refusal } from './address.ts';
   import Bindables from './Bindables.svelte';
   import ClassPage from './ClassPage.svelte';
   import Drag from './Drag.svelte';
   import Keyboard from './Keyboard.svelte';
+  import LinkDialog from './LinkDialog.svelte';
   import MacroDialog from './MacroDialog.svelte';
   import Modifiers from './Modifiers.svelte';
   import RefusedLink from './RefusedLink.svelte';
@@ -50,6 +51,7 @@
     onchange?: (layout: Layout, isNew: boolean) => void;
   }
   let { start = EMPTY_LAYOUT, refused, onchange }: Props = $props();
+  const id = $props.id();
 
   /** Whole layouts. `$state.raw`: a proxy would break their identity. */
   let edits = $state.raw(untrack(() => startHistory(start)));
@@ -90,9 +92,11 @@
 
   const names = $derived(gameKnown ? data?.names : NO_NAMES);
   const note = $derived(unknownNote(layout, menu, names));
+  const link = $derived(inEditor ? linkTo(layout) : '');
+  const tooLong = $derived(isTooLong(link));
   /**
-   * In px, the most that the note has taken. It keeps that when it gets shorter or goes: a shorter
-   * page that is scrolled to its end would move under the mouse.
+   * In px, the most that note and warning have taken. They keep that when they get shorter or go: a
+   * shorter page that is scrolled to its end would move under the mouse.
    */
   let noteRoom = $state(0);
 
@@ -103,6 +107,9 @@
   let chosen = $state.raw<Bindable>();
   /** The dialog for a macro's name is open: for a key, or for the key that is pressed next. */
   let naming = $state.raw<{ readonly key: KeyId | undefined }>();
+  /** The dialog with a link that the browser didn't copy is open. */
+  let uncopied = $state<string>();
+  const inDialog = $derived(!!naming || !!uncopied);
   /** A mouse button that is taken away isn't selected while it is gone. */
   const selectedKey = $derived(chosenKey && isVisible(layout, chosenKey) ? chosenKey : undefined);
   /** The layer where a swap began that waits for its second key */
@@ -114,13 +121,14 @@
   const isFilled = $derived(
     !!selectedKey && layout.bindings.has(slotOf(selectedLayer, selectedKey)),
   );
-  /** What the last edit did, until something is selected */
+  /** What the last edit or copy did, until something is selected */
   let done = $state('');
 
   let drag = $state<Drag>();
 
   const nameOf = (key: KeyId, on = layer) => withModifiers(on, keyName(key).name);
   const message = $derived.by(() => {
+    if (done) return done; // first, because copying keeps the selection
     if (selectedKey) {
       const name = nameOf(selectedKey, selectedLayer);
       return swapping
@@ -128,7 +136,7 @@
         : `${name} is selected. Choose what goes on it.`;
     }
     if (chosen) return `${describe(chosen, data?.names).name} is selected. Choose a key.`;
-    return done || 'Choose a key, then what goes on it, or the other way round.';
+    return 'Choose a key, then what goes on it, or the other way round.';
   });
 
   function select(key: KeyId | undefined, entry?: Bindable, bindable = entry) {
@@ -182,7 +190,27 @@
   }
 
   function pressSwap() {
-    if (isFilled) swapLayer = swapping ? undefined : layer;
+    if (!isFilled) return;
+    swapLayer = swapping ? undefined : layer;
+    done = '';
+  }
+
+  async function copyLink() {
+    done = ''; // so that the same message is announced again
+    const copied = link;
+    try {
+      await navigator.clipboard.writeText(copied); // nothing awaited before it, or Safari refuses
+    } catch {
+      if (!link) return; // the editor has closed meanwhile
+      drag?.cancel();
+      uncopied = link;
+      return;
+    }
+    // After an edit meanwhile, it would speak about a layout that wasn't copied.
+    if (link !== copied) return;
+    done = isTooLong(copied)
+      ? 'Link copied. It is too long for a Discord message.'
+      : 'Link copied.';
   }
 
   function pressKey(key: KeyId) {
@@ -252,7 +280,8 @@
   /** A held Enter presses again and again: it would undo everything, or select and deselect. */
   function ignoreHeldEnter(event: KeyboardEvent) {
     if (event.key !== 'Enter' || !event.repeat || !(event.target instanceof Element)) return;
-    if (event.target.matches('.slot, li > .row, .edit > .button')) event.preventDefault();
+    if (event.target.matches('.slot, li > .row, .edit > .button, .share > .button'))
+      event.preventDefault();
   }
 
   /** If that is gone, the next click was meant for it too, and not for what is in its place. */
@@ -274,14 +303,14 @@
       // WebKit goes back a page, or forward with Shift, and the steps to undo would be lost.
       event.preventDefault();
     } else if (isPlain(event)) {
-      if (event.key === 'Escape' && inEditor && !naming && (chosenKey || chosenEntry)) {
+      if (event.key === 'Escape' && inEditor && !inDialog && (chosenKey || chosenEntry)) {
         event.preventDefault(); // Safari may leave full screen
         // A held Escape clears the search and leaves the selection.
         if (!event.repeat) select(undefined);
       }
     } else if (isUndo(event) && inEditor && !inField) {
       event.preventDefault(); // with nothing to undo too: Safari may open a closed tab again
-      if (!event.repeat && !naming) undoEdit();
+      if (!event.repeat && !inDialog) undoEdit();
     }
   }
 
@@ -312,7 +341,24 @@
 <svelte:window onclickcapture={ignoreStrayClick} onkeydown={keyPressed} />
 
 <main class={{ editor: !choosing }}>
-  <h1>WoW Keybinder</h1>
+  <div class="top">
+    <h1>WoW Keybinder</h1>
+    {#if inEditor}
+      <div class="share">
+        <button
+          class="button"
+          aria-describedby={tooLong ? `${id}-reminder ${id}-long` : `${id}-reminder`}
+          onclick={copyLink}
+        >
+          Copy link
+        </button>
+        <p id="{id}-reminder">
+          A copied link or a bookmark holds the layout as it was then, without later edits. Closing
+          this tab without one loses your work.
+        </p>
+      </div>
+    {/if}
+  </div>
   <div class="bar">
     <h2 bind:this={heading} tabindex="-1">
       {title}
@@ -399,14 +445,20 @@
           onstep={gameKnown ? (step) => edit(stepMouseButtons(layout, step)) : undefined}
         />
       </div>
-      <!-- It comes and goes with an edit, so nothing that can be pressed is below it. Not in the box
-           of the keyboard, or the menu would grow with it. -->
-      {#if note || noteRoom}
+      <!-- They come and go with an edit, so nothing that can be pressed is below them. Not in the
+           box of the keyboard, or the menu would grow with it. -->
+      {#if note || tooLong || noteRoom}
         <div
           class="note"
           style:min-height="{noteRoom}px"
           bind:offsetHeight={null, (height) => (noteRoom = Math.max(noteRoom, height ?? 0))}
         >
+          {#if tooLong}
+            <p class="panel" id="{id}-long">
+              The link is over 1,900 characters, too long for a Discord message. You can still copy
+              it: to post it, use the link shortener that you prefer.
+            </p>
+          {/if}
           {#if note}<p class="panel">{note}</p>{/if}
         </div>
       {/if}
@@ -420,6 +472,7 @@
         onclose={() => (naming = undefined)}
       />
     {/if}
+    {#if uncopied}<LinkDialog link={uncopied} onclose={() => (uncopied = undefined)} />{/if}
   {/if}
 </main>
 <footer class={{ editor: !choosing }}>
@@ -443,6 +496,27 @@
     color: var(--color-text-muted);
   }
 
+  .top,
+  .share {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--space-4);
+  }
+
+  .share {
+    flex: 1 1 26rem; /* with less room, it goes below the title */
+    row-gap: var(--space-2);
+    margin-bottom: var(--space-4);
+  }
+
+  .share > p {
+    flex: 1 1 14rem;
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+  }
+
   .bar {
     display: flex;
     flex-wrap: wrap;
@@ -452,7 +526,10 @@
   }
 
   .note {
+    display: grid;
     grid-column: -2; /* the keyboard's, which is the last */
+    gap: var(--space-4);
+    align-content: start; /* or what is left would stretch into the kept room */
   }
 
   .note > p {

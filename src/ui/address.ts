@@ -15,6 +15,16 @@ let pushWaits = false;
 
 const addressText = () => location.hash.slice(1);
 
+/**
+ * The full address of a layout. Not `location.href`: it is behind while the browser refuses writes.
+ * A query isn't part of our links.
+ */
+export const linkTo = (layout: Layout): string =>
+  `${location.origin}${location.pathname}#${encodeLink(layout)}`;
+
+/** Over 1,900 characters a link may not fit in a Discord message (ADR 0004). */
+export const isTooLong = (link: string): boolean => link.length > 1900;
+
 /** `undefined` if the address is still the one that the page knows */
 export function readAddress(): LinkResult | undefined {
   const text = addressText();

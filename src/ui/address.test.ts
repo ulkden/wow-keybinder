@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EMPTY_LAYOUT, setClass, stepMouseButtons } from '../core/layout.ts';
+import { isTooLong, linkTo } from './address.ts';
 
 let readAddress: typeof import('./address.ts').readAddress;
 let writeAddress: typeof import('./address.ts').writeAddress;
@@ -35,6 +36,22 @@ it('reads each new text, also one from before', () => {
     go(hash);
     expect(readAddress()?.ok, hash).toBe(ok);
   }
+});
+
+it('makes the link from the layout and not from the address, which can be behind', () => {
+  vi.stubGlobal('location', {
+    origin: 'https://example.com',
+    pathname: '/keys/',
+    search: '?from=chat',
+    hash: '#BBIGA',
+    href: 'https://example.com/keys/?from=chat#BBIGA',
+  });
+  expect(linkTo(setClass(EMPTY_LAYOUT, 8))).toBe('https://example.com/keys/#BBIFA');
+});
+
+it('calls a link too long from 1,901 characters on', () => {
+  expect(isTooLong('x'.repeat(1900))).toBe(false);
+  expect(isTooLong('x'.repeat(1901))).toBe(true);
 });
 
 describe('writing', () => {

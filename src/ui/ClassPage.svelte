@@ -18,7 +18,8 @@
 {:else}
   <p>
     Plan your World of Warcraft: Forever keybinds and share them as a link. This page is being
-    built. Your layout is in the address of this page: bookmark or copy it to keep your work.
+    built. Only the link keeps your layout: when you are done, copy it or bookmark the page. Later
+    edits need a new one.
   </p>
 {/if}
 <!-- Safari drops the list with `list-style: none`, unless it has the role. -->

@@ -64,7 +64,7 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-12b | Copy link button, reminder and length warning | B | T-12a3 | merged | [#88](https://github.com/ulkden/wow-keybinder/pull/88) |
 | T-11d1 | Faded assignments of the plain key | B | T-11a1 | merged | [#90](https://github.com/ulkden/wow-keybinder/pull/90) |
 | T-11d2 | A note on assignments that a lowered mouse count hides | B | T-11d1 | merged | [#93](https://github.com/ulkden/wow-keybinder/pull/93) |
-| T-16 | One browser-test job per browser (guardrail) | C | – | in review | |
+| T-16 | One browser-test job per browser (guardrail) | C | – | in review | [#94](https://github.com/ulkden/wow-keybinder/pull/94) |
 | T-06e2 | Data: the Mage's scrolls and the Moose Mounts | B | T-06e1 | todo | |
 | T-06e3 | Data: items with several right ids under one name | A | T-06e1 | todo | |
 | T-06e4 | Data: the Insignias, and spells and items whose ids wait for the game | A | T-06e3, ids from the game | todo | |

@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** the page is live with its links: the address follows each edit (T-12a3), and "Copy link" is in (T-12b). An empty combination shows, faded, what the plain key does (T-11d1), and the mouse row says how many assignments a lowered count hides (T-11d2). CI tests each browser in its own job (T-16). T-06e3 is next, then the rest in the table's order, as the owner decided on 2026-12-28. Read [the owner's decisions](owner-decisions.md) of 2026-12-27 and 2026-12-28 before planning a task: where they differ from an older spec, they win. Waiting for ids from the game: T-06b7b (question 5 of the T-06b spec), T-06d3 (question 1 of the T-06d spec) and T-06e4. T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** the page is live with its links: the address follows each edit (T-12a3), and "Copy link" is in (T-12b). An empty combination shows, faded, what the plain key does (T-11d1), and the mouse row says how many assignments a lowered count hides (T-11d2). CI tests each browser in its own job (T-16). The Mage's scrolls and the Moose Mounts are in the menu (T-06e2). After T-06e3, T-09d is next, because T-06e4 waits for ids, then the rest in the table's order, as the owner decided on 2026-12-28. Read [the owner's decisions](owner-decisions.md) of 2026-12-27 and 2026-12-28 before planning a task: where they differ from an older spec, they win. Waiting for ids from the game: T-06b7b (question 5 of the T-06b spec), T-06d3 (question 1 of the T-06d spec) and T-06e4. T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -65,8 +65,8 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-11d1 | Faded assignments of the plain key | B | T-11a1 | merged | [#90](https://github.com/ulkden/wow-keybinder/pull/90) |
 | T-11d2 | A note on assignments that a lowered mouse count hides | B | T-11d1 | merged | [#93](https://github.com/ulkden/wow-keybinder/pull/93) |
 | T-16 | One browser-test job per browser (guardrail) | C | – | merged | [#94](https://github.com/ulkden/wow-keybinder/pull/94) |
-| T-06e2 | Data: the Mage's scrolls and the Moose Mounts | B | T-06e1 | in review | [#95](https://github.com/ulkden/wow-keybinder/pull/95) |
-| T-06e3 | Data: items with several right ids under one name | A | T-06e1 | todo | |
+| T-06e2 | Data: the Mage's scrolls and the Moose Mounts | B | T-06e1 | merged | [#95](https://github.com/ulkden/wow-keybinder/pull/95) |
+| T-06e3 | Data: items with several right ids under one name | A | T-06e1 | in review | [#97](https://github.com/ulkden/wow-keybinder/pull/97) |
 | T-06e4 | Data: the Insignias, and spells and items whose ids wait for the game | A | T-06e3, ids from the game | todo | |
 | T-09d | Windows/Mac switch, and the middle mouse button's label | B | T-09b2, T-09c2 | todo | |
 | T-08b | Class names in class colours | B | T-07a, T-08 | todo | |
@@ -126,7 +126,7 @@ Each spec turns these into numbered criteria.
 - From T-06a1: `numbers(...[table, ...columns]: Parameters<typeof column>)` at `tools/tables.ts:45` is hard to read.
 - From T-06a1: the shuffle test at `tools/tables.test.ts:110` splits CSV with its own pattern; `parseCsv` would do.
 - From T-06a1: no test fails when `\b` is removed from `RANK` (`tools/tables.ts:20`). A subtext like `Frank 2` would cover it.
-- For T-13a: the icons to export are the `icon` numbers in `src/data/`. 136235 stands for "no icon" in the game's tables. T-13a needs none of T-06b7b, T-06d3, T-06e3 and T-06e4, so if one lands after it, its icons must be exported again.
+- For T-13a: the icons to export are the `icon` numbers in `src/data/`. 136235 stands for "no icon" in the game's tables. T-13a needs none of T-06b7b, T-06d3 and T-06e4, so if one lands after it, its icons must be exported again.
 - From T-06a2: `countRanks` on anything but a spell is ignored without a problem, and no test covers it (`toEntry` in `tools/catalog.ts`).
 - From T-06a2: no test holds a spell in both an unknown and a known group (`tools/catalog.ts`).
 - From T-06a2: `tools/catalog.test.ts` could be shorter. "counts ranks by place if told to" repeats an accepted case, the `JSON.parse` line adds nothing, and the two properties build the same input. The cut-table tests stay.
@@ -152,7 +152,7 @@ Each spec turns these into numbered criteria.
 - From T-06d1: `tools/curation/functions.test.ts` reads only the entries in `functions.ts`, so it doesn't see a `function` entry in another section, such as `gear.ts`.
 - For T-13a: the markers' icons are in `interface/targetingframe/`, not `interface/icons/`.
 - From T-06c1: Lesser Arcane Elixir (217398 or 250342, section 6 of [the spec](T-06c-consumables-gear.md)) is left out until its id is confirmed in the game (issue #33).
-- For T-06e3, and T-06e4 for the Insignias, decided by the owner (they go in): the Insignias of the Alliance and the Horde, Atiesh, the Talisman of Arathor, the Defiler's Talisman and, from T-06d2, the Faction Banner (279972 for the Horde, 279973 for the Alliance) are left out, because each name has several right item ids. They need a rule for that, which is a tier A change to the script (section 6 of [the spec](T-06c-consumables-gear.md)). Benediction and Anathema are left out until a player confirms the id (issue #35).
+- For T-06e4, decided by the owner (they go in): the Insignias of the Alliance and the Horde, once one id, with its class, is confirmed in the game. They go in with the rule of [the T-06e3 spec](T-06e3-several-item-ids.md): one entry for each faction, with the confirmed set in `ids` and `alsoIds`, and the other set in `leftOut`. Benediction and Anathema are left out until a player confirms the id (issue #35).
 - From T-06c2, for the owner: 349 of the 650 usable worn items have no row in `ItemSparse`, so no name, and the script can't take them. Among them are the partners of two entries in Gear: Shadowstrike (17074) for Thunderstrike, and Sang'thraze (11086) for Jang'thraze. If a player has one (issue #35), its name must come from somewhere else than these tables. 435 usable consumables have the same gap.
 - From T-06d2 ([issue #39](https://github.com/ulkden/wow-keybinder/issues/39)): left out until a player confirms them are the spell Bright Campfire (7359), and 9-60 Battery Pack (274048), which has no name in the tables and isn't in the issue.
 - For T-06d3: Engineering has a ninth learned id, 1235244. Section 4 of [the T-06d spec](T-06d-craftables-functions.md) lacks it, and the script asks for it. It has no rank and no description in the tables.
@@ -239,4 +239,7 @@ Each spec turns these into numbered criteria.
 - From T-12b, slow clipboard only: a late "Link copied." covers "Choose the key that swaps with Q." or a newly selected key (`src/ui/App.svelte:211`), and a late refusal puts the link dialog on top of the macro dialog (`src/ui/App.svelte:206`).
 - From T-12b, Chromium: in the link dialog, an arrow key and then select all takes the dialog's text, not the link. A bare read-only textarea does the same; a click into the field selects the link again.
 - From T-12b: the check for a double click on "Close" (`src/ui/LinkDialog.svelte:53`) seems unreachable and has no test: "Close" never lay over "Copy link" at the sizes tried. It could go.
-- From T-16: the comment at `.github/workflows/ci.yml:35` says "e2e tests it", but the `browser` jobs do that now. Fix it with the next change to CI.
+- From T-16: the comment at `.github/workflows/ci.yml:33` says "e2e tests it", but the `browser` jobs do that now. Fix it with the next change to CI.
+- For T-13a, from T-06e2: the Mage's 27 scrolls share 5 icons, and items lose their short text there. So Imbue Lesser Flame, Greater Flame and Spark would look the same on keys.
+- From T-06e2: on keys of 40 px, four wide letters (WDMM, BDMM) are cut off at the right edge. Not compared with the page before T-06e2.
+- From T-06e2: `docs/brief.md:43` doesn't mention the Mounts group. Add it with the next change to the brief.

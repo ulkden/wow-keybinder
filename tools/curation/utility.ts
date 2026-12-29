@@ -129,22 +129,23 @@ export const utility: Curation = {
     },
     {
       group: 'utility/oils-stones',
+      // Those in `leftOut` are bound, and need only level 1.
       entries: [
         { kind: 'item', name: 'Minor Mana Oil', ids: [20745] },
         { kind: 'item', name: 'Lesser Mana Oil', ids: [20747] },
         { kind: 'item', name: 'Brilliant Mana Oil', ids: [20748] },
         { kind: 'item', name: 'Minor Wizard Oil', ids: [20744] },
-        { kind: 'item', name: 'Lesser Wizard Oil', ids: [20746] },
+        { kind: 'item', name: 'Lesser Wizard Oil', ids: [20746], leftOut: [287979] },
         { kind: 'item', name: 'Wizard Oil', ids: [20750] },
         { kind: 'item', name: 'Brilliant Wizard Oil', ids: [20749] },
         { kind: 'item', name: 'Frost Oil', ids: [3829] },
         { kind: 'item', name: 'Shadow Oil', ids: [3824] },
-        { kind: 'item', name: 'Rough Sharpening Stone', ids: [2862] },
+        { kind: 'item', name: 'Rough Sharpening Stone', ids: [2862], leftOut: [287978] },
         { kind: 'item', name: 'Coarse Sharpening Stone', ids: [2863] },
         { kind: 'item', name: 'Heavy Sharpening Stone', ids: [2871] },
         { kind: 'item', name: 'Solid Sharpening Stone', ids: [7964] },
         { kind: 'item', name: 'Dense Sharpening Stone', ids: [12404] },
-        { kind: 'item', name: 'Elemental Sharpening Stone', ids: [18262] },
+        { kind: 'item', name: 'Elemental Sharpening Stone', ids: [18262], leftOut: [287980] },
         { kind: 'item', name: 'Rough Weightstone', ids: [3239] },
         { kind: 'item', name: 'Coarse Weightstone', ids: [3240] },
         { kind: 'item', name: 'Heavy Weightstone', ids: [3241] },
@@ -184,8 +185,11 @@ export const utility: Curation = {
         { kind: 'item', name: 'Enchanted Lute', ids: [279976] },
         // Its recipe is Expert Campfire 1291341.
         { kind: 'item', name: 'Expert Campfire Kit', ids: [279974] },
+        // The Horde's, and the Alliance's.
+        { kind: 'item', name: 'Faction Banner', ids: [279972], alsoIds: [279973] },
         { kind: 'item', name: 'Fermenter', ids: [279970] },
-        { kind: 'item', name: 'Field Guide', ids: [279969] },
+        // The other can't be used.
+        { kind: 'item', name: 'Field Guide', ids: [279969], leftOut: [213563] },
         { kind: 'item', name: 'First Aid Kit', ids: [279968] },
         { kind: 'item', name: 'Fish Bowl', ids: [279967] },
         { kind: 'item', name: 'Fishing Hut', ids: [279966] },

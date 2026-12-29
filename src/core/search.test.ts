@@ -1,7 +1,14 @@
 import * as fc from 'fast-check';
 import { expect, it } from 'vitest';
 import menu from '../data/menu.json';
-import { entriesFor, rowsOf, sectionsFor, type MenuRow, type SectionData } from './catalog.ts';
+import {
+  bindableOf,
+  entriesFor,
+  rowsOf,
+  sectionsFor,
+  type MenuRow,
+  type SectionData,
+} from './catalog.ts';
 import { CLASS_IDS } from './link-numbers.ts';
 import { search, searchables, wordsOf } from './search.ts';
 
@@ -106,6 +113,18 @@ it('shows the Moose Mounts to every class, and the scrolls of the Mage to no oth
   for (const classId of prepared.keys()) {
     expect(find(classId, 'moose'), `class ${classId}`).toEqual(mounts);
     expect(find(classId, 'imbue'), `class ${classId}`).toHaveLength(classId === mage ? 16 : 0);
+  }
+});
+
+it.each([
+  ['atiesh', 22589],
+  ['faction banner', 279972],
+])('finds one row for "%s", for every class and with lower ranks too', (query, id) => {
+  for (const [classId, entries] of prepared) {
+    for (const lowerRanks of [false, true]) {
+      const rows = search(entries, query, lowerRanks);
+      expect(rows.map(bindableOf), `class ${classId}`).toEqual([{ kind: 'item', id }]);
+    }
   }
 });
 

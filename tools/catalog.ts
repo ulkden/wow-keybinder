@@ -1,4 +1,11 @@
-import type { Entry, EntryId, Section, SectionData, Stamp } from '../src/core/catalog.ts';
+import {
+  everyIdOf,
+  type Entry,
+  type EntryId,
+  type Section,
+  type SectionData,
+  type Stamp,
+} from '../src/core/catalog.ts';
 import { FOREVER, MAX_ID, type CLASS_IDS } from '../src/core/link-numbers.ts';
 import type { Row, Tables } from './tables.ts';
 
@@ -35,11 +42,16 @@ export interface CuratedEntry {
   /** One, or each rank of a spell from 1 up. */
   readonly ids: readonly number[];
   /**
+   * Other items of this name that players have too, such as one for each level. The entry stands for
+   * all of them. A comment says what tells them apart.
+   */
+  readonly alsoIds?: readonly number[];
+  /**
    * Counts the ranks by place, for a spell where the game doesn't number them all. Check the ids
    * first: with this set, another spell of the same name without a rank isn't noticed.
    */
   readonly countRanks?: boolean;
-  /** Spells of this name that the game also lists, left out on purpose. A comment says why. */
+  /** What the game also lists under this name, left out on purpose. A comment says why. */
   readonly leftOut?: readonly number[];
   /** For a talent that SkillLineAbility lacks. */
   readonly talentOnly?: boolean;
@@ -137,7 +149,7 @@ export function buildCatalog(
 
       // A block with `alsoIn` is one place, because the same players see both of its groups.
       const place: Place = { group, section, entry };
-      const clashes = entry.ids.map((row): Entry | undefined => {
+      const clashes = everyIdOf(entry).map((row): Entry | undefined => {
         const key = `${kind}/${row.id}`;
         const others = places.get(key) ?? [];
         places.set(key, [...others, { ...place, row }]);
@@ -195,21 +207,26 @@ export function buildCatalog(
 export function tablesOf(sections: readonly SectionData[]): Tables {
   const tables = { spell: new Map<number, Row>(), item: new Map<number, Row>() };
   const groups = sections.flatMap((section) => section.groups);
-  for (const { kind, name, ids } of groups.flatMap((group) => group.entries)) {
+  for (const entry of groups.flatMap((group) => group.entries)) {
+    const { kind, name } = entry;
     if (kind !== 'spell' && kind !== 'item') continue;
-    for (const { id, ...row } of ids) tables[kind].set(id, { name, ...row });
+    for (const { id, ...row } of everyIdOf(entry)) tables[kind].set(id, { name, ...row });
   }
   return tables;
 }
 
 /** Looks up the ids of one entry, and checks all that doesn't depend on other entries. */
 function toEntry(curated: CuratedEntry, tables: Tables, report: Report): Entry {
-  const { kind, name, short, class: classId, tags } = curated;
+  const { kind, name, short, class: classId, tags, alsoIds = [] } = curated;
   const table = kind === 'spell' || kind === 'item' ? tables[kind] : undefined;
   const ids = [...new Set(curated.ids)];
-  for (const id of new Set(repeated(curated.ids))) report('it lists an id twice', id);
+  const allIds = [...new Set([...ids, ...alsoIds])];
+  for (const id of new Set(repeated([...curated.ids, ...alsoIds]))) {
+    report('it lists an id twice', id);
+  }
   if (ids.length === 0) report('it has no id');
   if (ids.length > 1 && kind !== 'spell') report('only a spell can have several ids');
+  if (alsoIds.length > 0 && kind !== 'item') report('only an item can have `alsoIds`');
   if (curated.icon !== undefined && !isIcon(curated.icon)) report(notAnIcon(curated.icon));
   if (short !== undefined && !/^\S{1,4}$/u.test(short)) {
     report(`its \`short\` '${short}' isn't 1 to 4 characters without spaces`);
@@ -218,10 +235,10 @@ function toEntry(curated: CuratedEntry, tables: Tables, report: Report): Entry {
   // An id that the game lacks, or that stands for something else than the others, is one mistake.
   // Its icon and rank say nothing then.
   const isNamed = (id: number) => table?.get(id)?.name === name;
-  const isMeant = (id: number) => !table || isNamed(id) || (table.has(id) && !ids.some(isNamed));
+  const isMeant = (id: number) => !table || isNamed(id) || (table.has(id) && !allIds.some(isNamed));
 
   const countRanks = kind === 'spell' && curated.countRanks;
-  const rows = ids.map((id, i): EntryId => {
+  const allRows = allIds.map((id, i): EntryId => {
     const row = table?.get(id);
     const icon = curated.icon ?? row?.icon ?? 0;
     const rank = row?.rank ?? (countRanks ? i + 1 : undefined);
@@ -236,6 +253,14 @@ function toEntry(curated: CuratedEntry, tables: Tables, report: Report): Entry {
     }
     return { id, icon, ...(rank !== undefined && { rank }) };
   });
+  const rows = allRows.slice(0, ids.length);
+  const others = allRows.slice(ids.length);
+  const [first] = rows;
+  for (const { id, icon } of others) {
+    if (first && isMeant(first.id) && isMeant(id) && icon !== first.icon) {
+      report("its icon differs from the first id's", id);
+    }
+  }
 
   const isWrong = ({ id, rank }: EntryId, i: number) =>
     isMeant(id) && rank !== i + 1 && (rank !== undefined || ids.length > 1);
@@ -254,6 +279,7 @@ function toEntry(curated: CuratedEntry, tables: Tables, report: Report): Entry {
     ...(classId && { class: classId }),
     ...(tags && { tags }),
     ids: rows,
+    ...(others.length > 0 && { alsoIds: others.map(({ id }) => id) }),
   };
 }
 

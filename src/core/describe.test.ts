@@ -1,6 +1,6 @@
 import * as fc from 'fast-check';
 import { expect, it } from 'vitest';
-import { bindableOf, rowsOf, UNNAMED, type SectionData } from './catalog.ts';
+import { bindableOf, everyIdOf, rowsOf, UNNAMED, type SectionData } from './catalog.ts';
 import { describe, fullName, namesOf, NO_NAMES, shortText } from './describe.ts';
 import { assign, EMPTY_LAYOUT, type Bindable } from './layout.ts';
 import { decodeLink, encodeLink } from './link.ts';
@@ -17,8 +17,11 @@ const entries = files.flatMap(({ groups }) => groups.flatMap((group) => group.en
 it('finds every id of the data, whatever the class of its entry', () => {
   expect(files).toHaveLength(16);
   expect(entries.some((entry) => entry.class !== undefined)).toBe(true);
-  for (const { kind, name, short, ids } of entries) {
-    for (const id of ids) expect(names.get(`${kind}:${id.id}`)).toEqual({ ...id, name, short });
+  for (const entry of entries) {
+    const { kind, name, short } = entry;
+    for (const id of everyIdOf(entry)) {
+      expect(names.get(`${kind}:${id.id}`)).toEqual({ ...id, name, short });
+    }
   }
 });
 
@@ -90,6 +93,32 @@ const REMOVED: Bindable[] = [
 ];
 
 it.each(REMOVED)('keeps $kind $id in a link, though it left the menu', (bindable) => {
+  expect(describe(bindable, names)).toEqual(UNKNOWN);
+  const layout = assign(EMPTY_LAYOUT, '0:KeyQ', bindable);
+  expect(decodeLink(encodeLink(layout))).toEqual({ ok: true, layout });
+});
+
+it.each([
+  ['Atiesh, Greatstaff of the Guardian', 'AotG', [22589, 22630, 22631, 22632]],
+  ['Talisman of Arathor', 'ToA', [20071, 21117, 21118, 21119]],
+  ["Defiler's Talisman", 'DT', [20072, 21115, 21116, 21120]],
+  ['Faction Banner', 'FB', [279972, 279973]],
+])(
+  'knows every id of %s, puts the first in the menu, and keeps each in a link',
+  (name, short, ids) => {
+    const rows = entries.filter((entry) => entry.name === name).flatMap(rowsOf);
+    expect(rows.map(({ id }) => id)).toEqual(ids.slice(0, 1));
+    for (const id of ids) {
+      const layout = assign(EMPTY_LAYOUT, '0:KeyQ', { kind: 'item', id });
+      expect(describe({ kind: 'item', id }, names)).toEqual({ name, short });
+      expect(names.get(`item:${id}`)?.icon).toBe(rows[0]?.icon);
+      expect(decodeLink(encodeLink(layout))).toEqual({ ok: true, layout });
+    }
+  },
+);
+
+it('keeps the Atiesh of the quest in a link, though it is not in the menu', () => {
+  const bindable = { kind: 'item', id: 22737 } as const;
   expect(describe(bindable, names)).toEqual(UNKNOWN);
   const layout = assign(EMPTY_LAYOUT, '0:KeyQ', bindable);
   expect(decodeLink(encodeLink(layout))).toEqual({ ok: true, layout });

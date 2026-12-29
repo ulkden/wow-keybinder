@@ -40,6 +40,7 @@ const TABLES: Tables = {
     [14, { name: 'Test Drum', icon: 602 }],
     [24, { name: 'Test Scroll', icon: 603 }],
     [25, { name: 'Test Scroll', icon: 603 }],
+    [26, { name: 'Test Scroll', icon: 604 }],
   ]),
 };
 
@@ -49,6 +50,7 @@ const trade: CuratedEntry = { kind: 'spell', name: 'Test Trade', ids: [15, 16, 1
 const bite: CuratedEntry = { kind: 'spell', name: 'Test Bite', ids: [31, 32, 33] };
 const potion: CuratedEntry = { kind: 'item', name: 'Test Potion', ids: [21], tags: ['red', 'hp'] };
 const drum: CuratedEntry = { kind: 'item', name: 'Test Drum', ids: [14] };
+const scrolls: CuratedEntry = { kind: 'item', name: 'Test Scroll', ids: [24], alsoIds: [25] };
 const jump: CuratedEntry = { kind: 'function', name: 'Test Jump', ids: [1], icon: 701 };
 const star: CuratedEntry = { kind: 'marker', name: 'Test Star', ids: [1], icon: 702 };
 
@@ -133,6 +135,13 @@ ${boltLine}
     );
     expect(files.get('other.json')).toContain(
       '{"kind":"function","name":"Test Sit","short":"TSit",',
+    );
+  });
+
+  it('writes the other ids of an item after its own', () => {
+    const { files } = buildCatalog(add('other/all', scrolls), TABLES, BUILD);
+    expect(files.get('other.json')).toContain(
+      '{"kind":"item","name":"Test Scroll","ids":[{"id":24,"icon":603}],"alsoIds":[25]}',
     );
   });
 
@@ -465,6 +474,33 @@ describe('buildCatalog reports', () => {
       "already in other/all as 'Test Star' (marker 1)",
     ],
 
+    [
+      'a spell with `alsoIds`',
+      { ...bite, ids: [31, 32], alsoIds: [33] },
+      'only an item can have `alsoIds`',
+    ],
+    [
+      'an item twice in one entry',
+      { ...scrolls, alsoIds: [25, 24] },
+      'it lists an id twice (item 24)',
+    ],
+    [
+      'another icon',
+      { ...scrolls, alsoIds: [25, 26] },
+      "its icon differs from the first id's (item 26)",
+    ],
+    [
+      'another name among the other items',
+      { ...scrolls, alsoIds: [25, 22] },
+      "the game's name is 'Test Potion' (item 22)",
+    ],
+    ['an unknown other item', { ...scrolls, alsoIds: [27] }, 'the game has no such id (item 27)'],
+    [
+      'an unknown first item',
+      { ...scrolls, ids: [27], alsoIds: [24, 25] },
+      'the game has no such id (item 27)',
+    ],
+
     ['an unknown spell', { ...bite, ids: [21] }, 'the game has no such id (spell 21)'],
     ['an unknown item', { ...drum, name: 'Horn', ids: [31] }, 'the game has no such id (item 31)'],
     [
@@ -589,6 +625,13 @@ describe('buildCatalog reports', () => {
     expect(problemsOf(twice)).toEqual([
       "mage/fire, Test Boots: already in warrior/arms as 'Test Boots' (item 23)",
     ]);
+  });
+
+  it('an item that another entry stands for, in either order', () => {
+    const again = { ...scrolls, ids: [25], alsoIds: [] };
+    const taken = "mage/fire, Test Scroll: already in mage/fire as 'Test Scroll' (item 25)";
+    expect(problemsOf(add('mage/fire', scrolls, again))).toEqual([taken]);
+    expect(problemsOf(add('mage/fire', again, scrolls))).toContain(taken);
   });
 
   it('different mistakes in one entry, each on its own line', () => {
@@ -718,11 +761,24 @@ describe('any valid curation', () => {
       }),
       fc.record({
         ...about,
-        kind: fc.constantFrom('item' as const, 'function' as const, 'marker' as const),
+        kind: fc.constantFrom('function' as const, 'marker' as const),
         name: text,
         homes,
         icon,
         ranks: fc.constant([[0, false] as [number, boolean]]),
+        countRanks: fc.boolean(),
+        isInBoth: fc.constant(false),
+      }),
+      fc.record({
+        ...about,
+        kind: fc.constant('item' as const),
+        name: text,
+        homes,
+        icon: option(icon),
+        // The first is in `ids`, the others are in `alsoIds`.
+        ranks: icon.chain((own) =>
+          fc.array(fc.constant([own, false] as [number, boolean]), { minLength: 1, maxLength: 4 }),
+        ),
         countRanks: fc.boolean(),
         isInBoth: fc.constant(false),
       }),
@@ -742,12 +798,12 @@ describe('any valid curation', () => {
         const numbered = isNumbered || (ranks.length > 1 && !countRanks);
         const row = { name, icon: own, ...(numbered && { rank: rank + 1 }) };
         if (kind === 'spell') spell.set(ids[rank]!, row);
-        if (kind === 'item') item.set(ids[rank]!, row);
+        if (kind === 'item') item.set(ids[rank]!, { name, icon: own });
       });
       const entry: CuratedEntry = {
         kind,
         name,
-        ids,
+        ...(kind === 'item' ? { ids: ids.slice(0, 1), alsoIds: ids.slice(1) } : { ids }),
         countRanks,
         ...(tags && { tags }),
         ...(thing.icon !== undefined && { icon: thing.icon }),
@@ -807,6 +863,8 @@ it('has types that refuse mistakes', () => {
     { kind: 'spell', name: 'Test Bolt', ids: [11], leftOff: [12] },
     // @ts-expect-error a misspelt field
     { kind: 'spell', name: 'Test Bolt', ids: [11], talentsOnly: true },
+    // @ts-expect-error a misspelt field
+    { kind: 'item', name: 'Test Scroll', ids: [24], alsoId: [25] },
     // @ts-expect-error an unknown kind
     { kind: 'pet', name: 'Test Bolt', ids: [11] },
     // @ts-expect-error a misspelt field
@@ -826,5 +884,5 @@ it('has types that refuse mistakes', () => {
     // @ts-expect-error a misspelt field
     { group: 'mage/frost', alsoin: 'mage/fire', entries: [] },
   ];
-  expect([...entries, ...menu, ...blocks]).toHaveLength(10);
+  expect([...entries, ...menu, ...blocks]).toHaveLength(11);
 });

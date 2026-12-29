@@ -1,5 +1,5 @@
 // What an assignment is called: in full, and in a few characters for the key.
-import type { Entry, EntryId, SectionData } from './catalog.ts';
+import { everyIdOf, type Entry, type EntryId, type SectionData } from './catalog.ts';
 import type { Bindable } from './layout.ts';
 
 /** Every entry of the data files, by kind and id. */
@@ -19,12 +19,13 @@ export interface Description {
 export function namesOf(files: readonly SectionData[]): Names {
   const entries = files.flatMap(({ groups }) => groups.flatMap((group) => group.entries));
   return new Map(
-    entries.flatMap(({ kind, name, short, ids }) =>
-      ids.map(
+    entries.flatMap((entry) => {
+      const { kind, name, short } = entry;
+      return everyIdOf(entry).map(
         (entryId) =>
           [`${kind}:${entryId.id}`, { ...entryId, name, ...(short && { short }) }] as const,
-      ),
-    ),
+      );
+    }),
   );
 }
 

@@ -19,6 +19,15 @@ export const gear: Curation = {
     {
       group: 'gear/weapons',
       entries: [
+        // Four staves that differ in their stats and in what they give the party. 22737 can't be worn:
+        // it is a step of the quest.
+        {
+          kind: 'item',
+          name: 'Atiesh, Greatstaff of the Guardian',
+          ids: [22589],
+          alsoIds: [22630, 22631, 22632],
+          leftOut: [22737],
+        },
         { kind: 'item', name: 'Enchanted Azsharite Felbane Dagger', ids: [10697] },
         { kind: 'item', name: 'Enchanted Azsharite Felbane Staff', ids: [10698] },
         { kind: 'item', name: 'Enchanted Azsharite Felbane Sword', ids: [10696] },
@@ -85,6 +94,8 @@ export const gear: Curation = {
         { kind: 'item', name: 'Defender of the Barkskin', ids: [268873] },
         { kind: 'item', name: 'Defender of the Timbermaw', ids: [21326] },
         { kind: 'item', name: "Defender's Grip Stabilizer", ids: [272440] },
+        // One for each level: 58, 48, 38 and 28.
+        { kind: 'item', name: "Defiler's Talisman", ids: [20072], alsoIds: [21115, 21116, 21120] },
         { kind: 'item', name: 'Earthen Sigil', ids: [20525] },
         { kind: 'item', name: 'Earthstrike', ids: [21180] },
         { kind: 'item', name: 'Emergency Field Cloak', ids: [260806] },
@@ -137,7 +148,8 @@ export const gear: Curation = {
         { kind: 'item', name: 'Hook of the Master Angler', ids: [19979] },
         { kind: 'item', name: 'Hunting Net', ids: [20084] },
         { kind: 'item', name: 'Hyper-Radiant Flame Reflector', ids: [18638] },
-        { kind: 'item', name: 'Infernal Lasso', ids: [219345] },
+        // The other is a quest item.
+        { kind: 'item', name: 'Infernal Lasso', ids: [219345], leftOut: [220216] },
         { kind: 'item', name: 'Jom Gabbar', ids: [23570] },
         { kind: 'item', name: 'Kiss of the Spider', ids: [22954] },
         { kind: 'item', name: 'Ley Orb', ids: [7508] },
@@ -151,7 +163,8 @@ export const gear: Curation = {
         { kind: 'item', name: 'Mechanical Dragonling', ids: [4396] },
         { kind: 'item', name: 'Mind Quickening Gem', ids: [19339] },
         { kind: 'item', name: 'Minor Recombobulator', ids: [4381] },
-        { kind: 'item', name: 'Mirage Mirror', ids: [277844] },
+        // The other can't be used.
+        { kind: 'item', name: 'Mirage Mirror', ids: [277844], leftOut: [278744] },
         { kind: 'item', name: 'Mithril Mechanical Dragonling', ids: [10576] },
         { kind: 'item', name: 'Molten Heart of the Mountain', ids: [249470] },
         { kind: 'item', name: 'Mysticbloom Seed', ids: [277910] },
@@ -165,7 +178,8 @@ export const gear: Curation = {
         { kind: 'item', name: 'Petrified Scarab', ids: [21685] },
         { kind: 'item', name: "Renataki's Charm of Beasts", ids: [19953] },
         { kind: 'item', name: "Renataki's Charm of Trickery", ids: [19954] },
-        { kind: 'item', name: 'Rune of Metamorphosis', ids: [19340] },
+        // The other teaches Warlocks a spell.
+        { kind: 'item', name: 'Rune of Metamorphosis', ids: [19340], leftOut: [210980] },
         { kind: 'item', name: 'SAF-T Emergency Ripper: Everlook', ids: [260820] },
         { kind: 'item', name: 'Satchel of Potions', ids: [280766] },
         { kind: 'item', name: 'Scarab Brooch', ids: [21625] },
@@ -183,6 +197,8 @@ export const gear: Curation = {
         { kind: 'item', name: 'Stormpike Insignia Rank 4', ids: [17902] },
         { kind: 'item', name: 'Stormpike Insignia Rank 5', ids: [17903] },
         { kind: 'item', name: 'Stormpike Insignia Rank 6', ids: [17904] },
+        // One for each level: 58, 48, 38 and 28.
+        { kind: 'item', name: 'Talisman of Arathor', ids: [20071], alsoIds: [21117, 21118, 21119] },
         { kind: 'item', name: 'Talisman of Ascendance', ids: [22678] },
         { kind: 'item', name: 'Talisman of Ephemeral Power', ids: [18820] },
         { kind: 'item', name: "Thaelemaches' Talisman", ids: [276337] },

@@ -5,6 +5,7 @@ import type { SectionData } from '../src/core/catalog.ts';
 import { buildCatalog } from './catalog.ts';
 import { CURATION } from './curation/index.ts';
 import { checkLearned, readLearned, type Learned } from './learned.ts';
+import { checkNamesakes } from './namesakes.ts';
 import { readTables, type Tables } from './tables.ts';
 
 const DATA = join(import.meta.dirname, '..', 'src', 'data');
@@ -31,7 +32,11 @@ if (folder === undefined) fail('usage: npm run data -- tools/raw/client/<build>'
 const build = basename(resolve(folder));
 const { tables, learned } = readExports(folder);
 const { files, problems } = buildCatalog(CURATION, tables, build);
-const allProblems = [...problems, ...checkLearned(CURATION, tables, learned)];
+const allProblems = [
+  ...problems,
+  ...checkLearned(CURATION, tables, learned),
+  ...checkNamesakes(CURATION, tables),
+];
 if (allProblems.length > 0) fail(...allProblems);
 
 mkdirSync(DATA, { recursive: true });

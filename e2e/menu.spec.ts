@@ -148,7 +148,7 @@ test('arrow keys, Home and End move in one list', async ({ page }) => {
   await row(page, 'Gear').click();
   await row(page, 'Accessories').click();
   const all = inGroup(page, 'Accessories');
-  const last = 132;
+  const last = 134;
   await expect(all).toHaveCount(last + 1);
   /** Presses a key that has nothing to do, and checks that nothing moves or scrolls. */
   const expectStill = async (press: string, index: number) => {

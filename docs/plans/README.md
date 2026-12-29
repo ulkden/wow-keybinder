@@ -57,7 +57,7 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-11c1 | Food and Water, and a macro's short text | B | T-11b2 | merged | [#77](https://github.com/ulkden/wow-keybinder/pull/77) |
 | T-11c2 | Macro/Generic name dialog | B | T-11c1 | merged | [#79](https://github.com/ulkden/wow-keybinder/pull/79) |
 | T-06e1 | Data: leftovers out, and simple additions | B | T-06d2 | merged | [#80](https://github.com/ulkden/wow-keybinder/pull/80) |
-| T-06d4 | Data: what the game's Key Bindings window really shows | A | T-06d1, T-06e1 | planning | |
+| T-06d4 | Data: what the game's Key Bindings window really shows | A | T-06d1, T-06e1 | in review | [#87](https://github.com/ulkden/wow-keybinder/pull/87) |
 | T-12a1 | Open a layout from the address | A | T-05c, T-11a2, T-11a3, T-11a4a, T-11a4b, T-06e1 | merged | [#82](https://github.com/ulkden/wow-keybinder/pull/82) |
 | T-12a2 | Say what the page doesn't know | A | T-12a1 | merged | [#83](https://github.com/ulkden/wow-keybinder/pull/83) |
 | T-12a3 | The address follows each edit. Goes live | A | T-12a2, [issue #37](https://github.com/ulkden/wow-keybinder/issues/37), the owner's merge | in review | [#84](https://github.com/ulkden/wow-keybinder/pull/84) |

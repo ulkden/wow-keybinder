@@ -206,7 +206,7 @@ test('a waiting swap shows, and ends without a change', async ({ page }) => {
   expect(await pressed(page)).toEqual(['Swap']);
   await button(page, 'Swap').click(); // the key stays selected, on the layer that shows
   await says(page, 'Shift+Q is selected. Choose what goes on it.');
-  expect(await pressed(page)).toEqual(['Shift+Q']);
+  expect(await pressed(page)).toEqual(['Shift+Q, empty, plain key: Fireball (Rank 12)']);
   await button(page, 'Shift').click();
   await button(page, 'Swap').click();
   await key(page, 'Q').click(); // the same key

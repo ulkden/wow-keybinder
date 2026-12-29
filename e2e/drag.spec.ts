@@ -463,15 +463,15 @@ test('a key dragged onto another gives the same as "Swap", in one step', async (
 
 test('a key can go on another layer, on the same key too', async ({ page }) => {
   await assign(page, { KeyE: FIREBALL });
-  for (const [id, name] of [
-    ['KeyW', 'Shift+W'],
-    ['KeyE', 'Shift+E'],
+  for (const [id, name, plain] of [
+    ['KeyW', 'Shift+W', ''],
+    ['KeyE', 'Shift+E', ', empty, plain key: Fireball (Rank 12)'],
   ] as const) {
     await drag(page, key(page, 'KeyE'), key(page, 'KeyW'));
     await moveTo(page, key(page, id));
     await toggleShift(page); // the mouse rests
     await expect(label(page)).toHaveText(`Swap E and ${name}`);
-    expect(await targets(page)).toEqual([name]);
+    expect(await targets(page)).toEqual([name + plain]);
     await page.mouse.up();
     await says(page, `Swapped E and ${name}.`);
     expect(await assigned(page)).toEqual([`${name}, Fireball (Rank 12)`]);

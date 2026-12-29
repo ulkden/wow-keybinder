@@ -100,6 +100,17 @@ it('puts the assignment after the key', () => {
   expect(fullName('Q', { kind: 'spell', id: 3140 }, names)).toBe('Q, Fireball (Rank 4)');
 });
 
+it('says what the plain key does only if nothing is on the combination', () => {
+  const nameOf = (own?: Bindable, note?: string, known = names) =>
+    fullName('Shift+Q', own, known, note, { kind: 'spell', id: 3140 });
+  const faded = 'Shift+Q, empty, plain key: Fireball (Rank 4)';
+  expect(nameOf()).toBe(faded);
+  expect(nameOf(undefined, 'macOS: quits')).toBe(`${faded}, macOS: quits`);
+  const unknown = 'Shift+Q, empty, plain key: unknown assignment';
+  expect(nameOf(undefined, undefined, NO_NAMES)).toBe(unknown);
+  expect(nameOf({ kind: 'macro', name: 'Burst' })).toBe('Shift+Q, macro Burst');
+});
+
 it.each([
   ['Fireball', 'Fire', 'Fir'],
   ['Mark of the Wild', 'MotW', 'MtW'],

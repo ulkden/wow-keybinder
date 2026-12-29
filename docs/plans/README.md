@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** the page is live with its links: the address follows each edit (T-12a3), and T-12b adds "Copy link" ([its spec](T-12b-copy-link.md)). T-11d is next, then the rest in the table's order, as the owner decided on 2026-12-28. Read [the owner's decisions](owner-decisions.md) of 2026-12-27 and 2026-12-28 before planning a task: where they differ from an older spec, they win. Waiting for ids from the game: T-06b7b (question 5 of the T-06b spec), T-06d3 (question 1 of the T-06d spec) and T-06e4. T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** the page is live with its links: the address follows each edit (T-12a3), and "Copy link" is in (T-12b). An empty combination shows, faded, what the plain key does (T-11d1). T-11d2 is next ([its spec](T-11d-faded-assignments.md)), then T-06e2 and the rest in the table's order, as the owner decided on 2026-12-28. Read [the owner's decisions](owner-decisions.md) of 2026-12-27 and 2026-12-28 before planning a task: where they differ from an older spec, they win. Waiting for ids from the game: T-06b7b (question 5 of the T-06b spec), T-06d3 (question 1 of the T-06d spec) and T-06e4. T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -61,8 +61,9 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-12a1 | Open a layout from the address | A | T-05c, T-11a2, T-11a3, T-11a4a, T-11a4b, T-06e1 | merged | [#82](https://github.com/ulkden/wow-keybinder/pull/82) |
 | T-12a2 | Say what the page doesn't know | A | T-12a1 | merged | [#83](https://github.com/ulkden/wow-keybinder/pull/83) |
 | T-12a3 | The address follows each edit. Goes live | A | T-12a2, [issue #37](https://github.com/ulkden/wow-keybinder/issues/37) (done), the owner's merge | merged | [#84](https://github.com/ulkden/wow-keybinder/pull/84) |
-| T-12b | Copy link button, reminder and length warning | B | T-12a3 | in review | [#88](https://github.com/ulkden/wow-keybinder/pull/88) |
-| T-11d | Faded assignments of the plain key, and a note on hidden ones | B | T-11a1 | todo | |
+| T-12b | Copy link button, reminder and length warning | B | T-12a3 | merged | [#88](https://github.com/ulkden/wow-keybinder/pull/88) |
+| T-11d1 | Faded assignments of the plain key | B | T-11a1 | in review | [#90](https://github.com/ulkden/wow-keybinder/pull/90) |
+| T-11d2 | A note on assignments that a lowered mouse count hides | B | T-11d1 | todo | |
 | T-06e2 | Data: the Mage's scrolls and the Moose Mounts | B | T-06e1 | todo | |
 | T-06e3 | Data: items with several right ids under one name | A | T-06e1 | todo | |
 | T-06e4 | Data: the Insignias, and spells and items whose ids wait for the game | A | T-06e3, ids from the game | todo | |
@@ -109,7 +110,7 @@ Each spec turns these into numbered criteria.
 - **T-13a–b:** only the chosen class's icons load at first. With the switch on, the build holds no Blizzard art and every entry still has an icon.
 - **T-14a–b:** axe is clean, a screen reader pass is done, the budgets hold, and every manual-test issue is closed or accepted by the owner.
 - **T-06e1–e4:** as for the other data tasks. Everything that [the owner's decisions](owner-decisions.md) list is in or out as they say, and no id is guessed.
-- **T-08b, T-09d, T-10c, T-11d, T-14c:** the page does what [the owner's decisions](owner-decisions.md) say, and new colour pairs have contrast tests.
+- **T-08b, T-09d, T-10c, T-11d1–2, T-14c:** the page does what [the owner's decisions](owner-decisions.md) say, and new colour pairs have contrast tests.
 - **T-11e, T-13c**, after the first release: as [the owner's decisions](owner-decisions.md) of 2026-12-28 say. Links from before still open and stay as they are, and an older page keeps what it doesn't know. Only the kinds 5 to 7 are free in version 1, so T-11e's planner looks at the icon too before using one up.
 
 ## Open nits
@@ -179,7 +180,9 @@ Each spec turns these into numbered criteria.
 - For T-14b: take out "This page is being built." on the class page.
 - For the task that imports a keyboard: `neighbour` (`src/core/geometry.ts`) compares positions exactly, so rounding can skip a touching key. With a repeated key, such as a split space bar, an arrow can return the same key and get stuck. `ANSI_104` has neither problem.
 - From T-09a3b: the short text can still cut a combining mark from its letter where Unicode has no composed form (`cut` in `src/core/describe.ts`). It also cuts joined emoji apart: a family shows as a man and a woman.
-- For T-11d: [#51](https://github.com/ulkden/wow-keybinder/issues/51) shows whether an empty combination does what the plain key does. T-11d doesn't wait for the answer. If the game turns out not to do that, ask the owner whether the faded assignments stay.
+- From T-11d1: the faded assignments are in. If [#51](https://github.com/ulkden/wow-keybinder/issues/51) shows that an empty combination doesn't do what the plain key does, ask the owner whether they stay.
+- For T-11d2: the local branch `feat/T-11d2-hidden-note` (`b116ee2`, not pushed) holds a finished draft of all of T-11d, tests included. Rebuild from it on `main` what [the spec](T-11d-faded-assignments.md) gives to T-11d2.
+- For T-13a, from T-11d1: the icon of a faded key needs its own way to look faded. The dotted border stays.
 - From T-09a3b: after a zoom or a moved window the line can be wrong once (`pointerMoved` in `Keyboard.svelte`), until the focus or the pointer moves. By reasoning, not tested.
 - For T-14a: without `onstep`, `Keyboard` shows no − and +.
 - For T-13a: the "!" has a dark ground so that it can stand on an icon. Check it on the lightest one.
@@ -187,7 +190,7 @@ Each spec turns these into numbered criteria.
 - From T-09b2: Alt+Command+Space "opens a search in the Finder", which is closer to [Apple's Spotlight guide](https://support.apple.com/guide/mac-help/spotlight-keyboard-shortcuts-mh26783/mac) than "opens a Spotlight search". Add the guide as its source in `docs/data-sources.md`.
 - To correct soon, with the next change to `docs/data-sources.md`: from T-09b2, the reading rules in `docs/data-sources.md` don't explain some rows that are in. Apple says that some keyboard focus shortcuts must be enabled first, without saying which; Print Screen and the Win keys have no modifier; F10 on Microsoft's page is left out without a reason.
 - To correct soon, with the next change to `docs/data-sources.md`: from T-09b2, `docs/data-sources.md` gives the wrong reason for leaving out Num Pad 5 and Period. The post speaks of the keys printed under the digits: 5 has none, and Period isn't a digit.
-- From T-09b2, for T-14a: at 768 px and narrower the line below the keyboard wraps for long notes (up to 72 px high at 320 px), so the paragraph and footer below it move.
+- From T-09b2, for T-14a: at 768 px and narrower the line below the keyboard wraps for long notes (up to 72 px high at 320 px), so the paragraph and footer below it move. Since T-11d1 it wraps more often, and keeps the most room that it has taken.
 - From T-09b2: the left padding of the "!" (`Key.svelte:123`) shaves the "t" of "Print". `padding: 0 3px 0 1px` leaves "Print" and "Num" whole, but cuts "Delete" in the middle of its "t".
 - From T-09b2: the comment at `Key.svelte:117`, "so the sign needs no text there", is unclear. It means that `aria-label` replaces the content, so the "!" needs no empty alternative text as the tick does.
 - For the task that draws another keyboard layout: the rows in `system-shortcuts.ts` go by physical key, but macOS goes by the character for letters. Command with Q, W, H or M would mark the wrong keys there.

@@ -7,6 +7,7 @@ import {
   clear,
   EMPTY_LAYOUT,
   isVisible,
+  plainOf,
   reset,
   setClass,
   setMouseButtons,
@@ -232,6 +233,16 @@ describe('a layout from a newer link', () => {
     expect(MOUSE_BUTTONS.every((key) => isVisible(newer, key))).toBe(true);
     expect(setMouseButtons(newer, 19).mouseButtons).toBe(19);
   });
+});
+
+it('finds what the plain key does only where the layer has nothing of its own', () => {
+  const { bindings } = assign(layout, shiftQ, macro);
+  expect(plainOf(bindings, 0, 'KeyQ')).toBeUndefined();
+  expect(plainOf(bindings, 1, 'KeyQ')).toBeUndefined();
+  expect(plainOf(bindings, 2, 'KeyQ')).toBe(spell);
+  expect(plainOf(bindings, 2, 'KeyW')).toBeUndefined();
+  const onlyShift = assign(EMPTY_LAYOUT, shiftQ, macro).bindings;
+  expect(plainOf(onlyShift, 3, 'KeyQ')).toBeUndefined(); // Shift+Ctrl
 });
 
 describe('unknownParts', () => {

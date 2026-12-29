@@ -8,10 +8,17 @@ Both are [the owner's decisions](owner-decisions.md). The task doesn't wait for 
 
 **Tier B:** UI and three small pure functions. The link format, the address, the data, the tokens and the dependencies don't change. **No ADR:** all of it is easy to undo.
 
-**One PR,** about 340 changed lines without documents: 95 in `src/`, 245 of tests. That is a little over the target. If it passes 400, split it in this order, each part mergeable alone:
+**Two PRs,** in this order, each mergeable alone. The spec expected one of about 340 changed lines without documents, but the finished work came to 468, over the limit of 400.
 
-1. The faded assignments and the line's kept room (about 220 lines).
-2. The hidden note: `countHidden`, `.numbers`, `.hidden` and their tests (about 120 lines).
+| | T-11d1 | T-11d2 |
+|---|---|---|
+| What | The faded assignments, the line's kept room, and the line in `App.svelte` | The hidden note: `countHidden`, `.numbers`, `.hidden` |
+| Criteria | 1 to 8, 12, and 13 with faded keys | 9 to 11, and 13 with the note |
+| Unit tests | `plainOf`, `fullName`, the changed one in `Keyboard.test.ts` | `countHidden` and its property, the live regions in `Keyboard.test.ts` |
+| Browser tests | 1 to 3, 6, 7 and 9, and the changes to existing tests | 4, 5 and 8 |
+| Section 6 | 1 to 3, and the comment on #51 | 4 and 5 |
+
+Criteria 14 and 15 hold for both.
 
 Checked against `main` at `059e92f` on 2026-12-28 with a draft in a scratch folder, run in Chromium and Firefox. "In the draft" below refers to it. **WebKit was not run.**
 
@@ -124,6 +131,8 @@ let lineRoom = $state(0);
 
 The CSS `min-height` stays for the first render. Don't put a `style` attribute beside `style:`.
 
+`.line` has `box-sizing: border-box`. `offsetHeight` includes a padding and a border, so without the rule the line would grow without end as soon as someone gave it one.
+
 ### `src/ui/App.svelte`
 
 Remove `if (!link) return;` from the `catch` in `copyLink`. It has no effect that anyone can observe (from the review of T-12b).
@@ -134,8 +143,10 @@ Nothing new gets the focus. Tab, arrows, Enter, Space, Delete and Escape work as
 
 ### `docs/plans/README.md`
 
-1. T-12b: `merged`. T-11d: this PR.
-2. "Resume here": T-11d's faded assignments and hidden note are in, and T-06e2 is next.
+All of it in T-11d1's PR. T-11d2 then sets its own row and "Resume here".
+
+1. T-12b: `merged`. The row T-11d becomes T-11d1, with its PR, and T-11d2, `todo`.
+2. "Resume here": T-11d2 is next, then T-06e2.
 3. The note "For T-11d: #51 shows…" becomes: "From T-11d: the faded assignments are in. If #51 shows that an empty combination doesn't do what the plain key does, ask the owner whether they stay."
 4. The note of T-09b2 for T-14a on the wrapping line: add that since T-11d the line keeps the most room it has taken, and wraps more often.
 5. New: "For T-13a, from T-11d: the icon of a faded key needs its own way to look faded. The dotted border stays."
@@ -170,7 +181,7 @@ Nothing new gets the focus. Tab, arrows, Enter, Space, Delete and Escape work as
 
 ### Browser: new `e2e/faded.spec.ts`
 
-All but the last two were tried in the draft and pass in Chromium and Firefox.
+Tests 1 to 6 were tried in the draft and pass in Chromium and Firefox.
 
 1. **Look and names:** criteria 1 to 5, with the computed colour of `::before` and `::after` compared with the token, and axe. axe doesn't see text drawn by CSS, so this comparison is what covers its contrast, together with the token tests.
 2. **Not on the key:** select, "Clear key", "Swap", Delete, the macro dialog and a drag (criterion 6). Undo stays disabled.
@@ -180,6 +191,7 @@ All but the last two were tried in the draft and pass in Chromium and Firefox.
 6. **The line keeps its room:** 1024 × 500, a 16-letter macro on Space, layer Ctrl, focus on Space (two rows), scrolled to the end, then Arrow Up. The key C keeps its place.
 7. **"!" and "?"** on faded keys (criterion 7), and a drop on a faded key.
 8. **Undo** after "−" updates the note; a layout of an unknown game shows it.
+9. **The room doesn't grow by itself:** at 320 px, with a font size that gives fractions of a pixel, the focus goes over the same keys 10 times. The line's greatest height stays the same.
 
 These breaks were made in the draft on purpose, and the tests noticed each one: `opacity` instead of the colour, a solid border, no `line-height` on `.numbers`, no `min-width` on `.hidden`, no kept room for the line.
 

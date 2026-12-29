@@ -67,8 +67,11 @@ How assigned and selected keys look is judged again once T-11a is live.
 
 The owner compared Game Functions and Raid Markers with the game's Key Bindings window ([issue #37](https://github.com/ulkden/wow-keybinder/issues/37)). Everything else in the two sections is there.
 
-- **T-06d4, Action Bars 6 to 8:** they aren't in the owner's window, so they leave the menu. The game's files suggest that the window lists a bar only while it is switched on in the options. If the owner finds them there after switching them on, they come back under their old numbers, which nothing else ever gets.
+- **T-06d4, Action Bars 6 to 8:** they stay in the menu. The game lists them once they are switched on in its options.
 - **T-06d4, Ping System:** its six bindings were missing and go in: Ping, Attack, Warning, On My Way, Assist, Toggle Ping Target.
 - **T-06d4, Raid Markers:** the game calls them "Target Markers", from Skull down to Star, and then the one that clears.
+
+## After the first release
+
 - **T-11e, Mod Bind:** wherever the page offers macros, it also offers a "Mod Bind": a short name, at most 12 characters, for a binding of a particular mod.
-- **T-13c, icons:** a Mod Bind lets the player choose an icon, the same as a macro would. The brief still lists the icon for a macro under "Later".
+- **T-13c, icons:** the player can choose an icon for a macro and for a Mod Bind.

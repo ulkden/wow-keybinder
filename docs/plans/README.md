@@ -63,7 +63,6 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-12a3 | The address follows each edit. Goes live | A | T-12a2, [issue #37](https://github.com/ulkden/wow-keybinder/issues/37), the owner's merge | in review | [#84](https://github.com/ulkden/wow-keybinder/pull/84) |
 | T-12b | Copy link button, reminder and length warning | B | T-12a3 | todo | |
 | T-11d | Faded assignments of the plain key, and a note on hidden ones | B | T-11a1 | todo | |
-| T-11e | Mod Bind: a short name for a mod's binding, as a new kind in the link format | A | T-11c2, T-12a3 | todo | |
 | T-06e2 | Data: the Mage's scrolls and the Moose Mounts | B | T-06e1 | todo | |
 | T-06e3 | Data: items with several right ids under one name | A | T-06e1 | todo | |
 | T-06e4 | Data: the Insignias, and spells and items whose ids wait for the game | A | T-06e3, ids from the game | todo | |
@@ -72,11 +71,12 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-10c | Racials only for the races that the class can be | B | T-10a2, issue #65 | todo | |
 | T-13a | Icon sheets | B | T-03, T-06d2 | todo | |
 | T-13b | Neutral icon set and its switch | B | T-13a | todo | |
-| T-13c | Choose an icon for a macro or a Mod Bind, held in the link | A | T-11e, T-13b | todo | |
 | T-14a | Phone view | B | T-12a3 | todo | |
 | T-14c | Polish: font, links, problem reports, privacy policy, notice | B | T-14a, the Discord address | todo | |
 | T-15 | "Ctrl-C leaves the session running" in `scripts/orchestrate-test.sh` is flaky: find out why. It must not be loosened | C | – | todo | |
-| T-14b | Accessibility and performance pass, manual tests, first release | B | all | todo | |
+| T-14b | Accessibility and performance pass, manual tests, first release | B | all above | todo | |
+| T-11e | Mod Bind: a short name for a mod's binding, as a new kind in the link format | A | T-14b | todo | |
+| T-13c | Choose an icon for a macro or a Mod Bind, held in the link | A | T-11e, T-13b | todo | |
 
 ## Done when
 
@@ -97,7 +97,7 @@ Each spec turns these into numbered criteria.
 - **T-06b3a:** the script accepts one name with an id for each class, and a spell in two groups named on purpose. Any other duplicate is still reported.
 - **T-06b2–b7b, T-06c1–c2, T-06d1–d3:** the script runs without a problem, and running it again changes nothing. Unclear categories have the owner's answer first. After T-06d2 the menu has every section and group of the brief, except the pets' if T-06b7b still waits and the nine professions if T-06d3 does.
 - **T-06d1:** a test fails if a function's number changes, in the code or in the description, or if its name changes in the code.
-- **T-06d4:** the menu has the functions and markers that the owner sees in the game. A number that leaves the menu is recorded as taken, and a test fails if it gets another meaning.
+- **T-06d4:** the menu has the functions and markers that the owner sees in the game, and no number from before changes.
 - **T-07a–b:** every token pair passes its contrast test, and each control has default, hover, focus, selected and disabled states.
 - **T-08:** a class is chosen by click or keyboard, and the notice is visible.
 - **T-09a–c:** each key is a named button; arrow keys move between keys; the 16 layers and the mouse count behave as the brief says.
@@ -110,7 +110,7 @@ Each spec turns these into numbered criteria.
 - **T-14a–b:** axe is clean, a screen reader pass is done, the budgets hold, and every manual-test issue is closed or accepted by the owner.
 - **T-06e1–e4:** as for the other data tasks. Everything that [the owner's decisions](owner-decisions.md) list is in or out as they say, and no id is guessed.
 - **T-08b, T-09d, T-10c, T-11d, T-14c:** the page does what [the owner's decisions](owner-decisions.md) say, and new colour pairs have contrast tests.
-- **T-11e, T-13c:** as [the owner's decisions](owner-decisions.md) of 2026-12-28 say. Links from before still open and stay as they are, and an older page keeps what it doesn't know. Only the kinds 5 to 7 are free in version 1, so T-11e's planner looks at the icon too before using one up.
+- **T-11e, T-13c**, after the first release: as [the owner's decisions](owner-decisions.md) of 2026-12-28 say. Links from before still open and stay as they are, and an older page keeps what it doesn't know. Only the kinds 5 to 7 are free in version 1, so T-11e's planner looks at the icon too before using one up.
 
 ## Open nits
 

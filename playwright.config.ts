@@ -18,6 +18,7 @@ export default defineConfig({
     url,
     reuseExistingServer: false,
   },
+  // CI runs one job per project, so a new one also goes into the matrix in .github/workflows/ci.yml.
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
     { name: 'firefox', use: { ...devices['Desktop Firefox'] } },

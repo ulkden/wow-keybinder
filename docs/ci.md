@@ -7,14 +7,22 @@ What `.github/workflows/ci.yml` and the repository settings do, and why.
 | Job | When | What |
 |---|---|---|
 | `check` | every PR, push to `main`, manual | `scripts/gate.sh`: guard and orchestrator tests, format, lint, types, unit tests, build, bundle budget. The unit tests also validate the committed `src/data/` ([what they can't see](data-sources.md#the-data-script)). They check the theme's contrast too |
-| `e2e` | every PR, push to `main`, manual | Playwright and axe against the built page, in Chromium, Firefox and WebKit |
+| `browser` | every PR, push to `main`, manual, after `check` passes | Playwright and axe against the built page: one job each for Chromium, Firefox and WebKit, side by side |
+| `e2e` | every PR, push to `main`, manual, whatever the others did | Fails unless `check` and all three `browser` jobs succeeded. It is the one result for the browser tests that the ruleset requires |
 | `deploy` | push to `main` or a manual run on it, after `check` and `e2e` pass | Publishes the build that `check` made to GitHub Pages |
 
 `scripts/gate.sh` is the only definition of `check`, so a local run and CI can't drift apart.
 
+To see that the three `browser` jobs ran every test, compare their `Running N tests` lines with the total of `npx playwright test --list` on the same commit. The three add up to it, and in each job passed and skipped add up to N:
+
+```sh
+gh run view <id> --log | grep -aE "Running [0-9]+ tests|[0-9]+ (passed|skipped)"
+npx playwright test --list | tail -1
+```
+
 ## Rules
 
-1. **What was tested is what ships.** `check` builds `dist/` once. `e2e` and `deploy` use that build and don't build again.
+1. **What was tested is what ships.** `check` builds `dist/` once. `browser` and `deploy` use that build and don't build again.
 2. **Previews.** Pages has no PR previews, so each PR keeps `dist/` as a download for 7 days.
 3. **Rollback.** Re-run all jobs of an earlier run on `main` (`gh run rerun <id>`), which GitHub allows for 30 days. It builds, tests and publishes that commit again. The next merge replaces it, so revert the bad change in a PR as well.
 4. **Least privilege.** `contents: read` by default. Only `deploy` gets `pages: write` and `id-token: write`, in the `github-pages` environment, which accepts `main` only.
@@ -30,7 +38,7 @@ What `.github/workflows/ci.yml` and the repository settings do, and why.
 
 Applied on 2026-12-26 with the owner's agreement. Ask before changing them.
 
-- Ruleset `main`, with no bypass: PRs only, `check` and `e2e` required and up to date, no force pushes, no deletion. GitHub counts a skipped required job as passed, so neither job may have a condition that skips it.
+- Ruleset `main`, with no bypass: PRs only, `check` and `e2e` required and up to date, no force pushes, no deletion. GitHub counts a skipped required job as passed, so neither job may have a condition that skips it. `check` has no condition. `e2e` has `if: always()` and nothing else: it needs other jobs, so without that it would be skipped, and count as passed, when one of them fails.
 - Squash merges only; branches deleted after merge.
 - Pages source: GitHub Actions. The `github-pages` environment accepts `main` only.
 - Pages custom domain: `www.bindon.click`, with Enforce HTTPS. At the registrar, `www` is a CNAME to `ulkden.github.io`, and `bindon.click` has GitHub's four A records.

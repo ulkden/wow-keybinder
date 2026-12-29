@@ -16,7 +16,7 @@ export const consumables: Curation = {
     },
   ],
   // Some names have several ids. Section 6 of docs/plans/T-06c-consumables-gear.md says why these.
-  // docs/plans/T-06e1-leftovers-additions.md has most of World, and the entries without a recipe.
+  // docs/plans/T-06e1-leftovers-additions.md has part of World, and the entries without a recipe.
   blocks: [
     {
       group: 'consumables/health',

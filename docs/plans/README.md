@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** the page is live with its links: the address follows each edit (T-12a3), and "Copy link" is in (T-12b). An empty combination shows, faded, what the plain key does (T-11d1). T-11d2 is next ([its spec](T-11d-faded-assignments.md)), then T-06e2 and the rest in the table's order, as the owner decided on 2026-12-28. Read [the owner's decisions](owner-decisions.md) of 2026-12-27 and 2026-12-28 before planning a task: where they differ from an older spec, they win. Waiting for ids from the game: T-06b7b (question 5 of the T-06b spec), T-06d3 (question 1 of the T-06d spec) and T-06e4. T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** the page is live with its links: the address follows each edit (T-12a3), and "Copy link" is in (T-12b). An empty combination shows, faded, what the plain key does (T-11d1), and the mouse row says how many assignments a lowered count hides (T-11d2). T-06e2 is next, then the rest in the table's order, as the owner decided on 2026-12-28. Read [the owner's decisions](owner-decisions.md) of 2026-12-27 and 2026-12-28 before planning a task: where they differ from an older spec, they win. Waiting for ids from the game: T-06b7b (question 5 of the T-06b spec), T-06d3 (question 1 of the T-06d spec) and T-06e4. T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -62,8 +62,8 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-12a2 | Say what the page doesn't know | A | T-12a1 | merged | [#83](https://github.com/ulkden/wow-keybinder/pull/83) |
 | T-12a3 | The address follows each edit. Goes live | A | T-12a2, [issue #37](https://github.com/ulkden/wow-keybinder/issues/37) (done), the owner's merge | merged | [#84](https://github.com/ulkden/wow-keybinder/pull/84) |
 | T-12b | Copy link button, reminder and length warning | B | T-12a3 | merged | [#88](https://github.com/ulkden/wow-keybinder/pull/88) |
-| T-11d1 | Faded assignments of the plain key | B | T-11a1 | in review | [#90](https://github.com/ulkden/wow-keybinder/pull/90) |
-| T-11d2 | A note on assignments that a lowered mouse count hides | B | T-11d1 | todo | |
+| T-11d1 | Faded assignments of the plain key | B | T-11a1 | merged | [#90](https://github.com/ulkden/wow-keybinder/pull/90) |
+| T-11d2 | A note on assignments that a lowered mouse count hides | B | T-11d1 | in review | [#93](https://github.com/ulkden/wow-keybinder/pull/93) |
 | T-06e2 | Data: the Mage's scrolls and the Moose Mounts | B | T-06e1 | todo | |
 | T-06e3 | Data: items with several right ids under one name | A | T-06e1 | todo | |
 | T-06e4 | Data: the Insignias, and spells and items whose ids wait for the game | A | T-06e3, ids from the game | todo | |
@@ -181,7 +181,7 @@ Each spec turns these into numbered criteria.
 - For the task that imports a keyboard: `neighbour` (`src/core/geometry.ts`) compares positions exactly, so rounding can skip a touching key. With a repeated key, such as a split space bar, an arrow can return the same key and get stuck. `ANSI_104` has neither problem.
 - From T-09a3b: the short text can still cut a combining mark from its letter where Unicode has no composed form (`cut` in `src/core/describe.ts`). It also cuts joined emoji apart: a family shows as a man and a woman.
 - From T-11d1: the faded assignments are in. If [#51](https://github.com/ulkden/wow-keybinder/issues/51) shows that an empty combination doesn't do what the plain key does, ask the owner whether they stay.
-- For T-11d2: the local branch `feat/T-11d2-hidden-note` (`b116ee2`, not pushed) holds a finished draft of all of T-11d, tests included. Rebuild from it on `main` what [the spec](T-11d-faded-assignments.md) gives to T-11d2.
+- From T-11d1: in the browser test "the room of the line grows only with its text", with a fractional font size on the line, `window` gets the error "ResizeObserver loop completed with undelivered notifications". It has no visible effect. Not traced, and not compared with the page before T-11d1.
 - For T-13a, from T-11d1: the icon of a faded key needs its own way to look faded. The dotted border stays.
 - From T-09a3b: after a zoom or a moved window the line can be wrong once (`pointerMoved` in `Keyboard.svelte`), until the focus or the pointer moves. By reasoning, not tested.
 - For T-14a: without `onstep`, `Keyboard` shows no − and +.

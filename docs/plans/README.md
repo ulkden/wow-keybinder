@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** T-12a. The owner decided on 2026-12-28 that T-12a and T-12b come next, then T-11d and the rest. Read [the owner's decisions](owner-decisions.md) of 2026-12-27 before planning a task: where they differ from an older spec, they win. Waiting for ids from the game: T-06b7b (question 5 of the T-06b spec), T-06d3 (question 1 of the T-06d spec) and T-06e4. T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** T-12a2, in [the T-12a spec](T-12a-page-address.md). The owner decided on 2026-12-28 that T-12a and T-12b come next, then T-11d and the rest. T-12a3 makes the link format live, so its merge waits for [issue #37](https://github.com/ulkden/wow-keybinder/issues/37) and the owner. T-12b waits with it, and T-11d comes next meanwhile. Read [the owner's decisions](owner-decisions.md) of 2026-12-27 before planning a task: where they differ from an older spec, they win. Waiting for ids from the game: T-06b7b (question 5 of the T-06b spec), T-06d3 (question 1 of the T-06d spec) and T-06e4. T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -56,9 +56,11 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-11b2 | Drag a key onto another | B | T-11b1 | merged | [#76](https://github.com/ulkden/wow-keybinder/pull/76) |
 | T-11c1 | Food and Water, and a macro's short text | B | T-11b2 | merged | [#77](https://github.com/ulkden/wow-keybinder/pull/77) |
 | T-11c2 | Macro/Generic name dialog | B | T-11c1 | merged | [#79](https://github.com/ulkden/wow-keybinder/pull/79) |
-| T-06e1 | Data: leftovers out, and simple additions | B | T-06d2 | in review | [#80](https://github.com/ulkden/wow-keybinder/pull/80) |
-| T-12a | Layout in the page address | A | T-05c, T-11a2, T-11a3, T-11a4a, T-11a4b, T-06e1 | todo | |
-| T-12b | Copy link button, reminder and length warning | B | T-12a | todo | |
+| T-06e1 | Data: leftovers out, and simple additions | B | T-06d2 | merged | [#80](https://github.com/ulkden/wow-keybinder/pull/80) |
+| T-12a1 | Open a layout from the address | A | T-05c, T-11a2, T-11a3, T-11a4a, T-11a4b, T-06e1 | in review | [#82](https://github.com/ulkden/wow-keybinder/pull/82) |
+| T-12a2 | Say what the page doesn't know | A | T-12a1 | todo | |
+| T-12a3 | The address follows each edit. Goes live | A | T-12a2, [issue #37](https://github.com/ulkden/wow-keybinder/issues/37), the owner's merge | todo | |
+| T-12b | Copy link button, reminder and length warning | B | T-12a3 | todo | |
 | T-11d | Faded assignments of the plain key, and a note on hidden ones | B | T-11a1 | todo | |
 | T-06e2 | Data: the Mage's scrolls and the Moose Mounts | B | T-06e1 | todo | |
 | T-06e3 | Data: items with several right ids under one name | A | T-06e1 | todo | |
@@ -68,8 +70,9 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-10c | Racials only for the races that the class can be | B | T-10a2, issue #65 | todo | |
 | T-13a | Icon sheets | B | T-03, T-06d2 | todo | |
 | T-13b | Neutral icon set and its switch | B | T-13a | todo | |
-| T-14a | Phone view | B | T-12a | todo | |
+| T-14a | Phone view | B | T-12a3 | todo | |
 | T-14c | Polish: font, links, problem reports, privacy policy, notice | B | T-14a, the Discord address | todo | |
+| T-15 | "Ctrl-C leaves the session running" in `scripts/orchestrate-test.sh` is flaky: find out why. It must not be loosened | C | – | todo | |
 | T-14b | Accessibility and performance pass, manual tests, first release | B | all | todo | |
 
 ## Done when
@@ -109,12 +112,11 @@ Each spec turns these into numbered criteria.
 - From T-04a: the last property in `edits.test.ts` ("keeps an entry with any id or name…") is redundant; the same bugs were caught without it.
 - From T-04a: "needs-owner waits" and "closing: Escape" in `scripts/orchestrate-test.sh` fail at times on a loaded machine.
 - From T-04b: `geometry.test.ts:47` misses some wrong key heights in the function row, control pad and arrows. Adding the height to the groups in the gap test closes it.
-- For T-12a, from T-11a: test with a link that an assignment of the kind `unknown` can be replaced, cleared and swapped like any other, and that an id that the data doesn't have shows its placeholder.
-- For T-12a: `unknownParts(layout)` says what the page can't show. The message gives the number of assignments on unknown keys, says that they stay in the link and that reloading may bring a newer page, and allows for a damaged link. `newer` now means an unknown version only.
-- For T-12a: `unknownParts().kinds` also counts assignments on hidden mouse buttons, so the message could name more than the user can find.
+- For T-12a2: `unknownParts(layout)` says what the page can't show. The message gives the number of assignments on unknown keys, says that they stay in the link and that reloading may bring a newer page, and allows for a damaged link. `newer` now means an unknown version only.
+- For T-12a2: `unknownParts().kinds` also counts assignments on hidden mouse buttons, so the message could name more than the user can find.
 - For the next change to `CLAUDE.md`: N1 speaks only of unknown ids, while ADR 0004 now also covers unknown keys, kinds, games and mouse button counts.
 - From T-05c: the comment at `link.ts:102` gives signed 32-bit operators as the reason for `* 2 +`, but no version 1 field reads more than 30 bits at once. The code is right.
-- For T-12a: treat an empty text as "no layout" before decoding. After a refusal, don't write to the address until the user has chosen to start a new layout, or their link is gone (section 8 of the T-05 spec).
+- For T-12a3: after a refusal, don't write to the address until the user has chosen to start a new layout, or their link is gone (section 8 of the T-05 spec).
 - From T-06a1: `docs/data-sources.md:45` and section 2 of the T-06a spec speak of one appearance that doesn't exist. It is id 0, on 13 rows, so it probably means "no appearance".
 - From T-06a1: the spec's rules lack one that the code has: `parseCsv` refuses a last row without a line break.
 - From T-06a1: `numbers(...[table, ...columns]: Parameters<typeof column>)` at `tools/tables.ts:45` is hard to read.
@@ -140,9 +142,7 @@ Each spec turns these into numbered criteria.
 - From T-07b2: the browser tests don't notice a wrong icon size or padding in a row, or a missing dark rim on a panel.
 - `playwright.config.ts:4`, `vite.config.ts:32` and `docs/ci.md:24` still speak of `/wow-keybinder/` as the current path. The page is at the root of `www.bindon.click` now. Testing under the old path stays useful, because it catches absolute asset paths; only the comments are out of date.
 - For T-13a: all functions of a group share one icon, so their short text stays on the key, beside the icon. So does a macro's. Spells, items and markers lose it; the rank stays at the bottom right.
-- For T-12a: after it goes live, the function numbers are final. The owner's comparison with the game's Key Bindings window (section 10 of [the T-06d spec](T-06d-craftables-functions.md)) should come first. Then take out "until then this list can still be corrected" in `docs/link-format.md`.
-- From T-06d1, before T-12a: "These are the bindings of World of Warcraft: Forever" in `docs/link-format.md` is too wide, because `CAMERAORSELECTORMOVE` and `TURNORACTION` (the left and right mouse button) are bindings without a number. "The bindings that the game's Key Bindings window shows" would do.
-- From T-06d1, before T-12a: "What can be added later" in `docs/link-format.md` doesn't list functions.
+- For T-12a3: after it goes live, the function numbers are final. The owner's comparison with the game's Key Bindings window (section 10 of [the T-06d spec](T-06d-craftables-functions.md)) should come first. Then take out "until then this list can still be corrected" in `docs/link-format.md`.
 - From T-06d1: `tools/curation/functions.test.ts` and `src/core/link-numbers.test.ts` both have code that expands "X1 to X12". One helper could serve both.
 - From T-06d1: `docs/data-sources.md` says to export "all eight tables" after a patch, but comparing the names of functions and markers needs `GlobalStrings` too.
 - From T-06d1: `docs/data-sources.md` doesn't say what to do with a function that the game drops. Its number must stay recorded as taken, so that no other function gets it.
@@ -174,21 +174,18 @@ Each spec turns these into numbered criteria.
 - From T-06b3a: `docs/data-sources.md` calls `class` an exception to "A player sees each id once", but it's one to "one name in a group", which the page doesn't state. "What CI can't see" doesn't say that CI now also checks `class` and the second group.
 - From T-06b3a: `new Set(inBlock)` at `tools/catalog.ts:127` is needless; `inBlock` would do. The one in the check for names is needed.
 - From T-06b3a: no test holds `entry.kind === 'spell'` at `tools/learned.ts:55`. Without it, an item with the number of a missing spell in the same group hides that spell. One row with an item closes it.
-- For T-12a: hand the decoded layout to `App` as `start`. It is read once, so an address changed later needs its own way in. Test with real links that class 63 (`BB_BIAAA_____-A`) and game 2 (`BCIFFOEBQ`) show "Unknown class", and that "Change class" and then "Cancel" keeps class 63. The message explains the placeholder.
 - For T-13a: the class page needs each class's icon on the left (the brief). The numbers are in `menu.json`; `classesOf` doesn't return them yet.
 - For T-14b: if T-06b7b, T-06d3, T-06e4 or T-10c still waits for an answer from the game then, ask the owner whether the release waits too.
 - For T-14b: take out "This page is being built." on the class page.
 - For the task that imports a keyboard: `neighbour` (`src/core/geometry.ts`) compares positions exactly, so rounding can skip a touching key. With a repeated key, such as a split space bar, an arrow can return the same key and get stuck. `ANSI_104` has neither problem.
 - From T-09a3b: the short text can still cut a combining mark from its letter where Unicode has no composed form (`cut` in `src/core/describe.ts`). It also cuts joined emoji apart: a family shows as a man and a woman.
-- For T-12a: test the names with a link, as criterion 6 in section 3 of [the T-09a3 spec](T-09a3-assigned-keys.md) says, also with a macro of 16 characters.
-- For T-12a: a browser test that opens a link must move the mouse twice before the line below the keyboard follows it. The layer isn't in the link, so a refresh shows the base layer.
+- For T-12a3: a browser test that opens a link must move the mouse twice before the line below the keyboard follows it. The layer isn't in the link, so a refresh shows the base layer.
 - For T-11d: [#51](https://github.com/ulkden/wow-keybinder/issues/51) shows whether an empty combination does what the plain key does. T-11d doesn't wait for the answer. If the game turns out not to do that, ask the owner whether the faded assignments stay.
 - From T-09a3b: after a zoom or a moved window the line can be wrong once (`pointerMoved` in `Keyboard.svelte`), until the focus or the pointer moves. By reasoning, not tested.
-- For T-12a: test with the link `#BBIoA` (40 mouse buttons) that the row shows 20, that + leaves the address as it is, and that − gives 19.
+- For T-12a3: test with the link `#BBIoA` (40 mouse buttons) that + leaves the address as it is.
 - For T-14a: without `onstep`, `Keyboard` shows no − and +.
 - For T-13a: the "!" has a dark ground so that it can stand on an icon. Check it on the lightest one.
 - After the test in the game (section 8 of [the T-09b2 spec](T-09b2-system-marks.md), the second issue): if the game refuses the drawn modifier keys, say so on them. Correct rows that the test disproves, in `docs/data-sources.md` first.
-- From T-09c2, for T-12a or sooner: the case with 40 buttons in `src/ui/Keyboard.test.ts` doesn't check the number beside the row or the limit on +. Pass `onstep`, and check the status and `aria-disabled`.
 - From T-09b2: Alt+Command+Space "opens a search in the Finder", which is closer to [Apple's Spotlight guide](https://support.apple.com/guide/mac-help/spotlight-keyboard-shortcuts-mh26783/mac) than "opens a Spotlight search". Add the guide as its source in `docs/data-sources.md`.
 - To correct soon, with the next change to `docs/data-sources.md`: from T-09b2, the reading rules in `docs/data-sources.md` don't explain some rows that are in. Apple says that some keyboard focus shortcuts must be enabled first, without saying which; Print Screen and the Win keys have no modifier; F10 on Microsoft's page is left out without a reason.
 - To correct soon, with the next change to `docs/data-sources.md`: from T-09b2, `docs/data-sources.md` gives the wrong reason for leaving out Num Pad 5 and Period. The post speaks of the keys printed under the digits: 5 has none, and Period isn't a digit.
@@ -202,25 +199,24 @@ Each spec turns these into numbered criteria.
 - From T-10b1: some slang isn't found, such as "snd" for Slice and Dice, or "mana gem" for the Mage's Mana Agate, Jade, Citrine and Ruby. A tag in `tools/curation/` would do it.
 - From T-10b1: "fireball r" and "fireball rank" find nothing, so the results vanish while someone types "fireball rank 4". "frostbolt r" shows the Frostwolf Insignias meanwhile.
 - From T-10b1: no test notices if the `Set` against duplicate rows in `search` (`src/core/search.ts`) is removed, because no ranked entry has a number in its name today. One made-up entry with a number in its name and a rank of that number would cover it.
-- For T-12a: take out "and layouts can't be saved yet" on the class page.
+- For T-12a3: take out "and layouts can't be saved yet" on the class page.
 - From T-11b2: `pointercancel` in `src/ui/Drag.svelte` doesn't check `pointerId`, so a resting finger that starts to scroll ends a drag with the mouse. Nothing in the layout changes.
 - From T-11b2: no test notices if the clearing of selected text (`pressed` in `src/ui/Drag.svelte`) loses its check for the mouse, for the main button or for a button as the target.
 - From T-11b2: whether a shaky press on selected text presses nothing in WebKit on the class page too, which has no `Drag`, is unknown.
 - From T-11b2: since a press on a button clears selected text, `e2e/drag.spec.ts` passes in Chromium and Firefox without preventing `dragstart`. It stays prevented, as T-11b1 decided.
 - From T-11b1: if WebKit sends no `pointerover` after the wheel scrolls, the label names the old key until the mouse moves. The drop is right.
 - For T-13a, from T-11b1: an icon in a row or on a key needs `draggable="false"`, or the browser drags the picture and sends `pointercancel`. `Drag.svelte` now prevents every `dragstart`, so that may do instead; not tried with a picture. Test a drag that starts on the icon.
-- For T-12a, from T-11a1: no browser test presses "Undo" while it is `aria-disabled`, because no page can open with a class yet. A link can: test it there, and the same for Ctrl+Z with nothing to take back. Test with a link of game 2, too, that Delete and Backspace on a key do nothing.
 - From T-11a4a: a second click that `ignoreStrayClick` (`src/ui/App.svelte`) stops still moves the focus to the button under it in Chromium and Firefox. So Enter after a double click on "Warlock" at 1280 px adds a mouse button, which is one step to undo. The same check on a captured `mousedown` may close it; not tried.
 - From T-11a4a, by reasoning, not seen: `keepFocus` (`src/ui/Keyboard.svelte`) takes every mouse button, so a middle click between two keys may not start autoscroll on Windows. `firstPressed` (`src/ui/App.svelte`) could be out of date if macOS uses up a first click to activate the window.
-- For T-12a, from T-11a4b: without the comparison with `pointerAt` in `pointerMoved` (`src/ui/Keyboard.svelte`), the resting-mouse cases of `e2e/line.spec.ts` should fail in WebKit. Nobody has seen that, because WebKit didn't start on the Mac; review 1 saw it only with a script that imitates WebKit in Chromium. The third case takes 1 move in WebKit, not 2 as the spec's table says.
+- For T-14b, from T-11a4b: without the comparison with `pointerAt` in `pointerMoved` (`src/ui/Keyboard.svelte`), the resting-mouse cases of `e2e/line.spec.ts` should fail in WebKit. Nobody has seen that, because WebKit isn't run on the Mac; review 1 saw it only with a script that imitates WebKit in Chromium. Only CI can show it: a draft PR without the comparison, closed afterwards. The third case takes 1 move in WebKit, not 2 as the spec's table says.
 - From T-11a4b: in `e2e/line.spec.ts`, the comment on WebKit's `pointermove` states as a fact what is inferred. "has probably already set it" would be right.
 - From T-11a4b: in `e2e/line.spec.ts`, the titles "nor does one under a mouse that rests since…" make no sense alone in a failure report.
 - From T-11a4b: in `e2e/names.spec.ts`, `toHaveCount(0)` for "Eureka!" also holds if the search never ran. The search's status text would show that it did.
 - For a small tier C task: `scripts/orchestrate-test.sh` fails in a quiet session, because `KEYBINDER_ORCH_QUIET` leaks into the case "a normal run is not quiet". The test should unset it. Until then: `env -u KEYBINDER_ORCH_QUIET ./scripts/gate.sh`.
-- For a small tier C task: on `main` after PR #77, `check` failed once on "Ctrl-C leaves the session running" in `scripts/orchestrate-test.sh`. The same files had passed on the PR, and the rerun passed. The signal seems to have been lost, and the session was replaced after 30 s. Whether the test or the script is at fault is unknown. Find out which; the test must not be loosened.
+- For T-15: on `main`, `check` failed after PR #77 and again after PR #80 on "Ctrl-C leaves the session running" in `scripts/orchestrate-test.sh` (the second time with exit code 1 and two sessions). The same files had passed on the PRs, and the reruns passed. After PR #77 the signal seems to have been lost, and the session was replaced after 30 s. Whether the test or the script is at fault is unknown. Find out which; the test must not be loosened.
 - For T-13a, from T-11c1: a link holds only a macro's name. A key whose macro is called "Food" or "Water" can show that entry's icon; every other macro has the question mark (134400).
-- For T-12a, from T-11c2: a new address can change the layout while the dialog for a macro's name is open (`naming` in `src/ui/App.svelte`). Close the dialog then, or the name goes on a key of the new layout.
 - From T-11c2: `e2e/macro.spec.ts:393-404` ("the second click of a double click presses neither button") repeats the test at line 406. It can go.
 - From T-11c2: no test fails without `fitMacroName` (`src/ui/MacroDialog.svelte:37`). `encodeLink` applies it again, so the risk is small.
 - From T-11c2: no test fails with `close()` after `onname` (`src/ui/MacroDialog.svelte:36`).
 - From T-11c2, for the owner to judge: with the dialog opened from the search field, a held Escape closes it and then clears the search text. No layout is lost.
+- From T-06e1: the items 271899 to 271901 have no name in `ItemSparse`, and have the use spells of the Warsong Gulch bandages. Look there first if [issue #81](https://github.com/ulkden/wow-keybinder/issues/81) turns up another id.

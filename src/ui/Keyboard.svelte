@@ -55,6 +55,8 @@
     onclear?: ((key: KeyId) => void) | undefined;
     /** One mouse button more or less. Without it, the count can't be changed. */
     onstep?: ((step: 1 | -1) => void) | undefined;
+    /** The line stays in view, and keeps its key when the focus goes elsewhere. */
+    phone?: boolean;
   }
   let {
     bindings,
@@ -68,6 +70,7 @@
     ongrab,
     onclear,
     onstep,
+    phone = false,
   }: Props = $props();
 
   const count = $derived(Math.min(MAX_MOUSE_BUTTONS, mouseButtons));
@@ -84,23 +87,21 @@
   let withPointer: KeyId | undefined;
   let current = $state<KeyId>();
   const line = $derived.by(() => {
-    if (!current || !isShown(current)) return '';
+    if (!current || !isShown(current)) return phone ? 'Tap a key to read it in full.' : '';
     const bindable = bindings.get(slotOf(layer, current));
     const note = systemNote(system, layer, current);
     const plain = plainOf(bindings, layer, current);
-    if (!bindable && !note && !plain) return '';
-    return fullName(
-      withModifiers(layer, keyName(current, system).name),
-      bindable,
-      names,
-      note,
-      plain,
-    );
+    const isEmpty = !bindable && !plain;
+    if (isEmpty && !note && !phone) return '';
+    const name = withModifiers(layer, keyName(current, system).name);
+    // Without "empty", a tap would look as if it had failed.
+    return fullName(isEmpty && phone ? `${name}, empty` : name, bindable, names, note, plain);
   });
 
   /**
    * In px, the most that the line has taken. It keeps that when it gets shorter: a shorter page that
-   * is scrolled to its end would move under the mouse.
+   * is scrolled to its end would move under the mouse. Not on a phone: the room of upright would
+   * cover the keyboard on its side.
    */
   let lineRoom = $state(0);
   /** The same for the mouse row, which can take two lines: "−" and "+" would move away. */
@@ -113,26 +114,31 @@
     if (withPointer && !isShown(withPointer)) pointerLeft();
   });
 
+  /** On a phone it stays when the focus goes to a modifier button: what is it with Shift? */
+  const nextCurrent = () => withFocus ?? withPointer ?? (phone ? current : undefined);
+
   function focusChanged(toolbar: Toolbar, key: KeyId, hasFocus: boolean) {
     withFocus = hasFocus ? key : undefined;
-    current = withFocus ?? withPointer;
+    current = nextCurrent();
     if (hasFocus) tabStops[toolbar] = key;
   }
 
   /**
    * Not on `pointerenter`: that also comes when the arrow keys scroll another key under a resting
    * pointer. WebKit then sends a `pointermove` too, with the old position. The first position is
-   * only remembered, because it may be WebKit's own.
+   * only remembered, because it may be WebKit's own. A finger only scrolls here: its tap gives the
+   * focus.
    */
   function pointerMoved(event: PointerEvent, key: KeyId) {
-    const { clientX: x, clientY: y } = event;
+    const { clientX: x, clientY: y, pointerType } = event;
+    if (pointerType === 'touch') return;
     if (!pointerAt || (x === pointerAt.x && y === pointerAt.y)) return;
     current = withPointer = key;
   }
 
   function pointerLeft() {
     withPointer = undefined;
-    current = withFocus;
+    current = nextCurrent();
   }
 
   /** A click between two keys leaves the focus where it was, or the arrow keys would move nothing. */
@@ -179,7 +185,9 @@
           onpointerdown={(event) => ongrab?.(event, box.key)}
           onfocuschange={(hasFocus) => focusChanged(toolbar, box.key, hasFocus)}
           onpointermove={(event) => pointerMoved(event, box.key)}
-          onpointerleave={pointerLeft}
+          onpointerleave={({ pointerType }) => {
+            if (pointerType !== 'touch') pointerLeft();
+          }}
           onkeydown={(event) => keyPressed(event, geometry, box.key)}
         />
       {/each}
@@ -187,50 +195,53 @@
   </div>
 {/snippet}
 
-{@render board('Keyboard', ANSI_104)}
-<div
-  class="mouse"
-  style:min-height={mouseRoom ? `${mouseRoom}px` : undefined}
-  bind:offsetHeight={mouseRoom}
->
-  <div class="count">
-    <div class="numbers">
-      <span role="status">Mouse buttons: <span class="number">{count}</span></span>
-      <!-- Always there, or screen readers wouldn't announce its first text -->
-      <span class="hidden" role="status">
-        {hidden ? `${hidden} assignment${hidden === 1 ? '' : 's'} hidden` : ''}
-      </span>
+<!-- It keeps the line from covering what is above and below the keyboard. -->
+<div class={{ phone }}>
+  {@render board('Keyboard', ANSI_104)}
+  <div
+    class="mouse"
+    style:min-height={mouseRoom ? `${mouseRoom}px` : undefined}
+    bind:offsetHeight={mouseRoom}
+  >
+    <div class="count">
+      <div class="numbers">
+        <span role="status">Mouse buttons: <span class="number">{count}</span></span>
+        <!-- Always there, or screen readers wouldn't announce its first text -->
+        <span class="hidden" role="status">
+          {hidden ? `${hidden} assignment${hidden === 1 ? '' : 's'} hidden` : ''}
+        </span>
+      </div>
+      {#if onstep}
+        <!-- aria-disabled, so that a button at its limit keeps the focus -->
+        <button
+          class="button"
+          aria-label="Remove a mouse button"
+          aria-disabled={count === MIN_MOUSE_BUTTONS}
+          onclick={() => onstep(-1)}
+        >
+          −
+        </button>
+        <button
+          class="button"
+          aria-label="Add a mouse button"
+          aria-disabled={count === MAX_MOUSE_BUTTONS}
+          onclick={() => onstep(1)}
+        >
+          +
+        </button>
+      {/if}
     </div>
-    {#if onstep}
-      <!-- aria-disabled, so that a button at its limit keeps the focus -->
-      <button
-        class="button"
-        aria-label="Remove a mouse button"
-        aria-disabled={count === MIN_MOUSE_BUTTONS}
-        onclick={() => onstep(-1)}
-      >
-        −
-      </button>
-      <button
-        class="button"
-        aria-label="Add a mouse button"
-        aria-disabled={count === MAX_MOUSE_BUTTONS}
-        onclick={() => onstep(1)}
-      >
-        +
-      </button>
-    {/if}
+    {@render board('Mouse', mouseRow(count))}
   </div>
-  {@render board('Mouse', mouseRow(count))}
+  <!-- Not a live region: the key's name already says it. -->
+  <p
+    class="line"
+    style:min-height={lineRoom && !phone ? `${lineRoom}px` : undefined}
+    bind:offsetHeight={lineRoom}
+  >
+    {line}
+  </p>
 </div>
-<!-- Not a live region: the key's name already says it. -->
-<p
-  class="line"
-  style:min-height={lineRoom ? `${lineRoom}px` : undefined}
-  bind:offsetHeight={lineRoom}
->
-  {line}
-</p>
 
 <style>
   .scroller {
@@ -288,5 +299,24 @@
     min-height: calc(1em * var(--line-height-body)); /* as if it had text */
     box-sizing: border-box; /* `lineRoom` includes a padding, and would grow without end */
     overflow-wrap: anywhere;
+  }
+
+  /* Room for five lines and the ring. At 320 px no entry needs more, only a macro's name of very
+     wide characters. The line's height wouldn't do: the browser scrolls to a focused key before its
+     text is there. */
+  .phone {
+    --covered: 9rem;
+  }
+
+  /* As wide as what scrolls behind it */
+  .phone > .line {
+    position: sticky;
+    bottom: 0;
+    z-index: 2; /* above a focused key */
+    margin: var(--space-4) calc(-1 * var(--space-2)) 0;
+    padding: var(--space-2) var(--space-3);
+    border-top: var(--size-border) solid var(--color-border);
+    background: var(--color-panel);
+    color: var(--color-text);
   }
 </style>

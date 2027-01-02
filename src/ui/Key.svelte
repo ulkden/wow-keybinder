@@ -27,7 +27,7 @@
     onfocuschange: (hasFocus: boolean) => void;
     onpointerdown: (event: PointerEvent) => void;
     onpointermove: (event: PointerEvent) => void;
-    onpointerleave: () => void;
+    onpointerleave: (event: PointerEvent) => void;
     onkeydown: (event: KeyboardEvent) => void;
   }
   let {
@@ -57,7 +57,8 @@
   }
 
   function clicked(event: MouseEvent) {
-    focus(); // older Safari doesn't do it, and the arrow keys need the focus
+    // Older Safari doesn't do it, and the arrow keys need the focus. The key must not move away.
+    button.focus({ preventScroll: true });
     // The second click of a double click would take back what the first one did.
     if (event.detail <= 1) onpress();
   }
@@ -108,6 +109,8 @@
     text-align: start;
     /* Room for the ring. With more, the space bar wouldn't fit at 320 px. */
     scroll-margin-inline: var(--space-2);
+    /* On a phone, the line of the keyboard may cover that much. */
+    scroll-margin-block-end: var(--covered, var(--space-6));
   }
 
   /* Dashed, unlike the ring of the focus, which it replaces */

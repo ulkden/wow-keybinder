@@ -77,6 +77,15 @@ test('the line follows the pointer or the focus, whichever came last', async ({ 
   await says('R, Fireball (Rank 12)');
 });
 
+test('a finger that swipes across the keyboard does not change the line', async ({ page }) => {
+  await put(page, 'W', FIREBALL);
+  await page.mouse.move(0, 0); // the first move only sets the position
+  await key(page, 'W').hover();
+  for (const type of ['pointermove', 'pointerleave'])
+    await key(page, 'E').dispatchEvent(type, { pointerType: 'touch', clientX: 9, bubbles: true });
+  await expect(line(page)).toHaveText('W, Fireball (Rank 12)');
+});
+
 test('a key that scrolls under a resting mouse does not take the line', async ({ page }) => {
   await page.setViewportSize({ width: 640, height: 1000 }); // so that the page doesn't scroll
   await page.mouse.move(0, 0);

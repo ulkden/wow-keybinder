@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** the page is live with its links: the address follows each edit (T-12a3), and "Copy link" is in (T-12b). An empty combination shows, faded, what the plain key does (T-11d1), and the mouse row says how many assignments a lowered count hides (T-11d2). CI tests each browser in its own job (T-16). The Mage's scrolls and the Moose Mounts are in the menu (T-06e2). After T-06e3, T-09d is next, because T-06e4 waits for ids, then the rest in the table's order, as the owner decided on 2026-12-28. Read [the owner's decisions](owner-decisions.md) of 2026-12-27 and 2026-12-28 before planning a task: where they differ from an older spec, they win. Waiting for ids from the game: T-06b7b (question 5 of the T-06b spec), T-06d3 (question 1 of the T-06d spec) and T-06e4. T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** the page is live with its links: the address follows each edit (T-12a3), and "Copy link" is in (T-12b). An empty combination shows, faded, what the plain key does (T-11d1), and the mouse row says how many assignments a lowered count hides (T-11d2). CI tests each browser in its own job (T-16). The Mage's scrolls, the Moose Mounts, Atiesh, the Talismans and the Faction Banner are in the menu (T-06e2, T-06e3). T-09d is in three PRs with one spec: after T-09d1 come T-09d2 and T-09d3, then T-17, then the rest in the table's order, as the owner decided on 2026-12-28 and 2027-01-02. Read [the owner's decisions](owner-decisions.md) before planning a task: where they differ from an older spec, they win, and the newest wins. The ids for T-06d3 and T-06e4 are there, with three open questions for T-06e4. T-06b7b still waits for the id of the pet's Growl (question 5 of the T-06b spec). T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -30,7 +30,7 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-06c2 | Data: gear, the Rogue's poisons and the Warlock's stones | B | T-06c1 | merged | [#34](https://github.com/ulkden/wow-keybinder/pull/34) |
 | T-06d1 | Data: game functions with their fixed numbers, and raid markers | A | T-06c2 | merged | [#36](https://github.com/ulkden/wow-keybinder/pull/36) |
 | T-06d2 | Data: craftables/utility | B | T-06d1 | merged | [#38](https://github.com/ulkden/wow-keybinder/pull/38) |
-| T-06d3 | Data: the nine professions that open a window or fish | B | T-06d2, question 1 of the T-06d spec | todo | |
+| T-06d3 | Data: the nine professions that open a window or fish | B | T-06d2, question 1 of the T-06d spec (answered: [Cooking's ids](owner-decisions.md)) | todo | |
 | T-07a | Theme tokens and contrast tests | B | T-02 | merged | [#40](https://github.com/ulkden/wow-keybinder/pull/40) |
 | T-07b1 | Token scan gaps, and button and slot styles | B | T-07a | merged | [#41](https://github.com/ulkden/wow-keybinder/pull/41) |
 | T-07b2 | Panel, dialog, menu row, input field and `h2` styles | B | T-07b1 | merged | [#42](https://github.com/ulkden/wow-keybinder/pull/42) |
@@ -66,9 +66,12 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-11d2 | A note on assignments that a lowered mouse count hides | B | T-11d1 | merged | [#93](https://github.com/ulkden/wow-keybinder/pull/93) |
 | T-16 | One browser-test job per browser (guardrail) | C | – | merged | [#94](https://github.com/ulkden/wow-keybinder/pull/94) |
 | T-06e2 | Data: the Mage's scrolls and the Moose Mounts | B | T-06e1 | merged | [#95](https://github.com/ulkden/wow-keybinder/pull/95) |
-| T-06e3 | Data: items with several right ids under one name | A | T-06e1 | in review | [#97](https://github.com/ulkden/wow-keybinder/pull/97) |
-| T-06e4 | Data: the Insignias, and spells and items whose ids wait for the game | A | T-06e3, ids from the game | todo | |
-| T-09d | Windows/Mac switch, and the middle mouse button's label | B | T-09b2, T-09c2 | todo | |
+| T-06e3 | Data: items with several right ids under one name | A | T-06e1 | merged | [#97](https://github.com/ulkden/wow-keybinder/pull/97) |
+| T-06e4 | Data: spells and items whose ids waited for the game, and what the owner found wrong | A | T-06e3; the ids are [there](owner-decisions.md), but the Insignias, Seal of Righteousness and six abilities need the owner first | todo | |
+| T-09d1 | Windows/Mac switch: names and marks | B | T-09b2, T-09c2 | in review | PR_LINK |
+| T-09d2 | The Command button on Windows | B | T-09d1 | todo | |
+| T-09d3 | The middle mouse button's label, and a mouse row that stays put | B | T-09d2 | todo | |
+| T-17 | Use less of the weekly allotment (guardrail; owner, 2027-01-02) | C | T-09d3 | todo | |
 | T-08b | Class names in class colours | B | T-07a, T-08 | todo | |
 | T-10c | Racials only for the races that the class can be | B | T-10a2, issue #65 | todo | |
 | T-13a | Icon sheets | B | T-03, T-06d2 | todo | |
@@ -111,7 +114,8 @@ Each spec turns these into numbered criteria.
 - **T-13a–b:** only the chosen class's icons load at first. With the switch on, the build holds no Blizzard art and every entry still has an icon.
 - **T-14a–b:** axe is clean, a screen reader pass is done, the budgets hold, and every manual-test issue is closed or accepted by the owner.
 - **T-06e1–e4:** as for the other data tasks. Everything that [the owner's decisions](owner-decisions.md) list is in or out as they say, and no id is guessed.
-- **T-08b, T-09d, T-10c, T-11d1–2, T-14c:** the page does what [the owner's decisions](owner-decisions.md) say, and new colour pairs have contrast tests.
+- **T-08b, T-09d1–3, T-10c, T-11d1–2, T-14c:** the page does what [the owner's decisions](owner-decisions.md) say, and new colour pairs have contrast tests.
+- **T-17:** the workflow documents and agent files say so: Sonnet implements simple tier B tasks, such as T-08b and the data tasks; the planner builds no prototype, unless the spec depends on something that only a trial can settle; agents wait for CI with one background command, and read logs only when something fails. Review 2 for data tasks and the tester's gate run stay.
 - **T-11e, T-13c**, after the first release: as [the owner's decisions](owner-decisions.md) of 2026-12-28 say. Links from before still open and stay as they are, and an older page keeps what it doesn't know. Only the kinds 5 to 7 are free in version 1, so T-11e's planner looks at the icon too before using one up.
 
 ## Open nits
@@ -151,23 +155,29 @@ Each spec turns these into numbered criteria.
 - From T-06d1: `docs/data-sources.md` doesn't say what to do with a function that the game drops. Its number must stay recorded as taken, so that no other function gets it.
 - From T-06d1: `tools/curation/functions.test.ts` reads only the entries in `functions.ts`, so it doesn't see a `function` entry in another section, such as `gear.ts`.
 - For T-13a: the markers' icons are in `interface/targetingframe/`, not `interface/icons/`.
-- From T-06c1: Lesser Arcane Elixir (217398 or 250342, section 6 of [the spec](T-06c-consumables-gear.md)) is left out until its id is confirmed in the game (issue #33).
-- For T-06e4, decided by the owner (they go in): the Insignias of the Alliance and the Horde, once one id, with its class, is confirmed in the game. They go in with the rule of [the T-06e3 spec](T-06e3-several-item-ids.md): one entry for each faction, with the confirmed set in `ids` and `alsoIds`, and the other set in `leftOut`. Benediction and Anathema are left out until a player confirms the id (issue #35).
-- From T-06c2, for the owner: 349 of the 650 usable worn items have no row in `ItemSparse`, so no name, and the script can't take them. Among them are the partners of two entries in Gear: Shadowstrike (17074) for Thunderstrike, and Sang'thraze (11086) for Jang'thraze. If a player has one (issue #35), its name must come from somewhere else than these tables. 435 usable consumables have the same gap.
+- For T-06e4, from T-06c1: Lesser Arcane Elixir is 250342 (issue #33). 217398 goes in `leftOut` (section 6 of [the spec](T-06c-consumables-gear.md)).
+- For T-06e4: the owner gives one Insignia for each faction, 274444 and 274445, but these are the Greater Insignias, which are in the menu. Ask whether the plain ones, with 16 ids each, still exist. If they do, they go in with the rule of [the T-06e3 spec](T-06e3-several-item-ids.md): one entry for each faction. Benediction (18608) and Anathema (18609) are confirmed (issue #35).
+- From T-06c2, for the owner: 349 of the 650 usable worn items have no row in `ItemSparse`, so no name, and the script can't take them. Among them are the partners of two entries in Gear: Shadowstrike (17074) for Thunderstrike, and Sang'thraze (11086) for Jang'thraze. The owner confirms Sang'thraze, Diamond Flask (20130), Burst of Knowledge (11832) and Second Wind (11819), but not Shadowstrike (issue #35), so for T-06e4 their names must come from somewhere else than these tables. 435 usable consumables have the same gap.
 - From T-06d2 ([issue #39](https://github.com/ulkden/wow-keybinder/issues/39)): left out until a player confirms them are the spell Bright Campfire (7359), and 9-60 Battery Pack (274048), which has no name in the tables and isn't in the issue.
+- For T-06d3: Cooking's ids are the first set of section 4 of the T-06d spec (issue #39). Find Herbs loses its rank 2 (8387).
 - For T-06d3: Engineering has a ninth learned id, 1235244. Section 4 of [the T-06d spec](T-06d-craftables-functions.md) lacks it, and the script asks for it. It has no rank and no description in the tables.
 - From T-06d2: the header at `tools/curation/utility.ts:18-20` doesn't say that items are matched to recipes by name, so the seven "Its recipe is" comments are hard to understand.
-- From T-06d2: section 3 of the T-06d spec groups Skinning with Herbalism and Mining, but its four ranks (8613, 8617, 8618, 10768) aren't hidden. Issue #39 asks whether it can be pressed.
+- From T-06d2: section 3 of the T-06d spec groups Skinning with Herbalism and Mining, but its four ranks (8613, 8617, 8618, 10768) aren't hidden. The owner says that it can't be pressed (issue #39), so it stays out.
 - From T-06b7a: the Warlock's class mounts use `lines` too, but `tools/learned.ts` (the message), `tools/catalog.ts` and `docs/data-sources.md` offer it only for pets.
 - From T-06b1: shared skill lines (Orc Racial, Mounts, Pet - Generic) count as a class's own, so an entry in the wrong class's section can pass. The id is right all the same.
 - From T-06b1: not all abilities in the pets' lines have class mask 0 (`docs/data-sources.md`, section 2 of the T-06b spec). Eight hidden Natural Armor rows in line 270 name the Hunter, so Growl passes for the Hunter without `lines`.
 - From T-06b1: "The script reports a spell that nobody learns any more" (`docs/data-sources.md`) isn't true of entries with `talentOnly`, because the script doesn't read `Talent`. Check those by hand after a patch.
 - From T-06b1: `[...new Set(ids)]` at `tools/learned.ts:88` is needless and untested; `ids.filter((id) => !isLearned(id))` would do.
-- From T-06b4: the Warrior's Reckless Swings (1329555) is left out, because the tables don't show whether it is pressed. The owner left it open. Add it to `warrior/fury` if a player has it in the spellbook. For pressing it: Gore Drinker (1323967) lists it among abilities, beside Death Wish and Bloodthirst. But Enrage, which isn't pressed, is in that list too.
-- For T-06e4, from T-06b5: the Paladin's Seal of Righteousness (rank 1 is 20154 or 21084) and Summon Warhorse (13819 or 1279399) are left out. Add them to `paladin/holy`, with all eight ranks, and to `paladin/general` once the ids are confirmed in the game (question 6 of the T-06b spec). Both ids of each may be right: for the mount it may depend on the race, for the seal on whether rank 1 was trained.
-- For T-06e4, from T-06b5: the Paladin's Divine Steed (461607 or 1237632) is left out. Both rows have class mask 0 in the Mounts line and the descriptions are the same. Add it to `paladin/general` once a player has it and the id is known.
-- From T-06b5 to b7a: the Shaman's Lava Burst (issue #27), the Priest's Binding Heal (401937, 1240770 to 1240774; issue #29), and the Warlock's Haunt (403501, 1293693, 1293694) and Unstable Affliction (427717, 1242971, 1242972) and the Hunter's Hydra Shot (1293020, rank 4 only; all three issue #31) have ranks and descriptions, but no row in `SkillLineAbility`, so they are left out. The owner wants Lava Burst and Binding Heal in (T-06e4), and Hydra Shot out. If a player has one, follow it up: the script would refuse the ids as they are.
-- For T-06e4, from T-06b5: the Paladin's Voice of Truth (1310897) is left out, because the tables don't show whether it is pressed. The owner wants it in: add it to `paladin/holy` once a player has seen it in the spellbook.
+- For T-06e4, from T-06b4: the Warrior's Reckless Swings (1329555) can go on an action bar (issue #25). Add it to `warrior/fury`.
+- For T-06e4, from T-06b5: the Paladin's Summon Warhorse goes into `paladin/general` with two right ids, 1279399 for the Undead and 13819 for the Alliance (issue #27). `alsoIds` is only for items, so the planner needs a way. Seal of Righteousness goes into `paladin/holy` with all eight ranks, but the owner's ids (rank 1 is 20154, rank 2 is 21084) don't fit the tables, where both are rank 1. Ask first.
+- For T-06e4: Hammer of the Righteous, Call of the Ancestors, Call of the Elements, Call of the Spirits, Totemic Call and Totemic Recall are in the menu, but the owner says that they can't be learned today (issue #27). Ask whether they go.
+- From T-06b5 to b7a: Forever has no Lava Burst, Binding Heal, Haunt, Unstable Affliction, Hydra Shot, Divine Steed or Voice of Truth (issues #27, #29, #31), so they stay out, and the script needs no change for them.
+- From T-06e3: `tools/namesakes.ts:6` and `docs/data-sources.md:70` say that the tables have every item of a name. But items without a name pass silently: 236398 to 236401 are perhaps a second set of Atiesh ([issue #98](https://github.com/ulkden/wow-keybinder/issues/98)).
+- From T-06e3: the comment at `tools/curation/gear.ts:166` says that the Mirage Mirror 278744 "can't be used", but it starts a quest.
+- From T-06e3: an entry's own `icon` turns off the icon check of its `alsoIds` (`tools/catalog.ts:260`).
+- From T-06e3: an id that is twice in `leftOut` passes.
+- From T-06e3: on the keys, two Talismans share "ToA" (of Arathor, of Ascendance), and three entries share "FB" (Faction Banner, Fish Bowl, Flash Bomb). A `short` would tell them apart.
+- From T-06e3: `isMeant` (`tools/catalog.ts:238`) has no test with an entry whose first id is another item.
 - From T-06b3a: no fixed row in `tools/catalog.test.ts` covers a third listing of one id (for the Warrior and the Mage in one group, and for the Mage again in another). If the script kept only the first listing, only the property would notice, and not in every run.
 - From T-06b3a: another class's entry in the same group can hide a missing rank, or a forgotten class that has the same id, because an id listed by any of them doesn't count as missing (`tools/learned.ts`). This belongs under "What it can't tell" in the T-06b3 spec.
 - For T-06b7b: `talentOnly` silences a wrong `class`, and the message for an id that nobody learns suggests it (`tools/learned.ts`). Reviews of the data check that it's only on talents.

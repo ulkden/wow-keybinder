@@ -76,3 +76,54 @@ The owner compared Game Functions and Raid Markers with the game's Key Bindings 
 
 - **T-11e, Mod Bind:** wherever the page offers macros, it also offers a "Mod Bind": a short name, at most 12 characters, for a binding of a particular mod.
 - **T-13c, icons:** the player can choose an icon for a macro and for a Mod Bind.
+
+# Owner's decisions, 2026-12-30 to 2027-01-02
+
+The owner's answers in the manual-test issues on 2026-12-30, and in a session on 2027-01-02. Where they differ from the sections above, they win. No data has changed yet: the tasks do that.
+
+## T-06d3: professions ([#39](https://github.com/ulkden/wow-keybinder/issues/39))
+
+- **Cooking** is 2550, 3102, 3413 and 18260, ranks 1 to 4. That is the first set in section 4 of [the T-06d spec](T-06d-craftables-functions.md). The owner was asked only about Cooking, not about the other eight.
+- **Skinning** stays out: it isn't in the spellbook and can't be pressed.
+- **Find Herbs** can't reach rank 2. The menu has a rank 2 (8387), so it goes.
+
+## T-06e4: everything else
+
+**In:**
+
+- Warrior ([#25](https://github.com/ulkden/wow-keybinder/issues/25)): Reckless Swings (1329555). It can go on an action bar.
+- Paladin ([#27](https://github.com/ulkden/wow-keybinder/issues/27)): Summon Warhorse, 1279399 for the Undead and 13819 for the Alliance. Seal of Righteousness, but see "Unclear".
+- Consumables ([#33](https://github.com/ulkden/wow-keybinder/issues/33)): Lesser Arcane Elixir (250342).
+- Gear ([#35](https://github.com/ulkden/wow-keybinder/issues/35)): Benediction (18608) and Anathema (18609). Diamond Flask (20130), Burst of Knowledge (11832), Second Wind (11819) and Sang'thraze (11086) exist too, but the exported tables have no name for them, so the script can't take them yet.
+
+**Out, because Forever doesn't have them.** The first four were to go in, by the decision of 2026-12-27:
+
+- Divine Steed, Voice of Truth and Lava Burst ("not in Forever (anymore)") (#27), Binding Heal ([#29](https://github.com/ulkden/wow-keybinder/issues/29)).
+- Haunt, Unstable Affliction and Hydra Shot ([#31](https://github.com/ulkden/wow-keybinder/issues/31)), Shadowstrike (17074) for now (#35), Elixir of Coalesced Regret (#33).
+- The buttons that open a list: Seals and Totems (#27), Druid Forms (#29), Aspects, Curses, Banes, Stances and Mana Gems (#31).
+
+**Out as before:** Aspect of the Falcon, Aspect of the Viper and Heart of the Lion (#31); more Polymorph books, which don't matter for this tool ([#20](https://github.com/ulkden/wow-keybinder/issues/20)); Mobile Alarm, which "appears leftover" (#39).
+
+**Right as it is:**
+
+- #27 and #29: Light's Vigil, Oath of Light, Swift Judgement, Templar's Bulwark, Fire Nova, Rage of the Farseer and Riptide can be learned. No Priest learns another race's spell. One Feral Charge button works for bear and cat. Tiger's Fury is gone, and one Faerie Fire works with and without a form.
+- #33: Elixir of Sages and Elixir of the Whale both exist, with the same effect. Elixir of the Sages is another one.
+- #35: Gnomish Death Ray (10645), Gnomish Battle Chicken (10725), Goblin Dragon Gun (10727) and Shawarmageddon exist. Everlook Pathcarver "appears to be in the game". Infernal Lasso is 219345, and 220216 is a quest item. Mirage Mirror is 277844, and 278744 starts the quest for it.
+- [#23](https://github.com/ulkden/wow-keybinder/issues/23), for T-10c: a Gnome can only be a Warrior, Rogue, Priest, Mage or Warlock.
+
+**Unclear. Ask the owner, and don't guess:**
+
+- **Insignias (#35):** the answer is that they aren't divided by class any longer: one for the Horde (274444) and one for the Alliance (274445). In the game's tables and in our menu, these two ids are the *Greater* Insignias, which are in already. Do the plain Insignia of the Alliance and of the Horde, with 16 ids each, still exist? If not, nothing is missing.
+- **Seal of Righteousness (#27):** the answer is rank 1 = 20154 and rank 2 = 21084. In the game's tables both are rank 1, 21084 replaces 20154, and rank 2 is 20287.
+- **Six abilities that can't be learned today (#27):** Hammer of the Righteous, Call of the Ancestors, Call of the Elements, Call of the Spirits, Totemic Call and Totemic Recall. All six are in our menu, and the same issue ticks them as right in its lists by tab. Do they go?
+
+**No answer yet:** Noggenfogger Elixir (8529 or 289081), and the healthstones of a Warlock with the talent, which the owner couldn't check (#33).
+
+## T-09d: the Windows/Mac switch and the mouse (2027-01-02)
+
+- On Windows, the Command button and its layer stay until the player turns Command off, even when its last assignment goes.
+- M3 is two units wide.
+
+## T-17: use less of the weekly allotment (2027-01-02)
+
+Right after T-09d3, before the rest of the table. What changes is in [the ledger](README.md).

@@ -301,8 +301,9 @@
     overflow-wrap: anywhere;
   }
 
-  /* Room for five lines, the most at 320 px, and the ring. The line's height wouldn't do: the
-     browser scrolls to a focused key before its text is there. */
+  /* Room for five lines and the ring. At 320 px no entry needs more, only a macro's name of very
+     wide characters. The line's height wouldn't do: the browser scrolls to a focused key before its
+     text is there. */
   .phone {
     --covered: 9rem;
   }

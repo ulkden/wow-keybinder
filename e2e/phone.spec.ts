@@ -260,6 +260,9 @@ const FULL = encodeLink({
 });
 const MODIFIERS = ['Shift', 'Ctrl', 'Alt', 'Command (Mac only)'];
 
+/** Browsers work out positions in fractions, and can be off by less than this, in px. */
+const NOISE = 0.01;
+
 /** Its sides in the window, in px */
 const sides = (one: Locator) =>
   one.evaluate((element) => {
@@ -281,7 +284,7 @@ test.describe('reading by touch', () => {
       const inWindow = async () => {
         const { top, bottom } = await sides(line(page));
         expect(top).toBeGreaterThanOrEqual(0);
-        expect(bottom).toBeLessThanOrEqual(height);
+        expect(bottom).toBeLessThanOrEqual(height + NOISE);
       };
       const q = key(page, 'KeyQ');
       await page.setViewportSize({ width, height });
@@ -358,11 +361,13 @@ test.describe('reading by touch', () => {
     const { top } = await sides(line(page));
     await page.evaluate((by) => scrollBy(0, by), Math.ceil((await sides(z)).bottom - top));
     const before = await sides(z);
-    expect(Math.abs(before.bottom - top)).toBeLessThanOrEqual(1);
+    expect(Math.abs(before.bottom - top)).toBeLessThanOrEqual(1 + NOISE);
     // Not `z.tap()`: with it, Playwright scrolls in Chromium
     await page.touchscreen.tap(before.left + 20, before.top + 8);
     await expect(line(page)).toHaveText(LONG_LINE.replace('+Q', '+Z'));
-    expect(await sides(z)).toEqual(before);
+    const after = await sides(z);
+    for (const side of ['top', 'bottom', 'left', 'right'] as const)
+      expect(Math.abs(after[side] - before[side]), side).toBeLessThan(NOISE);
   });
 
   test('the line keeps its key until another is tapped, and a swipe changes nothing', async ({
@@ -404,7 +409,9 @@ test.describe('reading by touch', () => {
       }),
     );
     expect(small).toEqual([]);
-    expect(await key(page, 'KeyQ').boundingBox()).toMatchObject({ width: 40, height: 40 });
+    const q = (await key(page, 'KeyQ').boundingBox())!;
+    expect(Math.abs(q.width - 40), 'width').toBeLessThan(NOISE);
+    expect(Math.abs(q.height - 40), 'height').toBeLessThan(NOISE);
     const covered = await page.locator('.slot').evaluateAll((all) =>
       all.flatMap((one) => {
         one.scrollIntoView({ block: 'center', inline: 'center' });

@@ -589,8 +589,13 @@
     margin-bottom: var(--space-4);
   }
 
+  /* Close together, so that a phone shows much of the keyboard without scrolling */
+  .bar:has(+ .view-only) {
+    margin-bottom: var(--space-2);
+  }
+
   .view-only {
-    margin: 0 0 var(--space-4);
+    margin: 0 0 var(--space-2);
     font-size: var(--font-size-sm);
   }
 

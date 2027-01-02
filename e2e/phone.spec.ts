@@ -221,10 +221,26 @@ test.describe('on a phone', () => {
       });
       expect(sideways).toBeLessThanOrEqual(0);
       expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-      const { y } = (await page.getByRole('toolbar', { name: 'Keyboard' }).boundingBox())!;
-      testInfo.annotations.push({ type: 'keyboard from the top', description: `${y} px` });
-      if (width < 750) expect(y).toBeLessThanOrEqual(400);
       await page.screenshot({ path: testInfo.outputPath(`phone-${width}.png`) });
+      if (width === 750) return;
+
+      // The longest headings put the switch in a row of its own, and an empty layout has a longer note.
+      const empty = (classId: number) => encodeLink(setClass(EMPTY_LAYOUT, classId));
+      for (const [name, text, title] of [
+        ['mage', LINK, 'Mage'],
+        ['empty-warrior', empty(1), 'Warrior'],
+        ['empty-unknown', empty(63), 'Unknown class'],
+      ] as const) {
+        await open(page, text);
+        await expect(heading(page)).toHaveText(title);
+        const { y } = (await page.getByRole('toolbar', { name: 'Keyboard' }).boundingBox())!;
+        testInfo.annotations.push({
+          type: `${name}, keyboard from the top`,
+          description: `${y} px`,
+        });
+        expect.soft(y, name).toBeLessThanOrEqual(400);
+        await page.screenshot({ path: testInfo.outputPath(`${name}-${width}.png`) });
+      }
     });
   }
 });

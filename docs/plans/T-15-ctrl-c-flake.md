@@ -19,7 +19,19 @@
 | bash 5.2 and 5.3 have the same path: `waitchld()` in `jobs.c` skips the trap for `job == NO_JOB`, and `command_substitute()` in `subst.c` repeats the signal only if the child died of SIGINT | Read in the source, not run |
 | The CI failures were this window, which a loaded Linux runner hits more often than a Mac | Inferred: no Linux here, and 150 random signals per kind of command lost none on the Mac |
 
-**What is at fault:** the test, which signals only the supervisor's process. A terminal sends Ctrl-C to the whole foreground process group, so the command in the substitution dies of SIGINT too, and then bash does run the trap. Tried on macOS bash 3.2 with the window held open: a signal to the one process was lost 5 of 5 times, a signal to its group 0 of 5. So a real Ctrl-C isn't lost in this window, and `scripts/orchestrate.sh` stays as it is. A `kill -INT` of the supervisor's pid alone can be lost; that isn't how it is stopped.
+**What is at fault: both.** The test sent its one signal at a random moment, and `scripts/orchestrate.sh` can lose a signal that arrives in a substitution. A Ctrl-C from a terminal, which goes to the whole foreground process group, can be lost too:
+
+| Loop of `$(/bin/date +%s)` under `trap 'exit 130' INT`, signalled at a random moment | Status |
+|---|---|
+| SIGINT to the whole process group: lost 7 of 4800 times. To the one process: 6 of 4800 | Measured in review 1, macOS bash 3.2 |
+| The control, a loop of `sleep & wait` only: lost 0 of 2000 (both targets) | Measured, as above |
+| 5 of the losses were followed up: still running 3 s later, and a second SIGINT ended each | Measured, as above |
+| `scripts/orchestrate.sh` itself, which runs such substitutions, loses a Ctrl-C in the same way | Inferred from the loop |
+| The same on Linux | Inferred: not run |
+
+An earlier trial for this spec lost 0 of 5 group signals and 5 of 5 signals to the one process. It held the window open with `exec sleep 1`, at one moment only, where SIGINT still kills the command, and then bash does run the trap. It says nothing about the rest of the window.
+
+This task changes only the test, which now avoids the moment at which the script can lose a Ctrl-C. The owner decided on 2027-01-02 to merge it so and to fix the script next, in a task of its own, T-18. Until then the loss should be rare, as most of each poll is a nap, and a second Ctrl-C should end the script.
 
 The test doesn't signal a group itself, because the fake session would be in that group and die with it. The real one belongs to the tmux server.
 
@@ -84,7 +96,7 @@ To run single cases, use a scratch copy of the test script whose `run_case` filt
 
 ## 6. Out of scope
 
-- Any change to `scripts/orchestrate.sh`.
+- Any change to `scripts/orchestrate.sh`. T-18 fixes the lost Ctrl-C (section 2).
 - Printing the interrupted run's exit code separately in the failure output.
 
 ## 7. What only a person can check

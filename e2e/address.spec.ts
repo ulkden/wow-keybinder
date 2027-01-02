@@ -58,7 +58,7 @@ async function expectNewStart(page: Page) {
   await expect(heading(page)).toBeFocused();
   await expect(button(page, 'Undo')).toHaveAttribute('aria-disabled', 'true');
   await says(page, /^Choose a key, then/);
-  await expect(page.locator('[aria-pressed="true"]')).toHaveCount(0);
+  await expect(page.locator('[aria-pressed="true"]:not([aria-label="System"] > *)')).toHaveCount(0);
 }
 
 test('a link opens its layout, and stays as it is', async ({ page, baseURL }) => {

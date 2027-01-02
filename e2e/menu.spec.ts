@@ -108,7 +108,7 @@ test('Tab reaches every fold and one entry of each list with its ring, and Page 
   for (const name of ['Arcane', 'Frost', 'Racials', 'Gnome']) await row(page, name).click();
   // Of the entries, only the first of each list
   const stops = await menu(page).locator('button:not(li + li > button)').allTextContents();
-  await button(page, 'Change class').focus();
+  await button(page, 'Mac').focus();
   await page.keyboard.press('Tab'); // onto the search field
   for (const name of stops) {
     await page.keyboard.press('Tab');

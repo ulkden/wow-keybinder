@@ -79,14 +79,16 @@ export const SYSTEM_SHORTCUTS = {
   },
 } as const satisfies Record<string, Readonly<Record<string, string>>>;
 
+export type System = keyof typeof SYSTEM_SHORTCUTS;
+
+/** From the browser's `userAgent`. Whatever isn't a Mac counts as Windows, Linux and phones too. */
+export function systemOf(userAgent: string): System {
+  return userAgent.includes('Macintosh') ? 'macOS' : 'Windows';
+}
+
 /** "macOS: opens Mission Control", or `undefined`. Such a combination can be assigned all the same. */
-export function systemNote(layer: Layer, key: KeyId): string | undefined {
-  const combination = withModifiers(layer, key);
-  const notes = Object.entries<Readonly<Record<string, string>>>(SYSTEM_SHORTCUTS).flatMap(
-    ([system, shortcuts]) => {
-      const what = shortcuts[combination];
-      return what ? [`${system}: ${what}`] : [];
-    },
-  );
-  return notes.length > 0 ? notes.join(', ') : undefined;
+export function systemNote(system: System, layer: Layer, key: KeyId): string | undefined {
+  const shortcuts: Readonly<Record<string, string>> = SYSTEM_SHORTCUTS[system];
+  const what = shortcuts[withModifiers(layer, key)];
+  return what && `${system}: ${what}`;
 }

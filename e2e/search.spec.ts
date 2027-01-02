@@ -108,7 +108,7 @@ test('Tab goes through the search in order, and Page Down scrolls the results', 
   await openMage(page);
   await loaded(page);
   await field(page).fill('a');
-  await button(page, 'Change class').focus();
+  await button(page, 'Mac').focus();
   const first = [field(page), button(page, 'Clear'), button(page, 'Show lower ranks')];
   for (const stop of [...first, results(page).getByRole('button').first()]) {
     await page.keyboard.press('Tab');

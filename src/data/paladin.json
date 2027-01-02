@@ -17,6 +17,7 @@
 {"kind":"spell","name":"Purify","ids":[{"id":1152,"icon":135949}]},
 {"kind":"spell","name":"Redemption","ids":[{"id":7328,"icon":135955,"rank":1},{"id":10322,"icon":135955,"rank":2},{"id":10324,"icon":135955,"rank":3},{"id":20772,"icon":135955,"rank":4},{"id":20773,"icon":135955,"rank":5}]},
 {"kind":"spell","name":"Seal of Light","ids":[{"id":20165,"icon":135917,"rank":1},{"id":20347,"icon":135917,"rank":2},{"id":20348,"icon":135917,"rank":3},{"id":20349,"icon":135917,"rank":4}]},
+{"kind":"spell","name":"Seal of Righteousness","ids":[{"id":20154,"icon":132325,"rank":1},{"id":21084,"icon":132325,"rank":2},{"id":20288,"icon":132325,"rank":3},{"id":20289,"icon":132325,"rank":4},{"id":20290,"icon":132325,"rank":5},{"id":20291,"icon":132325,"rank":6},{"id":20292,"icon":132325,"rank":7},{"id":20293,"icon":132325,"rank":8}]},
 {"kind":"spell","name":"Seal of Wisdom","ids":[{"id":20166,"icon":135960,"rank":1},{"id":20356,"icon":135960,"rank":2},{"id":20357,"icon":135960,"rank":3}]},
 {"kind":"spell","name":"Sense Undead","ids":[{"id":5502,"icon":135974}]},
 {"kind":"spell","name":"Turn Undead","ids":[{"id":2878,"icon":135983,"rank":1},{"id":5627,"icon":135983,"rank":2},{"id":10326,"icon":135983,"rank":3}]}
@@ -35,7 +36,6 @@
 {"kind":"spell","name":"Frost Resistance Aura","ids":[{"id":19888,"icon":135865,"rank":1},{"id":19897,"icon":135865,"rank":2},{"id":19898,"icon":135865,"rank":3}]},
 {"kind":"spell","name":"Greater Blessing of Kings","ids":[{"id":25898,"icon":135993}]},
 {"kind":"spell","name":"Hammer of Justice","ids":[{"id":853,"icon":135963,"rank":1},{"id":5588,"icon":135963,"rank":2},{"id":5589,"icon":135963,"rank":3},{"id":10308,"icon":135963,"rank":4}]},
-{"kind":"spell","name":"Hammer of the Righteous","ids":[{"id":407632,"icon":236253}]},
 {"kind":"spell","name":"Holy Shield","ids":[{"id":20925,"icon":135880,"rank":1},{"id":20927,"icon":135880,"rank":2},{"id":20928,"icon":135880,"rank":3},{"id":1239570,"icon":135880,"rank":4}]},
 {"kind":"spell","name":"Righteous Fury","ids":[{"id":25780,"icon":135962}]},
 {"kind":"spell","name":"Seal of Fury","ids":[{"id":1311649,"icon":135957,"rank":1},{"id":1311656,"icon":135957,"rank":2},{"id":20163,"icon":135957,"rank":3},{"id":20419,"icon":135957,"rank":4},{"id":20421,"icon":135957,"rank":5},{"id":20422,"icon":135957,"rank":6},{"id":20423,"icon":135957,"rank":7}]},
@@ -57,6 +57,7 @@
 ]},
 {"id":"general","name":"General","entries":[
 {"kind":"spell","name":"Summon Charger","ids":[{"id":23214,"icon":132226}]},
-{"kind":"spell","name":"Summon Forsaken Charger","ids":[{"id":1296534,"icon":132226}]}
+{"kind":"spell","name":"Summon Forsaken Charger","ids":[{"id":1296534,"icon":132226}]},
+{"kind":"spell","name":"Summon Warhorse","ids":[{"id":13819,"icon":136103}],"alsoIds":[1279399]}
 ]}
 ]}

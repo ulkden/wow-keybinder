@@ -1,4 +1,4 @@
-import type { Curation } from './catalog.ts';
+import type { CuratedEntry, Curation } from './catalog.ts';
 import { indexIn, parseTable, toNumber, type Tables } from './tables.ts';
 
 /** A skill line has this spell, for these classes. */
@@ -52,11 +52,13 @@ export function checkLearned(
       curation.blocks
         .filter((block) => block.group === group)
         .flatMap((block) => block.entries)
-        .flatMap((entry) => (entry.kind === 'spell' ? entry.ids : [])),
+        .flatMap((entry) => (entry.kind === 'spell' ? everyIdIn(entry) : [])),
     );
 
-    for (const { kind, name, class: classId, ids, leftOut = [], talentOnly } of entries) {
+    for (const entry of entries) {
+      const { kind, name, class: classId, leftOut = [], talentOnly, rankByPlace = [] } = entry;
       if (kind !== 'spell') continue;
+      const ids = everyIdIn(entry);
       const report = (problem: string, spells: readonly number[]) => {
         if (spells.length === 0) return;
         problems.push(`${group}, ${name}: ${problem} (spell ${spells.join(', ')})`);
@@ -85,23 +87,30 @@ export function checkLearned(
         report(
           'nobody who sees this entry learns it, so use another id, or set `lines` for the ability ' +
             'of a pet, or `talentOnly` for a talent',
-          [...new Set(ids)].filter((id) => !isLearned(id)),
+          ids.filter((id) => !isLearned(id)),
         );
       }
       report(
         `the game also teaches this name, so add the id ${classId ? 'with its `class`' : 'as a rank'}, ` +
-          'or put it in `leftOut`',
+          'or put it in `alsoIds` or `leftOut`',
         [...namesakes].filter((id) => !leftOut.includes(id)),
       );
       report(
         "its `leftOut` isn't needed",
         leftOut.filter((id) => !namesakes.has(id)),
       );
+      // CI can't tell, because the data files have the rank of the place.
+      report(
+        "its `rankByPlace` isn't needed",
+        rankByPlace.filter((id) => tables.spell.get(id)?.rank === entry.ids.indexOf(id) + 1),
+      );
     }
   }
   // Each class's entry reports the same missing id.
   return [...new Set(problems)];
 }
+
+const everyIdIn = ({ ids, alsoIds = [] }: CuratedEntry) => [...ids, ...alsoIds];
 
 /** The rows for a class, and those in `lines` whatever their class. */
 function rowsFor(

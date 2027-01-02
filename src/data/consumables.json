@@ -116,6 +116,7 @@
 {"kind":"item","name":"Elixir of the Phalanx","ids":[{"id":250329,"icon":967529}]},
 {"kind":"item","name":"Gift of Arthas","ids":[{"id":9088,"icon":134808}]},
 {"kind":"item","name":"Minor Arcane Elixir","ids":[{"id":247754,"icon":134728}]},
+{"kind":"item","name":"Lesser Arcane Elixir","ids":[{"id":250342,"icon":134729}]},
 {"kind":"item","name":"Arcane Elixir","ids":[{"id":9155,"icon":134810}]},
 {"kind":"item","name":"Greater Arcane Elixir","ids":[{"id":13454,"icon":134731}]},
 {"kind":"item","name":"Elixir of Fire Power","ids":[{"id":6373,"icon":134835}]},

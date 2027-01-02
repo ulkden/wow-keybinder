@@ -46,7 +46,9 @@ const NAMES: Record<string, readonly number[]> = {
 };
 const TABLES: Tables = {
   spell: new Map(
-    Object.entries(NAMES).flatMap(([name, ids]) => ids.map((id) => [id, { name, icon: 501 }])),
+    Object.entries(NAMES).flatMap(([name, ids]) =>
+      ids.map((id) => [id, { name, icon: 501, ...(id === 12 && { rank: 2 }) }]),
+    ),
   ),
   item: new Map(),
 };
@@ -57,8 +59,10 @@ const TEXT = textOf([HEADER, ...ROWS]);
 const NOT_LEARNED =
   'nobody who sees this entry learns it, so use another id, or set `lines` for the ability of a ' +
   'pet, or `talentOnly` for a talent';
-const MISSING = 'the game also teaches this name, so add the id as a rank, or put it in `leftOut`';
+const MISSING =
+  'the game also teaches this name, so add the id as a rank, or put it in `alsoIds` or `leftOut`';
 const LEFT_OUT = "its `leftOut` isn't needed";
+const RANK_BY_PLACE = "its `rankByPlace` isn't needed";
 const TALENT_ONLY = "its `talentOnly` isn't needed, because SkillLineAbility has it";
 
 type Home = 'mage' | 'warrior' | 'racials';
@@ -97,6 +101,12 @@ describe('checkLearned', () => {
     ['a spell for two classes', 'warrior', spell('Test Shout', [43])],
     ["a pet's ability with its line", 'mage', spell('Test Bite', [32, 33]), [63]],
     ['namesakes in `leftOut`', 'mage', spell('Test Shape', [21], { leftOut: [23, 22] })],
+    ['namesakes in `alsoIds`', 'mage', spell('Test Shape', [21], { alsoIds: [23, 22] })],
+    [
+      'a rank that the table gives another number',
+      'mage',
+      spell('Test Bolt', [12, 11, 13], { rankByPlace: [12] }),
+    ],
     ['a talent without a row', 'mage', spell('Test Aura', [52], { talentOnly: true })],
     ['a talent whose row nobody learns', 'mage', spell('Test Charge', [53], { talentOnly: true })],
     ['a section without a class', 'racials', spell('Test Stomp', [51])],
@@ -153,6 +163,31 @@ describe('checkLearned', () => {
       [`${LEFT_OUT} (spell 13, 14, 21)`],
     ],
     [
+      'an id in `alsoIds` that nobody learns',
+      'mage',
+      spell('Test Bolt', [11], { alsoIds: [12, 13, 14] }),
+      [`${NOT_LEARNED} (spell 14)`],
+    ],
+    [
+      'an id in `alsoIds` and in `leftOut`',
+      'mage',
+      spell('Test Shape', [21], { alsoIds: [22, 23], leftOut: [23] }),
+      [`${LEFT_OUT} (spell 23)`],
+    ],
+    [
+      'a missing id in a skill line that only `alsoIds` leads to',
+      'warrior',
+      spell('Test Bite', [31], { alsoIds: [32] }),
+      [`${MISSING} (spell 33)`],
+      [63],
+    ],
+    [
+      'a needless `rankByPlace`',
+      'mage',
+      spell('Test Bolt', [11, 12, 13], { rankByPlace: [12] }),
+      [`${RANK_BY_PLACE} (spell 12)`],
+    ],
+    [
       'the learned ids of a wrong one with `talentOnly`',
       'mage',
       spell('Test Bolt', [14], { talentOnly: true }),
@@ -168,6 +203,13 @@ describe('checkLearned', () => {
     expect(check([inSection(home, { entries: [entry], ...(lines && { lines }) })])).toEqual(
       problems.map((problem) => `${home}/all, ${entry.name}: ${problem}`),
     );
+  });
+
+  it('reports a missing rank beside an item with its number', () => {
+    const drum: CuratedEntry = { kind: 'item', name: 'Test Drum', ids: [13] };
+    expect(check([inSection('mage', { entries: [drum, spell('Test Bolt', [11, 12])] })])).toEqual([
+      `mage/all, Test Bolt: ${MISSING} (spell 13)`,
+    ]);
   });
 
   describe('entries for one class', () => {

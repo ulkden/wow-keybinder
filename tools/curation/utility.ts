@@ -38,8 +38,9 @@ export const utility: Curation = {
         },
         { kind: 'spell', name: 'Disenchant', ids: [13262] },
         { kind: 'spell', name: 'Find Fish', ids: [43308] },
-        // Its rank 2 can't be reached (issue #39).
-        { kind: 'spell', name: 'Find Herbs', ids: [2383], leftOut: [8387] },
+        // Rank 2 (8387) can't be reached (issue #39), but links from before T-06d3 have it. Its own
+        // icon is 134183.
+        { kind: 'spell', name: 'Find Herbs', ids: [2383], alsoIds: [8387], icon: 133939 },
         // The game numbers only its second rank.
         { kind: 'spell', name: 'Find Minerals', ids: [2580, 8388], countRanks: true },
         { kind: 'spell', name: 'Gardening', ids: [1278062] },

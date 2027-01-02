@@ -1,6 +1,8 @@
 {"game":1,"build":"1.60.1.71619","groups":[
 {"id":"weapons","name":"Weapons","entries":[
+{"kind":"item","name":"Anathema","ids":[{"id":18609,"icon":135149}]},
 {"kind":"item","name":"Atiesh, Greatstaff of the Guardian","ids":[{"id":22589,"icon":135226}],"alsoIds":[22630,22631,22632]},
+{"kind":"item","name":"Benediction","ids":[{"id":18608,"icon":135167}]},
 {"kind":"item","name":"Enchanted Azsharite Felbane Dagger","ids":[{"id":10697,"icon":135341}]},
 {"kind":"item","name":"Enchanted Azsharite Felbane Staff","ids":[{"id":10698,"icon":135150}]},
 {"kind":"item","name":"Enchanted Azsharite Felbane Sword","ids":[{"id":10696,"icon":135662}]},

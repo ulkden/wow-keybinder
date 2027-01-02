@@ -19,6 +19,9 @@ export const gear: Curation = {
     {
       group: 'gear/weapons',
       entries: [
+        // For Anathema and Benediction, the others need only level 1. The owner confirmed these (issue
+        // #35).
+        { kind: 'item', name: 'Anathema', ids: [18609], leftOut: [289297] },
         // Four staves that differ in their stats and in what they give the party. 22737 can't be worn:
         // it is a step of the quest.
         {
@@ -28,6 +31,7 @@ export const gear: Curation = {
           alsoIds: [22630, 22631, 22632],
           leftOut: [22737],
         },
+        { kind: 'item', name: 'Benediction', ids: [18608], leftOut: [289296] },
         { kind: 'item', name: 'Enchanted Azsharite Felbane Dagger', ids: [10697] },
         { kind: 'item', name: 'Enchanted Azsharite Felbane Staff', ids: [10698] },
         { kind: 'item', name: 'Enchanted Azsharite Felbane Sword', ids: [10696] },
@@ -163,7 +167,7 @@ export const gear: Curation = {
         { kind: 'item', name: 'Mechanical Dragonling', ids: [4396] },
         { kind: 'item', name: 'Mind Quickening Gem', ids: [19339] },
         { kind: 'item', name: 'Minor Recombobulator', ids: [4381] },
-        // The other can't be used.
+        // The other starts a quest.
         { kind: 'item', name: 'Mirage Mirror', ids: [277844], leftOut: [278744] },
         { kind: 'item', name: 'Mithril Mechanical Dragonling', ids: [10576] },
         { kind: 'item', name: 'Molten Heart of the Mountain', ids: [249470] },

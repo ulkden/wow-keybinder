@@ -22,7 +22,7 @@ The reviewers and the tester have no edit tools, but they do have Bash. After ea
 The planner names the implementer's model in the spec, and the orchestrator passes it on. It is **Sonnet medium** when the task is simple, otherwise Opus medium. A tier B task is simple when one of these describes everything it changes, apart from tests and documents:
 
 - **Data:** only `tools/curation/` and the `src/data/` files that the script writes from it.
-- **Look:** only `src/theme/` and files that already exist in `src/ui/`. It adds or changes no control, event handler, keyboard path, focus, drag or state.
+- **Look:** only `src/theme/` and files that already exist in `src/ui/`. It adds or changes no control, event handler, keyboard path, focus, drag, state, accessible name, role or live announcement, and nothing about what is shown or hidden.
 
 If a spec names no model, the orchestrator applies this list. Tier A never goes to Sonnet by this rule, a data task included.
 
@@ -32,6 +32,8 @@ The work goes to a fresh Opus medium implementer, and stays with Opus until the 
 - the work turns out to need a change that the list doesn't cover.
 
 It gets the spec, the branch and the open findings. The fix rounds so far still count towards the three.
+
+When the implementer's model differs from the one in the spec, the orchestrator records it in the state file. The recorded model wins over the spec, in a new session too.
 
 ## Loop for each task
 
@@ -74,7 +76,7 @@ It is at most 60 lines, and rewritten rather than appended. Its first three line
 | `continue` | the task is merged, or parked by a quiet run; start a fresh session for the next one |
 | `phase-done` | nothing is left in the ledger |
 
-Below them: branch, PR, head commit, next action, open questions, what the owner decided, handoff evidence. A turn also ends while agents or CI run in the background, so a stop alone never means that the task is done; the status, written last, does. The state file can be wrong, so GitHub wins where they disagree.
+Below them: branch, PR, head commit, next action, open questions, what the owner decided, handoff evidence, and the implementer's model when it differs from the spec. A turn also ends while agents or CI run in the background, so a stop alone never means that the task is done; the status, written last, does. The state file can be wrong, so GitHub wins where they disagree.
 
 The orchestrator stays lean:
 

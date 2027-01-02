@@ -17,7 +17,7 @@ Each rule is stated in full in one place. The other places point to it. The word
 > The planner names the implementer's model in the spec, and the orchestrator passes it on. It is **Sonnet medium** when the task is simple, otherwise Opus medium. A tier B task is simple when one of these describes everything it changes, apart from tests and documents:
 >
 > - **Data:** only `tools/curation/` and the `src/data/` files that the script writes from it.
-> - **Look:** only `src/theme/` and files that already exist in `src/ui/`. It adds or changes no control, event handler, keyboard path, focus, drag or state.
+> - **Look:** only `src/theme/` and files that already exist in `src/ui/`. It adds or changes no control, event handler, keyboard path, focus, drag, state, accessible name, role or live announcement, and nothing about what is shown or hidden.
 >
 > If a spec names no model, the orchestrator applies this list. Tier A never goes to Sonnet by this rule, a data task included.
 >
@@ -27,11 +27,14 @@ Each rule is stated in full in one place. The other places point to it. The word
 > - the work turns out to need a change that the list doesn't cover.
 >
 > It gets the spec, the branch and the open findings. The fix rounds so far still count towards the three.
+>
+> When the implementer's model differs from the one in the spec, the orchestrator records it in the state file. The recorded model wins over the spec, in a new session too.
 
 Also there:
 
 - Below the roles table: "Defaults are for tier B. For tiers A and C, and for a tier B task whose spec names Sonnet, the orchestrator passes `model` and `effort` on the call, which overrides the agent file."
 - Loop, step 1: add "the implementer's model" to the list of what the spec contains, after "tier".
+- "Running the orchestrator", the list of what the state file holds ("Below them: branch, PR, …"): add "and the implementer's model when it differs from the spec" at the end.
 
 **`CLAUDE.md`**:
 

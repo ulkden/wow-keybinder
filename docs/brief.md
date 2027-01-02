@@ -24,7 +24,7 @@ What the first release does. It builds on `SEED.md`, settles its open points, an
 
 Shift, Ctrl, Alt and Command are toggle buttons, separate from the keyboard's own keys. None on shows the base layer, one shows that modifier's layer, and several show the combined layer: 16 layers in all. A key with nothing on the current layer shows, faded, what the plain key does.
 
-A switch chooses Windows or Mac. The choice isn't stored. Command is labelled as Mac only, and hidden on Windows unless the layout uses it. On Mac the "Win" keys say "Cmd". A combination that the game refuses or an operating system takes is marked, with the system's name, and can still be assigned, because many shortcuts can be turned off. Only the chosen system's marks show. `docs/data-sources.md` lists them.
+A switch chooses Windows or Mac. The choice isn't stored. Command is labelled as Mac only, and hidden on Windows unless the layout uses it or it is still on. On Mac the "Win" keys say "Cmd". A combination that the game refuses or an operating system takes is marked, with the system's name, and can still be assigned, because many shortcuts can be turned off. Only the chosen system's marks show. `docs/data-sources.md` lists them.
 
 ### Mouse
 

@@ -103,6 +103,8 @@
    * is scrolled to its end would move under the mouse.
    */
   let lineRoom = $state(0);
+  /** The same for the mouse row, which can take two lines: "−" and "+" would move away. */
+  let mouseRoom = $state(0);
 
   // Before the page changes: a button that goes hands its focus to the last one that stays.
   $effect.pre(() => {
@@ -186,7 +188,11 @@
 {/snippet}
 
 {@render board('Keyboard', ANSI_104)}
-<div class="mouse">
+<div
+  class="mouse"
+  style:min-height={mouseRoom ? `${mouseRoom}px` : undefined}
+  bind:offsetHeight={mouseRoom}
+>
   <div class="count">
     <div class="numbers">
       <span role="status">Mouse buttons: <span class="number">{count}</span></span>
@@ -241,6 +247,7 @@
     display: flex;
     flex-wrap: wrap; /* with many buttons, the row gets a line of its own */
     align-items: center;
+    align-content: start; /* or the lines would share the kept room */
     gap: var(--space-2) var(--space-4);
     margin-top: var(--space-4); /* less would cover the keyboard's scrollbar */
   }
@@ -252,10 +259,11 @@
   .count {
     display: flex;
     align-items: center;
+    min-height: var(--size-slot); /* as high as the row, so it stays when the row goes below it */
     gap: var(--space-2);
   }
 
-  /* Both lines are as high as the buttons, so nothing moves when the second one comes. */
+  /* Both lines are as high as the buttons, so only the count's label moves for the second. */
   .numbers {
     display: grid;
     line-height: var(--line-height-heading);

@@ -4,9 +4,11 @@
   interface Props {
     /** The link that the browser didn't copy */
     link: string;
+    /** Without a Ctrl key */
+    phone: boolean;
     onclose: () => void;
   }
-  let { link, onclose }: Props = $props();
+  let { link, phone, onclose }: Props = $props();
 
   const id = $props.id();
   let dialog: HTMLDialogElement;
@@ -33,7 +35,12 @@
 <dialog class="panel" aria-labelledby="{id}-title" bind:this={dialog} {onclose} {onmousedown}>
   <h2 id="{id}-title">Copy the link yourself</h2>
   <p id="{id}-hint">
-    The browser did not let the page copy it. The link is selected: press Ctrl+C, or Cmd+C on a Mac.
+    The browser did not let the page copy it.
+    {#if phone}
+      Hold your finger on the link, then choose Copy.
+    {:else}
+      The link is selected: press Ctrl+C, or Cmd+C on a Mac.
+    {/if}
   </p>
   <label for="{id}-link">Link</label>
   <!-- Not an input: there the page leaves Backspace to the browser, and WebKit could go back a page. -->

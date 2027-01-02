@@ -68,9 +68,9 @@ test.describe('on Windows', () => {
   test('a layout with something on Command has the button, until it is gone and Command off', async ({
     page,
   }) => {
-    await page.goto(linkWith('8:KeyQ'));
+    await page.goto(linkWith('0:KeyQ', '8:KeyQ'));
     await expectSystem(page, 'Windows');
-    await expect(key(page, 'KeyQ')).toHaveAccessibleName('Q');
+    await expect(key(page, 'KeyQ')).toHaveAccessibleName('Q, macro Burst');
     await expect(command(page)).toHaveAttribute('aria-pressed', 'false');
     await command(page).click();
     await expect(key(page, 'KeyQ')).toHaveAccessibleName('Command+Q, macro Burst');
@@ -79,10 +79,13 @@ test.describe('on Windows', () => {
     // The last one goes: the layer stays until Command is turned off.
     await key(page, 'KeyQ').focus();
     await page.keyboard.press('Delete');
-    await expect(key(page, 'KeyQ')).toHaveAccessibleName('Command+Q');
+    const empty = 'Command+Q, empty, plain key: macro Burst';
+    await expect(key(page, 'KeyQ')).toHaveAccessibleName(empty);
     const address = page.url();
+    await button(page, 'Windows').click(); // the chosen one again
+    await key(page, 'KeyQ').focus();
     await page.keyboard.press('Delete');
-    await expect(key(page, 'KeyQ')).toHaveAccessibleName('Command+Q');
+    await expect(key(page, 'KeyQ')).toHaveAccessibleName(empty);
     expect(page.url()).toBe(address);
     await expect(command(page)).toHaveAttribute('aria-pressed', 'true');
     await command(page).focus();
@@ -98,7 +101,7 @@ test.describe('on Windows', () => {
     // An undo brings the button back, but not the layer.
     await button(page, 'Undo').click();
     await expect(command(page)).toHaveAttribute('aria-pressed', 'false');
-    await expect(key(page, 'KeyQ')).toHaveAccessibleName('Q');
+    await expect(key(page, 'KeyQ')).toHaveAccessibleName('Q, macro Burst');
   });
 
   test('the switch is there for a layout of an unknown game', async ({ page }) => {

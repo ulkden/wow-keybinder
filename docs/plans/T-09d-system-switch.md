@@ -96,7 +96,7 @@ const hasCommand = $derived(system === 'macOS' || commandUsed || hasModifier(lay
 | The same while Command is off ("Reset", an undo) | The button goes at once |
 | An undo brings an assignment on Command back | The button is there again, not pressed |
 
-- `chooseSystem` turns Command off when `next === 'Windows' && !commandUsed` and it is on.
+- `chooseSystem` does nothing when `next` is already chosen: otherwise, pressing "Windows" again after the last assignment on Command went would turn Command off (choice A). Going to Windows, it turns Command off when `!commandUsed` and it is on.
 - Add `.modifiers > .button` to the selector in `ignoreHeldEnter`. Otherwise a held Enter on Command would go on to press Alt, which gets the focus.
 
 **`src/ui/Modifiers.svelte`**

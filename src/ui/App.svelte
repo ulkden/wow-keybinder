@@ -200,6 +200,7 @@
   }
 
   function chooseSystem(next: System) {
+    if (next === system) return; // or Command could turn off with nothing switched
     system = next;
     if (next === 'Windows' && !commandUsed && hasModifier(layer, 'command'))
       layer = toggleModifier(layer, 'command');

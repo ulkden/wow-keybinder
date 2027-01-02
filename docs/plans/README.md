@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** the page is live with its links: the address follows each edit (T-12a3), and "Copy link" is in (T-12b). An empty combination shows, faded, what the plain key does (T-11d1), and the mouse row says how many assignments a lowered count hides (T-11d2). CI tests each browser in its own job (T-16). The Mage's scrolls, the Moose Mounts, Atiesh, the Talismans and the Faction Banner are in the menu (T-06e2, T-06e3). The page has a switch for Windows and Mac (T-09d1), and Windows hides the Command button unless it is needed (T-09d2). M3 says "Middle Mouse (M3)", and the mouse row stays put when it wraps (T-09d3). Next is T-17, then the rest in the table's order, as the owner decided on 2026-12-28 and 2027-01-02. Read [the owner's decisions](owner-decisions.md) before planning a task: where they differ from an older spec, they win, and the newest wins. The ids for T-06d3 and T-06e4 are there, except the id of Noggenfogger Elixir, which the owner hasn't been asked for yet. T-06b7b still waits for the id of the pet's Growl (question 5 of the T-06b spec). T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** the page is live with its links: the address follows each edit (T-12a3), and "Copy link" is in (T-12b). An empty combination shows, faded, what the plain key does (T-11d1), and the mouse row says how many assignments a lowered count hides (T-11d2). CI tests each browser in its own job (T-16). The Mage's scrolls, the Moose Mounts, Atiesh, the Talismans and the Faction Banner are in the menu (T-06e2, T-06e3). The page has a switch for Windows and Mac (T-09d1), and Windows hides the Command button unless it is needed (T-09d2). M3 says "Middle Mouse (M3)", and the mouse row stays put when it wraps (T-09d3). Next is T-06e4, without Noggenfogger Elixir as long as its id is unknown, then the rest in the table's order, as the owner decided on 2026-12-28 and 2027-01-02. Read [the owner's decisions](owner-decisions.md) before planning a task: where they differ from an older spec, they win, and the newest wins. Cooking is in the menu, and Find Herbs has no rank 2 (T-06d3). T-06d3b waits for the owner's answer in [issue #107](https://github.com/ulkden/wow-keybinder/issues/107), and T-17 for the owner in [#105](https://github.com/ulkden/wow-keybinder/pull/105). The ids for T-06e4 are there, except the id of Noggenfogger Elixir, which the owner hasn't been asked for yet. T-06b7b still waits for the id of the pet's Growl (question 5 of the T-06b spec). T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -30,7 +30,8 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-06c2 | Data: gear, the Rogue's poisons and the Warlock's stones | B | T-06c1 | merged | [#34](https://github.com/ulkden/wow-keybinder/pull/34) |
 | T-06d1 | Data: game functions with their fixed numbers, and raid markers | A | T-06c2 | merged | [#36](https://github.com/ulkden/wow-keybinder/pull/36) |
 | T-06d2 | Data: craftables/utility | B | T-06d1 | merged | [#38](https://github.com/ulkden/wow-keybinder/pull/38) |
-| T-06d3 | Data: the nine professions that open a window or fish | B | T-06d2, question 1 of the T-06d spec (answered: [Cooking's ids](owner-decisions.md)) | todo | |
+| T-06d3 | Data: Cooking, and Find Herbs without rank 2 | B | T-06d2, question 1 of the T-06d spec (answered: [Cooking's ids](owner-decisions.md)) | in review | [#106](https://github.com/ulkden/wow-keybinder/pull/106) |
+| T-06d3b | Data: the other eight professions that open a window or fish | B | T-06d3, the owner's answer on the eight ids (section 9 of [the T-06d3 spec](T-06d3-professions.md), and [issue #107](https://github.com/ulkden/wow-keybinder/issues/107)) | todo | |
 | T-07a | Theme tokens and contrast tests | B | T-02 | merged | [#40](https://github.com/ulkden/wow-keybinder/pull/40) |
 | T-07b1 | Token scan gaps, and button and slot styles | B | T-07a | merged | [#41](https://github.com/ulkden/wow-keybinder/pull/41) |
 | T-07b2 | Panel, dialog, menu row, input field and `h2` styles | B | T-07b1 | merged | [#42](https://github.com/ulkden/wow-keybinder/pull/42) |
@@ -100,7 +101,7 @@ Each spec turns these into numbered criteria.
 - **T-06a3:** the script gives the same output for the same input, and CI fails when `src/data/` isn't what the curation gives.
 - **T-06b1:** the script reports a spell that nobody in its section learns, and a missing rank.
 - **T-06b3a:** the script accepts one name with an id for each class, and a spell in two groups named on purpose. Any other duplicate is still reported.
-- **T-06b2–b7b, T-06c1–c2, T-06d1–d3:** the script runs without a problem, and running it again changes nothing. Unclear categories have the owner's answer first. After T-06d2 the menu has every section and group of the brief, except the pets' if T-06b7b still waits and the nine professions if T-06d3 does.
+- **T-06b2–b7b, T-06c1–c2, T-06d1–d3b:** the script runs without a problem, and running it again changes nothing. Unclear categories have the owner's answer first. After T-06d2 the menu has every section and group of the brief, except the pets' if T-06b7b still waits and eight professions if T-06d3b does.
 - **T-06d1:** a test fails if a function's number changes, in the code or in the description, or if its name changes in the code.
 - **T-06d4:** the menu has the functions and markers that the owner sees in the game, and no number from before changes.
 - **T-07a–b:** every token pair passes its contrast test, and each control has default, hover, focus, selected and disabled states.
@@ -130,7 +131,7 @@ Each spec turns these into numbered criteria.
 - From T-06a1: `numbers(...[table, ...columns]: Parameters<typeof column>)` at `tools/tables.ts:45` is hard to read.
 - From T-06a1: the shuffle test at `tools/tables.test.ts:110` splits CSV with its own pattern; `parseCsv` would do.
 - From T-06a1: no test fails when `\b` is removed from `RANK` (`tools/tables.ts:20`). A subtext like `Frank 2` would cover it.
-- For T-13a: the icons to export are the `icon` numbers in `src/data/`. 136235 stands for "no icon" in the game's tables. T-13a needs none of T-06b7b, T-06d3 and T-06e4, so if one lands after it, its icons must be exported again.
+- For T-13a: the icons to export are the `icon` numbers in `src/data/`. 136235 stands for "no icon" in the game's tables. T-13a needs none of T-06b7b, T-06d3b and T-06e4, so if one lands after it, its icons must be exported again.
 - From T-06a2: `countRanks` on anything but a spell is ignored without a problem, and no test covers it (`toEntry` in `tools/catalog.ts`).
 - From T-06a2: no test holds a spell in both an unknown and a known group (`tools/catalog.ts`).
 - From T-06a2: `tools/catalog.test.ts` could be shorter. "counts ranks by place if told to" repeats an accepted case, the `JSON.parse` line adds nothing, and the two properties build the same input. The cut-table tests stay.
@@ -159,8 +160,8 @@ Each spec turns these into numbered criteria.
 - For T-06e4: the plain Insignias, one for each class, are gone from the game. Only 274444 (Horde) and 274445 (Alliance) exist, the Greater Insignias, and they are in the menu, so nothing is to add. Benediction (18608) and Anathema (18609) are confirmed (issue #35).
 - From T-06c2, for the owner: 349 of the 650 usable worn items have no row in `ItemSparse`, so no name, and the script can't take them. Among them are the partners of two entries in Gear: Shadowstrike (17074) for Thunderstrike, and Sang'thraze (11086) for Jang'thraze. The owner confirms Sang'thraze, Diamond Flask (20130), Burst of Knowledge (11832) and Second Wind (11819), but not Shadowstrike (issue #35), so for T-06e4 their names must come from somewhere else than these tables. 435 usable consumables have the same gap.
 - From T-06d2 ([issue #39](https://github.com/ulkden/wow-keybinder/issues/39)): left out until a player confirms them are the spell Bright Campfire (7359), and 9-60 Battery Pack (274048), which has no name in the tables and isn't in the issue.
-- For T-06d3: Cooking's ids are the first set of section 4 of the T-06d spec (issue #39). Find Herbs loses its rank 2 (8387).
-- For T-06d3: Engineering has a ninth learned id, 1235244. Section 4 of [the T-06d spec](T-06d-craftables-functions.md) lacks it, and the script asks for it. It has no rank and no description in the tables.
+- For T-06d3b: Engineering has a ninth learned id, 1235244. Section 4 of [the T-06d spec](T-06d-craftables-functions.md) lacks it, and the script asks for it. It has no rank and no description in the tables. Section 9 of [the T-06d3 spec](T-06d3-professions.md) says what it probably is.
+- For T-06e4, from T-06d3: links from before T-06d3 can hold Find Herbs rank 2 (8387), which shows as unknown now. If `alsoIds` is allowed for spells, 8387 can go there. The six spells that T-06e4 takes out of the menu will show as unknown in the same way.
 - From T-06d2: the header at `tools/curation/utility.ts:18-20` doesn't say that items are matched to recipes by name, so the seven "Its recipe is" comments are hard to understand.
 - From T-06d2: section 3 of the T-06d spec groups Skinning with Herbalism and Mining, but its four ranks (8613, 8617, 8618, 10768) aren't hidden. The owner says that it can't be pressed (issue #39), so it stays out.
 - From T-06b7a: the Warlock's class mounts use `lines` too, but `tools/learned.ts` (the message), `tools/catalog.ts` and `docs/data-sources.md` offer it only for pets.
@@ -188,7 +189,7 @@ Each spec turns these into numbered criteria.
 - From T-06b3a: `new Set(inBlock)` at `tools/catalog.ts:127` is needless; `inBlock` would do. The one in the check for names is needed.
 - From T-06b3a: no test holds `entry.kind === 'spell'` at `tools/learned.ts:55`. Without it, an item with the number of a missing spell in the same group hides that spell. One row with an item closes it.
 - For T-13a: the class page needs each class's icon on the left (the brief). The numbers are in `menu.json`; `classesOf` doesn't return them yet.
-- For T-14b: if T-06b7b, T-06d3, T-06e4 or T-10c still waits for an answer from the game then, ask the owner whether the release waits too.
+- For T-14b: if T-06b7b, T-06d3b, T-06e4 or T-10c still waits for an answer from the game then, ask the owner whether the release waits too.
 - For T-14b: take out "This page is being built." on the class page.
 - For the task that imports a keyboard: `neighbour` (`src/core/geometry.ts`) compares positions exactly, so rounding can skip a touching key. With a repeated key, such as a split space bar, an arrow can return the same key and get stuck. `ANSI_104` has neither problem.
 - From T-09a3b: the short text can still cut a combining mark from its letter where Unicode has no composed form (`cut` in `src/core/describe.ts`). It also cuts joined emoji apart: a family shows as a man and a woman.
@@ -209,7 +210,7 @@ Each spec turns these into numbered criteria.
 - For the task that draws another keyboard layout: the rows in `system-shortcuts.ts` go by physical key, but macOS goes by the character for letters. Command with Q, W, H or M would mark the wrong keys there.
 - For T-14a: below 1024 px the menu is above the keyboard. A desktop window of 1280 px at 200% zoom counts as 640 px, so hiding the menu by width alone takes it away from people who zoom (WCAG 1.4.4).
 - From T-10a2 and T-10b2: no test looks for "Loading…" while the data loads, neither in an open section of the menu nor in the search's status. None checks either that the browser's own cross in the search field is hidden.
-- From T-06d4: the three "with everything open" tests in `e2e/menu.spec.ts` are close to their limit of 30 s, mostly because axe checks some 1,000 rows. In CI, WebKit took up to 25 s. In Firefox on a busy Mac they time out, on `main` too, unless they run with `--workers=1`. Each data task adds rows. Find a faster way to check them before the limit is reached; raising it is the owner's decision.
+- From T-06d4: the three "with everything open" tests in `e2e/menu.spec.ts` are close to their limit of 30 s, mostly because axe checks some 1,000 rows. In CI, WebKit took up to 27.2 s before T-06d3. In Firefox on a busy Mac they time out, on `main` too, unless they run with `--workers=1`. Each data task adds rows: T-06d3b adds 32. Find a faster way to check them before the limit is reached; raising it is the owner's decision.
 - From T-06d4: the data script accepts a `short` that has no effect, on a macro or on an entry with ranks.
 - From T-06d4: the search doesn't read `short`, so "omw" finds nothing.
 - From T-06d4: no test reads "from 273 on" in `docs/link-format.md`, so a wrong first free number there goes unnoticed.

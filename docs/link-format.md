@@ -166,7 +166,7 @@ These rules hold for every entry of kind 4, also on an unknown key or in an unkn
 
 ## What a reader does with things it doesn't know
 
-A reader either opens a link or refuses it whole, as `newer` or as `damaged`. A link that holds something unknown still opens, and nothing in it is dropped. Normally only an out-of-date page or addon meets unknown numbers, because each new page knows every number that older ones used. A link with a wrong character can hold them too.
+A reader either opens a link or refuses it whole, as `newer` or as `damaged`. A link that holds something unknown still opens, and nothing in it is dropped. The numbers that this format gives out, such as those of keys, kinds and functions, stay in the tables on this page for good. So normally only an out-of-date page or addon meets one that it doesn't know. The ids of spells and items are different: one can also leave the page's data, for example because players can't learn the spell, while older links still hold it. So an unknown id doesn't prove that the reader is out of date. Show it as unknown, and keep it. A link with a wrong character can hold unknown numbers and ids too.
 
 | Found | Result | After encoding again |
 |---|---|---|

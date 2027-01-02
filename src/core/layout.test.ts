@@ -17,6 +17,7 @@ import {
   stepMouseButtons,
   swap,
   unknownParts,
+  usesCommand,
   type Bindable,
   type Layout,
   type Slot,
@@ -273,6 +274,12 @@ describe('countHidden', () => {
       }),
     );
   });
+});
+
+it('finds an assignment with Command on any of its eight layers, and on a hidden button', () => {
+  const used = LAYERS.filter((on) => usesCommand(new Map([[slotOf(on, 'M20'), spell]])));
+  expect(used).toEqual([8, 9, 10, 11, 12, 13, 14, 15]);
+  expect(usesCommand(new Map())).toBe(false);
 });
 
 describe('unknownParts', () => {

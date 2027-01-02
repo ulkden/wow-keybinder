@@ -13,7 +13,7 @@
   import { record, startHistory, undo, type History } from '../core/history.ts';
   import { keyName } from '../core/key-names.ts';
   import type { KeyId } from '../core/keys.ts';
-  import { toggleModifier, withModifiers, type Layer } from '../core/layers.ts';
+  import { hasModifier, toggleModifier, withModifiers, type Layer } from '../core/layers.ts';
   import {
     assign,
     clear,
@@ -25,6 +25,7 @@
     slotOf,
     stepMouseButtons,
     swap,
+    usesCommand,
     type Bindable,
     type Layout,
   } from '../core/layout.ts';
@@ -68,6 +69,9 @@
   let changing = $state(false);
   /** Which layer the page shows. It isn't part of the layout, so not of the link either. */
   let layer = $state<Layer>(0);
+  const commandUsed = $derived(usesCommand(layout.bindings));
+  /** On Windows only if it is needed, or still on: without the button, nothing could turn it off. */
+  const hasCommand = $derived(system === 'macOS' || commandUsed || hasModifier(layer, 'command'));
   let heading: HTMLHeadingElement;
 
   // In another game our class numbers would be wrong, so its class can't be chosen here.
@@ -197,6 +201,8 @@
 
   function chooseSystem(next: System) {
     system = next;
+    if (next === 'Windows' && !commandUsed && hasModifier(layer, 'command'))
+      layer = toggleModifier(layer, 'command');
     onsystem?.(next);
   }
 
@@ -290,8 +296,8 @@
   /** A held Enter presses again and again: it would undo everything, or select and deselect. */
   function ignoreHeldEnter(event: KeyboardEvent) {
     if (event.key !== 'Enter' || !event.repeat || !(event.target instanceof Element)) return;
-    if (event.target.matches('.slot, li > .row, .edit > .button, .share > .button'))
-      event.preventDefault();
+    const once = '.slot, li > .row, .edit > .button, .share > .button, .modifiers > .button';
+    if (event.target.matches(once)) event.preventDefault();
   }
 
   /** If that is gone, the next click was meant for it too, and not for what is in its place. */
@@ -414,7 +420,11 @@
       {/if}
       <div>
         <div class="bar">
-          <Modifiers {layer} ontoggle={(modifier) => (layer = toggleModifier(layer, modifier))} />
+          <Modifiers
+            {layer}
+            {hasCommand}
+            ontoggle={(modifier) => (layer = toggleModifier(layer, modifier))}
+          />
           {#if gameKnown}
             <!-- aria-disabled, so that the last press doesn't lose the focus -->
             <div class="edit" role="group" aria-label="Edit">

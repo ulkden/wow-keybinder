@@ -60,6 +60,8 @@ A doesn't rule out B: the link keeps 8387, so the name comes back if T-06e4 does
 | `tools/curation/utility.ts` | section 2 |
 | `src/data/utility.json` | written by `npm run data` |
 | `docs/plans/README.md` | section 7 |
+| `docs/link-format.md` | It said that normally only an out-of-date reader meets unknown numbers. 8387 is the first id to leave the menu since links went live, so that is no longer true for ids. No rule of the format changes |
+| `docs/plans/owner-decisions.md` | It said that no data has changed yet. The decisions stay as they are |
 
 The new row uses the existing components, with the same keyboard path, names for screen readers and tokens.
 
@@ -97,6 +99,7 @@ The new row uses the existing components, with the same keyboard path, names for
    - Cooking is in the menu, and Find Herbs has no rank 2 (T-06d3).
    - T-06d3b waits for the owner.
    - T-17 waits for the owner in [#105](https://github.com/ulkden/wow-keybinder/pull/105).
+   - Next is T-06e4 instead of T-17, without Noggenfogger Elixir as long as its id is unknown.
    - "The ids for T-06d3 and T-06e4 are there" becomes "The ids for T-06e4 are there".
 4. "Done when": "T-06d1–d3" becomes "T-06d1–d3b", and "the nine professions if T-06d3 does" becomes "eight professions if T-06d3b does".
 5. Remove the note "For T-06d3: Cooking's ids are the first set…". It is done.

@@ -64,7 +64,7 @@ export function systemOf(userAgent: string): System {
 - New props `system = 'Windows'` and `onsystem?`. `chooseSystem(next)` sets `system` and calls `onsystem`. It touches neither the layout nor the history.
 - The switch stands after "Change class" and before the status. It shows when `!choosing && !refused`, so for a layout of an unknown game too.
 - `nameOf` uses `keyName(key, system)`. `Keyboard` gets `system`.
-- **The status line's `min-height` of one line moves from the `64rem` media query to a new one at `80rem`.** The switch takes about 217 px from it. At 1024 px the longest message then needs two lines, and the page would grow by 12 px. Cost: below 1280 px the heading row is 12 px higher, and at 1024 × 720 the page is 721 px high.
+- **The status line keeps room for two lines at every width.** The switch takes about 217 px from it, so the longest message needs two lines at 1024 px, and with a wider font (Linux) at 1280 px too. From `64rem`, a negative `margin-block` lets the two lines reach into the space around the row, so the row stays as high as its buttons (36 px), and `align-content: center` puts a single line beside their middle. Corrected after the first CI run: one line from `80rem` broke criterion 7.
 
 **`src/ui/Keyboard.svelte`**: new prop `system`, passed on to every `keyName` and `systemNote`. `Key.svelte` doesn't change: it still gets plain strings (N8).
 
@@ -200,7 +200,7 @@ New `e2e/system.spec.ts`. Tests 1 to 3 use the user agent of `devices['Desktop C
 | `system-shortcuts.spec.ts` | The marks of criterion 3, on both systems | 1 |
 | `mouse.spec.ts` | `expectRow` and the row's text expect M3's new name and label | 3 |
 
-**The tests must fail** without each of these (all seen in Chromium): turning Command off, the focus on Alt, the held Enter, `visibility` instead of `display`, `onsystem`, the `hasModifier` part of `hasCommand`, the `80rem` block, `system` in `nameOf`, the kept room, `align-content`, the height of `.count`, M3's width.
+**The tests must fail** without each of these (all seen in Chromium): turning Command off, the focus on Alt, the held Enter, `visibility` instead of `display`, `onsystem`, the `hasModifier` part of `hasCommand`, the status line's `margin-block` and `align-content`, `system` in `nameOf`, the kept room, `align-content`, the height of `.count`, M3's width.
 
 **Known failure, not from this task:** `address.spec.ts:372` ("nothing moves when the note brings a scrollbar that takes up space") fails in Chromium on the owner's Mac, on `main` too: its scrollbar takes up no space there. It passes in Firefox. Don't change it here.
 

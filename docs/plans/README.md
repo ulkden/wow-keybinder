@@ -68,7 +68,7 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-06e2 | Data: the Mage's scrolls and the Moose Mounts | B | T-06e1 | merged | [#95](https://github.com/ulkden/wow-keybinder/pull/95) |
 | T-06e3 | Data: items with several right ids under one name | A | T-06e1 | merged | [#97](https://github.com/ulkden/wow-keybinder/pull/97) |
 | T-06e4 | Data: spells and items whose ids waited for the game, and what the owner found wrong | A | T-06e3; the ids are [there](owner-decisions.md), but the Insignias, Seal of Righteousness and six abilities need the owner first | todo | |
-| T-09d1 | Windows/Mac switch: names and marks | B | T-09b2, T-09c2 | in review | PR_LINK |
+| T-09d1 | Windows/Mac switch: names and marks | B | T-09b2, T-09c2 | in review | [#99](https://github.com/ulkden/wow-keybinder/pull/99) |
 | T-09d2 | The Command button on Windows | B | T-09d1 | todo | |
 | T-09d3 | The middle mouse button's label, and a mouse row that stays put | B | T-09d2 | todo | |
 | T-17 | Use less of the weekly allotment (guardrail; owner, 2027-01-02) | C | T-09d3 | todo | |

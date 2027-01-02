@@ -7,6 +7,7 @@
 # ORCH_UNDER_TEST and HOOK_UNDER_TEST point at other copies of the two scripts, to try a deliberate break.
 # Works on macOS bash 3.2 and on Ubuntu.
 set -uo pipefail
+unset KEYBINDER_ORCH_QUIET # a quiet session has it set; the cases that need it set it themselves
 src=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 orch_script=${ORCH_UNDER_TEST:-$src/scripts/orchestrate.sh}
 hook_script=${HOOK_UNDER_TEST:-$src/.claude/hooks/orchestrator-event.sh}
@@ -317,6 +318,26 @@ run_case() {
   [ $((turn % lanes)) -eq "$lane" ] || return 0
   echo "orchestrate-test-ran: $turn"
   "$@"
+}
+
+# bash loses a SIGINT that arrives during a command substitution, so the Ctrl-C cases signal the script from
+# inside a nap: a fake `sleep`, which only those cases put on the supervisor's PATH, sends it.
+nap_signaller() {
+  mkdir "$t/fake/bin"
+  # 0.2 is the ORCH_POLL of those cases, so the hung probe's `sleep 300` never sends. The $PPID check keeps
+  # the fake session's own `sleep` calls from sending.
+  cat >"$t/fake/bin/sleep" <<'FAKE'
+#!/usr/bin/env bash
+if [ "$1" = 0.2 ] && [ "$(cat "$FAKE/send.pid" 2>/dev/null)" = "$PPID" ] && mv "$FAKE/send.pid" "$FAKE/sent"; then
+  kill -"$(cat "$FAKE/send.sig")" "$PPID"
+fi
+exec /bin/sleep "$@"
+FAKE
+  chmod +x "$t/fake/bin/sleep"
+}
+signal_in_nap() { # signal, pid
+  echo "$1" >"$t/fake/send.sig"
+  echo "$2" >"$t/fake/send.pid.new" && mv "$t/fake/send.pid.new" "$t/fake/send.pid"
 }
 
 # A feature that finishes: the status is set, a Stop comes while it is still `working`, then `continue` and a Stop.
@@ -698,8 +719,9 @@ case_24() {
     sig=INT
     reset_int='perl -e $SIG{INT}="DEFAULT";exec(@ARGV) --'
   fi
+  nap_signaller
   # shellcheck disable=SC2086
-  (cd "$t" && exec env FAKE="$t/fake" PATH="$bin:$PATH" ORCH_POLL=0.2 ORCH_STALL_SECS=30 \
+  (cd "$t" && exec env FAKE="$t/fake" PATH="$t/fake/bin:$bin:$PATH" ORCH_POLL=0.2 ORCH_STALL_SECS=30 \
     $reset_int bash scripts/orchestrate.sh >"$t/out" 2>&1) &
   orch=$!
   echo "$orch" >"$t/helper.pid"
@@ -708,7 +730,7 @@ case_24() {
     sleep 0.1
     waited=$((waited + 1))
   done
-  kill -"$sig" "$orch"
+  signal_in_nap "$sig" "$orch"
   rc=0
   waited=0
   while kill -0 "$orch" 2>/dev/null && [ "$waited" -lt 300 ]; do
@@ -724,6 +746,7 @@ case_24() {
   rm -f "$t/helper.pid"
   out=$(cat "$t/out")
   left_open=1
+  expect "the signal was sent" [ -f "$t/fake/sent" ]
   expect "exit 130" [ "$rc" -eq 130 ]
   expect "the session is still running" session_alive
   expect "nothing was sent to it" [ ! -s "$t/fake/keys.log" ]
@@ -1251,8 +1274,9 @@ case_probe_int() {
     sig=INT
     reset_int='perl -e $SIG{INT}="DEFAULT";exec(@ARGV) --'
   fi
+  nap_signaller
   # shellcheck disable=SC2086
-  (cd "$t" && exec env FAKE="$t/fake" PATH="$bin:$PATH" ORCH_POLL=0.2 ORCH_STALL_SECS=30 ORCH_PROBE_SECS=0.1 ORCH_PROBE_TIMEOUT=100 \
+  (cd "$t" && exec env FAKE="$t/fake" PATH="$t/fake/bin:$bin:$PATH" ORCH_POLL=0.2 ORCH_STALL_SECS=30 ORCH_PROBE_SECS=0.1 ORCH_PROBE_TIMEOUT=100 \
     ORCH_CLOSE_SECS=1 ORCH_KEY_PAUSE=0.2 $reset_int bash scripts/orchestrate.sh >"$t/out" 2>&1) &
   orch=$!
   echo "$orch" >"$t/helper.pid"
@@ -1261,7 +1285,7 @@ case_probe_int() {
     sleep 0.1
     waited=$((waited + 1))
   done
-  kill -"$sig" "$orch"
+  signal_in_nap "$sig" "$orch"
   rc=0
   waited=0
   while kill -0 "$orch" 2>/dev/null && [ "$waited" -lt 100 ]; do
@@ -1277,6 +1301,7 @@ case_probe_int() {
   rm -f "$t/helper.pid"
   out=$(cat "$t/out")
   expect "a probe was running" [ -f "$t/fake/probe.pid" ]
+  expect "the signal was sent" [ -f "$t/fake/sent" ]
   expect "exit 130" [ "$rc" -eq 130 ]
   expect "the probe is gone" not pid_alive "$t/fake/probe.pid"
   expect "the lock is released" [ ! -e "$t/.claude/state/orchestrator.lock" ]

@@ -169,7 +169,9 @@ One issue, made after T-13a1 is merged, because `npm run icons` writes the filte
 - **What:** the 857 textures that this filter finds. It is a list of their numbers: eight are the target markers, and the rest are icons.
 - **How they must come out:** as PNG, named by number. So **Regular Expression Filtering** is on, and **Name Exported Files** is off.
 - Paste the filter, check that the list says "857 textures found", click the first, go to the end and click the last with Shift held. It then says "(857 selected)". **Export as PNG.**
-- **If it finds fewer, or stops in between,** export what there is and say so. The script lists what is missing.
+- **If it finds fewer, or stops in between,** export what there is and say so. The script lists what is missing, and the next session gives you a new filter.
+- **If it stopped at a texture that fails,** that one is now the first in the new list, because the app exports in the list's order. Select from the second on, or it stops there again. Read in the app's source, not seen.
+- **If an icon can't be exported at all,** tell Claude. The script needs every icon, so Claude then decides between another `icon` in the curation and asking you.
 - Leave the files in `wow.export/interface/`. The next session copies them into `tools/raw/icons/` and runs the script.
 
 The number is today's. The issue takes it from the command's output.
@@ -199,7 +201,7 @@ The number is today's. The issue takes it from the command's output.
 
 Each PR removes the notes that it settles.
 
-**T-13a1 also updates the ledger:** the rows of T-09d3 and T-08b to `merged`, its own row with its PR, and "Resume here": T-13a2 to a4 and T-13b wait for the owner, and T-14a is next. A new note for the next change to `CLAUDE.md`: `src/icons/` belongs in "Layout", and `npm run icons` in "Commands".
+**T-13a1 also updates the ledger:** the row of T-08b to `merged` (PR #105 does that for T-09d3), its own row with its PR, and "Resume here": T-13a2 to a4 and T-13b wait for the owner, and T-14a is next. A new note for the next change to `CLAUDE.md`: `src/icons/` belongs in "Layout", and `npm run icons` in "Commands".
 
 ## 7. Out of scope
 

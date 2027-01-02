@@ -1,4 +1,6 @@
 // The parts of `npm run icons` that can be tested without the game's icons.
+import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { cellOf, ICON_EDGE, ICON_SIZE, type Sheets } from '../src/core/icon-sheets.ts';
 
@@ -89,4 +91,37 @@ export async function drawSheet(page: Page, icons: ReadonlyMap<number, Buffer>):
   // A browser that can't write WebP gives a PNG, without an error.
   if (type !== 'data:image/webp;base64') throw new Error(`the browser made ${type}, not a WebP`);
   return Buffer.from(base64!, 'base64');
+}
+
+/**
+ * Puts exactly these files into the folder. They are written beside it first and then swapped in, so
+ * that an error leaves the folder as it was.
+ */
+export function replaceFolder(folder: string, files: ReadonlyMap<string, string | Buffer>): void {
+  const [fresh, old] = [`${folder}.new`, `${folder}.old`];
+  const remove = (path: string) => rmSync(path, { recursive: true, force: true });
+  // What a killed run left. Without the folder itself, it was killed in the middle of the swap.
+  if (!existsSync(folder) && existsSync(old)) renameSync(old, folder);
+  remove(fresh);
+  remove(old);
+  const replaces = existsSync(folder);
+  try {
+    mkdirSync(fresh);
+    for (const [name, content] of files) writeFileSync(join(fresh, name), content);
+    if (replaces) renameSync(folder, old);
+    try {
+      renameSync(fresh, folder);
+    } catch (error) {
+      if (replaces) renameSync(old, folder);
+      throw error;
+    }
+  } catch (error) {
+    remove(fresh);
+    throw error;
+  }
+  try {
+    remove(old);
+  } catch {
+    // The new folder is in place. The next run removes the old one, or says why it can't.
+  }
 }

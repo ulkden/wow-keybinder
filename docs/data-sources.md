@@ -108,9 +108,11 @@ It draws with Playwright's Chromium, so run `npx playwright install chromium` on
 
 1. Run it. **If icons are missing, it changes nothing in `src/icons/` and exits 1.** It writes a filter that finds only those to `tools/raw/icons-filter.txt`. A file that isn't a square PNG counts as missing.
 2. In wow.export's settings, tick **Regular Expression Filtering** and untick **Name Exported Files**, so that each file is named by its number, as `132089.png`.
-3. **Textures** tab: paste the filter, and compare the number of textures found with the script's. Select them all (click the first, then the last with Shift held) and **Export as PNG**. Version 0.2.21 can stop at a texture that fails; export what there is.
+3. **Textures** tab: paste the filter, and compare the number of textures found with the script's. Select them all (click the first, then the last with Shift held) and **Export as PNG**.
 4. Copy the files from `wow.export/interface/` in your home folder into `tools/raw/icons/`. Subfolders don't matter: the target markers come from `interface/targetingframe/`.
 5. Run it again. With all icons there it replaces `src/icons/`: one sheet for each file in `src/data/`, and `sheets.json`, which lists the icons of each sheet in the order of their cells. If some are still missing, the new filter has only those.
+
+**If the export stops at a texture that fails:** copy what came out, run the script again and paste the new filter. The one that failed is now the first in the list, because the app exports in the list's order. So select from the second on, or it stops there again. **If an icon can't be exported at all, tell Claude.** The script needs every icon, so Claude then either gives the entry another `icon` in the curation or asks you. This is read in the source of version 0.2.21, not seen.
 
 Keep `tools/raw/icons/`: the script always needs all the icons, not only the new ones.
 

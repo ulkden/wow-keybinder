@@ -252,3 +252,7 @@ Each spec turns these into numbered criteria.
 - From T-06e4a: `alsoIds` can hide a learned rank that the game's table numbers (`tools/catalog.ts:271`). A sentence in the field's comment is enough.
 - From T-06e4a: the check that `rankByPlace` is needed (`tools/learned.ts:105`) passes for ids that have no rank in the game's table.
 - From T-06e4a: no test refuses an id in `rankByPlace` that is only in `alsoIds` (`tools/catalog.test.ts:514`).
+- From T-13a1: a file in `src/data/` that isn't JSON, such as `.DS_Store`, ends `npm run icons` with a bare `SyntaxError` (`tools/build-icons.ts`). Reading only `*.json` is enough.
+- From T-13a1: of two usable PNGs with the same id, `npm run icons` takes the last one read and says nothing, so an old copy can win over a new export. Until then, empty `tools/raw/icons/` before exporting all icons again.
+- From T-13a1: a PNG that is damaged in the middle but has its end passes `isUsable` (`tools/icons.ts`), and is drawn in part.
+- For T-13a2, from T-13a1: the test of criterion 11 needs tolerance. At a pixel ratio of 1, Firefox was off by up to 9 of 255 at 24 px, and 30 at 16 px.

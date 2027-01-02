@@ -1,9 +1,10 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import * as fc from 'fast-check';
-import { expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Menu, SectionData } from '../src/core/catalog.ts';
-import { filterFor, isUsable, missingIcons, wantedIcons } from './icons.ts';
+import { filterFor, isUsable, missingIcons, replaceFolder, wantedIcons } from './icons.ts';
 
 const DATA = join(import.meta.dirname, '..', 'src', 'data');
 
@@ -78,4 +79,51 @@ it('the filter has only the icons that are absent, not a PNG or not square', () 
   const wanted = new Set([notSquare, good, noPng, large, absent]);
   const filter = new RegExp(filterFor(missingIcons(wanted, pictures)));
   expect([...wanted].filter((id) => filter.test(listed(id)))).toEqual([notSquare, noPng, absent]);
+});
+
+describe('replacing the folder', () => {
+  let parent: string;
+  beforeEach(() => {
+    parent = mkdtempSync(join(tmpdir(), 'icons-'));
+  });
+  afterEach(() => rmSync(parent, { recursive: true }));
+
+  const make = (folder: string, file: string) => {
+    mkdirSync(join(parent, folder));
+    writeFileSync(join(parent, folder, file), file);
+  };
+  const replaceWith = (...names: string[]) =>
+    replaceFolder(join(parent, 'icons'), new Map(names.map((name) => [name, name])));
+  /** Everything in the parent folder, so that a leftover shows. */
+  const all = () => readdirSync(parent, { recursive: true }).sort();
+
+  it('leaves only the new files', () => {
+    replaceWith('a');
+    expect(all()).toEqual(['icons', 'icons/a']);
+    replaceWith('b', 'c');
+    expect(all()).toEqual(['icons', 'icons/b', 'icons/c']);
+  });
+
+  it('a write that fails leaves it as it was', () => {
+    expect(() => replaceWith('a', 'no folder/b')).toThrow('ENOENT');
+    expect(all()).toEqual([]);
+    make('icons', 'old');
+    expect(() => replaceWith('a', 'no folder/b')).toThrow('ENOENT');
+    expect(all()).toEqual(['icons', 'icons/old']);
+  });
+
+  it('what a killed run left is no obstacle', () => {
+    make('icons', 'old');
+    make('icons.new', 'half');
+    make('icons.old', 'older');
+    replaceWith('a');
+    expect(all()).toEqual(['icons', 'icons/a']);
+  });
+
+  it('a run killed in the middle of the swap is undone first', () => {
+    make('icons.new', 'whole');
+    make('icons.old', 'old');
+    expect(() => replaceWith('no folder/b')).toThrow('ENOENT');
+    expect(all()).toEqual(['icons', 'icons/old']);
+  });
 });

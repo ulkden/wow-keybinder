@@ -1,8 +1,15 @@
 // Writes src/icons/ from the game's exported icons, or says which to export (docs/data-sources.md).
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { chromium } from '@playwright/test';
-import { drawSheet, filterFor, isUsable, missingIcons, wantedIcons } from './icons.ts';
+import {
+  drawSheet,
+  filterFor,
+  isUsable,
+  missingIcons,
+  replaceFolder,
+  wantedIcons,
+} from './icons.ts';
 
 const ROOT = join(import.meta.dirname, '..');
 const DATA = join(ROOT, 'src', 'data');
@@ -61,13 +68,17 @@ if (missing.length > 0) {
 
 const drawn = await drawSheets(pictures).catch((error: Error) => fail(error.message));
 
-rmSync(ICONS, { recursive: true, force: true });
-mkdirSync(ICONS, { recursive: true });
-writeFileSync(join(ICONS, 'sheets.json'), `${JSON.stringify(sheets)}\n`);
+const contents = new Map<string, string | Buffer>([['sheets.json', `${JSON.stringify(sheets)}\n`]]);
+for (const [name, webp] of drawn) contents.set(`${name}.webp`, webp);
+try {
+  replaceFolder(ICONS, contents);
+} catch (error) {
+  fail((error as Error).message);
+}
+
 const kb = (bytes: number) => `${(bytes / 1000).toFixed(0)} KB`;
 let total = 0;
 for (const [name, webp] of drawn) {
-  writeFileSync(join(ICONS, `${name}.webp`), webp);
   total += webp.length;
   console.log(`${name}: icons ${sheets[name]!.length}, ${kb(webp.length)}`);
 }

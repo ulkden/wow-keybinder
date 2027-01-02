@@ -573,12 +573,10 @@
     .menu {
       grid-template-columns: minmax(14rem, 1fr) minmax(0, 62rem);
     }
-  }
 
-  /* From here on, the longest message fits on one line. */
-  @media (min-width: 80rem) {
+    /* Two lines reach into the space around the row, which stays as high as its buttons. */
     .status {
-      min-height: calc(1em * var(--line-height-body));
+      margin-block: calc(-1 * var(--space-2));
     }
   }
 

@@ -75,6 +75,13 @@ for (const width of [1280, 1024, 320]) {
     await page.goto(linkWith('0:KeyQ', '0:Space'));
     await button(page, 'Ctrl').click();
     await key(page, 'Space').focus(); // its line is longer on a Mac
+    // The room that the line keeps is measured after the next frame, which can be late.
+    const line = page.locator('p.line');
+    await expect
+      .poll(() =>
+        line.evaluate((one: HTMLElement) => parseFloat(one.style.minHeight) === one.offsetHeight),
+      )
+      .toBe(true);
     await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
     const before = await places(page);
     for (const name of ['Windows', 'Mac']) {

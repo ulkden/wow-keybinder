@@ -494,6 +494,7 @@
           {layer}
           {system}
           {names}
+          {phone}
           selectedKey={selectedLayer === layer ? selectedKey : undefined}
           dropKey={drag?.target()}
           onpress={canEdit ? pressKey : undefined}

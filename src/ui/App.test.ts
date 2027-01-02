@@ -97,6 +97,8 @@ it.each([
   ['an empty layout', { classId: 8 }, 'Mage', 'This layout is empty. View only: '],
   ['only an unknown key', { classId: 8, onUnknownKeys }, 'Mage', 'View only: '],
   ['no class', { bindings: spell }, 'Unknown class', 'View only: '],
+  ['no class, an unknown key', { onUnknownKeys }, 'Unknown class', 'View only: '],
+  ['only a mouse count', { mouseButtons: 7 }, 'Unknown class', 'This layout is empty. View only: '],
   ['an unknown game', { game: 2, classId: 8 }, 'Unknown class', undefined],
   ['nothing', {}, 'Open a shared layout', undefined],
   ['a refused link', undefined, "This link can't be opened", undefined],

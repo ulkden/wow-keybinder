@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
-import { devices, expect, test, type Page } from '@playwright/test';
+import { devices, expect, test, type Locator, type Page } from '@playwright/test';
+import { KEYS } from '../src/core/keys.ts';
 import { EMPTY_LAYOUT, setClass, slotOf, type Bindable, type Slot } from '../src/core/layout.ts';
 import { encodeLink } from '../src/core/link.ts';
 import { expectNothingStored, watchForProblems } from './checks.ts';
@@ -25,6 +26,12 @@ const key = (page: Page, id: string) => page.locator(`[data-key="${id}"]`);
 const heading = (page: Page) => page.getByRole('heading', { level: 2 });
 const editing = (page: Page) =>
   page.locator('input, section, .edit, .status, .count button, .reminder');
+const line = (page: Page) => page.locator('p.line');
+const sideways = (page: Page) =>
+  page.evaluate(() => {
+    const { scrollWidth, clientWidth } = document.documentElement;
+    return scrollWidth - clientWidth;
+  });
 const address = (page: Page) => page.evaluate(() => [location.hash, history.length]);
 
 async function open(page: Page, text: string) {
@@ -215,11 +222,7 @@ test.describe('on a phone', () => {
       await page.setViewportSize({ width, height });
       await open(page, LINK);
       await expect(key(page, 'KeyQ')).toHaveAccessibleName('Q, Fireball (Rank 4)');
-      const sideways = await page.evaluate(() => {
-        const { scrollWidth, clientWidth } = document.documentElement;
-        return scrollWidth - clientWidth;
-      });
-      expect(sideways).toBeLessThanOrEqual(0);
+      expect(await sideways(page)).toBeLessThanOrEqual(0);
       expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
       await page.screenshot({ path: testInfo.outputPath(`phone-${width}.png`) });
       if (width === 750) return;
@@ -243,6 +246,176 @@ test.describe('on a phone', () => {
       }
     });
   }
+});
+
+/** The longest name on every key, and what the line says about Q with all four modifiers */
+const LONGEST = 'EZ and SAF Field Transporter: Mt. Hyjal';
+const LONG_LINE = `Shift+Ctrl+Alt+Command+Q, empty, plain key: ${LONGEST}`;
+const FULL = encodeLink({
+  ...setClass(EMPTY_LAYOUT, 8),
+  bindings: new Map<Slot, Bindable>([
+    ...KEYS.map((id): [Slot, Bindable] => [slotOf(0, id), { kind: 'item', id: 260821 }]),
+    [slotOf(8, 'KeyA'), macro('Burst')], // for the Command button
+  ]),
+});
+const MODIFIERS = ['Shift', 'Ctrl', 'Alt', 'Command (Mac only)'];
+
+/** Its sides in the window, in px */
+const sides = (one: Locator) =>
+  one.evaluate((element) => {
+    const { top, bottom, left, right } = element.getBoundingClientRect();
+    return { top, bottom, left, right };
+  });
+const toMiddle = (one: Locator) =>
+  one.evaluate((element) => element.scrollIntoView({ block: 'center', inline: 'center' }));
+
+test.describe('reading by touch', () => {
+  test.use(PHONE);
+
+  for (const [width, height] of [
+    [320, 568],
+    [390, 664],
+    [750, 342],
+  ] as const) {
+    test(`the line is in view at ${width} x ${height}`, async ({ page }, testInfo) => {
+      const inWindow = async () => {
+        const { top, bottom } = await sides(line(page));
+        expect(top).toBeGreaterThanOrEqual(0);
+        expect(bottom).toBeLessThanOrEqual(height);
+      };
+      const q = key(page, 'KeyQ');
+      await page.setViewportSize({ width, height });
+      await open(page, FULL);
+      await toMiddle(q);
+      await expect(line(page)).toHaveText('Tap a key to read it in full.');
+      await inWindow();
+      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+      await page.screenshot({ path: testInfo.outputPath(`hint-${width}.png`) });
+      await q.tap();
+      await expect(line(page)).toHaveText(`Q, ${LONGEST}`);
+      await inWindow();
+
+      for (const name of MODIFIERS) await button(page, name).tap();
+      await expect(line(page)).toHaveText(LONG_LINE);
+      await page.evaluate(() => scrollTo(0, 0));
+      const modifiers = page.getByRole('group', { name: 'Modifiers' });
+      expect((await sides(line(page))).top).toBeGreaterThan((await sides(modifiers)).bottom);
+      await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+      const { top, bottom } = await sides(line(page));
+      expect(top).toBeGreaterThan((await sides(key(page, 'Space'))).bottom);
+      expect(top).toBeGreaterThan((await sides(key(page, 'M1'))).bottom);
+      expect(bottom).toBeLessThanOrEqual((await sides(page.locator('footer'))).top);
+      await page.screenshot({ path: testInfo.outputPath(`end-${width}.png`) });
+      await toMiddle(q);
+      await inWindow();
+      expect(await sideways(page)).toBeLessThanOrEqual(0);
+      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+      await page.screenshot({ path: testInfo.outputPath(`longest-${width}.png`) });
+    });
+
+    test(`the line covers no focused key at ${width} x ${height}`, async ({
+      page,
+      browserName,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await open(page, FULL);
+      for (const name of MODIFIERS) await button(page, name).tap();
+      const isClear = async () => {
+        const focused = page.locator('.slot:focus-visible');
+        await expect(line(page)).toContainText(LONGEST);
+        const name = await focused.getAttribute('aria-label');
+        await expect(line(page)).toHaveText(name!);
+        const ring = (await sides(focused)).bottom + 6;
+        expect(ring, name!).toBeLessThanOrEqual((await sides(line(page))).top);
+      };
+      const press = async (name: string, times: number) => {
+        for (let i = 0; i < times; i++) {
+          await page.keyboard.press(name);
+          await isClear();
+        }
+      };
+      await key(page, 'Escape').press('ArrowRight');
+      await isClear();
+      await press('ArrowDown', 5);
+      await press('ArrowRight', 3);
+      if (browserName === 'webkit')
+        await key(page, 'M1').focus(); // on macOS, Tab skips buttons
+      else await page.keyboard.press('Tab');
+      await expect(key(page, 'M1')).toBeFocused();
+      await isClear();
+      await press('ArrowRight', 3);
+      await key(page, 'Escape').focus();
+      await page.evaluate(() => scrollTo(0, 0));
+      await press('ArrowDown', 3);
+    });
+  }
+
+  test('a tap moves no key, also just above the line', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await open(page, FULL);
+    for (const name of MODIFIERS) await button(page, name).tap();
+    const z = key(page, 'KeyZ');
+    const { top } = await sides(line(page));
+    await page.evaluate((by) => scrollBy(0, by), Math.ceil((await sides(z)).bottom - top));
+    const before = await sides(z);
+    expect(Math.abs(before.bottom - top)).toBeLessThanOrEqual(1);
+    // Not `z.tap()`: with it, Playwright scrolls in Chromium
+    await page.touchscreen.tap(before.left + 20, before.top + 8);
+    await expect(line(page)).toHaveText(LONG_LINE.replace('+Q', '+Z'));
+    expect(await sides(z)).toEqual(before);
+  });
+
+  test('the line keeps its key until another is tapped, and a swipe changes nothing', async ({
+    page,
+  }) => {
+    await open(page, LAYERED);
+    const says = (text: string) => expect(line(page)).toHaveText(text);
+    await key(page, 'KeyQ').tap();
+    await says('Q, macro Plain');
+    await button(page, 'Shift').tap();
+    await says('Shift+Q, macro Burst');
+    await key(page, 'KeyR').tap();
+    await says('Shift+R, empty');
+    await expect(key(page, 'KeyR')).toHaveAccessibleName('Shift+R');
+    await key(page, 'MetaLeft').tap();
+    await says('Shift+Left Win, empty');
+    await button(page, 'Mac').tap();
+    await says('Shift+Left Cmd, empty');
+    await key(page, 'M1').tap();
+    await button(page, 'Ctrl').tap();
+    await button(page, 'Shift').tap();
+    await says('Ctrl+M1, empty, macOS: refused by the game');
+    for (const [type, clientX] of [
+      ['pointermove', 10],
+      ['pointermove', 20],
+      ['pointerleave', 30],
+    ] as const)
+      await key(page, 'KeyQ').dispatchEvent(type, { pointerType: 'touch', clientX, bubbles: true });
+    await says('Ctrl+M1, empty, macOS: refused by the game');
+  });
+
+  test('a finger reaches every key and control', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await open(page, LAYERED);
+    const small = await page.locator('button:visible').evaluateAll((all) =>
+      all.flatMap((one) => {
+        const { width, height } = one.getBoundingClientRect();
+        return width >= 24 && height >= 24 ? [] : [one.textContent];
+      }),
+    );
+    expect(small).toEqual([]);
+    expect(await key(page, 'KeyQ').boundingBox()).toMatchObject({ width: 40, height: 40 });
+    const covered = await page.locator('.slot').evaluateAll((all) =>
+      all.flatMap((one) => {
+        one.scrollIntoView({ block: 'center', inline: 'center' });
+        const { x, y, width, height } = one.getBoundingClientRect();
+        const hit = document.elementFromPoint(x + width / 2, y + height / 2);
+        return one.contains(hit) ? [] : [one.ariaLabel];
+      }),
+    );
+    expect(covered).toEqual([]);
+    await expect(page.locator('.slot')).toHaveCount(104 + 7);
+  });
 });
 
 /** As if the phone were unfolded or folded while the page is open */

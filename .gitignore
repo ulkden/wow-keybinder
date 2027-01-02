@@ -8,6 +8,10 @@ test-results/
 # Raw game tables and extracted art stay local (ADR 0003)
 tools/raw/
 
+# What a killed `npm run icons` leaves
+src/icons.new/
+src/icons.old/
+
 # Secrets
 .env
 .env.*

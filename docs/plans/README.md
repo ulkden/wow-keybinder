@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** the page is live with its links: the address follows each edit (T-12a3), and "Copy link" is in (T-12b). An empty combination shows, faded, what the plain key does (T-11d1), and the mouse row says how many assignments a lowered count hides (T-11d2). CI tests each browser in its own job (T-16). The Mage's scrolls, the Moose Mounts, Atiesh, the Talismans and the Faction Banner are in the menu (T-06e2, T-06e3). The page has a switch for Windows and Mac (T-09d1), and Windows hides the Command button unless it is needed (T-09d2). M3 says "Middle Mouse (M3)", and the mouse row stays put when it wraps (T-09d3). The names on the class page have the game's class colours (T-08b). T-10c, next in the table, waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65), so T-13a is next, then the rest in the table's order, as the owner decided on 2026-12-28 and 2027-01-02. Read [the owner's decisions](owner-decisions.md) before planning a task: where they differ from an older spec, they win, and the newest wins. Cooking is in the menu, and Find Herbs has no rank 2 (T-06d3). Reckless Swings, Seal of Righteousness, Summon Warhorse, Lesser Arcane Elixir, Anathema and Benediction are in the menu, six spells that can't be learned are out, and a spell without ranks can have `alsoIds` (T-06e4a). T-06d3b waits for the owner's answer in [issue #107](https://github.com/ulkden/wow-keybinder/issues/107), and T-17 for the owner in [#105](https://github.com/ulkden/wow-keybinder/pull/105). T-06e4b waits for the owner's yes to `typedName`, and T-06e4c for the owner's answers (sections 9 and 10 of [the T-06e4 spec](T-06e4-confirmed-ids.md)). T-06b7b still waits for the id of the pet's Growl (question 5 of the T-06b spec). The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** the page is live with its links: the address follows each edit (T-12a3), and "Copy link" is in (T-12b). An empty combination shows, faded, what the plain key does (T-11d1), and the mouse row says how many assignments a lowered count hides (T-11d2). CI tests each browser in its own job (T-16). The Mage's scrolls, the Moose Mounts, Atiesh, the Talismans and the Faction Banner are in the menu (T-06e2, T-06e3). The page has a switch for Windows and Mac (T-09d1), and Windows hides the Command button unless it is needed (T-09d2). M3 says "Middle Mouse (M3)", and the mouse row stays put when it wraps (T-09d3). The names on the class page have the game's class colours (T-08b). T-10c, next in the table, waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65), and T-13a2 to a4 and T-13b for the owner's export of the icons and a yes (section 5 of [the T-13a spec](T-13a-icon-sheets.md)). `npm run icons` says what to export and makes the sheets (T-13a1). So T-14a is next, then the rest in the table's order, as the owner decided on 2026-12-28 and 2027-01-02. Read [the owner's decisions](owner-decisions.md) before planning a task: where they differ from an older spec, they win, and the newest wins. Cooking is in the menu, and Find Herbs has no rank 2 (T-06d3). Reckless Swings, Seal of Righteousness, Summon Warhorse, Lesser Arcane Elixir, Anathema and Benediction are in the menu, six spells that can't be learned are out, and a spell without ranks can have `alsoIds` (T-06e4a). T-06d3b waits for the owner's answer in [issue #107](https://github.com/ulkden/wow-keybinder/issues/107), and T-17 for the owner in [#105](https://github.com/ulkden/wow-keybinder/pull/105). T-06e4b waits for the owner's yes to `typedName`, and T-06e4c for the owner's answers (sections 9 and 10 of [the T-06e4 spec](T-06e4-confirmed-ids.md)). T-06b7b still waits for the id of the pet's Growl (question 5 of the T-06b spec). The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -75,10 +75,13 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-09d2 | The Command button on Windows | B | T-09d1 | merged | [#102](https://github.com/ulkden/wow-keybinder/pull/102) |
 | T-09d3 | The middle mouse button's label, and a mouse row that stays put | B | T-09d2 | in review | [#103](https://github.com/ulkden/wow-keybinder/pull/103) |
 | T-17 | Use less of the weekly allotment (guardrail; owner, 2027-01-02) | C | T-09d3 | todo | |
-| T-08b | Class names in class colours | B | T-07a, T-08 | in review | [#110](https://github.com/ulkden/wow-keybinder/pull/110) |
+| T-08b | Class names in class colours | B | T-07a, T-08 | merged | [#110](https://github.com/ulkden/wow-keybinder/pull/110) |
 | T-10c | Racials only for the races that the class can be | B | T-10a2, issue #65 | todo | |
-| T-13a | Icon sheets | B | T-03, T-06d2 | todo | |
-| T-13b | Neutral icon set and its switch | B | T-13a | todo | |
+| T-13a1 | The script that says which icons to export, and makes the sheets | B | T-03, T-06d2 | in review | [#112](https://github.com/ulkden/wow-keybinder/pull/112) |
+| T-13a2 | The icon sheets, and the icons on the class page | B | T-13a1, the owner's export and yes (section 5 of [the spec](T-13a-icon-sheets.md)) | todo | |
+| T-13a3 | Icons in the menu and in search results | B | T-13a2 | todo | |
+| T-13a4 | Icons on the keys | B | T-13a3 | todo | |
+| T-13b | Neutral icon set and its switch | B | T-13a4 | todo | |
 | T-14a | Phone view | B | T-12b | todo | |
 | T-14c | Polish: font, links, problem reports, privacy policy, notice | B | T-14a, the Discord address | todo | |
 | T-15 | "Ctrl-C leaves the session running" in `scripts/orchestrate-test.sh` is flaky: find out why. It must not be loosened | C | – | todo | |
@@ -114,7 +117,7 @@ Each spec turns these into numbered criteria.
 - **T-10a1–b2:** categories fold, ranks toggle, and search answers within 50 ms on the full data.
 - **T-11a1–c:** all three ways of assigning give the same result, a cancelled drag changes nothing, and a drag redraws only the keys involved.
 - **T-12a–b:** a refresh restores the layout, two tabs never affect each other, Back returns to a replaced layout, and no browser storage is used. The warning appears above 1,900 characters.
-- **T-13a–b:** only the chosen class's icons load at first. With the switch on, the build holds no Blizzard art and every entry still has an icon.
+- **T-13a1–b:** only the chosen class's icons load at first. With the switch on, the build holds no Blizzard art and every entry still has an icon.
 - **T-14a–b:** axe is clean, a screen reader pass is done, the budgets hold, and every manual-test issue is closed or accepted by the owner.
 - **T-06e1–e4c:** as for the other data tasks. Everything that [the owner's decisions](owner-decisions.md) list is in or out as they say, and no id is guessed.
 - **T-08b, T-09d1–3, T-10c, T-11d1–2, T-14c:** the page does what [the owner's decisions](owner-decisions.md) say, and new colour pairs have contrast tests.
@@ -133,7 +136,7 @@ Each spec turns these into numbered criteria.
 - From T-06a1: `numbers(...[table, ...columns]: Parameters<typeof column>)` at `tools/tables.ts:45` is hard to read.
 - From T-06a1: the shuffle test at `tools/tables.test.ts:110` splits CSV with its own pattern; `parseCsv` would do.
 - From T-06a1: no test fails when `\b` is removed from `RANK` (`tools/tables.ts:20`). A subtext like `Frank 2` would cover it.
-- For T-13a: the icons to export are the `icon` numbers in `src/data/`. 136235 stands for "no icon" in the game's tables. T-13a needs none of T-06b7b, T-06d3b, T-06e4b and T-06e4c, so if one lands after it, its icons must be exported again.
+- For the next change to `CLAUDE.md`: `src/icons/` belongs in "Layout" (generated by `npm run icons`, never edited by hand), and `npm run icons` in "Commands".
 - From T-06a2: `countRanks` on anything but a spell is ignored without a problem, and no test covers it (`toEntry` in `tools/catalog.ts`).
 - From T-06a2: no test holds a spell in both an unknown and a known group (`tools/catalog.ts`).
 - From T-06a2: `tools/catalog.test.ts` could be shorter. "counts ranks by place if told to" repeats an accepted case, the `JSON.parse` line adds nothing, and the two properties build the same input. The cut-table tests stay.
@@ -157,7 +160,6 @@ Each spec turns these into numbered criteria.
 - From T-06d4, for the owner to judge: the groups of Game Functions follow the client's binding files. The game's window has another order: Movement, Interface, the action bars, Chat, Targeting, Target Markers, Vehicle, Camera, Ping System, Miscellaneous.
 - From T-06d1: `docs/data-sources.md` doesn't say what to do with a function that the game drops. Its number must stay recorded as taken, so that no other function gets it.
 - From T-06d1: `tools/curation/functions.test.ts` reads only the entries in `functions.ts`, so it doesn't see a `function` entry in another section, such as `gear.ts`.
-- For T-13a: the markers' icons are in `interface/targetingframe/`, not `interface/icons/`.
 - From T-06c2, for the owner: 349 of the 650 usable worn items have no row in `ItemSparse`, so no name, and the script can't take them. Among them are the partners of two entries in Gear: Shadowstrike (17074) for Thunderstrike, and Sang'thraze (11086) for Jang'thraze. The owner confirms Sang'thraze, Diamond Flask (20130), Burst of Knowledge (11832) and Second Wind (11819), but not Shadowstrike (issue #35), so their names must come from somewhere else than these tables. T-06e4b adds three of them, and Sang'thraze waits for its full name (T-06e4c). 435 usable consumables have the same gap.
 - From T-06d2 ([issue #39](https://github.com/ulkden/wow-keybinder/issues/39)): left out until a player confirms them are the spell Bright Campfire (7359), and 9-60 Battery Pack (274048), which has no name in the tables and isn't in the issue.
 - For T-06d3b: Engineering has a ninth learned id, 1235244. Section 4 of [the T-06d spec](T-06d-craftables-functions.md) lacks it, and the script asks for it. It has no rank and no description in the tables. Section 9 of [the T-06d3 spec](T-06d3-professions.md) says what it probably is.
@@ -250,3 +252,7 @@ Each spec turns these into numbered criteria.
 - From T-06e4a: `alsoIds` can hide a learned rank that the game's table numbers (`tools/catalog.ts:271`). A sentence in the field's comment is enough.
 - From T-06e4a: the check that `rankByPlace` is needed (`tools/learned.ts:105`) passes for ids that have no rank in the game's table.
 - From T-06e4a: no test refuses an id in `rankByPlace` that is only in `alsoIds` (`tools/catalog.test.ts:514`).
+- From T-13a1: a file in `src/data/` that isn't JSON, such as `.DS_Store`, ends `npm run icons` with a bare `SyntaxError` (`tools/build-icons.ts`). Reading only `*.json` is enough.
+- From T-13a1: of two usable PNGs with the same id, `npm run icons` takes the last one read and says nothing, so an old copy can win over a new export. Until then, empty `tools/raw/icons/` before exporting all icons again.
+- From T-13a1: a PNG that is damaged in the middle but has its end passes `isUsable` (`tools/icons.ts`), and is drawn in part.
+- For T-13a2, from T-13a1: the test of criterion 11 needs tolerance. At a pixel ratio of 1, Firefox was off by up to 9 of 255 at 24 px, and 30 at 16 px.

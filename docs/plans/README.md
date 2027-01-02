@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** the page is live with its links: the address follows each edit (T-12a3), and "Copy link" is in (T-12b). An empty combination shows, faded, what the plain key does (T-11d1), and the mouse row says how many assignments a lowered count hides (T-11d2). CI tests each browser in its own job (T-16). The Mage's scrolls, the Moose Mounts, Atiesh, the Talismans and the Faction Banner are in the menu (T-06e2, T-06e3). The page has a switch for Windows and Mac (T-09d1), and Windows hides the Command button unless it is needed (T-09d2). M3 says "Middle Mouse (M3)", and the mouse row stays put when it wraps (T-09d3). Next is T-17, then the rest in the table's order, as the owner decided on 2026-12-28 and 2027-01-02. Read [the owner's decisions](owner-decisions.md) before planning a task: where they differ from an older spec, they win, and the newest wins. The ids for T-06d3 and T-06e4 are there, except the id of Noggenfogger Elixir, which the owner hasn't been asked for yet. T-06b7b still waits for the id of the pet's Growl (question 5 of the T-06b spec). T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** the page is live with its links: the address follows each edit (T-12a3), and "Copy link" is in (T-12b). An empty combination shows, faded, what the plain key does (T-11d1), and the mouse row says how many assignments a lowered count hides (T-11d2). CI tests each browser in its own job (T-16). The Mage's scrolls, the Moose Mounts, Atiesh, the Talismans and the Faction Banner are in the menu (T-06e2, T-06e3). The page has a switch for Windows and Mac (T-09d1), and Windows hides the Command button unless it is needed (T-09d2). M3 says "Middle Mouse (M3)", and the mouse row stays put when it wraps (T-09d3). Sonnet implements simple tier B tasks, the planner builds no prototype, and agents wait for CI with one command (T-17); its merge waits for the owner's approval. Next is T-06d3, then the rest in the table's order, as the owner decided on 2026-12-28 and 2027-01-02. Read [the owner's decisions](owner-decisions.md) before planning a task: where they differ from an older spec, they win, and the newest wins. The ids for T-06d3 and T-06e4 are there, except the id of Noggenfogger Elixir, which the owner hasn't been asked for yet. T-06b7b still waits for the id of the pet's Growl (question 5 of the T-06b spec). T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -70,7 +70,7 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-06e4 | Data: spells and items whose ids waited for the game, and what the owner found wrong | A | T-06e3; the ids are [there](owner-decisions.md), but Noggenfogger Elixir needs the owner first | todo | |
 | T-09d1 | Windows/Mac switch: names and marks | B | T-09b2, T-09c2 | merged | [#99](https://github.com/ulkden/wow-keybinder/pull/99) |
 | T-09d2 | The Command button on Windows | B | T-09d1 | merged | [#102](https://github.com/ulkden/wow-keybinder/pull/102) |
-| T-09d3 | The middle mouse button's label, and a mouse row that stays put | B | T-09d2 | in review | [#103](https://github.com/ulkden/wow-keybinder/pull/103) |
+| T-09d3 | The middle mouse button's label, and a mouse row that stays put | B | T-09d2 | merged | [#103](https://github.com/ulkden/wow-keybinder/pull/103) |
 | T-17 | Use less of the weekly allotment (guardrail; owner, 2027-01-02) | C | T-09d3 | todo | |
 | T-08b | Class names in class colours | B | T-07a, T-08 | todo | |
 | T-10c | Racials only for the races that the class can be | B | T-10a2, issue #65 | todo | |
@@ -254,3 +254,6 @@ Each spec turns these into numbered criteria.
 - From T-06e2: on keys of 40 px, four wide letters (WDMM, BDMM) are cut off at the right edge. Not compared with the page before T-06e2.
 - From T-06e2: `docs/brief.md:43` doesn't mention the Mounts group. Add it with the next change to the brief.
 - From T-09d2: no test shows that `$effect.pre` in `src/ui/Modifiers.svelte` matters. With `$effect`, `e2e/system.spec.ts` passes too.
+- From T-09d3: in the still-mouse test of `e2e/mouse.spec.ts:86`, the "+" half starts at 5 buttons, not 1, so 15 clicks reach 20 and 4 land on the limit.
+- From T-09d3: `src/core/geometry.ts:96` and `:102` write M3's width twice.
+- From T-09d3: the T-09d spec says that `address.spec.ts:372` passes in Firefox, but it is skipped there.

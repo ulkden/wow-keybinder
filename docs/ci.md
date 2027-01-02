@@ -13,12 +13,38 @@ What `.github/workflows/ci.yml` and the repository settings do, and why.
 
 `scripts/gate.sh` is the only definition of `check`, so a local run and CI can't drift apart.
 
-To see that the three `browser` jobs ran every test, compare their `Running N tests` lines with the total of `npx playwright test --list` on the same commit. The three add up to it, and in each job passed and skipped add up to N:
+After a change to `ci.yml` or to the projects in `playwright.config.ts`, to see that the three `browser` jobs ran every test, compare their `Running N tests` lines with the total of `npx playwright test --list` on the same commit. The three add up to it, and in each job passed and skipped add up to N:
 
 ```sh
 gh run view <id> --log | grep -aE "Running [0-9]+ tests|[0-9]+ (passed|skipped)"
 npx playwright test --list | tail -1
 ```
+
+## Waiting for CI
+
+Push first. Then start this once, as a background command, and do nothing about CI until it ends. Don't poll beside it.
+
+```sh
+sha=$(git rev-parse HEAD) # after a merge: git fetch, then origin/main instead of HEAD
+id=
+for i in $(seq 60); do
+  id=$(gh run list --workflow ci.yml --commit "$sha" --limit 1 --json databaseId,status --jq '.[] | select(.status == "completed") | .databaseId')
+  [ -n "$id" ] && break
+  sleep 30
+done
+if [ -n "$id" ]; then
+  gh run view "$id" --json headSha,url,jobs --jq '.headSha, .url, (.jobs[] | "\(.name): \(.conclusion)")'
+else
+  echo "no finished run for $sha"; false
+fi
+```
+
+- It prints each job's conclusion and doesn't judge it: exit code 0 only means that the run is over. `check`, the three `browser` jobs and `e2e` must say `success`; on `main`, `deploy` too. On a PR, `deploy` is `skipped`.
+- Read logs only when a job has failed: `gh run view <id> --log-failed`.
+- It gives up after about 30 minutes; a run takes about 9. Then look once at `gh run list --commit <full hash>`. Start it again only if the run is queued or in progress.
+- `--commit` needs the full hash. With a short one it finds nothing.
+- Not `gh pr checks --watch`: just after a push it ends at once, because there are no checks yet.
+- If you finish or push again before it ends, stop it by its task id.
 
 ## Rules
 

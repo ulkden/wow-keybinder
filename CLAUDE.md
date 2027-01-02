@@ -52,12 +52,12 @@ Node 24 or 26. TypeScript stays on 6.0 until `typescript-eslint` supports 7 (ADR
 
 Tasks are delivered by the agents in `.claude/agents/`, following `docs/workflow.md`. Read it before starting or resuming a task.
 
-**Spawn these agents as the workflow says, without asking**, and pass `model` and `effort` on the call whenever the tier differs from the agent file (tier B is the default):
+**Spawn these agents as the workflow says, without asking**, and pass `model` and `effort` on the call whenever the tier or the spec differs from the agent file (tier B is the default):
 
 | Tier | What | planner | implementer | reviews |
 |---|---|---|---|---|
 | **A** | link format, tab state, data script | opus xhigh | opus high | correctness opus high + design opus high |
-| **B** | UI, theme, curated data, search | opus high | opus medium | correctness opus high + design opus medium |
+| **B** | UI, theme, curated data, search | opus high | opus medium; sonnet medium if the spec says it's simple | correctness opus high + design opus medium |
 | **C** | docs, build, CI, refactors with no behaviour change | opus medium | sonnet medium | correctness only, opus medium |
 
 The tester is always sonnet medium. Run one agent at a time.

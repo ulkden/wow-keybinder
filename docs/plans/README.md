@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** the page is live with its links: the address follows each edit (T-12a3), and "Copy link" is in (T-12b). An empty combination shows, faded, what the plain key does (T-11d1), and the mouse row says how many assignments a lowered count hides (T-11d2). CI tests each browser in its own job (T-16). The Mage's scrolls, the Moose Mounts, Atiesh, the Talismans and the Faction Banner are in the menu (T-06e2, T-06e3). T-09d is in three PRs with one spec: after T-09d1 come T-09d2 and T-09d3, then T-17, then the rest in the table's order, as the owner decided on 2026-12-28 and 2027-01-02. Read [the owner's decisions](owner-decisions.md) before planning a task: where they differ from an older spec, they win, and the newest wins. The ids for T-06d3 and T-06e4 are there, except the id of Noggenfogger Elixir, which the owner hasn't been asked for yet. T-06b7b still waits for the id of the pet's Growl (question 5 of the T-06b spec). T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** the page is live with its links: the address follows each edit (T-12a3), and "Copy link" is in (T-12b). An empty combination shows, faded, what the plain key does (T-11d1), and the mouse row says how many assignments a lowered count hides (T-11d2). CI tests each browser in its own job (T-16). The Mage's scrolls, the Moose Mounts, Atiesh, the Talismans and the Faction Banner are in the menu (T-06e2, T-06e3). The page has a switch for Windows and Mac (T-09d1), and Windows hides the Command button unless it is needed (T-09d2). Next are T-09d3, with the same spec, then T-17, then the rest in the table's order, as the owner decided on 2026-12-28 and 2027-01-02. Read [the owner's decisions](owner-decisions.md) before planning a task: where they differ from an older spec, they win, and the newest wins. The ids for T-06d3 and T-06e4 are there, except the id of Noggenfogger Elixir, which the owner hasn't been asked for yet. T-06b7b still waits for the id of the pet's Growl (question 5 of the T-06b spec). T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -68,8 +68,8 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-06e2 | Data: the Mage's scrolls and the Moose Mounts | B | T-06e1 | merged | [#95](https://github.com/ulkden/wow-keybinder/pull/95) |
 | T-06e3 | Data: items with several right ids under one name | A | T-06e1 | merged | [#97](https://github.com/ulkden/wow-keybinder/pull/97) |
 | T-06e4 | Data: spells and items whose ids waited for the game, and what the owner found wrong | A | T-06e3; the ids are [there](owner-decisions.md), but Noggenfogger Elixir needs the owner first | todo | |
-| T-09d1 | Windows/Mac switch: names and marks | B | T-09b2, T-09c2 | in review | [#99](https://github.com/ulkden/wow-keybinder/pull/99) |
-| T-09d2 | The Command button on Windows | B | T-09d1 | todo | |
+| T-09d1 | Windows/Mac switch: names and marks | B | T-09b2, T-09c2 | merged | [#99](https://github.com/ulkden/wow-keybinder/pull/99) |
+| T-09d2 | The Command button on Windows | B | T-09d1 | in review | [#102](https://github.com/ulkden/wow-keybinder/pull/102) |
 | T-09d3 | The middle mouse button's label, and a mouse row that stays put | B | T-09d2 | todo | |
 | T-17 | Use less of the weekly allotment (guardrail; owner, 2027-01-02) | C | T-09d3 | todo | |
 | T-08b | Class names in class colours | B | T-07a, T-08 | todo | |

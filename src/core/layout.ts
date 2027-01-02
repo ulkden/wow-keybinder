@@ -1,11 +1,12 @@
 import {
   DEFAULT_MOUSE_BUTTONS,
+  KEYS,
   MAX_MOUSE_BUTTONS,
   MIN_MOUSE_BUTTONS,
   MOUSE_BUTTONS,
   type KeyId,
 } from './keys.ts';
-import { LAYERS, type Layer } from './layers.ts';
+import { hasModifier, LAYERS, type Layer } from './layers.ts';
 import { FOREVER } from './link-numbers.ts';
 
 /** Ids are never looked up here, so an id that the data doesn't know is kept (N1). */
@@ -144,6 +145,12 @@ export function isVisible(layout: Pick<Layout, 'mouseButtons'>, key: KeyId): boo
 export function countHidden({ mouseButtons, bindings }: Pick<Layout, 'mouseButtons' | 'bindings'>) {
   const hidden = MOUSE_BUTTONS.slice(mouseButtons);
   return LAYERS.flatMap((on) => hidden.filter((key) => bindings.has(slotOf(on, key)))).length;
+}
+
+/** Something is on a combination with Command, be it on a hidden mouse button. */
+export function usesCommand(bindings: Layout['bindings']): boolean {
+  const layers = LAYERS.filter((on) => hasModifier(on, 'command'));
+  return layers.some((on) => KEYS.some((key) => bindings.has(slotOf(on, key))));
 }
 
 /** What the page can't show. Unknown ids and classes aren't here: only the data files can tell. */

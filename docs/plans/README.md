@@ -262,3 +262,5 @@ Each spec turns these into numbered criteria.
 - From T-14a1: `e2e/phone.spec.ts` checks the note, the buttons and the two view-only cases that `src/ui/App.test.ts` has too. One of the two is enough.
 - From T-14a1: "on a phone, %s can only be looked at" in `src/ui/App.test.ts` works out from the page which buttons it expects. A column in its table would be clearer.
 - From T-14a1: in "nothing that is pressed changes the address" (`e2e/phone.spec.ts`), Ctrl+Z and Escape can't fail, because there is nothing to undo or to deselect.
+- From T-14a2: no test in Chromium or Firefox fails without `preventScroll` in `src/ui/Key.svelte`. They focus a pressed button themselves, so it is for Safari.
+- From T-14a2: on a phone with the page scrolled to its very end, the keys move down when the line gets shorter (24 px at 320 × 568, from a tap on M1 with a long text to M2 with one line less). This follows from the spec, which doesn't keep the line's room. For the manual test, [issue #116](https://github.com/ulkden/wow-keybinder/issues/116).

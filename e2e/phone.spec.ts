@@ -370,6 +370,24 @@ test.describe('reading by touch', () => {
       expect(Math.abs(after[side] - before[side]), side).toBeLessThan(NOISE);
   });
 
+  test('after a long text, a short one takes as little room as before', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await open(page, FULL);
+    const height = async () => {
+      const { top, bottom } = await sides(line(page));
+      return bottom - top;
+    };
+    const before = await height(); // of the hint, in one line
+    for (const name of MODIFIERS) await button(page, name).tap();
+    await key(page, 'KeyQ').tap();
+    await expect(line(page)).toHaveText(LONG_LINE);
+    expect(await height()).toBeGreaterThan(before + 40); // two lines more
+    for (const name of ['Shift', 'Ctrl', 'Alt']) await button(page, name).tap();
+    await key(page, 'KeyA').tap();
+    await expect(line(page)).toHaveText('Command+A, macro Burst');
+    expect(Math.abs((await height()) - before)).toBeLessThan(NOISE);
+  });
+
   test('the line keeps its key until another is tapped, and a swipe changes nothing', async ({
     page,
   }) => {

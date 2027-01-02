@@ -39,7 +39,7 @@ Each leaves the live page whole: first all nine classes have an icon, then every
 
 1. It collects the `icon` numbers of each file in `src/data/`, `menu.json` included.
 2. It looks for `<id>.png` anywhere in the folder. Other files are ignored.
-3. **If any is missing or unusable** it changes nothing in `src/icons/`, writes the filter for only those icons to `tools/raw/icons-filter.txt`, says how many of how many and where the filter is, and exits 1. A missing folder counts as an empty one. Unusable means: not a PNG, or not square. Read both from the file's header.
+3. **If any is missing or unusable** it changes nothing in `src/icons/`, writes the filter for only those icons to `tools/raw/icons-filter.txt`, says how many of how many and where the filter is, and exits 1. A missing folder counts as an empty one. Unusable means: not a PNG, not square, or cut off, because an export can stop midway. Read the first two from the file's header, and the last from its end, which must be a complete `IEND` chunk.
 4. **Otherwise** it makes all the sheets in memory, then replaces what is in `src/icons/`, and prints each sheet's icons and KB, and the total.
 
 So the same command says what to export at first, after a data task, and after a patch.

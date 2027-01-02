@@ -44,12 +44,12 @@ it('the filter finds exactly the wanted ids, whatever they are', () => {
   );
 });
 
-/** The start of a PNG, up to its size. */
+/** The start of a PNG, up to its size, and its end. */
 function png(width: number, height: number): Buffer {
   const start = Buffer.from('89504e470d0a1a0a0000000d494844520000000000000000', 'hex');
   start.writeUInt32BE(width, 16);
   start.writeUInt32BE(height, 20);
-  return start;
+  return Buffer.concat([start, Buffer.from('0000000049454e44ae426082', 'hex')]);
 }
 
 it('only a square PNG is usable', () => {
@@ -57,7 +57,9 @@ it('only a square PNG is usable', () => {
   const bad = {
     'not square': png(64, 32),
     'no size': png(0, 0),
-    'cut off': png(64, 64).subarray(0, 23),
+    'cut off in its header': png(64, 64).subarray(0, 23),
+    'cut off after its header': png(64, 64).subarray(0, 24),
+    'cut off in its end': png(64, 64).subarray(0, -1),
     empty: Buffer.alloc(0),
     'not a PNG': Buffer.from('BLP2'.padEnd(64, '\0')),
     'another signature': Buffer.from(png(64, 64)).fill('G', 0, 1),

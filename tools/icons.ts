@@ -22,10 +22,12 @@ export function filterFor(ids: readonly number[]): string {
 }
 
 const PNG_START = Buffer.from('\x89PNG\r\n\x1a\n\0\0\0\rIHDR', 'latin1');
+const PNG_END = Buffer.from('0000000049454e44ae426082', 'hex');
 
-/** Whether it is a PNG and square, as far as its header says. */
+/** Whether it is a PNG, square as its header says, and not cut off: an export can stop midway. */
 export function isUsable(png: Buffer): boolean {
   if (png.length < 24 || !png.subarray(0, PNG_START.length).equals(PNG_START)) return false;
+  if (!png.subarray(-PNG_END.length).equals(PNG_END)) return false;
   const width = png.readUInt32BE(16);
   return width > 0 && width === png.readUInt32BE(20);
 }

@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { colour } from './checks.ts';
 
 test.use({ deviceScaleFactor: 4 }); // so that the picture of the states shows single pixels
 
@@ -18,19 +19,6 @@ const control = (kind: string, attributes = '', name = 'Q') =>
   kind === 'field'
     ? `<input class="field" aria-label="${name}" ${attributes}>`
     : `<button class="${kind}" ${attributes}>${name}</button>`;
-
-/** The colour of a token as `toHaveCSS` sees it. */
-const colour = (page: Page, name: string) =>
-  page.evaluate((token) => {
-    const root = document.documentElement;
-    if (!getComputedStyle(root).getPropertyValue(token)) throw new Error(`no token ${token}`);
-    const probe = document.createElement('i');
-    probe.style.color = `var(${token})`;
-    root.append(probe);
-    const { color } = getComputedStyle(probe);
-    probe.remove();
-    return color;
-  }, `--color-${name}`);
 
 const mark = (page: Page, id: string) =>
   page.locator(`#${id}`).evaluate((element) => {

@@ -28,6 +28,7 @@
 {"kind":"spell","name":"Intimidating Shout","ids":[{"id":5246,"icon":132154}]},
 {"kind":"spell","name":"Piercing Howl","ids":[{"id":12323,"icon":136147}]},
 {"kind":"spell","name":"Pummel","ids":[{"id":6552,"icon":132938,"rank":1},{"id":6554,"icon":132938,"rank":2}]},
+{"kind":"spell","name":"Reckless Swings","ids":[{"id":1329555,"icon":132334}]},
 {"kind":"spell","name":"Recklessness","ids":[{"id":1719,"icon":132109}]},
 {"kind":"spell","name":"Slam","ids":[{"id":1240193,"icon":132340,"rank":1},{"id":1464,"icon":132340,"rank":2},{"id":8820,"icon":132340,"rank":3},{"id":11604,"icon":132340,"rank":4},{"id":11605,"icon":132340,"rank":5}]},
 {"kind":"spell","name":"Whirlwind","ids":[{"id":1680,"icon":132369}]}

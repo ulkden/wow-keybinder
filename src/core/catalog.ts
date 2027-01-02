@@ -50,7 +50,10 @@ export interface Entry {
   readonly tags?: readonly string[];
   /** One, or each rank from 1 up. */
   readonly ids: readonly EntryId[];
-  /** Other items of this name. The menu gives the one in `ids`, but a link can hold any of them. */
+  /**
+   * Other items or spells of this name, also an id that left the menu. The menu gives the one in
+   * `ids`, but a link can hold any of them.
+   */
   readonly alsoIds?: readonly number[];
 }
 

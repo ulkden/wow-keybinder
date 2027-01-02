@@ -19,9 +19,6 @@ export const shaman: Curation = {
     {
       group: 'shaman/elemental',
       entries: [
-        { kind: 'spell', name: 'Call of the Ancestors', ids: [66843] },
-        { kind: 'spell', name: 'Call of the Elements', ids: [66842] },
-        { kind: 'spell', name: 'Call of the Spirits', ids: [66844] },
         { kind: 'spell', name: 'Chain Lightning', ids: [421, 930, 2860, 10605] },
         { kind: 'spell', name: 'Earth Shock', ids: [8042, 8044, 8045, 8046, 10412, 10413, 10414] },
         { kind: 'spell', name: 'Earthbind Totem', ids: [2484] },
@@ -44,7 +41,6 @@ export const shaman: Curation = {
         { kind: 'spell', name: 'Purge', ids: [370, 8012] },
         { kind: 'spell', name: 'Searing Totem', ids: [3599, 6363, 6364, 6365, 10437, 10438] },
         { kind: 'spell', name: 'Stoneclaw Totem', ids: [5730, 6390, 6391, 6392, 10427, 10428] },
-        { kind: 'spell', name: 'Totemic Recall', ids: [36936] },
       ],
     },
     {
@@ -78,7 +74,6 @@ export const shaman: Curation = {
         { kind: 'spell', name: 'Stoneskin Totem', ids: [8071, 8154, 8155, 10406, 10407, 10408] },
         { kind: 'spell', name: 'Stormstrike', ids: [17364] },
         { kind: 'spell', name: 'Strength of Earth Totem', ids: [8075, 8160, 8161, 10442, 25361] },
-        { kind: 'spell', name: 'Totemic Call', ids: [437009] },
         { kind: 'spell', name: 'Water Breathing', ids: [131] },
         { kind: 'spell', name: 'Water Walking', ids: [546] },
         { kind: 'spell', name: 'Windfury Totem', ids: [8512, 10613, 10614] },

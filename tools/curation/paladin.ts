@@ -45,6 +45,16 @@ export const paladin: Curation = {
         { kind: 'spell', name: 'Purify', ids: [1152] },
         { kind: 'spell', name: 'Redemption', ids: [7328, 10322, 10324, 20772, 20773] },
         { kind: 'spell', name: 'Seal of Light', ids: [20165, 20347, 20348, 20349] },
+        // The owner's word: 20154 is rank 1 and 21084 rank 2 (issue #27). The tables call both rank
+        // 1, and 20287 rank 2. That leaves no rank for 20287. Whether it has one is an open question:
+        // section 5 of docs/plans/T-06e4-confirmed-ids.md.
+        {
+          kind: 'spell',
+          name: 'Seal of Righteousness',
+          ids: [20154, 21084, 20288, 20289, 20290, 20291, 20292, 20293],
+          rankByPlace: [21084],
+          leftOut: [20287],
+        },
         { kind: 'spell', name: 'Seal of Wisdom', ids: [20166, 20356, 20357] },
         { kind: 'spell', name: 'Sense Undead', ids: [5502] },
         { kind: 'spell', name: 'Turn Undead', ids: [2878, 5627, 10326] },
@@ -66,7 +76,6 @@ export const paladin: Curation = {
         { kind: 'spell', name: 'Frost Resistance Aura', ids: [19888, 19897, 19898] },
         { kind: 'spell', name: 'Greater Blessing of Kings', ids: [25898] },
         { kind: 'spell', name: 'Hammer of Justice', ids: [853, 5588, 5589, 10308] },
-        { kind: 'spell', name: 'Hammer of the Righteous', ids: [407632] },
         { kind: 'spell', name: 'Holy Shield', ids: [20925, 20927, 20928, 1239570] },
         { kind: 'spell', name: 'Righteous Fury', ids: [25780] },
         {
@@ -118,6 +127,8 @@ export const paladin: Curation = {
         { kind: 'spell', name: 'Summon Charger', ids: [23214] },
         // The one for the Undead.
         { kind: 'spell', name: 'Summon Forsaken Charger', ids: [1296534] },
+        // 13819 is the Alliance's, 1279399 the Undead's (issue #27).
+        { kind: 'spell', name: 'Summon Warhorse', ids: [13819], alsoIds: [1279399] },
       ],
     },
   ],

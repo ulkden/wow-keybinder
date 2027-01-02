@@ -1,8 +1,5 @@
 {"game":1,"build":"1.60.1.71619","groups":[
 {"id":"elemental","name":"Elemental","entries":[
-{"kind":"spell","name":"Call of the Ancestors","ids":[{"id":66843,"icon":310731}]},
-{"kind":"spell","name":"Call of the Elements","ids":[{"id":66842,"icon":310730}]},
-{"kind":"spell","name":"Call of the Spirits","ids":[{"id":66844,"icon":310732}]},
 {"kind":"spell","name":"Chain Lightning","ids":[{"id":421,"icon":136015,"rank":1},{"id":930,"icon":136015,"rank":2},{"id":2860,"icon":136015,"rank":3},{"id":10605,"icon":136015,"rank":4}]},
 {"kind":"spell","name":"Earth Shock","ids":[{"id":8042,"icon":136026,"rank":1},{"id":8044,"icon":136026,"rank":2},{"id":8045,"icon":136026,"rank":3},{"id":8046,"icon":136026,"rank":4},{"id":10412,"icon":136026,"rank":5},{"id":10413,"icon":136026,"rank":6},{"id":10414,"icon":136026,"rank":7}]},
 {"kind":"spell","name":"Earthbind Totem","ids":[{"id":2484,"icon":136102}]},
@@ -14,8 +11,7 @@
 {"kind":"spell","name":"Magma Totem","ids":[{"id":8190,"icon":135826,"rank":1},{"id":10585,"icon":135826,"rank":2},{"id":10586,"icon":135826,"rank":3},{"id":10587,"icon":135826,"rank":4}]},
 {"kind":"spell","name":"Purge","ids":[{"id":370,"icon":136075,"rank":1},{"id":8012,"icon":136075,"rank":2}]},
 {"kind":"spell","name":"Searing Totem","ids":[{"id":3599,"icon":135825,"rank":1},{"id":6363,"icon":135825,"rank":2},{"id":6364,"icon":135825,"rank":3},{"id":6365,"icon":135825,"rank":4},{"id":10437,"icon":135825,"rank":5},{"id":10438,"icon":135825,"rank":6}]},
-{"kind":"spell","name":"Stoneclaw Totem","ids":[{"id":5730,"icon":136097,"rank":1},{"id":6390,"icon":136097,"rank":2},{"id":6391,"icon":136097,"rank":3},{"id":6392,"icon":136097,"rank":4},{"id":10427,"icon":136097,"rank":5},{"id":10428,"icon":136097,"rank":6}]},
-{"kind":"spell","name":"Totemic Recall","ids":[{"id":36936,"icon":310733}]}
+{"kind":"spell","name":"Stoneclaw Totem","ids":[{"id":5730,"icon":136097,"rank":1},{"id":6390,"icon":136097,"rank":2},{"id":6391,"icon":136097,"rank":3},{"id":6392,"icon":136097,"rank":4},{"id":10427,"icon":136097,"rank":5},{"id":10428,"icon":136097,"rank":6}]}
 ]},
 {"id":"enhancement","name":"Enhancement","entries":[
 {"kind":"spell","name":"Astral Recall","ids":[{"id":556,"icon":136010}]},
@@ -36,7 +32,6 @@
 {"kind":"spell","name":"Stoneskin Totem","ids":[{"id":8071,"icon":136098,"rank":1},{"id":8154,"icon":136098,"rank":2},{"id":8155,"icon":136098,"rank":3},{"id":10406,"icon":136098,"rank":4},{"id":10407,"icon":136098,"rank":5},{"id":10408,"icon":136098,"rank":6}]},
 {"kind":"spell","name":"Stormstrike","ids":[{"id":17364,"icon":132314}]},
 {"kind":"spell","name":"Strength of Earth Totem","ids":[{"id":8075,"icon":136023,"rank":1},{"id":8160,"icon":136023,"rank":2},{"id":8161,"icon":136023,"rank":3},{"id":10442,"icon":136023,"rank":4},{"id":25361,"icon":136023,"rank":5}]},
-{"kind":"spell","name":"Totemic Call","ids":[{"id":437009,"icon":538574}]},
 {"kind":"spell","name":"Water Breathing","ids":[{"id":131,"icon":136148}]},
 {"kind":"spell","name":"Water Walking","ids":[{"id":546,"icon":135863}]},
 {"kind":"spell","name":"Windfury Totem","ids":[{"id":8512,"icon":136114,"rank":1},{"id":10613,"icon":136114,"rank":2},{"id":10614,"icon":136114,"rank":3}]},

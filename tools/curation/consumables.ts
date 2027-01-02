@@ -146,6 +146,8 @@ export const consumables: Curation = {
         { kind: 'item', name: 'Elixir of the Phalanx', ids: [250329] },
         { kind: 'item', name: 'Gift of Arthas', ids: [9088] },
         { kind: 'item', name: 'Minor Arcane Elixir', ids: [247754] },
+        // The other is probably a leftover. The owner confirmed this one (issue #33).
+        { kind: 'item', name: 'Lesser Arcane Elixir', ids: [250342], leftOut: [217398] },
         { kind: 'item', name: 'Arcane Elixir', ids: [9155] },
         { kind: 'item', name: 'Greater Arcane Elixir', ids: [13454] },
         { kind: 'item', name: 'Elixir of Fire Power', ids: [6373] },

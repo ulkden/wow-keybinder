@@ -84,9 +84,12 @@ it('keeps the macros of the menu in a link', () => {
   }
 });
 
-// Leftovers of other versions of the game: "T-06e1" in docs/plans/owner-decisions.md.
+// Leftovers of other versions of the game, and six spells that can't be learned: "T-06e1" and
+// "T-06e4" in docs/plans/owner-decisions.md.
 const REMOVED: Bindable[] = [
-  ...[469145, 415423, 409580].map((id) => ({ kind: 'spell', id }) as const),
+  ...[469145, 415423, 409580, 407632, 66843, 66842, 66844, 36936, 437009].map(
+    (id) => ({ kind: 'spell', id }) as const,
+  ),
   ...[217347, 217346, 217345, 226374, 234444, 210708, 10719].map(
     (id) => ({ kind: 'item', id }) as const,
   ),
@@ -99,19 +102,21 @@ it.each(REMOVED)('keeps $kind $id in a link, though it left the menu', (bindable
 });
 
 it.each([
-  ['Atiesh, Greatstaff of the Guardian', 'AotG', [22589, 22630, 22631, 22632]],
-  ['Talisman of Arathor', 'ToA', [20071, 21117, 21118, 21119]],
-  ["Defiler's Talisman", 'DT', [20072, 21115, 21116, 21120]],
-  ['Faction Banner', 'FB', [279972, 279973]],
-])(
-  'knows every id of %s, puts the first in the menu, and keeps each in a link',
-  (name, short, ids) => {
+  ['item', 'Atiesh, Greatstaff of the Guardian', 'AotG', [22589, 22630, 22631, 22632]],
+  ['item', 'Talisman of Arathor', 'ToA', [20071, 21117, 21118, 21119]],
+  ['item', "Defiler's Talisman", 'DT', [20072, 21115, 21116, 21120]],
+  ['item', 'Faction Banner', 'FB', [279972, 279973]],
+  ['spell', 'Summon Warhorse', 'SW', [13819, 1279399]],
+  ['spell', 'Find Herbs', 'FH', [2383, 8387]],
+] as const)(
+  'knows every id of the %s %s, puts the first in the menu, and keeps each in a link',
+  (kind, name, short, ids) => {
     const rows = entries.filter((entry) => entry.name === name).flatMap(rowsOf);
-    expect(rows.map(({ id }) => id)).toEqual(ids.slice(0, 1));
+    expect(rows.map(bindableOf)).toEqual([{ kind, id: ids[0] }]);
     for (const id of ids) {
-      const layout = assign(EMPTY_LAYOUT, '0:KeyQ', { kind: 'item', id });
-      expect(describe({ kind: 'item', id }, names)).toEqual({ name, short });
-      expect(names.get(`item:${id}`)?.icon).toBe(rows[0]?.icon);
+      const layout = assign(EMPTY_LAYOUT, '0:KeyQ', { kind, id });
+      expect(describe({ kind, id }, names)).toEqual({ name, short });
+      expect(names.get(`${kind}:${id}`)?.icon).toBe(rows[0]?.icon);
       expect(decodeLink(encodeLink(layout))).toEqual({ ok: true, layout });
     }
   },

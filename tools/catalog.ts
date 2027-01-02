@@ -42,8 +42,9 @@ export interface CuratedEntry {
   /** One, or each rank of a spell from 1 up. */
   readonly ids: readonly number[];
   /**
-   * Other items of this name that players have too, such as one for each level. The entry stands for
-   * all of them. A comment says what tells them apart.
+   * Other items or spells of this name that players have too, such as one for each side, or an id
+   * that left the menu. The entry stands for all of them. A comment says what tells them apart. A
+   * spell with ranks can't have any.
    */
   readonly alsoIds?: readonly number[];
   /**
@@ -51,11 +52,19 @@ export interface CuratedEntry {
    * first: with this set, another spell of the same name without a rank isn't noticed.
    */
   readonly countRanks?: boolean;
+  /**
+   * Ids whose rank is their place in `ids`, although the game's table gives another. Only for what
+   * the owner has decided. A comment says where.
+   */
+  readonly rankByPlace?: readonly number[];
   /** What the game also lists under this name, left out on purpose. A comment says why. */
   readonly leftOut?: readonly number[];
   /** For a talent that SkillLineAbility lacks. */
   readonly talentOnly?: boolean;
-  /** File id, instead of the table's. Functions, markers and macros have no table, so they need one. */
+  /**
+   * File id for every id of the entry, instead of the table's. So with it, `alsoIds` can hold an id
+   * with another icon. Functions, markers and macros have no table, so they need one.
+   */
   readonly icon?: number;
   /** Extra words that the search finds the entry by, such as `mana` for a rune. */
   readonly tags?: readonly string[];
@@ -217,7 +226,7 @@ export function tablesOf(sections: readonly SectionData[]): Tables {
 
 /** Looks up the ids of one entry, and checks all that doesn't depend on other entries. */
 function toEntry(curated: CuratedEntry, tables: Tables, report: Report): Entry {
-  const { kind, name, short, class: classId, tags, alsoIds = [] } = curated;
+  const { kind, name, short, class: classId, tags, alsoIds = [], rankByPlace = [] } = curated;
   const table = kind === 'spell' || kind === 'item' ? tables[kind] : undefined;
   const ids = [...new Set(curated.ids)];
   const allIds = [...new Set([...ids, ...alsoIds])];
@@ -226,7 +235,10 @@ function toEntry(curated: CuratedEntry, tables: Tables, report: Report): Entry {
   }
   if (ids.length === 0) report('it has no id');
   if (ids.length > 1 && kind !== 'spell') report('only a spell can have several ids');
-  if (alsoIds.length > 0 && kind !== 'item') report('only an item can have `alsoIds`');
+  const misplaced = rankByPlace.filter((id) => kind !== 'spell' || !ids.includes(id));
+  if (misplaced.length > 0) {
+    report('only an id in the `ids` of a spell can be in `rankByPlace`', ...misplaced);
+  }
   if (curated.icon !== undefined && !isIcon(curated.icon)) report(notAnIcon(curated.icon));
   if (short !== undefined && !/^\S{1,4}$/u.test(short)) {
     report(`its \`short\` '${short}' isn't 1 to 4 characters without spaces`);
@@ -241,7 +253,7 @@ function toEntry(curated: CuratedEntry, tables: Tables, report: Report): Entry {
   const allRows = allIds.map((id, i): EntryId => {
     const row = table?.get(id);
     const icon = curated.icon ?? row?.icon ?? 0;
-    const rank = row?.rank ?? (countRanks ? i + 1 : undefined);
+    const rank = rankByPlace.includes(id) ? i + 1 : (row?.rank ?? (countRanks ? i + 1 : undefined));
     if (!Number.isInteger(id) || id < 0 || id > (kind === 'marker' ? MAX_MARKER : MAX_ID)) {
       report('this id is impossible', id);
     } else if (table && !row) {
@@ -255,6 +267,10 @@ function toEntry(curated: CuratedEntry, tables: Tables, report: Report): Entry {
   });
   const rows = allRows.slice(0, ids.length);
   const others = allRows.slice(ids.length);
+  const isRanked = rows.some(({ rank }) => rank !== undefined);
+  if (alsoIds.length > 0 && kind !== 'item' && (kind !== 'spell' || isRanked)) {
+    report('only an item, or a spell without ranks, can have `alsoIds`');
+  }
   const [first] = rows;
   for (const { id, icon } of others) {
     if (first && isMeant(first.id) && isMeant(id) && icon !== first.icon) {

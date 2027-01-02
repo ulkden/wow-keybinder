@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** the page is live with its links: the address follows each edit (T-12a3), and "Copy link" is in (T-12b). An empty combination shows, faded, what the plain key does (T-11d1), and the mouse row says how many assignments a lowered count hides (T-11d2). CI tests each browser in its own job (T-16). The Mage's scrolls, the Moose Mounts, Atiesh, the Talismans and the Faction Banner are in the menu (T-06e2, T-06e3). The page has a switch for Windows and Mac (T-09d1), and Windows hides the Command button unless it is needed (T-09d2). M3 says "Middle Mouse (M3)", and the mouse row stays put when it wraps (T-09d3). The names on the class page have the game's class colours (T-08b). T-10c, next in the table, waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65), and T-13a2 to a4 and T-13b for the owner's export of the icons and a yes (section 5 of [the T-13a spec](T-13a-icon-sheets.md)). `npm run icons` says what to export and makes the sheets (T-13a1). So T-14a is next, then the rest in the table's order, as the owner decided on 2026-12-28 and 2027-01-02. Read [the owner's decisions](owner-decisions.md) before planning a task: where they differ from an older spec, they win, and the newest wins. Cooking is in the menu, and Find Herbs has no rank 2 (T-06d3). Reckless Swings, Seal of Righteousness, Summon Warhorse, Lesser Arcane Elixir, Anathema and Benediction are in the menu, six spells that can't be learned are out, and a spell without ranks can have `alsoIds` (T-06e4a). T-06d3b waits for the owner's answer in [issue #107](https://github.com/ulkden/wow-keybinder/issues/107), and T-17 for the owner in [#105](https://github.com/ulkden/wow-keybinder/pull/105). T-06e4b waits for the owner's yes to `typedName`, and T-06e4c for the owner's answers (sections 9 and 10 of [the T-06e4 spec](T-06e4-confirmed-ids.md)). T-06b7b still waits for the id of the pet's Growl (question 5 of the T-06b spec). The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** the page is live with its links: the address follows each edit (T-12a3), and "Copy link" is in (T-12b). An empty combination shows, faded, what the plain key does (T-11d1), and the mouse row says how many assignments a lowered count hides (T-11d2). CI tests each browser in its own job (T-16). The Mage's scrolls, the Moose Mounts, Atiesh, the Talismans and the Faction Banner are in the menu (T-06e2, T-06e3). The page has a switch for Windows and Mac (T-09d1), and Windows hides the Command button unless it is needed (T-09d2). M3 says "Middle Mouse (M3)", and the mouse row stays put when it wraps (T-09d3). The names on the class page have the game's class colours (T-08b). T-10c, next in the table, waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65), and T-13a2 to a4 and T-13b for the owner's export of the icons and a yes (section 5 of [the T-13a spec](T-13a-icon-sheets.md)). `npm run icons` says what to export and makes the sheets (T-13a1). On a phone, a layout can be read but not edited (T-14a1). So T-14a2 is next, then the rest in the table's order, as the owner decided on 2026-12-28 and 2027-01-02. Read [the owner's decisions](owner-decisions.md) before planning a task: where they differ from an older spec, they win, and the newest wins. Cooking is in the menu, and Find Herbs has no rank 2 (T-06d3). Reckless Swings, Seal of Righteousness, Summon Warhorse, Lesser Arcane Elixir, Anathema and Benediction are in the menu, six spells that can't be learned are out, and a spell without ranks can have `alsoIds` (T-06e4a). T-06d3b waits for the owner's answer in [issue #107](https://github.com/ulkden/wow-keybinder/issues/107), and T-17 for the owner in [#105](https://github.com/ulkden/wow-keybinder/pull/105). T-06e4b waits for the owner's yes to `typedName`, and T-06e4c for the owner's answers (sections 9 and 10 of [the T-06e4 spec](T-06e4-confirmed-ids.md)). T-06b7b still waits for the id of the pet's Growl (question 5 of the T-06b spec). The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -77,13 +77,14 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-17 | Use less of the weekly allotment (guardrail; owner, 2027-01-02) | C | T-09d3 | todo | |
 | T-08b | Class names in class colours | B | T-07a, T-08 | merged | [#110](https://github.com/ulkden/wow-keybinder/pull/110) |
 | T-10c | Racials only for the races that the class can be | B | T-10a2, issue #65 | todo | |
-| T-13a1 | The script that says which icons to export, and makes the sheets | B | T-03, T-06d2 | in review | [#112](https://github.com/ulkden/wow-keybinder/pull/112) |
+| T-13a1 | The script that says which icons to export, and makes the sheets | B | T-03, T-06d2 | merged | [#112](https://github.com/ulkden/wow-keybinder/pull/112) |
 | T-13a2 | The icon sheets, and the icons on the class page | B | T-13a1, the owner's export and yes (section 5 of [the spec](T-13a-icon-sheets.md)) | todo | |
 | T-13a3 | Icons in the menu and in search results | B | T-13a2 | todo | |
 | T-13a4 | Icons on the keys | B | T-13a3 | todo | |
 | T-13b | Neutral icon set and its switch | B | T-13a4 | todo | |
-| T-14a | Phone view | B | T-12b | todo | |
-| T-14c | Polish: font, links, problem reports, privacy policy, notice | B | T-14a, the Discord address | todo | |
+| T-14a1 | Phone view: layouts are view only on a phone ([spec](T-14a-phone-view.md)) | B | T-12b | in review | [#114](https://github.com/ulkden/wow-keybinder/pull/114) |
+| T-14a2 | Phone view: reading by touch, with the line in view (section 5 of the spec) | B | T-14a1 | todo | |
+| T-14c | Polish: font, links, problem reports, privacy policy, notice | B | T-14a2, the Discord address | todo | |
 | T-15 | "Ctrl-C leaves the session running" in `scripts/orchestrate-test.sh` is flaky: find out why. It must not be loosened | C | – | todo | |
 | T-14b | Accessibility and performance pass, manual tests, first release | B | all above | todo | |
 | T-11e | Mod Bind: a short name for a mod's binding, as a new kind in the link format | A | T-14b | todo | |
@@ -118,7 +119,7 @@ Each spec turns these into numbered criteria.
 - **T-11a1–c:** all three ways of assigning give the same result, a cancelled drag changes nothing, and a drag redraws only the keys involved.
 - **T-12a–b:** a refresh restores the layout, two tabs never affect each other, Back returns to a replaced layout, and no browser storage is used. The warning appears above 1,900 characters.
 - **T-13a1–b:** only the chosen class's icons load at first. With the switch on, the build holds no Blizzard art and every entry still has an icon.
-- **T-14a–b:** axe is clean, a screen reader pass is done, the budgets hold, and every manual-test issue is closed or accepted by the owner.
+- **T-14a1–2, T-14b:** on a phone, a layout can be read and not edited, and a zoomed desktop window keeps the editor. For the release, axe is clean, a screen reader pass is done, the budgets hold, and every manual-test issue is closed or accepted by the owner.
 - **T-06e1–e4c:** as for the other data tasks. Everything that [the owner's decisions](owner-decisions.md) list is in or out as they say, and no id is guessed.
 - **T-08b, T-09d1–3, T-10c, T-11d1–2, T-14c:** the page does what [the owner's decisions](owner-decisions.md) say, and new colour pairs have contrast tests.
 - **T-17:** the workflow documents and agent files say so: Sonnet implements simple tier B tasks, such as T-08b and the data tasks; the planner builds no prototype, unless the spec depends on something that only a trial can settle; agents wait for CI with one background command, and read logs only when something fails. Review 2 for data tasks and the tester's gate run stay.
@@ -148,7 +149,7 @@ Each spec turns these into numbered criteria.
 - From T-06a3: any unrelated mistake in the curation also fails "an id listed twice in the committed data is reported" (`tools/data.test.ts`), without the hint about `npm run data`. `toContainEqual` closes it.
 - For the next change to `CLAUDE.md`: "Commands" lacks `npm run data`.
 - For the next change to `CLAUDE.md`: `src/theme/` also holds the component styles, which its row under "Layout" doesn't say.
-- For the first task that disables a slot (T-14a): a disabled slot with an icon looks like a default one, because only the text colour changes.
+- For the first task that disables a slot: a disabled slot with an icon looks like a default one, because only the text colour changes.
 - For T-13a: `.slot > img` would distort an icon on a wide key (`object-fit`).
 - From T-07b1: the token scan (`src/theme/tokens.test.ts`) misses an empty value (`--color-text:;`) and `VAR(--x)` in capitals.
 - For the first task with a link: links have no rule yet. The T-07a spec gives them text-accent and an underline; the browser's blue isn't in the theme.
@@ -191,18 +192,16 @@ Each spec turns these into numbered criteria.
 - From T-11d1: in the browser test "the room of the line grows only with its text", with a fractional font size on the line, `window` gets the error "ResizeObserver loop completed with undelivered notifications". It has no visible effect. Not traced, and not compared with the page before T-11d1.
 - For T-13a, from T-11d1: the icon of a faded key needs its own way to look faded. The dotted border stays.
 - From T-09a3b: after a zoom or a moved window the line can be wrong once (`pointerMoved` in `Keyboard.svelte`), until the focus or the pointer moves. By reasoning, not tested.
-- From T-09d1, for T-14a: between about 880 and 1000 px, the longest swap message can take three lines and move the keyboard down by 24 px. Seen in Firefox at 900 px, with the text put in by script.
-- For T-14a: without `onstep`, `Keyboard` shows no − and +.
+- From T-09d1, for T-14b: between about 880 and 1000 px, the longest swap message can take three lines and move the keyboard down by 24 px. Seen in Firefox at 900 px, with the text put in by script.
 - For T-13a: the "!" has a dark ground so that it can stand on an icon. Check it on the lightest one.
 - After the test in the game (section 8 of [the T-09b2 spec](T-09b2-system-marks.md), the second issue): if the game refuses the drawn modifier keys, say so on them. Correct rows that the test disproves, in `docs/data-sources.md` first.
 - From T-09b2: Alt+Command+Space "opens a search in the Finder", which is closer to [Apple's Spotlight guide](https://support.apple.com/guide/mac-help/spotlight-keyboard-shortcuts-mh26783/mac) than "opens a Spotlight search". Add the guide as its source in `docs/data-sources.md`.
 - To correct soon, with the next change to `docs/data-sources.md`: from T-09b2, the reading rules in `docs/data-sources.md` don't explain some rows that are in. Apple says that some keyboard focus shortcuts must be enabled first, without saying which; Print Screen and the Win keys have no modifier; F10 on Microsoft's page is left out without a reason.
 - To correct soon, with the next change to `docs/data-sources.md`: from T-09b2, `docs/data-sources.md` gives the wrong reason for leaving out Num Pad 5 and Period. The post speaks of the keys printed under the digits: 5 has none, and Period isn't a digit.
-- From T-09b2, for T-14a: at 768 px and narrower the line below the keyboard wraps for long notes (up to 72 px high at 320 px), so the paragraph and footer below it move. Since T-11d1 it wraps more often, and keeps the most room that it has taken.
+- From T-09b2, for T-14c: at 768 px and narrower the line below the keyboard wraps for long notes (up to 72 px high at 320 px), so the paragraph and footer below it move. Since T-11d1 it wraps more often, and keeps the most room that it has taken.
 - From T-09b2: the left padding of the "!" (`Key.svelte:123`) shaves the "t" of "Print". `padding: 0 3px 0 1px` leaves "Print" and "Num" whole, but cuts "Delete" in the middle of its "t".
 - From T-09b2: the comment at `Key.svelte:117`, "so the sign needs no text there", is unclear. It means that `aria-label` replaces the content, so the "!" needs no empty alternative text as the tick does.
 - For the task that draws another keyboard layout: the rows in `system-shortcuts.ts` go by physical key, but macOS goes by the character for letters. Command with Q, W, H or M would mark the wrong keys there.
-- For T-14a: below 1024 px the menu is above the keyboard. A desktop window of 1280 px at 200% zoom counts as 640 px, so hiding the menu by width alone takes it away from people who zoom (WCAG 1.4.4).
 - From T-10a2 and T-10b2: no test looks for "Loading…" while the data loads, neither in an open section of the menu nor in the search's status. None checks either that the browser's own cross in the search field is hidden.
 - From T-06d4: the three "with everything open" tests in `e2e/menu.spec.ts` are close to their limit of 30 s, mostly because axe checks some 1,000 rows. In CI, WebKit took up to 27.2 s before T-06d3. In Firefox on a busy Mac they time out, on `main` too, unless they run with `--workers=1`. Each data task adds rows: T-06d3b adds 32. Find a faster way to check them before the limit is reached; raising it is the owner's decision.
 - From T-06d4: the data script accepts a `short` that has no effect, on a macro or on an entry with ranks.
@@ -239,7 +238,6 @@ Each spec turns these into numbered criteria.
 - From T-12a2: the note's kept room survives a change of the window's width. From 320 to 1440 px, 324 px stay around a note of 108 px.
 - From T-12a2: `unknownParts().kinds` in `src/core/layout.ts` has no user but its own test. It could go, with the comment at `src/core/unknown-note.ts:14`.
 - From T-12a3: an edit whose write the browser refused, followed by Reset within the same second, is missing after Back and a refresh (`src/ui/address.ts:50`). It takes some 100 edits in 10 seconds first.
-- For T-14a, from T-12b: at 320 px, "Copy link" and its reminder push the menu and the keyboard down by 123 px.
 - From T-12b: after copying with a key selected, a change of layer leaves "Link copied." instead of naming the new combination (`src/ui/App.svelte:131`).
 - From T-12b, slow clipboard only: a late "Link copied." covers "Choose the key that swaps with Q." or a newly selected key (`src/ui/App.svelte:211`), and a late refusal puts the link dialog on top of the macro dialog (`src/ui/App.svelte:206`).
 - From T-12b, Chromium: in the link dialog, an arrow key and then select all takes the dialog's text, not the link. A bare read-only textarea does the same; a click into the field selects the link again.
@@ -256,3 +254,8 @@ Each spec turns these into numbered criteria.
 - From T-13a1: of two usable PNGs with the same id, `npm run icons` takes the last one read and says nothing, so an old copy can win over a new export. Until then, empty `tools/raw/icons/` before exporting all icons again.
 - From T-13a1: a PNG that is damaged in the middle but has its end passes `isUsable` (`tools/icons.ts`), and is drawn in part.
 - For T-13a2, from T-13a1: the test of criterion 11 needs tolerance. At a pixel ratio of 1, Firefox was off by up to 9 of 255 at 24 px, and 30 at 16 px.
+- From T-13a1: the roll-back when the second rename fails is untested (`tools/icons.ts:115`).
+- From T-13a1: `e2e/icon-sheets.spec.ts:45` misses swapped top and bottom edges, and a black ground behind transparent icons.
+- From T-13a1, untested: a sheet of under 16 icons may be narrower than 16, and the order of `missingIcons`.
+- From T-13a1: "same icons give the same files" (`docs/data-sources.md:119`) holds for one Playwright version only.
+- From T-13a1: the Files table of [the T-13a spec](T-13a-icon-sheets.md) lacks `missingIcons`, `replaceFolder` and the `.gitignore` lines.

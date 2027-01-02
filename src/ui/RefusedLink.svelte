@@ -1,7 +1,12 @@
 <script lang="ts">
   import type { Refusal } from './address.ts';
 
-  let { reason }: { reason: Refusal } = $props();
+  interface Props {
+    reason: Refusal;
+    /** A phone can't start a layout. */
+    phone: boolean;
+  }
+  let { reason, phone }: Props = $props();
 
   /** A new step in the history, so Back returns to the link. main.ts sees the change. */
   const startNew = () => (location.hash = '');
@@ -16,5 +21,7 @@
     and open it.
   {/if}
 </p>
-<p>The link stays in the address until you start a new layout.</p>
-<button class="button" onclick={startNew}>Start a new layout</button>
+{#if !phone}
+  <p>The link stays in the address until you start a new layout.</p>
+  <button class="button" onclick={startNew}>Start a new layout</button>
+{/if}

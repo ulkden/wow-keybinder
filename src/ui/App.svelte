@@ -50,6 +50,8 @@
     start?: Layout;
     /** Why the link in the address can't be opened. Then there is no `start`. */
     refused?: Refusal;
+    /** The page is view only, and can't start a layout. */
+    phone?: boolean;
     /** After each edit and undo. `isNew`: the layout was replaced, not edited. */
     onchange?: (layout: Layout, isNew: boolean) => void;
     /** Which system's names and marks show. Never part of the layout, so not of the link either. */
@@ -57,7 +59,14 @@
     /** So that the next layout in this tab starts with it */
     onsystem?: (system: System) => void;
   }
-  let { start = EMPTY_LAYOUT, refused, onchange, system = 'Windows', onsystem }: Props = $props();
+  let {
+    start = EMPTY_LAYOUT,
+    refused,
+    phone = false,
+    onchange,
+    system = 'Windows',
+    onsystem,
+  }: Props = $props();
   const id = $props.id();
 
   /** Whole layouts. `$state.raw`: a proxy would break their identity. */
@@ -76,12 +85,18 @@
 
   // In another game our class numbers would be wrong, so its class can't be chosen here.
   const gameKnown = $derived(layout.game === menu.game);
-  const choosing = $derived(gameKnown && (classId === 0 || changing));
+  // On a phone nobody could choose the class that leads to what a link without one holds.
+  const choosing = $derived(
+    gameKnown && (classId === 0 || changing) && !(phone && reset(layout) !== layout),
+  );
 
+  /** A layout of the known game shows, with its names. */
   const inEditor = $derived(gameKnown && !choosing);
+  const canEdit = $derived(inEditor && !phone);
   const title = $derived.by(() => {
     if (refused) return "This link can't be opened";
-    return choosing ? 'Choose your class' : (classNameOf(menu, layout) ?? 'Unknown class');
+    if (choosing) return phone ? 'Open a shared layout' : 'Choose your class';
+    return classNameOf(menu, layout) ?? 'Unknown class';
   });
 
   let data = $state.raw<GameData>();
@@ -104,6 +119,10 @@
   const note = $derived(unknownNote(layout, menu, names));
   const link = $derived(inEditor ? linkTo(layout) : '');
   const tooLong = $derived(isTooLong(link));
+  /** The ids of what describes "Copy link" */
+  const aboutCopying = $derived(
+    [!phone && `${id}-reminder`, tooLong && `${id}-long`].filter(Boolean).join(' '),
+  );
   /**
    * In px, the most that note and warning have taken. They keep that when they get shorter or go: a
    * shorter page that is scrolled to its end would move under the mouse.
@@ -320,12 +339,12 @@
       // WebKit goes back a page, or forward with Shift, and the steps to undo would be lost.
       event.preventDefault();
     } else if (isPlain(event)) {
-      if (event.key === 'Escape' && inEditor && !inDialog && (chosenKey || chosenEntry)) {
+      if (event.key === 'Escape' && canEdit && !inDialog && (chosenKey || chosenEntry)) {
         event.preventDefault(); // Safari may leave full screen
         // A held Escape clears the search and leaves the selection.
         if (!event.repeat) select(undefined);
       }
-    } else if (isUndo(event) && inEditor && !inField) {
+    } else if (isUndo(event) && canEdit && !inField) {
       event.preventDefault(); // with nothing to undo too: Safari may open a closed tab again
       if (!event.repeat && !inDialog) undoEdit();
     }
@@ -362,17 +381,17 @@
     <h1>WoW Keybinder</h1>
     {#if inEditor}
       <div class="share">
-        <button
-          class="button"
-          aria-describedby={tooLong ? `${id}-reminder ${id}-long` : `${id}-reminder`}
-          onclick={copyLink}
-        >
+        <button class="button" aria-describedby={aboutCopying || undefined} onclick={copyLink}>
           Copy link
         </button>
-        <p id="{id}-reminder">
-          A copied link or a bookmark holds the layout as it was then, without later edits. Closing
-          this tab without one loses your work.
-        </p>
+        {#if phone}
+          <p class="copied" role="status">{done}</p>
+        {:else}
+          <p class="reminder" id="{id}-reminder">
+            A copied link or a bookmark holds the layout as it was then, without later edits.
+            Closing this tab without one loses your work.
+          </p>
+        {/if}
       </div>
     {/if}
   </div>
@@ -380,14 +399,21 @@
     <h2 bind:this={heading} tabindex="-1">
       {title}
     </h2>
-    {#if inEditor}
+    {#if canEdit}
       <button class="button" onclick={changeClass}>Change class</button>
     {/if}
     {#if !choosing && !refused}<SystemSwitch {system} onchoose={chooseSystem} />{/if}
-    {#if inEditor}
+    {#if canEdit}
       <p class="status" role="status">{message}</p>
     {/if}
   </div>
+  {#if inEditor && phone}
+    <p class="view-only">
+      {#if layout.bindings.size + layout.onUnknownKeys.size === 0}This layout is empty.{/if}
+      View only: this screen is too small for editing. To change the layout, open its link on a computer
+      or a tablet.
+    </p>
+  {/if}
   <!-- `!data`: opening the editor again starts a second load. With its cache off, WebKit then asks for
        the files again, so the first load can fail after the second has worked. -->
   {#if inEditor && failed && !data}
@@ -399,7 +425,13 @@
     </div>
   {/if}
   {#if refused}
-    <RefusedLink reason={refused} />
+    <RefusedLink reason={refused} {phone} />
+  {:else if choosing && phone}
+    <p>Plan your World of Warcraft: Forever keybinds and share them as a link.</p>
+    <p>
+      Layouts are made on a larger screen, such as a computer or a tablet. On a phone, open a link
+      that someone shared to read the layout.
+    </p>
   {:else if choosing}
     <ClassPage
       classes={classesOf(menu)}
@@ -408,8 +440,8 @@
       oncancel={changing ? cancel : undefined}
     />
   {:else}
-    <div class={['columns', { menu: gameKnown }]}>
-      {#if gameKnown}
+    <div class={['columns', { menu: canEdit }]}>
+      {#if canEdit}
         <Bindables
           {classId}
           data={data?.sections}
@@ -426,7 +458,7 @@
             {hasCommand}
             ontoggle={(modifier) => (layer = toggleModifier(layer, modifier))}
           />
-          {#if gameKnown}
+          {#if canEdit}
             <!-- aria-disabled, so that the last press doesn't lose the focus -->
             <div class="edit" role="group" aria-label="Edit">
               <button class="button" aria-disabled={edits.past.length === 0} onclick={undoEdit}>
@@ -464,10 +496,10 @@
           {names}
           selectedKey={selectedLayer === layer ? selectedKey : undefined}
           dropKey={drag?.target()}
-          onpress={gameKnown ? pressKey : undefined}
-          ongrab={gameKnown ? grabKey : undefined}
-          onclear={gameKnown ? (key) => clearKey(key, layer) : undefined}
-          onstep={gameKnown ? (step) => edit(stepMouseButtons(layout, step)) : undefined}
+          onpress={canEdit ? pressKey : undefined}
+          ongrab={canEdit ? grabKey : undefined}
+          onclear={canEdit ? (key) => clearKey(key, layer) : undefined}
+          onstep={canEdit ? (step) => edit(stepMouseButtons(layout, step)) : undefined}
         />
       </div>
       <!-- They come and go with an edit, so nothing that can be pressed is below them. Not in the
@@ -488,7 +520,7 @@
         </div>
       {/if}
     </div>
-    {#if gameKnown}<Drag bind:this={drag} />{/if}
+    {#if canEdit}<Drag bind:this={drag} />{/if}
     {#if naming}
       <MacroDialog
         title={naming.key ? `Macro on ${nameOf(naming.key)}` : 'Macro'}
@@ -497,7 +529,7 @@
         onclose={() => (naming = undefined)}
       />
     {/if}
-    {#if uncopied}<LinkDialog link={uncopied} onclose={() => (uncopied = undefined)} />{/if}
+    {#if uncopied}<LinkDialog link={uncopied} {phone} onclose={() => (uncopied = undefined)} />{/if}
   {/if}
 </main>
 <footer class={{ editor: !choosing }}>
@@ -536,8 +568,15 @@
   }
 
   .share > p {
-    flex: 1 1 14rem;
     margin: 0;
+  }
+
+  .copied {
+    flex: 1; /* beside the button, also at 320 px */
+  }
+
+  .reminder {
+    flex: 1 1 14rem;
     color: var(--color-text-muted);
     font-size: var(--font-size-sm);
   }
@@ -548,6 +587,16 @@
     align-items: center;
     gap: var(--space-2) var(--space-4);
     margin-bottom: var(--space-4);
+  }
+
+  /* Close together, so that a phone shows much of the keyboard without scrolling */
+  .bar:has(+ .view-only) {
+    margin-bottom: var(--space-2);
+  }
+
+  .view-only {
+    margin: 0 0 var(--space-2);
+    font-size: var(--font-size-sm);
   }
 
   .note {

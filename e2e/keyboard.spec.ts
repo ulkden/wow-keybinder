@@ -161,6 +161,8 @@ test('a move changes two keys, and pressing a key only that key and the message'
 }) => {
   await key(page, 'Q').click();
   await key(page, 'Q').press('Enter'); // not selected any more
+  // The abilities have loaded, or filling the menu would count as a change.
+  await expect(page.locator('h4').first()).toBeAttached();
   const changes = await watchChanges(page);
   await page.keyboard.press('ArrowRight');
   await expect(key(page, 'W')).toBeFocused();

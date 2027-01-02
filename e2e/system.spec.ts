@@ -100,6 +100,8 @@ for (const width of [1280, 1024, 320]) {
 
 test('the switch changes only what depends on the system', async ({ page }) => {
   await page.goto(linkWith('0:KeyQ'));
+  // The abilities have loaded, or filling the menu would count as a change.
+  await expect(page.locator('h4').first()).toBeAttached();
   const changes = await watchChanges(page);
   await button(page, 'Windows').click();
   await expectSystem(page, 'Windows');

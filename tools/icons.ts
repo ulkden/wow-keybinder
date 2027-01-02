@@ -30,6 +30,15 @@ export function isUsable(png: Buffer): boolean {
   return width > 0 && width === png.readUInt32BE(20);
 }
 
+/** The wanted icons that have no usable picture, in ascending order. */
+export function missingIcons(
+  wanted: ReadonlySet<number>,
+  pictures: ReadonlyMap<number, Buffer>,
+): number[] {
+  const isMissing = (id: number) => !isUsable(pictures.get(id) ?? Buffer.alloc(0));
+  return [...wanted].filter(isMissing).sort((a, b) => a - b);
+}
+
 /** Draws the PNGs on a canvas of the page, which must be Chromium's, and returns a WebP. */
 export async function drawSheet(page: Page, icons: ReadonlyMap<number, Buffer>): Promise<Buffer> {
   const ids = [...icons.keys()];

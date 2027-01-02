@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import * as fc from 'fast-check';
 import { expect, it } from 'vitest';
 import type { Menu, SectionData } from '../src/core/catalog.ts';
-import { filterFor, isUsable, wantedIcons } from './icons.ts';
+import { filterFor, isUsable, missingIcons, wantedIcons } from './icons.ts';
 
 const DATA = join(import.meta.dirname, '..', 'src', 'data');
 
@@ -63,4 +63,17 @@ it('only a square PNG is usable', () => {
     'another signature': Buffer.from(png(64, 64)).fill('G', 0, 1),
   };
   for (const [what, bytes] of Object.entries(bad)) expect(isUsable(bytes), what).toBe(false);
+});
+
+it('the filter has only the icons that are absent, not a PNG or not square', () => {
+  const [good, large, absent, noPng, notSquare] = [132089, 132090, 132091, 132092, 132093];
+  const pictures = new Map([
+    [good, png(64, 64)],
+    [large, png(128, 128)],
+    [noPng, Buffer.from('BLP2'.padEnd(64, '\0'))],
+    [notSquare, png(64, 32)],
+  ]);
+  const wanted = new Set([notSquare, good, noPng, large, absent]);
+  const filter = new RegExp(filterFor(missingIcons(wanted, pictures)));
+  expect([...wanted].filter((id) => filter.test(listed(id)))).toEqual([notSquare, noPng, absent]);
 });

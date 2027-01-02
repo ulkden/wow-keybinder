@@ -2,7 +2,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { chromium } from '@playwright/test';
-import { drawSheet, filterFor, isUsable, wantedIcons } from './icons.ts';
+import { drawSheet, filterFor, isUsable, missingIcons, wantedIcons } from './icons.ts';
 
 const ROOT = join(import.meta.dirname, '..');
 const DATA = join(ROOT, 'src', 'data');
@@ -16,7 +16,7 @@ function fail(...lines: readonly string[]): never {
   process.exit(1);
 }
 
-/** The usable pictures anywhere in the folder, by file id. */
+/** The wanted pictures anywhere in the folder, by file id. Of two with one id, a usable one. */
 function readPictures(folder: string, wanted: ReadonlySet<number>): Map<number, Buffer> {
   const pictures = new Map<number, Buffer>();
   if (!existsSync(folder)) return pictures;
@@ -24,7 +24,7 @@ function readPictures(folder: string, wanted: ReadonlySet<number>): Map<number, 
     const id = Number(/^(\d+)\.png$/.exec(file.name)?.[1]);
     if (!file.isFile() || !wanted.has(id)) continue;
     const png = readFileSync(join(file.parentPath, file.name));
-    if (isUsable(png)) pictures.set(id, png);
+    if (!pictures.has(id) || isUsable(png)) pictures.set(id, png);
   }
   return pictures;
 }
@@ -49,7 +49,7 @@ const sheets = wantedIcons(new Map(files.map((f) => [f, readFileSync(join(DATA, 
 const wanted = new Set(Object.values(sheets).flat());
 const pictures = readPictures(folder, wanted);
 
-const missing = [...wanted].filter((id) => !pictures.has(id)).sort((a, b) => a - b);
+const missing = missingIcons(wanted, pictures);
 if (missing.length > 0) {
   mkdirSync(RAW, { recursive: true });
   writeFileSync(FILTER, filterFor(missing));

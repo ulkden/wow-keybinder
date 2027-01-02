@@ -1,9 +1,10 @@
 {"game":1,"build":"1.60.1.71619","groups":[
 {"id":"professions","name":"Professions","entries":[
 {"kind":"spell","name":"Bait and Tackle","ids":[{"id":1278067,"icon":466035}]},
+{"kind":"spell","name":"Cooking","ids":[{"id":2550,"icon":133971,"rank":1},{"id":3102,"icon":133971,"rank":2},{"id":3413,"icon":133971,"rank":3},{"id":18260,"icon":133971,"rank":4}]},
 {"kind":"spell","name":"Disenchant","ids":[{"id":13262,"icon":135952}]},
 {"kind":"spell","name":"Find Fish","ids":[{"id":43308,"icon":133888}]},
-{"kind":"spell","name":"Find Herbs","ids":[{"id":2383,"icon":133939,"rank":1},{"id":8387,"icon":134183,"rank":2}]},
+{"kind":"spell","name":"Find Herbs","ids":[{"id":2383,"icon":133939}],"alsoIds":[8387]},
 {"kind":"spell","name":"Find Minerals","ids":[{"id":2580,"icon":136025,"rank":1},{"id":8388,"icon":136025,"rank":2}]},
 {"kind":"spell","name":"Gardening","ids":[{"id":1278062,"icon":134435}]},
 {"kind":"spell","name":"Smelting","ids":[{"id":2656,"icon":135811}]},

@@ -34,7 +34,7 @@ The points below come from reading the 0.2.21 source. In the trial, with cache c
 2. Untick **Allow Cache Collection**, remove `archive.wow.tools` from **CDN Fallback Hosts**, and press **Apply**. Exports go to the default folder, `wow.export` in your home folder.
 3. **Open Local Installation**, choose the `World of Warcraft` folder itself (choosing `_forever_` fails), then **Forever** (product `wowf`). Note the build shown.
 4. Find icon file ids in the **Data** tab. Spells: the `ID` in `SpellName` (names are in `Name_lang`), then `SpellIconFileDataID` in the `SpellMisc` row with that `SpellID`. Items: the `ID` in `ItemSparse` (names are in `Display_lang`), then `IconFileDataID` in `Item`; if that is `0`, see below.
-5. **Textures** tab: type `[id]` in the filter, select the file, **Export as PNG**. Files keep their names (`interface/icons/<name>.png`), while the tables hold ids. To name files by id, untick **Name Exported Files** in the settings (for T-13a).
+5. **Textures** tab: type `[id]` in the filter, select the file, **Export as PNG**. Files keep their names (`interface/icons/<name>.png`), while the tables hold ids. For the page's icons, see [The icons](#the-icons).
 6. Tables: **Data** tab, select `SpellName`, keep **Export all rows** ticked, **Export as CSV**. Do the same for `SpellMisc`. Files are named after the table.
 
 For the data script (T-06a):
@@ -66,20 +66,21 @@ npm run data -- tools/raw/client/1.60.1.71619
 
 - **The folder is named after the build**, because the exports don't say it. `tools/raw/` is gitignored. It needs `SpellName`, `Spell`, `SpellMisc`, `ItemSparse`, `Item`, `ItemModifiedAppearance`, `ItemAppearance` and `SkillLineAbility`, each as `<table>.csv`.
 - **With a problem it lists them all, changes nothing and exits 1.** Otherwise it writes every file and removes any other `.json` from `src/data/`.
-- **It checks each spell against `SkillLineAbility`:** somebody who sees the entry must learn every id, and no other spell of that name in the same skill lines may be missing. List a spell that is left out on purpose in `leftOut`, with a comment that says why. For the abilities of pets, `lines` on the block names their skill lines, and `talentOnly` is for a talent that the table lacks.
-- **One name of an item is one entry.** Where the game has several items of the name, the menu gives the one in `ids`: the one with the highest required level, or else the lowest id. The others that players have, such as one for each class, level or side, go in `alsoIds`: the page knows them in a link, but the menu doesn't offer them. The wrong ones go in `leftOut`. A comment says why for both. The script refuses an item of the name in neither list, a `leftOut` that isn't needed, an id used twice, another name or icon than the first id's, and `alsoIds` on anything but an item.
+- **It checks each spell against `SkillLineAbility`:** somebody who sees the entry must learn every id, and no other spell of that name in the same skill lines may be missing. A spell without ranks can have the others that players learn in `alsoIds`, as items do below: Summon Warhorse has one id for each side. List a spell that is left out on purpose in `leftOut`, with a comment that says why. For the abilities of pets, `lines` on the block names their skill lines, and `talentOnly` is for a talent that the table lacks.
+- **One name of an item is one entry.** Where the game has several items of the name, the menu gives the one in `ids`: the one with the highest required level, or else the lowest id. The others that players have, such as one for each class, level or side, go in `alsoIds`: the page knows them in a link, but the menu doesn't offer them. The wrong ones go in `leftOut`. A comment says why for both. The script refuses an item of the name in neither list, a `leftOut` that isn't needed, an id used twice, another name or icon than the first id's, and `alsoIds` on anything but an item or a spell without ranks. An entry's own `icon` stands for all of its ids, so with it their icons may differ.
+- **The ranks are the tables'.** `countRanks` fills in those that the tables lack. Only an id in `rankByPlace` has the rank of its place in `ids` instead of the table's. That is only for what the owner has decided, as in Seal of Righteousness, and a comment says where. The script refuses it where the table gives the same rank.
 - **A player sees each id once.** There are two exceptions, both for racials. `class` on an entry shows it to that class only, so that one name can have another id for each class. `alsoIn` on a block puts its spells in a second group of the section too.
 
-**To add an entry:** put it in the file for its section in `tools/curation/`, with the game's name and every id by hand, each rank from 1 up. `icon`, `alsoIds`, `countRanks`, `tags` and `short` are explained in `tools/catalog.ts`. Add a new group together with its first entry, and a new file to `index.ts`. Then run the script, and commit the curation and `src/data/` together. While players can still learn or get what an id stands for, it isn't swapped for another.
+**To add an entry:** put it in the file for its section in `tools/curation/`, with the game's name and every id by hand, each rank from 1 up. `icon`, `alsoIds`, `countRanks`, `rankByPlace`, `tags` and `short` are explained in `tools/catalog.ts`. Add a new group together with its first entry, and a new file to `index.ts`. Then run the script, and commit the curation and `src/data/` together. If the entry has an icon of its own, `npm run icons` says which to export ([The icons](#the-icons)); until then the entry shows as text. While players can still learn or get what an id stands for, it isn't swapped for another.
 
-**After a patch:** export all eight tables again, and `GlobalStrings` to compare the names of functions and markers, into a folder with the new build's name, and run the script on it. The build changes in every file; any other change in the diff is the game's. The script reports a spell or item that was renamed or removed, a spell that nobody learns any more, a new rank, and a new item with the name of an entry.
+**After a patch:** export all eight tables again, and `GlobalStrings` to compare the names of functions and markers, into a folder with the new build's name, and run the script on it. The build changes in every file; any other change in the diff is the game's. The script reports a spell or item that was renamed or removed, a spell that nobody learns any more, a new rank, and a new item with the name of an entry. Then run `npm run icons` too, in case an icon is new ([The icons](#the-icons)). If Blizzard may have redrawn old ones, export them all again.
 
 - Only the name changed: change `name`.
 - The id is gone, nobody can learn or get it any more, or it means something else now, and the game has a new one for the same thing: put the new id in the old one's place. For one rank of several, that is the rank's place.
 - There is a new item with an old name: put it in `alsoIds` if players have both, or in `leftOut` if it is something else.
 - There is no new id: take out the whole entry. If it is only one rank of several, ask the owner. Don't just remove it: the ranks after it would no longer fit their places, and with `countRanks` they would be renumbered without a report.
 
-Links that hold an old id keep it and show a placeholder (N1).
+Links that hold an old id keep it and show a placeholder (N1). An id in `alsoIds` shows the entry's name instead, so an id that players still have, but that left the menu, can go there: Find Herbs has its old rank 2.
 
 **The script can't compare functions and target markers with the game.** It has no table for them and takes their names, numbers and icons as typed. It only rejects duplicates and impossible ids, such as a marker 9. So after a patch they are compared by hand:
 
@@ -92,7 +93,30 @@ Links that hold an old id keep it and show a placeholder (N1).
 
 **The icons of those entries aren't checked by the script either.** They are typed by hand, so compare each with its source in the exports: Food has the icon of Conjured Sourdough (item 8075), and Water that of Conjured Fresh Water (item 2288). Macro has 134400, the question mark.
 
-**What CI can't see:** it doesn't have the exports, so it checks `src/data/` against the curation only: the same entries, order, tags and format, no file too many or missing, one build. Whether names, ranks and icon ids are the game's, whether somebody learns each spell, and whether the game has another item of a name or a `leftOut` isn't needed, shows only locally: after running the script on the same build, `git status` is clean. For functions, target markers and the icons of macros a clean `git status` shows nothing of the kind; compare them by hand, as above. Whoever tests or reviews a data PR does that.
+**What CI can't see:** it doesn't have the exports, so it checks `src/data/` against the curation only: the same entries, order, tags and format, no file too many or missing, one build. Whether names, ranks and icon ids are the game's, whether somebody learns each spell, and whether the game has another item of a name or a `leftOut` or a `rankByPlace` isn't needed, shows only locally: after running the script on the same build, `git status` is clean. For functions, target markers and the icons of macros a clean `git status` shows nothing of the kind; compare them by hand, as above. Whoever tests or reviews a data PR does that.
+
+## The icons
+
+`npm run icons` makes the pictures that the page shows, in `src/icons/`, from the icons that `src/data/` names. Those files are never edited by hand.
+
+```sh
+npm run icons                   # looks in tools/raw/icons
+npm run icons -- <folder>
+```
+
+It draws with Playwright's Chromium, so run `npx playwright install chromium` once.
+
+1. Run it. **If icons are missing, it changes nothing in `src/icons/` and exits 1.** It writes a filter that finds only those to `tools/raw/icons-filter.txt`. A file that isn't a square PNG counts as missing.
+2. In wow.export's settings, tick **Regular Expression Filtering** and untick **Name Exported Files**, so that each file is named by its number, as `132089.png`.
+3. **Textures** tab: paste the filter, and compare the number of textures found with the script's. Select them all (click the first, then the last with Shift held) and **Export as PNG**.
+4. Copy the files from `wow.export/interface/` in your home folder into `tools/raw/icons/`. Subfolders don't matter: the target markers come from `interface/targetingframe/`.
+5. Run it again. With all icons there it replaces `src/icons/`: one sheet for each file in `src/data/`, and `sheets.json`, which lists the icons of each sheet in the order of their cells. If some are still missing, the new filter has only those.
+
+**If the export stops at a texture that fails:** copy what came out, run the script again and paste the new filter. The one that failed is now the first in the list, because the app exports in the list's order. So select from the second on, or it stops there again. **If an icon can't be exported at all, tell Claude.** The script needs every icon, so Claude then either gives the entry another `icon` in the curation or asks you. This is read in the source of version 0.2.21, not seen.
+
+Keep `tools/raw/icons/`: the script always needs all the icons, not only the new ones.
+
+**Do it again** when a data change or a patch brings a new icon. The same icons give the same files, so afterwards `git status` shows only what changed.
 
 ## Trial
 

@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
-import { expectNothingStored, watchForProblems } from './checks.ts';
+import { colour, expectNothingStored, watchForProblems } from './checks.ts';
 
 const CLASSES = [
   'Warrior',
@@ -92,6 +92,51 @@ test('Tab goes through the classes in order', async ({ page, browserName }) => {
     await page.keyboard.press('Tab');
     await expect(button(page, name)).toBeFocused();
   }
+});
+
+test("each name has its class's colour", async ({ page }) => {
+  await page.goto('./');
+  await button(page, 'Mage').click();
+  await button(page, 'Change class').press('Enter'); // from here on, focus is shown
+  await page.mouse.move(0, 0);
+  for (const name of CLASSES) {
+    const row = button(page, name);
+    const has = async (state: string, face: string) => {
+      const expected = await colour(page, `class-${name.toLowerCase()}`);
+      await expect(row, `${name}, ${state}`).toHaveCSS('color', expected);
+      await expect(row, `${name}, ${state}`).toHaveCSS(
+        'background-color',
+        await colour(page, face),
+      );
+    };
+    const face = name === 'Mage' ? 'raised' : 'panel';
+    await has('at rest', face);
+    await row.focus();
+    await expect(page.locator(':focus-visible')).toHaveText(name);
+    await has('focused', face);
+    await row.hover();
+    await has('hovered', 'raised');
+    await page.mouse.move(0, 0);
+  }
+  await expect(page.getByRole('button', { pressed: true })).toHaveText(['Mage']);
+});
+
+test('forced colours replace the class colours', async ({ page, browserName }) => {
+  test.skip(
+    browserName === 'webkit',
+    'WebKit probably only matches the media query, and replaces nothing',
+  );
+  await page.emulateMedia({ forcedColors: 'active' });
+  await page.goto('./');
+  await button(page, 'Mage').click();
+  await button(page, 'Change class').click();
+  const rows = page.getByRole('list').getByRole('button');
+  await expect(rows).toHaveText(CLASSES);
+  const colours = await rows.evaluateAll((all) => all.map((row) => getComputedStyle(row).color));
+  expect(new Set(colours).size, colours.join()).toBe(1);
+  const pressed = page.getByRole('button', { pressed: true });
+  await expect(pressed).toHaveText(['Mage']);
+  expect(await pressed.evaluate((row) => getComputedStyle(row, '::after').content)).toContain('✓');
 });
 
 test('no screen scrolls sideways at 320 px', async ({ page }) => {

@@ -30,6 +30,7 @@ const TABLES: Tables = {
     [31, { name: 'Test Bite', icon: 506, rank: 1 }],
     [32, { name: 'Test Bite', icon: 506, rank: 2 }],
     [33, { name: 'Test Bite', icon: 506, rank: 3 }],
+    [34, { name: 'Test Bite', icon: 506, rank: 1 }],
     [41, { name: 'Test Gift', icon: 507 }],
     [42, { name: 'Test Gift', icon: 508 }],
   ]),
@@ -145,6 +146,28 @@ ${boltLine}
     );
   });
 
+  it('writes the other ids of a spell without ranks in the same way', () => {
+    const { files } = buildCatalog(
+      add('other/all', { ...trade, ids: [15], alsoIds: [16, 17] }),
+      TABLES,
+      BUILD,
+    );
+    expect(files.get('other.json')).toContain(
+      '{"kind":"spell","name":"Test Trade","ids":[{"id":15,"icon":504}],"alsoIds":[16,17]}',
+    );
+  });
+
+  it('lets `alsoIds` hold an id with another icon if the entry has its own', () => {
+    const gift: CuratedEntry = { kind: 'spell', name: 'Test Gift', ids: [41], alsoIds: [42] };
+    expect(problemsOf(add('other/all', gift))).toEqual([
+      "other/all, Test Gift: its icon differs from the first id's (spell 42)",
+    ]);
+    const { files } = buildCatalog(add('other/all', { ...gift, icon: 507 }), TABLES, BUILD);
+    expect(files.get('other.json')).toContain(
+      '{"kind":"spell","name":"Test Gift","ids":[{"id":41,"icon":507}],"alsoIds":[42]}',
+    );
+  });
+
   it.each<[string, Curation]>([
     ['a spell in the sections of two classes', add('warrior/arms', roar)],
     ['spells with one name in two groups', add('mage/frost', { ...roar, ids: [19] })],
@@ -163,6 +186,14 @@ ${boltLine}
     const { files } = buildCatalog(add('other/all', { ...trade, countRanks: true }), TABLES, BUILD);
     expect(files.get('other.json')).toContain(
       '"ids":[{"id":15,"icon":504,"rank":1},{"id":16,"icon":504,"rank":2},{"id":17,"icon":504,"rank":3}]',
+    );
+  });
+
+  it('gives an id in `rankByPlace` the rank of its place', () => {
+    const bites = { ...bite, ids: [31, 34, 33], rankByPlace: [34] };
+    const { files } = buildCatalog(add('other/all', bites), TABLES, BUILD);
+    expect(files.get('other.json')).toContain(
+      '"ids":[{"id":31,"icon":506,"rank":1},{"id":34,"icon":506,"rank":2},{"id":33,"icon":506,"rank":3}]',
     );
   });
 });
@@ -349,6 +380,8 @@ describe('buildCatalog reports', () => {
   const hint =
     ". Check the ids first. Only if the game doesn't number this spell's ranks, set `countRanks`";
   const ranksAre = (ranks: string) => `its ranks are ${ranks}, but must count up from 1`;
+  const noAlsoIds = 'only an item, or a spell without ranks, can have `alsoIds`';
+  const noRankByPlace = 'only an id in the `ids` of a spell can be in `rankByPlace`';
 
   it.each<[string, Curation, string]>([
     [
@@ -474,10 +507,19 @@ describe('buildCatalog reports', () => {
       "already in other/all as 'Test Star' (marker 1)",
     ],
 
+    ['a spell with `alsoIds`', { ...bite, ids: [31, 32], alsoIds: [33] }, noAlsoIds],
+    ['a single rank with `alsoIds`', { ...bite, ids: [31], alsoIds: [34] }, noAlsoIds],
+    ['a function with `alsoIds`', { ...jump, name: 'Sit', ids: [2], alsoIds: [3] }, noAlsoIds],
     [
-      'a spell with `alsoIds`',
-      { ...bite, ids: [31, 32], alsoIds: [33] },
-      'only an item can have `alsoIds`',
+      '`rankByPlace` with an id outside `ids`',
+      { ...bite, rankByPlace: [34] },
+      `${noRankByPlace} (spell 34)`,
+    ],
+    ['`rankByPlace` on an item', { ...scrolls, rankByPlace: [24] }, `${noRankByPlace} (item 24)`],
+    [
+      'wrong ranks beside one in `rankByPlace`',
+      { ...bite, ids: [31, 34, 32], rankByPlace: [34] },
+      ranksAre('1, 2, 2'),
     ],
     [
       'an item twice in one entry',
@@ -756,7 +798,22 @@ describe('any valid curation', () => {
         icon: option(icon),
         // For each rank, its icon and whether the game numbers it.
         ranks: fc.array(fc.tuple(icon, fc.boolean()), { minLength: 1, maxLength: 4 }),
+        hasAlsoIds: fc.constant(false),
         countRanks: fc.boolean(),
+        isInBoth: fc.boolean(),
+      }),
+      fc.record({
+        ...about,
+        kind: fc.constant('spell' as const),
+        name: text,
+        homes: spellHomes,
+        icon: option(icon),
+        // The first is in `ids`, the others are in `alsoIds`, where the game may number them.
+        ranks: icon.chain((own) =>
+          fc.array(fc.tuple(fc.constant(own), fc.boolean()), { minLength: 1, maxLength: 4 }),
+        ),
+        hasAlsoIds: fc.constant(true),
+        countRanks: fc.constant(false),
         isInBoth: fc.boolean(),
       }),
       fc.record({
@@ -766,6 +823,7 @@ describe('any valid curation', () => {
         homes,
         icon,
         ranks: fc.constant([[0, false] as [number, boolean]]),
+        hasAlsoIds: fc.constant(false),
         countRanks: fc.boolean(),
         isInBoth: fc.constant(false),
       }),
@@ -779,6 +837,7 @@ describe('any valid curation', () => {
         ranks: icon.chain((own) =>
           fc.array(fc.constant([own, false] as [number, boolean]), { minLength: 1, maxLength: 4 }),
         ),
+        hasAlsoIds: fc.constant(true),
         countRanks: fc.boolean(),
         isInBoth: fc.constant(false),
       }),
@@ -792,10 +851,12 @@ describe('any valid curation', () => {
     const spell = new Map<number, Row>([[999, { name: 'Test Leftover', icon: 0 }]]);
     const item = new Map<number, Row>([[999, { name: 'Test Leftover', icon: 0 }]]);
     const blocks = list.flatMap((thing, i): Block[] => {
-      const { kind, name, ranks, countRanks, tags } = thing;
+      const { kind, name, ranks, hasAlsoIds, countRanks, tags } = thing;
       const ids = ranks.map((_, rank) => i + 1 + rank * 10);
       ranks.forEach(([own, isNumbered], rank) => {
-        const numbered = isNumbered || (ranks.length > 1 && !countRanks);
+        const numbered = hasAlsoIds
+          ? isNumbered && rank > 0
+          : isNumbered || (ranks.length > 1 && !countRanks);
         const row = { name, icon: own, ...(numbered && { rank: rank + 1 }) };
         if (kind === 'spell') spell.set(ids[rank]!, row);
         if (kind === 'item') item.set(ids[rank]!, { name, icon: own });
@@ -803,7 +864,7 @@ describe('any valid curation', () => {
       const entry: CuratedEntry = {
         kind,
         name,
-        ...(kind === 'item' ? { ids: ids.slice(0, 1), alsoIds: ids.slice(1) } : { ids }),
+        ...(hasAlsoIds ? { ids: ids.slice(0, 1), alsoIds: ids.slice(1) } : { ids }),
         countRanks,
         ...(tags && { tags }),
         ...(thing.icon !== undefined && { icon: thing.icon }),

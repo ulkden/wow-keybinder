@@ -95,6 +95,16 @@ it.each([
   expect(regions.map(([, content]) => content!.trim())).toEqual(['Mouse buttons:', text]);
 });
 
+it.each([
+  [true, 'Tap a key to read it in full.'],
+  [false, ''],
+])('before a key is chosen, with phone %s the line says "%s"', (phone, text) => {
+  const { body } = render(Keyboard, {
+    props: { bindings: new Map(), mouseButtons: 5, layer: 0, system: 'macOS', names, phone },
+  });
+  expect(/<p class="line[^>]*>([^<]*)/.exec(body)?.[1]?.trim()).toBe(text);
+});
+
 it('marks a combination that a system uses, with something on it or not', () => {
   const macro: Bindable = { kind: 'macro', name: 'Burst' };
   const bindings = new Map([[slotOf(2, 'ArrowUp'), macro]]);

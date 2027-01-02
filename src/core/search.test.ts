@@ -117,13 +117,14 @@ it('shows the Moose Mounts to every class, and the scrolls of the Mage to no oth
 });
 
 it.each([
-  ['atiesh', 22589],
-  ['faction banner', 279972],
-])('finds one row for "%s", for every class and with lower ranks too', (query, id) => {
+  ['atiesh', 'item', 22589],
+  ['faction banner', 'item', 279972],
+  ['find herbs', 'spell', 2383],
+])('finds one row for "%s", for every class and with lower ranks too', (query, kind, id) => {
   for (const [classId, entries] of prepared) {
     for (const lowerRanks of [false, true]) {
       const rows = search(entries, query, lowerRanks);
-      expect(rows.map(bindableOf), `class ${classId}`).toEqual([{ kind: 'item', id }]);
+      expect(rows.map(bindableOf), `class ${classId}`).toEqual([{ kind, id }]);
     }
   }
 });

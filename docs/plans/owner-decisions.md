@@ -79,7 +79,7 @@ The owner compared Game Functions and Raid Markers with the game's Key Bindings 
 
 # Owner's decisions, 2026-12-30 to 2027-01-02
 
-The owner's answers in the manual-test issues on 2026-12-30, and in a session on 2027-01-02. A ticked box in such an issue means "this is correct", and words in a comment win over a tick. Where they differ from the sections above, they win. No data has changed yet: the tasks do that.
+The owner's answers in the manual-test issues on 2026-12-30, and in a session on 2027-01-02. A ticked box in such an issue means "this is correct", and words in a comment win over a tick. Where they differ from the sections above, they win. The tasks change the data: T-06d3's and T-06e4a's parts are in, and the rest isn't yet.
 
 ## T-06d3: professions ([#39](https://github.com/ulkden/wow-keybinder/issues/39))
 

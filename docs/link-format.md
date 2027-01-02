@@ -104,7 +104,7 @@ Keys are named by their place on a US keyboard, with the standard [`KeyboardEven
 
 - **Games:** 1 is World of Warcraft: Forever. The fields and the numbers of keys, modifiers, kinds and markers are the same for every game. What a class, spell, item or function number means depends on the game.
 - **Classes**, the game's own numbers: Warrior 1, Paladin 2, Hunter 3, Rogue 4, Priest 5, Shaman 7, Mage 8, Warlock 9, Druid 11. 6, 10, 12 and 13 are classes that Forever doesn't have.
-- **Spells and items** have the game's id. Each spell rank is its own spell, so the id gives the exact rank. Some items share a name, one for each class, level or side, and the page writes one of them, so a reader that looks for the item in the game should also look for its name.
+- **Spells and items** have the game's id. Each spell rank is its own spell, so the id gives the exact rank. Some items share a name, one for each class, level or side, and so do some spells, such as Summon Warhorse with an id for each side. The page writes one of them, so a reader that looks for the item or spell in the game should also look for its name.
 - **Markers** are 1 to 8 as the game numbers them (Star, Circle, Diamond, Triangle, Moon, Square, Cross, Skull), and 0 is "clear the marker". The game's commands for them are `RAIDTARGET1` to `RAIDTARGET8`, with the same numbers, and `RAIDTARGETNONE` for 0.
 - **Functions** are the game's built-in bindings, such as jumping or opening the map. Their numbers are our own, and [Functions](#functions) lists them.
 
@@ -166,7 +166,7 @@ These rules hold for every entry of kind 4, also on an unknown key or in an unkn
 
 ## What a reader does with things it doesn't know
 
-A reader either opens a link or refuses it whole, as `newer` or as `damaged`. A link that holds something unknown still opens, and nothing in it is dropped. Normally only an out-of-date page or addon meets unknown numbers, because each new page knows every number that older ones used. A link with a wrong character can hold them too.
+A reader either opens a link or refuses it whole, as `newer` or as `damaged`. A link that holds something unknown still opens, and nothing in it is dropped. The numbers that this format gives out, such as those of keys, kinds and functions, stay in the tables on this page for good. So normally only an out-of-date page or addon meets one that it doesn't know. The ids of spells and items are different: one can also leave the page's data, for example because players can't learn the spell, while older links still hold it. So an unknown id doesn't prove that the reader is out of date. Show it as unknown, and keep it. A link with a wrong character can hold unknown numbers and ids too.
 
 | Found | Result | After encoding again |
 |---|---|---|

@@ -26,7 +26,14 @@
 <ul class="panel" role="list">
   {#each classes as { class: id, name } (id)}
     <li>
-      <button class="row" aria-pressed={id === current} onclick={() => onchoose(id)}>{name}</button>
+      <button
+        class="row"
+        data-class={id}
+        aria-pressed={id === current}
+        onclick={() => onchoose(id)}
+      >
+        {name}
+      </button>
     </li>
   {/each}
 </ul>
@@ -38,5 +45,42 @@
     max-width: 20rem;
     margin: 0;
     list-style: none;
+  }
+
+  /* By the class's number in links. The colour never shows a state: it is the same in all of them. */
+  [data-class='1'] {
+    color: var(--color-class-warrior);
+  }
+
+  [data-class='2'] {
+    color: var(--color-class-paladin);
+  }
+
+  [data-class='3'] {
+    color: var(--color-class-hunter);
+  }
+
+  [data-class='4'] {
+    color: var(--color-class-rogue);
+  }
+
+  [data-class='5'] {
+    color: var(--color-class-priest);
+  }
+
+  [data-class='7'] {
+    color: var(--color-class-shaman);
+  }
+
+  [data-class='8'] {
+    color: var(--color-class-mage);
+  }
+
+  [data-class='9'] {
+    color: var(--color-class-warlock);
+  }
+
+  [data-class='11'] {
+    color: var(--color-class-druid);
   }
 </style>

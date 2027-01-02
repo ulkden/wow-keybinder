@@ -89,3 +89,49 @@ it.each([
   const buttons = [...body.matchAll(/<button[^>]*>([^<]*)/g)].map(([, name]) => name);
   expect(buttons).toEqual(['Start a new layout']); // no class, no menu, no "Undo"
 });
+
+const spell = new Map([[slotOf(0, 'KeyQ'), { kind: 'spell', id: 3140 } as const]]);
+const onUnknownKeys = new Map([[500, { kind: 'spell', id: 3140 } as const]]);
+it.each([
+  ['a layout', { classId: 8, bindings: spell }, 'Mage', 'View only: '],
+  ['an empty layout', { classId: 8 }, 'Mage', 'This layout is empty. View only: '],
+  ['only an unknown key', { classId: 8, onUnknownKeys }, 'Mage', 'View only: '],
+  ['no class', { bindings: spell }, 'Unknown class', 'View only: '],
+  ['no class, an unknown key', { onUnknownKeys }, 'Unknown class', 'View only: '],
+  ['only a mouse count', { mouseButtons: 7 }, 'Unknown class', 'This layout is empty. View only: '],
+  ['an unknown game', { game: 2, classId: 8 }, 'Unknown class', undefined],
+  ['nothing', {}, 'Open a shared layout', undefined],
+  ['a refused link', undefined, "This link can't be opened", undefined],
+])('on a phone, %s can only be looked at', (_, parts, heading, note) => {
+  const props = parts ? { start: { ...EMPTY_LAYOUT, ...parts } } : { refused: 'damaged' as const };
+  const { body } = render(App, { props: { ...props, phone: true } });
+  expect(/<h2[^>]*>([^<]*)<\/h2>/.exec(body)?.[1]?.trim()).toBe(heading);
+  const buttons = [...body.matchAll(/<button([^>]*)>([^<]*)/g)]
+    .filter(([, attributes]) => !attributes?.includes('data-key'))
+    .map(([, , name]) => name?.trim());
+  const reading = ['Windows', 'Mac', 'Shift', 'Ctrl', 'Alt', 'Command (Mac only)'];
+  const shown = body.includes('aria-label="Keyboard"') ? reading : [];
+  expect(buttons).toEqual(note ? ['Copy link', ...shown] : shown);
+  expect(shown.length > 0).toBe(!!parts && heading !== 'Open a shared layout');
+  const text = textOf(body);
+  const view = /(This layout is empty\. )?View only: /.exec(text)?.[0];
+  expect(view).toBe(note);
+  expect(text.includes('Layouts are made on a larger screen')).toBe(
+    heading === 'Open a shared layout',
+  );
+  for (const gone of [REMINDER, 'Choose a key', 'until you start a new layout'])
+    expect(text).not.toContain(gone);
+  expect(text).toContain('not associated with or endorsed by Blizzard');
+});
+
+it('on a phone, only the warning about the length describes "Copy link"', () => {
+  const long = { kind: 'macro', name: 'x'.repeat(16) } as const;
+  for (const bindings of [new Map(), new Map(KEY_ORDER.map((key) => [slotOf(0, key), long]))]) {
+    const start = { ...EMPTY_LAYOUT, classId: 8, bindings };
+    const { body } = render(App, { props: { start, phone: true } });
+    const ids = /<button([^>]*)>\s*Copy link/.exec(body)?.[1]?.match(/aria-describedby="[^"]*"/);
+    const warning = /<p[^>]*id="([^"]*-long)"/.exec(body)?.[1];
+    expect(ids?.[0]).toBe(warning && `aria-describedby="${warning}"`);
+    expect(!!warning).toBe(bindings.size > 0);
+  }
+});

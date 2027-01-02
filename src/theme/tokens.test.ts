@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { CLASS_IDS } from '../core/link-numbers.ts';
 
 const SRC = join(import.meta.dirname, '..');
 const TOKENS = join('theme', 'tokens.css');
@@ -14,6 +15,11 @@ const PAIRS: [atLeast: number, foreground: string, backgrounds: string[]][] = [
   [4.5, 'text-warning', SURFACES],
   [4.5, 'text-accent', [...SURFACES, 'button', 'button-hover']],
   [4.5, 'key-letter', ['key-outline']],
+  ...Object.keys(CLASS_IDS).map((name): (typeof PAIRS)[number] => [
+    4.5,
+    `class-${name}`,
+    ['panel', 'raised'],
+  ]),
   [4.5, 'well', ['selected']],
   [3, 'border', [...SURFACES, 'button']],
   [3, 'border-hover', [...SURFACES, 'button-hover']],

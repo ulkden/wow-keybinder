@@ -21,15 +21,27 @@ export const utility: Curation = {
   // names have this id and not another, and what is left out. Hearthstone and Holy Hand Grenade of
   // Alterac aren't crafted: docs/plans/T-06e1-leftovers-additions.md says why they are in.
   // Nor are the mounts: docs/plans/T-06e2-scrolls-moose-mounts.md says why every class sees them.
+  // For Cooking and Find Herbs, see docs/plans/T-06d3-professions.md.
   blocks: [
     {
       group: 'utility/professions',
       entries: [
         { kind: 'spell', name: 'Bait and Tackle', ids: [1278067] },
+        // The owner saw the first set of ids in the game (issue #39). The second set, in `leftOut`,
+        // looks like an unfinished copy.
+        {
+          kind: 'spell',
+          name: 'Cooking',
+          ids: [2550, 3102, 3413, 18260],
+          countRanks: true,
+          leftOut: [1240945, 1240956, 1240967, 1240980],
+        },
         { kind: 'spell', name: 'Disenchant', ids: [13262] },
         { kind: 'spell', name: 'Find Fish', ids: [43308] },
-        // The game numbers only the second rank of Find Herbs and Find Minerals.
-        { kind: 'spell', name: 'Find Herbs', ids: [2383, 8387], countRanks: true },
+        // Rank 2 (8387) can't be reached (issue #39), but links from before T-06d3 have it. Its own
+        // icon is 134183.
+        { kind: 'spell', name: 'Find Herbs', ids: [2383], alsoIds: [8387], icon: 133939 },
+        // The game numbers only its second rank.
         { kind: 'spell', name: 'Find Minerals', ids: [2580, 8388], countRanks: true },
         { kind: 'spell', name: 'Gardening', ids: [1278062] },
         { kind: 'spell', name: 'Smelting', ids: [2656] },

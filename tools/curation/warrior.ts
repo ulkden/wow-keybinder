@@ -59,6 +59,7 @@ export const warrior: Curation = {
         { kind: 'spell', name: 'Intimidating Shout', ids: [5246] },
         { kind: 'spell', name: 'Piercing Howl', ids: [12323] },
         { kind: 'spell', name: 'Pummel', ids: [6552, 6554] },
+        { kind: 'spell', name: 'Reckless Swings', ids: [1329555] },
         { kind: 'spell', name: 'Recklessness', ids: [1719] },
         { kind: 'spell', name: 'Slam', ids: [1240193, 1464, 8820, 11604, 11605] },
         { kind: 'spell', name: 'Whirlwind', ids: [1680] },

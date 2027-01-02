@@ -18,7 +18,8 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "budget": "node scripts/check-budget.ts",
-    "data": "node tools/build-data.ts"
+    "data": "node tools/build-data.ts",
+    "icons": "node tools/build-icons.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

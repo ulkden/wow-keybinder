@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { keyName } from './key-names.ts';
 import { KEYS } from './keys.ts';
 
-const names = KEYS.map(keyName);
+const names = KEYS.map((key) => keyName(key, 'Windows'));
 
 it.each([
   ['KeyQ', 'Q', 'Q'],
@@ -20,7 +20,16 @@ it.each([
   ['WheelUp', 'Wheel Up', '↑ Wheel'],
   ['WheelDown', 'Wheel Down', '↓ Wheel'],
 ] as const)('calls %s "%s", with "%s" on the key', (key, name, label) => {
-  expect(keyName(key)).toEqual({ name, label });
+  expect(keyName(key, 'Windows')).toEqual({ name, label });
+});
+
+it('calls only the two Win keys something else on a Mac', () => {
+  const onMac = KEYS.map((key) => keyName(key, 'macOS'));
+  expect(onMac.filter(({ name }, i) => name !== names[i]!.name)).toEqual([
+    { name: 'Left Cmd', label: 'Cmd' },
+    { name: 'Right Cmd', label: 'Cmd' },
+  ]);
+  expect(new Set(onMac.map(({ name }) => name)).size).toBe(126);
 });
 
 it('gives every key a name of its own', () => {

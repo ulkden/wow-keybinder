@@ -1,5 +1,6 @@
 // What each key and mouse button is called. The words are the game's own ("Page Up", "Num Pad 1").
 import type { KeyId } from './keys.ts';
+import type { System } from './system-shortcuts.ts';
 
 export interface KeyName {
   /** For screen readers: all names differ, and words stand in for signs. */
@@ -69,7 +70,14 @@ const NAMES: Record<Exclude<KeyId, Regular>, string | readonly [string, string]>
   WheelDown: ['Wheel Down', '↓ Wheel'],
 };
 
-export function keyName(key: KeyId): KeyName {
+const ON_MAC: Partial<Record<KeyId, KeyName>> = {
+  MetaLeft: { name: 'Left Cmd', label: 'Cmd' },
+  MetaRight: { name: 'Right Cmd', label: 'Cmd' },
+};
+
+export function keyName(key: KeyId, system: System): KeyName {
+  const onMac = system === 'macOS' && ON_MAC[key];
+  if (onMac) return onMac;
   const names: Partial<Record<KeyId, string | readonly [string, string]>> = NAMES;
   const entry = names[key];
   if (typeof entry === 'string') return { name: entry, label: entry };

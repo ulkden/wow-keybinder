@@ -366,6 +366,40 @@ test('no message moves the page', async ({ page }) => {
   }
 });
 
+test('a message stands beside the middle of the buttons, with one line or two', async ({
+  page,
+}) => {
+  const text = () =>
+    message(page).evaluate((one) => {
+      const range = document.createRange();
+      range.selectNodeContents(one);
+      const { top, bottom } = range.getBoundingClientRect();
+      return { top, bottom, middle: (top + bottom) / 2, lines: range.getClientRects().length };
+    });
+  const expectCentred = async (name: string) => {
+    const { y, height } = (await button(page, 'Mac').boundingBox())!;
+    expect(Math.abs((await text()).middle - (y + height / 2)), name).toBeLessThan(2);
+  };
+  for (const width of [1280, 1024]) {
+    await page.setViewportSize({ width, height: 720 });
+    await expect(message(page)).toHaveText(START);
+    await expectCentred(`one line, ${width}`);
+  }
+  expect((await text()).lines).toBe(1);
+
+  await search(page, 'hyjal');
+  for (const name of ['Shift', 'Ctrl', 'Alt', 'Command (Mac only)'])
+    await button(page, name).click();
+  await entry(page, LONG).click();
+  await button(page, 'Shift+Ctrl+Alt+Command+Num Pad Multiply').click();
+  const { top, bottom, lines } = await text();
+  expect(lines).toBe(2);
+  await expectCentred('two lines');
+  const above = (await button(page, 'Copy link').boundingBox())!;
+  expect(top).toBeGreaterThan(above.y + above.height);
+  expect(bottom).toBeLessThan((await button(page, 'Shift').boundingBox())!.y);
+});
+
 test('axe finds nothing, whatever is selected', async ({ page }, testInfo) => {
   const check = async (picture: string) => {
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);

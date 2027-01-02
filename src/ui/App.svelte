@@ -28,6 +28,7 @@
     type Bindable,
     type Layout,
   } from '../core/layout.ts';
+  import type { System } from '../core/system-shortcuts.ts';
   import { unknownNote } from '../core/unknown-note.ts';
   import menu from '../data/menu.json';
   import { isTooLong, linkTo, type Refusal } from './address.ts';
@@ -39,6 +40,7 @@
   import MacroDialog from './MacroDialog.svelte';
   import Modifiers from './Modifiers.svelte';
   import RefusedLink from './RefusedLink.svelte';
+  import SystemSwitch from './SystemSwitch.svelte';
   import { isPlain, isUndo } from './key-presses.ts';
   import { loadData, type GameData } from './load-data.ts';
 
@@ -49,8 +51,12 @@
     refused?: Refusal;
     /** After each edit and undo. `isNew`: the layout was replaced, not edited. */
     onchange?: (layout: Layout, isNew: boolean) => void;
+    /** Which system's names and marks show. Never part of the layout, so not of the link either. */
+    system?: System;
+    /** So that the next layout in this tab starts with it */
+    onsystem?: (system: System) => void;
   }
-  let { start = EMPTY_LAYOUT, refused, onchange }: Props = $props();
+  let { start = EMPTY_LAYOUT, refused, onchange, system = 'Windows', onsystem }: Props = $props();
   const id = $props.id();
 
   /** Whole layouts. `$state.raw`: a proxy would break their identity. */
@@ -126,7 +132,7 @@
 
   let drag = $state<Drag>();
 
-  const nameOf = (key: KeyId, on = layer) => withModifiers(on, keyName(key).name);
+  const nameOf = (key: KeyId, on = layer) => withModifiers(on, keyName(key, system).name);
   const message = $derived.by(() => {
     if (done) return done; // first, because copying keeps the selection
     if (selectedKey) {
@@ -187,6 +193,11 @@
   function resetAll() {
     const next = reset(layout);
     if (next !== layout) finish(next, 'Everything is cleared. Undo brings it back.', true);
+  }
+
+  function chooseSystem(next: System) {
+    system = next;
+    onsystem?.(next);
   }
 
   function pressSwap() {
@@ -364,6 +375,9 @@
     </h2>
     {#if inEditor}
       <button class="button" onclick={changeClass}>Change class</button>
+    {/if}
+    {#if !choosing && !refused}<SystemSwitch {system} onchoose={chooseSystem} />{/if}
+    {#if inEditor}
       <p class="status" role="status">{message}</p>
     {/if}
   </div>
@@ -435,6 +449,7 @@
           bindings={layout.bindings}
           mouseButtons={layout.mouseButtons}
           {layer}
+          {system}
           {names}
           selectedKey={selectedLayer === layer ? selectedKey : undefined}
           dropKey={drag?.target()}
@@ -559,8 +574,10 @@
       grid-template-columns: minmax(14rem, 1fr) minmax(0, 62rem);
     }
 
+    /* Two lines reach into the space around the row, which stays as high as its buttons. */
     .status {
-      min-height: calc(1em * var(--line-height-body));
+      align-content: center; /* one line stands beside the middle of the buttons */
+      margin-block: calc(-1 * var(--space-2));
     }
   }
 

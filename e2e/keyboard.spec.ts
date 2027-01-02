@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { devices, expect, test, type Locator, type Page } from '@playwright/test';
 import { watchChanges } from './checks.ts';
 
 /** Every key in the order of the page, as "name:label", or one word for both. */
@@ -39,6 +39,8 @@ const room = (page: Page, name: string) =>
   });
 /** How far the focus ring reaches beyond a key: three times `--size-ring`. */
 const RING = 6;
+
+test.use({ userAgent: devices['Desktop Chrome'].userAgent }); // the names on Windows
 
 test.beforeEach(async ({ page }) => {
   await page.goto('./');
@@ -159,6 +161,8 @@ test('a move changes two keys, and pressing a key only that key and the message'
 }) => {
   await key(page, 'Q').click();
   await key(page, 'Q').press('Enter'); // not selected any more
+  // The abilities have loaded, or filling the menu would count as a change.
+  await expect(page.locator('h4').first()).toBeAttached();
   const changes = await watchChanges(page);
   await page.keyboard.press('ArrowRight');
   await expect(key(page, 'W')).toBeFocused();
@@ -183,7 +187,7 @@ test('a move changes two keys, and pressing a key only that key and the message'
 
 test('at 320 px a click on a key that is partly in view does not scroll', async ({ page }) => {
   // High enough for the keyboard: after a scroll, WebKit's own scrollbar would take the click.
-  await page.setViewportSize({ width: 320, height: 900 });
+  await page.setViewportSize({ width: 320, height: 950 });
   const left = () => keyboard(page).evaluate((element) => element.scrollLeft);
   expect(await left()).toBe(0);
   expect(await room(page, 'F5')).toBeLessThan(0);

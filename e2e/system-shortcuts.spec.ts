@@ -23,22 +23,28 @@ test.beforeEach(async ({ page }) => {
 test('a combination that a system uses has a sign, and its name says why', async ({
   page,
 }, testInfo) => {
+  expect(await signed(page)).toEqual([]);
+  await button(page, 'Ctrl').click();
+  const names = await signed(page);
+  expect(names).toHaveLength(14);
+  expect(names).toEqual(
+    expect.arrayContaining([
+      UP,
+      'Ctrl+Spacebar, macOS: switches the input source if you use several',
+      'Ctrl+M1, macOS: refused by the game',
+    ]),
+  );
+  await button(page, 'Windows').click();
+  expect(await signed(page)).toEqual([
+    'Ctrl+Esc, Windows: opens the Start menu',
+    'Ctrl+Spacebar, Windows: switches Chinese input',
+  ]);
+  await button(page, 'Ctrl').click();
   expect(await signed(page)).toEqual([
     'Print Screen, Windows: takes a screenshot',
     'Left Win, Windows: opens the Start menu',
     'Right Win, Windows: opens the Start menu',
   ]);
-  await button(page, 'Ctrl').click();
-  const names = await signed(page);
-  expect(names).toHaveLength(15);
-  expect(names).toEqual(
-    expect.arrayContaining([
-      'Ctrl+Esc, Windows: opens the Start menu',
-      UP,
-      'Ctrl+Spacebar, macOS: switches the input source if you use several, Windows: switches Chinese input',
-      'Ctrl+M1, macOS: refused by the game',
-    ]),
-  );
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.screenshot({ path: testInfo.outputPath('system-shortcuts.png') });
 });

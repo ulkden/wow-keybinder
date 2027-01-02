@@ -22,7 +22,7 @@
   import { MAX_MOUSE_BUTTONS, MIN_MOUSE_BUTTONS, MOUSE_BUTTONS, type KeyId } from '../core/keys.ts';
   import { withModifiers, type Layer } from '../core/layers.ts';
   import { countHidden, isVisible, plainOf, slotOf, type Layout } from '../core/layout.ts';
-  import { systemNote } from '../core/system-shortcuts.ts';
+  import { systemNote, type System } from '../core/system-shortcuts.ts';
   import Key from './Key.svelte';
   import { isPlain } from './key-presses.ts';
 
@@ -41,6 +41,7 @@
     mouseButtons: number;
     /** The layer that the modifier buttons show */
     layer: Layer;
+    system: System;
     /** `undefined` as long as they aren't loaded */
     names: Names | undefined;
     selectedKey?: KeyId | undefined;
@@ -59,6 +60,7 @@
     bindings,
     mouseButtons,
     layer,
+    system,
     names,
     selectedKey,
     dropKey,
@@ -84,10 +86,16 @@
   const line = $derived.by(() => {
     if (!current || !isShown(current)) return '';
     const bindable = bindings.get(slotOf(layer, current));
-    const note = systemNote(layer, current);
+    const note = systemNote(system, layer, current);
     const plain = plainOf(bindings, layer, current);
     if (!bindable && !note && !plain) return '';
-    return fullName(withModifiers(layer, keyName(current).name), bindable, names, note, plain);
+    return fullName(
+      withModifiers(layer, keyName(current, system).name),
+      bindable,
+      names,
+      note,
+      plain,
+    );
   });
 
   /**
@@ -156,9 +164,9 @@
       {#each geometry.keys as box (box.key)}
         <Key
           bind:this={keys[box.key]}
-          box={{ ...box, label: keyName(box.key).label }}
-          name={withModifiers(layer, keyName(box.key).name)}
-          note={systemNote(layer, box.key)}
+          box={{ ...box, label: keyName(box.key, system).label }}
+          name={withModifiers(layer, keyName(box.key, system).name)}
+          note={systemNote(system, layer, box.key)}
           bindable={bindings.get(slotOf(layer, box.key))}
           plain={plainOf(bindings, layer, box.key)}
           {names}

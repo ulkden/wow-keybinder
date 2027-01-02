@@ -1,4 +1,5 @@
 import { mount, unmount } from 'svelte';
+import { systemOf } from './core/system-shortcuts.ts';
 import { readAddress, writeAddress } from './ui/address.ts';
 import App from './ui/App.svelte';
 import './theme/tokens.css';
@@ -7,6 +8,9 @@ import './theme/components.css';
 
 const target = document.getElementById('app');
 if (!target) throw new Error('index.html has no #app element');
+
+/** The player's choice ends with the page: nothing is stored (N2). */
+let system = systemOf(navigator.userAgent);
 
 let app: { focusHeading: () => void } | undefined;
 
@@ -18,7 +22,11 @@ const showAddress = () => {
   if (before) void unmount(before);
   app = mount(App, {
     target,
-    props: link.ok ? { start: link.layout, onchange: writeAddress } : { refused: link.reason },
+    props: {
+      ...(link.ok ? { start: link.layout, onchange: writeAddress } : { refused: link.reason }),
+      system,
+      onsystem: (chosen) => (system = chosen),
+    },
   });
   if (before) app.focusHeading(); // when the page loads, nothing takes the focus
 };

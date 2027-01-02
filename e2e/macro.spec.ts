@@ -22,7 +22,7 @@ const says = (page: Page, text: string) =>
 /** What is selected or switched on */
 const pressed = (page: Page) =>
   page
-    .locator('[aria-pressed="true"]')
+    .locator('[aria-pressed="true"]:not([aria-label="System"] > *)')
     .evaluateAll((all) => all.map((one) => one.ariaLabel ?? one.textContent.trim()));
 /** What is on the keys of the layer that the page shows */
 const assigned = (page: Page) =>

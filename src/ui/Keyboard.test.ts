@@ -12,7 +12,7 @@ const { names } = await loadData();
 function keyQ(bindable: Bindable, known: Names | undefined): string {
   const bindings = new Map([[slotOf(0, 'KeyQ'), bindable]]);
   const { body } = render(Keyboard, {
-    props: { bindings, mouseButtons: 5, layer: 0, names: known },
+    props: { bindings, mouseButtons: 5, layer: 0, system: 'macOS', names: known },
   });
   return /<button[^>]*aria-label="Q[",].*?<\/button>/s.exec(body)?.[0] ?? '';
 }
@@ -47,7 +47,9 @@ it.each<[Layer, string[]]>([
     [slotOf(1, 'KeyQ'), macro('Shifted')],
     [slotOf(11, 'KeyW'), macro('Three')],
   ]);
-  const { body } = render(Keyboard, { props: { bindings, mouseButtons: 5, layer, names } });
+  const { body } = render(Keyboard, {
+    props: { bindings, mouseButtons: 5, layer, system: 'macOS', names },
+  });
   const labels = [...body.matchAll(/<button[^>]*aria-label="([^"]*)"/g)].map(([, name]) => name);
   expect(labels.filter((name) => /(^|\+)[QW](,|$)/.test(name!))).toEqual(expected);
   expect(body.match(/class="assigned/g)).toHaveLength(1);
@@ -63,7 +65,7 @@ it.each([
     [slotOf(1, 'M3'), macro],
   ]);
   const { body } = render(Keyboard, {
-    props: { bindings, mouseButtons, layer: 1, names, onstep: () => {} },
+    props: { bindings, mouseButtons, layer: 1, system: 'macOS', names, onstep: () => {} },
   });
   const status = /<span role="status">(.*?)<\/span><\/span>/.exec(body)?.[1];
   expect(status?.replace(/<[^>]*>/g, '')).toBe(`Mouse buttons: ${shown}`);
@@ -86,7 +88,9 @@ it.each([
     [slotOf(0, 'M2'), macro],
     [slotOf(1, 'M3'), macro],
   ]);
-  const { body } = render(Keyboard, { props: { bindings, mouseButtons, layer: 0, names } });
+  const { body } = render(Keyboard, {
+    props: { bindings, mouseButtons, layer: 0, system: 'macOS', names },
+  });
   const regions = [...body.matchAll(/<span[^>]*role="status"[^>]*>([^<]*)/g)];
   expect(regions.map(([, content]) => content!.trim())).toEqual(['Mouse buttons:', text]);
 });
@@ -94,7 +98,9 @@ it.each([
 it('marks a combination that a system uses, with something on it or not', () => {
   const macro: Bindable = { kind: 'macro', name: 'Burst' };
   const bindings = new Map([[slotOf(2, 'ArrowUp'), macro]]);
-  const { body } = render(Keyboard, { props: { bindings, mouseButtons: 5, layer: 2, names } });
+  const { body } = render(Keyboard, {
+    props: { bindings, mouseButtons: 5, layer: 2, system: 'macOS', names },
+  });
   const keys = [...body.matchAll(/<button class="([^"]*)" aria-label="([^"]*)"/g)];
   const classOf = (name: string) => keys.find(([, , label]) => label === name)?.[1]?.split(' ');
   expect(classOf('Ctrl+Up Arrow, macro Burst, macOS: opens Mission Control')).toContain('noted');

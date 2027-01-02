@@ -119,7 +119,7 @@ Run by the owner with cache collection off ([#6]).
 
 Command is a fourth modifier (brief), so there are 16 layers: the base layer, seven without Command and eight with it. Windows has no Command key.
 
-**Marking rule:** the page marks a combination that the game refuses or a system takes, names the system, and still lets the player assign it, because players use different systems and many shortcuts can be turned off. The list that the page uses is `src/core/system-shortcuts.ts`. A new row goes into this table first.
+**Marking rule:** the page marks a combination that the game refuses or a system takes, names the system, and still lets the player assign it, because many shortcuts can be turned off. Only the marks of the chosen system show. The list that the page uses is `src/core/system-shortcuts.ts`. A new row goes into this table first.
 
 | Combination | WoW on macOS | macOS | Windows | Evidence | Verdict |
 |---|---|---|---|---|---|

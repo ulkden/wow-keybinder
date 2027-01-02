@@ -576,6 +576,7 @@
 
     /* Two lines reach into the space around the row, which stays as high as its buttons. */
     .status {
+      align-content: center; /* one line stands beside the middle of the buttons */
       margin-block: calc(-1 * var(--space-2));
     }
   }

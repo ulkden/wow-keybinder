@@ -85,7 +85,7 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-14a1 | Phone view: layouts are view only on a phone ([spec](T-14a-phone-view.md)) | B | T-12b | merged | [#114](https://github.com/ulkden/wow-keybinder/pull/114) |
 | T-14a2 | Phone view: reading by touch, with the line in view (section 5 of the spec) | B | T-14a1 | merged | [#115](https://github.com/ulkden/wow-keybinder/pull/115) |
 | T-14c | Polish: font, links, problem reports, privacy policy, notice | B | T-14a2, the Discord address | todo | |
-| T-15 | "Ctrl-C leaves the session running" in `scripts/orchestrate-test.sh` is flaky: find out why. It must not be loosened ([spec](T-15-ctrl-c-flake.md)) | C | – | in review | |
+| T-15 | "Ctrl-C leaves the session running" in `scripts/orchestrate-test.sh` is flaky: find out why. It must not be loosened ([spec](T-15-ctrl-c-flake.md)) | C | – | in review | [#117](https://github.com/ulkden/wow-keybinder/pull/117) |
 | T-14b | Accessibility and performance pass, manual tests, first release | B | all above | todo | |
 | T-11e | Mod Bind: a short name for a mod's binding, as a new kind in the link format | A | T-14b | todo | |
 | T-13c | Choose an icon for a macro or a Mod Bind, held in the link | A | T-11e, T-13b | todo | |

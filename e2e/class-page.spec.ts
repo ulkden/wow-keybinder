@@ -97,7 +97,7 @@ test('Tab goes through the classes in order', async ({ page, browserName }) => {
 test("each name has its class's colour", async ({ page }) => {
   await page.goto('./');
   await button(page, 'Mage').click();
-  await button(page, 'Change class').click();
+  await button(page, 'Change class').press('Enter'); // from here on, focus is shown
   await page.mouse.move(0, 0);
   for (const name of CLASSES) {
     const row = button(page, name);
@@ -112,7 +112,7 @@ test("each name has its class's colour", async ({ page }) => {
     const face = name === 'Mage' ? 'raised' : 'panel';
     await has('at rest', face);
     await row.focus();
-    await expect(row).toBeFocused();
+    await expect(page.locator(':focus-visible')).toHaveText(name);
     await has('focused', face);
     await row.hover();
     await has('hovered', 'raised');

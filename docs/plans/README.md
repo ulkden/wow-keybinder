@@ -75,7 +75,7 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-09d2 | The Command button on Windows | B | T-09d1 | merged | [#102](https://github.com/ulkden/wow-keybinder/pull/102) |
 | T-09d3 | The middle mouse button's label, and a mouse row that stays put | B | T-09d2 | in review | [#103](https://github.com/ulkden/wow-keybinder/pull/103) |
 | T-17 | Use less of the weekly allotment (guardrail; owner, 2027-01-02) | C | T-09d3 | todo | |
-| T-08b | Class names in class colours | B | T-07a, T-08 | todo | |
+| T-08b | Class names in class colours | B | T-07a, T-08 | in review | [#110](https://github.com/ulkden/wow-keybinder/pull/110) |
 | T-10c | Racials only for the races that the class can be | B | T-10a2, issue #65 | todo | |
 | T-13a | Icon sheets | B | T-03, T-06d2 | todo | |
 | T-13b | Neutral icon set and its switch | B | T-13a | todo | |

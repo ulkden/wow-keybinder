@@ -115,7 +115,7 @@ The owner's answers in the manual-test issues on 2026-12-30, and in a session on
 - #35: Gnomish Death Ray (10645), Gnomish Battle Chicken (10725), Goblin Dragon Gun (10727) and Shawarmageddon exist. Everlook Pathcarver "appears to be in the game". Infernal Lasso is 219345, and 220216 is a quest item. Mirage Mirror is 277844, and 278744 starts the quest for it.
 - [#23](https://github.com/ulkden/wow-keybinder/issues/23), for T-10c: a Gnome can only be a Warrior, Rogue, Priest, Mage or Warlock.
 
-**Open:** can Atrophic Poison (217347), Numbing Poison (217346), Sebacious Poison (217345), Occult Poison I (226374) and II (234444) be learned? #35 asks that, and the box is ticked without words, but the decision of 2026-12-27 has them out as leftovers. They stay out until the owner answers.
+**Out as before, asked again on 2027-01-02:** Atrophic Poison (217347), Numbing Poison (217346), Sebacious Poison (217345), Occult Poison I (226374) and II (234444), although a box in #35 is ticked.
 
 **Not asked yet:** the id of Noggenfogger Elixir (8529 or 289081). #33 and [#81](https://github.com/ulkden/wow-keybinder/issues/81) only name it among what is left out.
 

@@ -22,6 +22,20 @@
   --color-key-letter: #000000;
   --color-key-outline: #ffffff; /* around the key letters */
 
+  /*
+    Class names, on the class page: the game's class colours. The Shaman's is lighter than the
+    game's #0070dd, for contrast.
+  */
+  --color-class-warrior: #c69b6d;
+  --color-class-paladin: #f48cba;
+  --color-class-hunter: #aad372;
+  --color-class-rogue: #fff468;
+  --color-class-priest: #ffffff;
+  --color-class-shaman: #1e90ff;
+  --color-class-mage: #3fc7eb;
+  --color-class-warlock: #8788ee;
+  --color-class-druid: #ff7c0a;
+
   /* Borders and states */
   --color-border: #867658; /* every control has it */
   --color-border-hover: #c9b58a;

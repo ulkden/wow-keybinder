@@ -35,6 +35,19 @@ export const watchChanges = (page: Page) =>
     return seen;
   });
 
+/** The colour of a token as `toHaveCSS` sees it. */
+export const colour = (page: Page, name: string) =>
+  page.evaluate((token) => {
+    const root = document.documentElement;
+    if (!getComputedStyle(root).getPropertyValue(token)) throw new Error(`no token ${token}`);
+    const probe = document.createElement('i');
+    probe.style.color = `var(${token})`;
+    root.append(probe);
+    const { color } = getComputedStyle(probe);
+    probe.remove();
+    return color;
+  }, `--color-${name}`);
+
 /** Nothing in storage, databases, caches and cookies (N2). */
 export async function expectNothingStored(page: Page): Promise<void> {
   const stored = await page.evaluate(async () => ({

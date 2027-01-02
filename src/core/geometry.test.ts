@@ -126,10 +126,15 @@ it('reaches every key from every key', () => {
 it('puts the mouse buttons in a row, then the wheel', () => {
   const places = (count: number) => mouseRow(count).keys.map(({ key, x }) => `${key} ${x}`);
   expect(places(1)).toEqual(['M1 0', 'WheelUp 1.5', 'WheelDown 2.5']);
-  expect(places(20).slice(18)).toEqual(['M19 18', 'M20 19', 'WheelUp 20.5', 'WheelDown 21.5']);
-  expect(mouseRow(20).width).toBe(ANSI_104.width);
+  expect(places(2)).toEqual(['M1 0', 'M2 1', 'WheelUp 2.5', 'WheelDown 3.5']);
+  expect(places(3)).toEqual(['M1 0', 'M2 1', 'M3 2', 'WheelUp 4.5', 'WheelDown 5.5']);
+  expect(places(20).slice(2, 4)).toEqual(['M3 2', 'M4 4']);
+  expect(places(20).slice(18)).toEqual(['M19 19', 'M20 20', 'WheelUp 21.5', 'WheelDown 22.5']);
+  expect([2, 3, 19, 20].map((count) => mouseRow(count).width)).toEqual([4.5, 6.5, 22.5, 23.5]);
   expect(mouseRow(20).height).toBe(1);
-  expect(mouseRow(20).keys.every(({ width, height }) => width === 1 && height === 1)).toBe(true);
+  expect(mouseRow(20).keys.every(({ height }) => height === 1)).toBe(true);
+  const wide = mouseRow(20).keys.filter(({ width }) => width !== 1);
+  expect(wide.map(({ key, width }) => `${key} ${width}`)).toEqual(['M3 2']);
   expect(neighbour(mouseRow(5), 'M5', 'right')).toBe('WheelUp');
   expect(neighbour(mouseRow(5), 'M5', 'down')).toBeUndefined();
 });

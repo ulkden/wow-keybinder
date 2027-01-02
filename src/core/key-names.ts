@@ -13,7 +13,7 @@ export interface KeyName {
 type Regular = `${'Digit' | 'F' | 'M' | 'Numpad'}${number}` | `Key${string}`;
 
 /** The name, and the label where it differs. */
-const NAMES: Record<Exclude<KeyId, Regular>, string | readonly [string, string]> = {
+const NAMES: Record<Exclude<KeyId, Regular> | 'M3', string | readonly [string, string]> = {
   Escape: 'Esc',
   PrintScreen: ['Print Screen', 'Print'],
   ScrollLock: 'Scroll Lock',
@@ -65,6 +65,7 @@ const NAMES: Record<Exclude<KeyId, Regular>, string | readonly [string, string]>
   NumpadEnter: ['Num Pad Enter', 'Enter'],
   NumpadDecimal: ['Num Pad Period', '.'],
 
+  M3: ['Middle Mouse M3', 'Middle Mouse (M3)'],
   // The sign first: an assigned key cuts its label off.
   WheelUp: ['Wheel Up', '↑ Wheel'],
   WheelDown: ['Wheel Down', '↓ Wheel'],

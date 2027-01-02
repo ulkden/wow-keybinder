@@ -2,7 +2,7 @@
 
 One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `planning`, `in progress`, `in review`, `merged`. A split row can be split again by its planner.
 
-**Resume here:** the page is live with its links: the address follows each edit (T-12a3), and "Copy link" is in (T-12b). An empty combination shows, faded, what the plain key does (T-11d1), and the mouse row says how many assignments a lowered count hides (T-11d2). CI tests each browser in its own job (T-16). The Mage's scrolls, the Moose Mounts, Atiesh, the Talismans and the Faction Banner are in the menu (T-06e2, T-06e3). The page has a switch for Windows and Mac (T-09d1), and Windows hides the Command button unless it is needed (T-09d2). Next are T-09d3, with the same spec, then T-17, then the rest in the table's order, as the owner decided on 2026-12-28 and 2027-01-02. Read [the owner's decisions](owner-decisions.md) before planning a task: where they differ from an older spec, they win, and the newest wins. The ids for T-06d3 and T-06e4 are there, except the id of Noggenfogger Elixir, which the owner hasn't been asked for yet. T-06b7b still waits for the id of the pet's Growl (question 5 of the T-06b spec). T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
+**Resume here:** the page is live with its links: the address follows each edit (T-12a3), and "Copy link" is in (T-12b). An empty combination shows, faded, what the plain key does (T-11d1), and the mouse row says how many assignments a lowered count hides (T-11d2). CI tests each browser in its own job (T-16). The Mage's scrolls, the Moose Mounts, Atiesh, the Talismans and the Faction Banner are in the menu (T-06e2, T-06e3). The page has a switch for Windows and Mac (T-09d1), and Windows hides the Command button unless it is needed (T-09d2). M3 says "Middle Mouse (M3)", and the mouse row stays put when it wraps (T-09d3). Next is T-17, then the rest in the table's order, as the owner decided on 2026-12-28 and 2027-01-02. Read [the owner's decisions](owner-decisions.md) before planning a task: where they differ from an older spec, they win, and the newest wins. The ids for T-06d3 and T-06e4 are there, except the id of Noggenfogger Elixir, which the owner hasn't been asked for yet. T-06b7b still waits for the id of the pet's Growl (question 5 of the T-06b spec). T-10c waits for [issue #65](https://github.com/ulkden/wow-keybinder/issues/65). The supervisor (`scripts/orchestrate.sh`) takes over from here.
 
 | ID | Task | Tier | Needs | Status | PR |
 |---|---|---|---|---|---|
@@ -69,8 +69,8 @@ One row is one PR, in this order. Tiers follow `CLAUDE.md`. Status: `todo`, `pla
 | T-06e3 | Data: items with several right ids under one name | A | T-06e1 | merged | [#97](https://github.com/ulkden/wow-keybinder/pull/97) |
 | T-06e4 | Data: spells and items whose ids waited for the game, and what the owner found wrong | A | T-06e3; the ids are [there](owner-decisions.md), but Noggenfogger Elixir needs the owner first | todo | |
 | T-09d1 | Windows/Mac switch: names and marks | B | T-09b2, T-09c2 | merged | [#99](https://github.com/ulkden/wow-keybinder/pull/99) |
-| T-09d2 | The Command button on Windows | B | T-09d1 | in review | [#102](https://github.com/ulkden/wow-keybinder/pull/102) |
-| T-09d3 | The middle mouse button's label, and a mouse row that stays put | B | T-09d2 | todo | |
+| T-09d2 | The Command button on Windows | B | T-09d1 | merged | [#102](https://github.com/ulkden/wow-keybinder/pull/102) |
+| T-09d3 | The middle mouse button's label, and a mouse row that stays put | B | T-09d2 | in review | |
 | T-17 | Use less of the weekly allotment (guardrail; owner, 2027-01-02) | C | T-09d3 | todo | |
 | T-08b | Class names in class colours | B | T-07a, T-08 | todo | |
 | T-10c | Racials only for the races that the class can be | B | T-10a2, issue #65 | todo | |
@@ -194,8 +194,6 @@ Each spec turns these into numbered criteria.
 - From T-09a3b: the short text can still cut a combining mark from its letter where Unicode has no composed form (`cut` in `src/core/describe.ts`). It also cuts joined emoji apart: a family shows as a man and a woman.
 - From T-11d1: the faded assignments are in. If [#51](https://github.com/ulkden/wow-keybinder/issues/51) shows that an empty combination doesn't do what the plain key does, ask the owner whether they stay.
 - From T-11d1: in the browser test "the room of the line grows only with its text", with a fractional font size on the line, `window` gets the error "ResizeObserver loop completed with undelivered notifications". It has no visible effect. Not traced, and not compared with the page before T-11d1.
-- From T-11d2: the comment at `src/ui/Keyboard.svelte:250`, "nothing moves when the second one comes", is too broad. The label "Mouse buttons: N" moves up by about 7 px, which [the spec](T-11d-faded-assignments.md) accepts because it can't be pressed. Only the wording needs a change.
-- From T-11d2, for the next task that touches the mouse row (T-14a at the latest): when the row wraps or stops wrapping, "−" and "+" move vertically, by 48 px with the page scrolled to its end, so a second click at the same spot can miss. Seen at 1280 × 640 from 15 to 14 buttons, and at 1024 × 640 from 9 to 8. `main` did the same before T-11d2 with nothing hidden, at 1024 px one button later. Criterion 11 of the spec says that they "stay put", but its test 5 compares only `x`.
 - For T-13a, from T-11d1: the icon of a faded key needs its own way to look faded. The dotted border stays.
 - From T-09a3b: after a zoom or a moved window the line can be wrong once (`pointerMoved` in `Keyboard.svelte`), until the focus or the pointer moves. By reasoning, not tested.
 - From T-09d1, for T-14a: between about 880 and 1000 px, the longest swap message can take three lines and move the keyboard down by 24 px. Seen in Firefox at 900 px, with the text put in by script.
@@ -240,7 +238,6 @@ Each spec turns these into numbered criteria.
 - From T-11c2, for the owner to judge: with the dialog opened from the search field, a held Escape closes it and then clears the search text. No layout is lost.
 - From T-06e1: the items 271899 to 271901 have no name in `ItemSparse`, and have the use spells of the Warsong Gulch bandages. Look there first if [issue #81](https://github.com/ulkden/wow-keybinder/issues/81) turns up another id.
 - From T-12a1: after a double click on "Start a new layout" the focus is on "Paladin" or on nothing (`body`), as on other changes of screen.
-- From T-12a2: "−" at the end of the page can move the keyboard down by 44 px, when the mouse row goes from two lines to one (seen at 768 and 1024 px). It happens without the note too, and one such click hit the space bar.
 - From T-12a2: at 320 px the longest note is about 320 px tall.
 - From T-12a2: the `Math.max` for `noteRoom` (`src/ui/App.svelte:454`) is redundant, because the box can't get lower than its `min-height`. A plain `bind:offsetHeight={noteRoom}` passes all tests.
 - From T-12a2: no test notices if the note's `grid-column: -2` (`src/ui/App.svelte:530`) goes, and the note then falls into the menu's column. Comparing its `x` with the keyboard's would.
@@ -256,3 +253,4 @@ Each spec turns these into numbered criteria.
 - For T-13a, from T-06e2: the Mage's 27 scrolls share 5 icons, and items lose their short text there. So Imbue Lesser Flame, Greater Flame and Spark would look the same on keys.
 - From T-06e2: on keys of 40 px, four wide letters (WDMM, BDMM) are cut off at the right edge. Not compared with the page before T-06e2.
 - From T-06e2: `docs/brief.md:43` doesn't mention the Mounts group. Add it with the next change to the brief.
+- From T-09d2: no test shows that `$effect.pre` in `src/ui/Modifiers.svelte` matters. With `$effect`, `e2e/system.spec.ts` passes too.

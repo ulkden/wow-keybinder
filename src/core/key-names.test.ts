@@ -16,6 +16,8 @@ it.each([
   ['Space', 'Spacebar', 'Spacebar'],
   ['ArrowUp', 'Up Arrow', '↑'],
   ['NumpadEnter', 'Num Pad Enter', 'Enter'],
+  ['M2', 'M2', 'M2'],
+  ['M3', 'Middle Mouse M3', 'Middle Mouse (M3)'],
   ['M12', 'M12', 'M12'],
   ['WheelUp', 'Wheel Up', '↑ Wheel'],
   ['WheelDown', 'Wheel Down', '↓ Wheel'],

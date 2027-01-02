@@ -88,15 +88,21 @@ export const ANSI_104: Geometry = {
   ],
 };
 
-/** M1 to M`count`, then the wheel. With 20 buttons it is as wide as the keyboard. */
+/** M1 to M`count`, then the wheel. Up to 19 buttons it isn't wider than the keyboard. */
 export function mouseRow(count: number): Geometry<MouseKey> {
   const buttons = MOUSE_BUTTONS.slice(0, count);
-  const box = (key: MouseKey, x: number) => ({ key, x, y: 0, width: 1, height: 1 });
-  const wheel = buttons.length + 0.5;
+  const box = (key: MouseKey, x: number, width = 1) => ({ key, x, y: 0, width, height: 1 });
+  /** M3 is two units wide, for its label. */
+  const after = (buttonsBefore: number) => buttonsBefore + (buttonsBefore > 2 ? 1 : 0);
+  const wheel = after(buttons.length) + 0.5;
   return {
     width: wheel + 2,
     height: 1,
-    keys: [...buttons.map(box), box('WheelUp', wheel), box('WheelDown', wheel + 1)],
+    keys: [
+      ...buttons.map((key, i) => box(key, after(i), key === 'M3' ? 2 : 1)),
+      box('WheelUp', wheel),
+      box('WheelDown', wheel + 1),
+    ],
   };
 }
 

@@ -7,9 +7,11 @@ const button = (page: Page, name: string) => page.getByRole('button', { name, ex
 const remove = (page: Page) => button(page, 'Remove a mouse button');
 const add = (page: Page) => button(page, 'Add a mouse button');
 
+const M3 = 'Middle Mouse M3';
+
 /** Checks the row and the number beside it. */
 async function expectRow(page: Page, count: number, prefix = '') {
-  const names = Array.from({ length: count }, (_, i) => `M${i + 1}`);
+  const names = Array.from({ length: count }, (_, i) => (i === 2 ? M3 : `M${i + 1}`));
   const row = toolbar(page, 'Mouse').getByRole('button');
   expect(await row.evaluateAll((all) => all.map((one) => one.ariaLabel))).toEqual(
     [...names, 'Wheel Up', 'Wheel Down'].map((name) => prefix + name),
@@ -54,9 +56,56 @@ test('the count goes from 1 to 20, and the control stays in place', async ({ pag
   await expectRow(page, 20);
 });
 
+test('the middle button says what it is, in full when nothing is on it', async ({
+  page,
+}, testInfo) => {
+  const m3 = button(page, M3);
+  await expect(m3).toHaveText('Middle Mouse (M3)');
+  const tooBig = await m3.evaluate((key) => [
+    key.scrollWidth - key.clientWidth,
+    key.scrollHeight - key.clientHeight,
+  ]);
+  expect(tooBig).toEqual([0, 0]);
+  await page.screenshot({ path: testInfo.outputPath('m3.png') });
+});
+
+for (const width of [1280, 1024, 768]) {
+  test(`"−" and "+" stay under a still mouse, at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 640 });
+    const toEnd = () =>
+      page.evaluate(() => {
+        scrollTo(0, document.body.scrollHeight);
+        return scrollY;
+      });
+    /** From the top of the window: a key, "−" and "+" */
+    const places = () =>
+      page
+        .locator('[data-key=KeyC], .count > button')
+        .evaluateAll((all) => all.map((one) => one.getBoundingClientRect().y));
+    for (const [control, limit] of [
+      [add(page), 20],
+      [remove(page), 1],
+    ] as const) {
+      expect(await toEnd()).toBeGreaterThan(0);
+      const before = await places();
+      expect(before).toHaveLength(3);
+      const { x, y } = (await control.boundingBox())!;
+      for (let step = 0; step < 19; step++) {
+        await page.mouse.click(x + 10, y + 10);
+        expect(await places()).toEqual(before);
+      }
+      await expectRow(page, limit);
+    }
+  });
+}
+
 test('the arrow keys move in the row, and only there', async ({ page }) => {
-  await button(page, 'M4').click();
+  await button(page, 'M2').click();
   for (const [arrow, name] of [
+    ['Right', M3],
+    ['Right', 'M4'],
+    ['Left', M3],
+    ['Right', 'M4'],
     ['Right', 'M5'],
     ['Right', 'Wheel Up'],
     ['Up', 'Wheel Up'],
@@ -92,7 +141,7 @@ test('removing a button changes only the row, the number and "Reset"', async ({ 
   const changes = await watchChanges(page);
   await page.keyboard.press('Enter');
   await expectRow(page, 4);
-  const row = 'M1M2M3M4↑ Wheel↓ Wheel'; // it has no name of its own
+  const row = 'M1M2Middle Mouse (M3)M4↑ Wheel↓ Wheel'; // it has no name of its own
   expect([...new Set(await changes.jsonValue())].sort()).toEqual(
     [
       `${row} childList`,
